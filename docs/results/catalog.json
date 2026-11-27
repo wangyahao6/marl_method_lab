@@ -1376,6 +1376,54 @@
         "原生 RankingPreference/topk_preference，不是 pair_tc_k1；历史池按任务边界激活。",
         "S前缀每种子共享，两训练种子不足以推断普遍最优阈值。"
       ]
+    },
+    {
+      "id": "ts5-tkpr-own-policy-refresh",
+      "category": "parameter-ablations",
+      "report": "parameter-ablations/ts5-tkpr-own-policy-refresh/README.md",
+      "files": {
+        "stage_metrics": "parameter-ablations/ts5-tkpr-own-policy-refresh/stage_metrics.csv",
+        "runs": "parameter-ablations/ts5-tkpr-own-policy-refresh/runs.csv",
+        "sampling_budget": "parameter-ablations/ts5-tkpr-own-policy-refresh/sampling_budget.csv",
+        "gradient_diagnostics": "parameter-ablations/ts5-tkpr-own-policy-refresh/gradient_diagnostics.csv",
+        "learning_curves": "parameter-ablations/ts5-tkpr-own-policy-refresh/learning_curves.csv",
+        "memory_copies": "parameter-ablations/ts5-tkpr-own-policy-refresh/memory_copies.csv",
+        "paired_by_phase": "parameter-ablations/ts5-tkpr-own-policy-refresh/paired_by_phase.csv",
+        "preference_diagnostics": "parameter-ablations/ts5-tkpr-own-policy-refresh/preference_diagnostics.csv",
+        "independent_final": "parameter-ablations/ts5-tkpr-own-policy-refresh/independent_final.csv",
+        "memory_updates": "parameter-ablations/ts5-tkpr-own-policy-refresh/memory_updates.csv",
+        "final_summary": "parameter-ablations/ts5-tkpr-own-policy-refresh/final_summary.csv",
+        "evaluations": "parameter-ablations/ts5-tkpr-own-policy-refresh/evaluations.csv"
+      },
+      "task_order": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "training_seeds": [
+        2222,
+        3535
+      ],
+      "final_phase": 4,
+      "comparison": {
+        "kind": "own_policy_history_refresh_ablation",
+        "match_on": [
+          "seed",
+          "parent_run_id"
+        ],
+        "primary_control": {
+          "method": "TKPR-K1-PerTask8",
+          "min_gap": 0.5
+        }
+      },
+      "interpretation_limits": [
+        "两训练种子；A为共享前缀引用。",
+        "新两组相同逐任务8采样，仅历史池更新规则不同；旧原生对照的数据来源也不同。",
+        "新实验按任务末自身策略采集；WinRefresh性能严格提高才全量换池，历史原生K1的数据来源不同。",
+        "独立进程复核沿用focus种子，不是独立测试集。"
+      ]
     }
   ]
 }

@@ -1,0 +1,139 @@
+{
+  "sources": {
+    "/home/wyh/marl_method_lab_own_policy_refresh/runs/ts5_tkpr_own_policy_20261127_tkpr_k1_per_task8_seed2222_attempt001/status.json": {
+      "bytes": 101,
+      "sha256": "0b902522335b4caa0927857588c07be706b1fa7f1cc66f5726b63c97e1336d44"
+    },
+    "/home/wyh/marl_method_lab_own_policy_refresh/runs/ts5_tkpr_own_policy_20261127_tkpr_k1_per_task8_seed2222_attempt001/launch.json": {
+      "bytes": 177235,
+      "sha256": "192dde29ca3fc4bc5b83dac97158e514a2acbb2309d2a614bc6066f92e3411ca"
+    },
+    "/home/wyh/marl_method_lab_own_policy_refresh/runs/ts5_tkpr_own_policy_20261127_tkpr_k1_per_task8_seed2222_attempt001/retention.json": {
+      "bytes": 1946,
+      "sha256": "4a9c18def1435f93eca0f5babade43e718453c465e74ba67b15beb439509d3d6"
+    },
+    "/home/wyh/marl_method_lab_own_policy_refresh/runs/ts5_tkpr_own_policy_20261127_tkpr_k1_per_task8_seed2222_attempt001/evaluations.jsonl": {
+      "bytes": 439803,
+      "sha256": "dfd236b8b10bc8636f13c731554c9513e1596a4310ab4d0c8f1122bca1395b8f"
+    },
+    "/home/wyh/marl_method_lab_own_policy_refresh/runs/ts5_tkpr_own_policy_20261127_tkpr_k1_per_task8_seed2222_attempt001/tkpr_k1_per_task8_updates.jsonl": {
+      "bytes": 101776554,
+      "sha256": "bc435cd7d588f3314623b38f925dc253b8cdfe4e5b84c9b6727b76e1b9cd50e7"
+    },
+    "/home/wyh/marl_method_lab_own_policy_refresh/runs/ts5_tkpr_own_policy_20261127_tkpr_k1_per_task8_seed2222_attempt001/experiment_metrics.jsonl": {
+      "bytes": 892716104,
+      "sha256": "84f6d30befc9050ea97836fb674d19654370f3f99fab37cf582fffa7095d4280"
+    },
+    "/home/wyh/marl_method_lab_own_policy_refresh/runs/ts5_tkpr_own_policy_20261127_tkpr_k1_per_task8_seed2222_attempt001/own_policy_memory.jsonl": {
+      "bytes": 1065,
+      "sha256": "1b70bf3100986b8cac9b388c7d0d65d65ea3b88fa2182d387e089bff5907550d"
+    },
+    "/home/wyh/marl_method_lab_own_policy_refresh/runs/ts5_tkpr_own_policy_20261127_tkpr_win_refresh_seed2222_attempt001/status.json": {
+      "bytes": 101,
+      "sha256": "114492eb5967e3883dd34d8252ea1834fe4290934e88e4fac81322efd1a7cf7a"
+    },
+    "/home/wyh/marl_method_lab_own_policy_refresh/runs/ts5_tkpr_own_policy_20261127_tkpr_win_refresh_seed2222_attempt001/launch.json": {
+      "bytes": 177225,
+      "sha256": "6025a00e5736791a92e0f1660bf9c2c6205e9d7ddf25b9851f7e91278e663907"
+    },
+    "/home/wyh/marl_method_lab_own_policy_refresh/runs/ts5_tkpr_own_policy_20261127_tkpr_win_refresh_seed2222_attempt001/retention.json": {
+      "bytes": 1957,
+      "sha256": "a6acad8d9e5186636e50019e4aec4e1333113a9601b461e08f51fbcd0c9a70a9"
+    },
+    "/home/wyh/marl_method_lab_own_policy_refresh/runs/ts5_tkpr_own_policy_20261127_tkpr_win_refresh_seed2222_attempt001/evaluations.jsonl": {
+      "bytes": 439998,
+      "sha256": "a91124699ac5ba47a329183fc3032a5cd3e8e8bebc54956e470637f6cd37452c"
+    },
+    "/home/wyh/marl_method_lab_own_policy_refresh/runs/ts5_tkpr_own_policy_20261127_tkpr_win_refresh_seed2222_attempt001/tkpr_win_refresh_updates.jsonl": {
+      "bytes": 99575350,
+      "sha256": "8bdb30cd4bb9d2a304acf7cedd3839f44839e96a0a261b1406b378fb9726ac7b"
+    },
+    "/home/wyh/marl_method_lab_own_policy_refresh/runs/ts5_tkpr_own_policy_20261127_tkpr_win_refresh_seed2222_attempt001/experiment_metrics.jsonl": {
+      "bytes": 874012340,
+      "sha256": "ad32cea3c3f44577ab6270f5730e53246d8da76f1f768dc8bf81ca576e78f105"
+    },
+    "/home/wyh/marl_method_lab_own_policy_refresh/runs/ts5_tkpr_own_policy_20261127_tkpr_win_refresh_seed2222_attempt001/own_policy_memory.jsonl": {
+      "bytes": 283,
+      "sha256": "3fe8fa958c7d0a8c64407727fab003baf871973a84e5cd6ec685d49a08f2b928"
+    },
+    "/home/wyh/marl_method_lab_own_policy_refresh/runs/ts5_tkpr_own_policy_20261127_tkpr_win_refresh_seed2222_attempt001/tkpr_win_refresh_memory_updates.jsonl": {
+      "bytes": 5986,
+      "sha256": "bb0da55ad91173f91812d9836336db3680e61d6b8101c2fb8061c44bbedd1959"
+    },
+    "/home/wyh/marl_method_lab_own_policy_refresh/runs/ts5_tkpr_own_policy_20261127_tkpr_k1_per_task8_seed3535_attempt001/status.json": {
+      "bytes": 101,
+      "sha256": "e4c7bd0cde70864987b4fd382632b7b2ebcee16c6fe37afd1c823bc142f831a0"
+    },
+    "/home/wyh/marl_method_lab_own_policy_refresh/runs/ts5_tkpr_own_policy_20261127_tkpr_k1_per_task8_seed3535_attempt001/launch.json": {
+      "bytes": 177235,
+      "sha256": "9f975ac9eed5d5711b0ce1c1d6633ca262783f977ad9a11195ac634551523e70"
+    },
+    "/home/wyh/marl_method_lab_own_policy_refresh/runs/ts5_tkpr_own_policy_20261127_tkpr_k1_per_task8_seed3535_attempt001/retention.json": {
+      "bytes": 1931,
+      "sha256": "8ecdc95136bca5e69864bd28f65e6d5b8e2f2c9b79fe6f453940b9b12a8eb3a7"
+    },
+    "/home/wyh/marl_method_lab_own_policy_refresh/runs/ts5_tkpr_own_policy_20261127_tkpr_k1_per_task8_seed3535_attempt001/evaluations.jsonl": {
+      "bytes": 440080,
+      "sha256": "4ebb63494a7f11989cb2b0747d6cb97978777a673c5248533af17c384f9c8e02"
+    },
+    "/home/wyh/marl_method_lab_own_policy_refresh/runs/ts5_tkpr_own_policy_20261127_tkpr_k1_per_task8_seed3535_attempt001/tkpr_k1_per_task8_updates.jsonl": {
+      "bytes": 99957964,
+      "sha256": "a3a8860841a6d433ef6448bab2182b93d4535f25b77c8c1165ccd6a00efed16a"
+    },
+    "/home/wyh/marl_method_lab_own_policy_refresh/runs/ts5_tkpr_own_policy_20261127_tkpr_k1_per_task8_seed3535_attempt001/experiment_metrics.jsonl": {
+      "bytes": 875021581,
+      "sha256": "552a61da9bb9edc85a3831501f5fd070a5fa82255223d69fd0627f293b7fd022"
+    },
+    "/home/wyh/marl_method_lab_own_policy_refresh/runs/ts5_tkpr_own_policy_20261127_tkpr_k1_per_task8_seed3535_attempt001/own_policy_memory.jsonl": {
+      "bytes": 1066,
+      "sha256": "eca67ed4ef29650cb100548d3b317253cd2462402cb5b681a037965d8b2ee6ef"
+    },
+    "/home/wyh/marl_method_lab_own_policy_refresh/runs/ts5_tkpr_own_policy_20261127_tkpr_win_refresh_seed3535_attempt001/status.json": {
+      "bytes": 101,
+      "sha256": "a9aee826bc5eb2b9f899a1a09ea03750711aeae962989e1e2506b929053db7c3"
+    },
+    "/home/wyh/marl_method_lab_own_policy_refresh/runs/ts5_tkpr_own_policy_20261127_tkpr_win_refresh_seed3535_attempt001/launch.json": {
+      "bytes": 177225,
+      "sha256": "da3b8111a996718f4076221ca9fa58029f6349cc81f96dcd0d04bc84d6500aa5"
+    },
+    "/home/wyh/marl_method_lab_own_policy_refresh/runs/ts5_tkpr_own_policy_20261127_tkpr_win_refresh_seed3535_attempt001/retention.json": {
+      "bytes": 1924,
+      "sha256": "a90d47aaa603845254b6e2486a03f5476da2c289feaa24a09d4e86935db18f65"
+    },
+    "/home/wyh/marl_method_lab_own_policy_refresh/runs/ts5_tkpr_own_policy_20261127_tkpr_win_refresh_seed3535_attempt001/evaluations.jsonl": {
+      "bytes": 440338,
+      "sha256": "bcb62ef948bbf1aba960352271bab727a5b2ff12ec9975b408346a423073fe09"
+    },
+    "/home/wyh/marl_method_lab_own_policy_refresh/runs/ts5_tkpr_own_policy_20261127_tkpr_win_refresh_seed3535_attempt001/tkpr_win_refresh_updates.jsonl": {
+      "bytes": 98192963,
+      "sha256": "cdef39fb6e6054dc804fbe9f29a10a0d45c753dcbe67a0fc45cbaa25da7e559b"
+    },
+    "/home/wyh/marl_method_lab_own_policy_refresh/runs/ts5_tkpr_own_policy_20261127_tkpr_win_refresh_seed3535_attempt001/experiment_metrics.jsonl": {
+      "bytes": 862835924,
+      "sha256": "215b840195c5a5072d076332cb327186af7ff609b49c3a3104ab251dea7cc565"
+    },
+    "/home/wyh/marl_method_lab_own_policy_refresh/runs/ts5_tkpr_own_policy_20261127_tkpr_win_refresh_seed3535_attempt001/own_policy_memory.jsonl": {
+      "bytes": 283,
+      "sha256": "fd5b7103ae3e6acea6bee6920504f8f4c3420dce667490b7161782e3d6dd773c"
+    },
+    "/home/wyh/marl_method_lab_own_policy_refresh/runs/ts5_tkpr_own_policy_20261127_tkpr_win_refresh_seed3535_attempt001/tkpr_win_refresh_memory_updates.jsonl": {
+      "bytes": 5876,
+      "sha256": "31c414118bc7daa88a01e094302c4e222f42cf3a4b14ed880e1d6e1e1019788e"
+    }
+  },
+  "plan": "/home/wyh/marl_method_lab/results/ts5_tkpr_own_policy_20261127/plan.json",
+  "baseline": "/home/wyh/marl_method_lab/docs/results/parameter-ablations/ts5-native-tkpr-k1-gap",
+  "baseline_files": {
+    "/home/wyh/marl_method_lab/docs/results/parameter-ablations/ts5-native-tkpr-k1-gap/stage_metrics.csv": "ce9f7ce2472a4417841779c8325f59acee04705978f915d7b8685793cb5a7df7",
+    "/home/wyh/marl_method_lab/docs/results/parameter-ablations/ts5-native-tkpr-k1-gap/runs.csv": "c90bb3cc07cc65f75441a29dd30685f78026461d31e363e937d669e4f72c563e",
+    "/home/wyh/marl_method_lab/docs/results/parameter-ablations/ts5-native-tkpr-k1-gap/paired_gap05_minus_gap0.csv": "db8696d7ecad751ce345ab295d1eef29a2a74a3e32657cc3250d1cf1b607c484",
+    "/home/wyh/marl_method_lab/docs/results/parameter-ablations/ts5-native-tkpr-k1-gap/learning_curves.csv": "7fd2e5450b3a8ef2c89373581a4e19719b4d2ef7632c378c326d591f59327197",
+    "/home/wyh/marl_method_lab/docs/results/parameter-ablations/ts5-native-tkpr-k1-gap/memory_copies.csv": "e92d52e9be111a741fdbded8fd7ab9361de41d864076fc11cbc0904263ddbade",
+    "/home/wyh/marl_method_lab/docs/results/parameter-ablations/ts5-native-tkpr-k1-gap/training_pair_counts.csv": "5ac3bdabae64592376ba237a41fc9ca6bf921038355fa9e2c8b15a257c8ceb37",
+    "/home/wyh/marl_method_lab/docs/results/parameter-ablations/ts5-native-tkpr-k1-gap/seed_summary.csv": "ca6b93f3fd4558466b5d146fc5529068af18cf22b14edf6cddb06eafe1692c96",
+    "/home/wyh/marl_method_lab/docs/results/parameter-ablations/ts5-native-tkpr-k1-gap/independent_final.csv": "7ebf7e7e91c68ffe4d40b95a14873d7cec0db9d2876033790a832e0e9933e12d",
+    "/home/wyh/marl_method_lab/docs/results/parameter-ablations/ts5-native-tkpr-k1-gap/verification.csv": "3e79ae267a7d7d28d4a8e17f55adc72295ce748b3fb7f702257b7b8feca04868",
+    "/home/wyh/marl_method_lab/docs/results/parameter-ablations/ts5-native-tkpr-k1-gap/historical_pair_inventory.csv": "b9282bb526079ba58dcf7891b455cb187711b29d2d6dcfd33d06ea937eb670a4",
+    "/home/wyh/marl_method_lab/docs/results/parameter-ablations/ts5-native-tkpr-k1-gap/evaluations.csv": "2cb272b9fb2753ace561b148545231492cb27797340753386eb5af18573e7e12"
+  }
+}
