@@ -16,8 +16,10 @@ def main():
     preference_methods = (*ASPR_MAX_METHODS, *PREFERENCE_RANK_METHODS)
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--suite',choices=['smac','continual','hetero','ts3','ts4','ts5','ts6','ts7','ts8','history','network_similarity','vdn_action_set'],required=True)
-    p.add_argument('--algorithm',choices=['qmix','qplex','dmix','rmix','vdn','vdn_1ff','vdn_1ff_128'],required=True)
-    p.add_argument('--method',choices=['baseline','reborn','redo','reset','softprotect','gem','trhr','softprotect_trhr','softprotect_chi','softprotect_chi_trhr',*preference_methods],required=True)
+    p.add_argument('--algorithm',choices=['qmix','qplex','dmix','rmix','vdn','vdn_1ff','vdn_1ff_128'],
+                   help='vdn_action_set defaults to vdn_1ff; other suites require an explicit algorithm')
+    p.add_argument('--method',choices=['baseline','reborn','redo','reset','softprotect','gem','trhr','softprotect_trhr','softprotect_chi','softprotect_chi_trhr',*preference_methods],
+                   help='vdn_action_set defaults to topk_preference; other suites require an explicit method')
     p.add_argument('--seed',required=True,type=int)
     p.add_argument('--run-id',required=True)
     p.add_argument('--map')
@@ -40,6 +42,11 @@ def main():
     p.add_argument('--dry-run',action='store_true')
     p.add_argument('--experiment-metadata', help='JSON object with conversation and branch metadata')
     a=p.parse_args()
+    if a.suite == 'vdn_action_set':
+        a.algorithm = a.algorithm or 'vdn_1ff'
+        a.method = a.method or 'topk_preference'
+    elif a.algorithm is None or a.method is None:
+        p.error('--algorithm and --method are required for this suite')
     if a.ts3_group is None:
         if a.method == 'softprotect_chi' and a.ts3_role in ('full', 'branch'):
             a.ts3_group = 'A2_chi' if a.algorithm == 'vdn' else 'A_chi'

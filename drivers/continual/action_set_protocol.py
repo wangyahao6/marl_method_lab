@@ -40,7 +40,7 @@ ASPR_GROUP_DEFAULTS = {"aspr_3g_adjacent_preference": dict(RANK_DEFAULTS, group_
                        "aspr_4g_preference": dict(RANK_DEFAULTS, group_count=4)}
 FRPR_RAW_DEFAULTS = dict(weight=1.0, temperature=1.0, min_gap_raw=0.1)
 FRPR_RAW_LOSS_DEFAULTS = dict(RANK_DEFAULTS)
-TOPK_DEFAULTS = dict(RANK_DEFAULTS, k=2)
+TOPK_DEFAULTS = dict(RANK_DEFAULTS, k=1)
 TOPK_WEIGHTED_DEFAULTS = dict(RANK_DEFAULTS, k=1)
 CPR_DEFAULTS = dict(TOPK_WEIGHTED_DEFAULTS, reference_confidence_threshold=0.5,
                     reference_switch_margin=0.1, task_gate_tolerance=0.05)
