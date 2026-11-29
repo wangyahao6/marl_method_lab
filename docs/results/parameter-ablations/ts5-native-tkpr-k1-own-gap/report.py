@@ -313,7 +313,7 @@ def interpret(final, paired, shared):
                      f'平均保留 {lo["kept_pairs"]:.0f} → {hi["kept_pairs"]:.0f} 对，'
                      f'有效覆盖率 {lo["coverage"]:.1%} → {hi["coverage"]:.1%}。'
                      f'同一候选集的最终违反率为 {lo["candidate_PVR"]:.1%} → {hi["candidate_PVR"]:.1%}，'
-                     f'筛后的违反率为 {lo["kept_PVR"]:.1%} → {hi["kept_PVR"]:.1%}。'
+                     f'筛后的违反率为 {lo["kept_PVR"]:.3%} → {hi["kept_PVR"]:.3%}。'
                      'Z 及之后各分支的成功历史和旧 Q 随训练改变，组间违反率同时反映轨迹来源和排序变化。')
         lines.append('')
     for gap, items in sorted(by_gap.items()):
