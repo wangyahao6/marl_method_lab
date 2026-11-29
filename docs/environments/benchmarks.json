@@ -356,7 +356,7 @@
         "smacv2-task-71997f2f072c0682",
         "smacv2-task-71166defd8d9d685"
       ],
-      "actual_run_count": 42
+      "actual_run_count": 50
     },
     {
       "id": "smacv2-sequence-a214b9c0c6baef85",
@@ -803,6 +803,11 @@
         "configs/continual/action_preference/ts5/native_k1_gap/gap05_seed3535.json",
         "configs/continual/action_preference/ts5/native_k1_gap/gap0_seed2222.json",
         "configs/continual/action_preference/ts5/native_k1_gap/gap0_seed3535.json",
+        "configs/continual/action_preference/ts5/native_k1_own_gap/gap_000.json",
+        "configs/continual/action_preference/ts5/native_k1_own_gap/gap_025.json",
+        "configs/continual/action_preference/ts5/native_k1_own_gap/gap_050.json",
+        "configs/continual/action_preference/ts5/native_k1_own_gap/gap_075.json",
+        "configs/continual/action_preference/ts5/native_k1_own_gap/gap_100.json",
         "configs/continual/action_preference/ts5/tkpr_cpr.json",
         "configs/continual/action_preference/ts5/tkpr_cpr_1m.json",
         "configs/continual/action_preference/ts5/tkpr_k1.json",
@@ -1247,6 +1252,11 @@
         "configs/continual/action_preference/ts5/native_k1_gap/gap05_seed3535.json",
         "configs/continual/action_preference/ts5/native_k1_gap/gap0_seed2222.json",
         "configs/continual/action_preference/ts5/native_k1_gap/gap0_seed3535.json",
+        "configs/continual/action_preference/ts5/native_k1_own_gap/gap_000.json",
+        "configs/continual/action_preference/ts5/native_k1_own_gap/gap_025.json",
+        "configs/continual/action_preference/ts5/native_k1_own_gap/gap_050.json",
+        "configs/continual/action_preference/ts5/native_k1_own_gap/gap_075.json",
+        "configs/continual/action_preference/ts5/native_k1_own_gap/gap_100.json",
         "configs/continual/action_preference/ts5/tkpr_cpr.json",
         "configs/continual/action_preference/ts5/tkpr_cpr_1m.json",
         "configs/continual/action_preference/ts5/tkpr_k1.json",
@@ -2119,6 +2129,18 @@
         "docs/results/parameter-ablations/ts5-native-tkpr-k1-gap/runs.csv#row=3",
         "docs/results/parameter-ablations/ts5-native-tkpr-k1-gap/runs.csv#row=4",
         "docs/results/parameter-ablations/ts5-native-tkpr-k1-gap/runs.csv#row=5",
+        "docs/results/parameter-ablations/ts5-native-tkpr-k1-own-gap/runs.csv#row=2",
+        "docs/results/parameter-ablations/ts5-native-tkpr-k1-own-gap/runs.csv#row=3",
+        "docs/results/parameter-ablations/ts5-native-tkpr-k1-own-gap/runs.csv#row=4",
+        "docs/results/parameter-ablations/ts5-native-tkpr-k1-own-gap/runs.csv#row=5",
+        "docs/results/parameter-ablations/ts5-native-tkpr-k1-own-gap/runs.csv#row=6",
+        "docs/results/parameter-ablations/ts5-native-tkpr-k1-own-gap/runs.csv#row=7",
+        "docs/results/parameter-ablations/ts5-native-tkpr-k1-own-gap/runs.csv#row=8",
+        "docs/results/parameter-ablations/ts5-native-tkpr-k1-own-gap/runs.csv#row=9",
+        "docs/results/parameter-ablations/ts5-native-tkpr-k1-own-gap/runs.csv#row=10",
+        "docs/results/parameter-ablations/ts5-native-tkpr-k1-own-gap/runs.csv#row=11",
+        "docs/results/parameter-ablations/ts5-native-tkpr-k1-own-gap/runs.csv#row=12",
+        "docs/results/parameter-ablations/ts5-native-tkpr-k1-own-gap/runs.csv#row=13",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:docs/results/comparisons/szc-vdn64/runs.csv#row=2",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:docs/results/comparisons/szc-vdn64/runs.csv#row=3",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:docs/results/comparisons/szc-vdn64/runs.csv#row=4",
@@ -2457,7 +2479,7 @@
         "docs/results/runtime_records.jsonl#line=1015",
         "docs/results/runtime_records.jsonl#line=1016"
       ],
-      "associated_run_count": 172
+      "associated_run_count": 180
     },
     {
       "id": "smacv2-task-0e5ae4de90d8fd77",
@@ -3086,6 +3108,18 @@
         "docs/results/parameter-ablations/ts5-native-tkpr-k1-gap/runs.csv#row=3",
         "docs/results/parameter-ablations/ts5-native-tkpr-k1-gap/runs.csv#row=4",
         "docs/results/parameter-ablations/ts5-native-tkpr-k1-gap/runs.csv#row=5",
+        "docs/results/parameter-ablations/ts5-native-tkpr-k1-own-gap/runs.csv#row=2",
+        "docs/results/parameter-ablations/ts5-native-tkpr-k1-own-gap/runs.csv#row=3",
+        "docs/results/parameter-ablations/ts5-native-tkpr-k1-own-gap/runs.csv#row=4",
+        "docs/results/parameter-ablations/ts5-native-tkpr-k1-own-gap/runs.csv#row=5",
+        "docs/results/parameter-ablations/ts5-native-tkpr-k1-own-gap/runs.csv#row=6",
+        "docs/results/parameter-ablations/ts5-native-tkpr-k1-own-gap/runs.csv#row=7",
+        "docs/results/parameter-ablations/ts5-native-tkpr-k1-own-gap/runs.csv#row=8",
+        "docs/results/parameter-ablations/ts5-native-tkpr-k1-own-gap/runs.csv#row=9",
+        "docs/results/parameter-ablations/ts5-native-tkpr-k1-own-gap/runs.csv#row=10",
+        "docs/results/parameter-ablations/ts5-native-tkpr-k1-own-gap/runs.csv#row=11",
+        "docs/results/parameter-ablations/ts5-native-tkpr-k1-own-gap/runs.csv#row=12",
+        "docs/results/parameter-ablations/ts5-native-tkpr-k1-own-gap/runs.csv#row=13",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:docs/results/comparisons/szc-vdn64/runs.csv#row=2",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:docs/results/comparisons/szc-vdn64/runs.csv#row=3",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:docs/results/comparisons/szc-vdn64/runs.csv#row=4",
@@ -3424,7 +3458,7 @@
         "docs/results/runtime_records.jsonl#line=1015",
         "docs/results/runtime_records.jsonl#line=1016"
       ],
-      "associated_run_count": 172
+      "associated_run_count": 180
     },
     {
       "id": "smacv2-task-1d52a74b344b2a18",
@@ -3668,6 +3702,11 @@
         "configs/continual/action_preference/ts5/native_k1_gap/gap05_seed3535.json",
         "configs/continual/action_preference/ts5/native_k1_gap/gap0_seed2222.json",
         "configs/continual/action_preference/ts5/native_k1_gap/gap0_seed3535.json",
+        "configs/continual/action_preference/ts5/native_k1_own_gap/gap_000.json",
+        "configs/continual/action_preference/ts5/native_k1_own_gap/gap_025.json",
+        "configs/continual/action_preference/ts5/native_k1_own_gap/gap_050.json",
+        "configs/continual/action_preference/ts5/native_k1_own_gap/gap_075.json",
+        "configs/continual/action_preference/ts5/native_k1_own_gap/gap_100.json",
         "configs/continual/action_preference/ts5/tkpr_cpr.json",
         "configs/continual/action_preference/ts5/tkpr_cpr_1m.json",
         "configs/continual/action_preference/ts5/tkpr_k1.json",
@@ -4809,6 +4848,11 @@
         "configs/continual/action_preference/ts5/native_k1_gap/gap05_seed3535.json",
         "configs/continual/action_preference/ts5/native_k1_gap/gap0_seed2222.json",
         "configs/continual/action_preference/ts5/native_k1_gap/gap0_seed3535.json",
+        "configs/continual/action_preference/ts5/native_k1_own_gap/gap_000.json",
+        "configs/continual/action_preference/ts5/native_k1_own_gap/gap_025.json",
+        "configs/continual/action_preference/ts5/native_k1_own_gap/gap_050.json",
+        "configs/continual/action_preference/ts5/native_k1_own_gap/gap_075.json",
+        "configs/continual/action_preference/ts5/native_k1_own_gap/gap_100.json",
         "configs/continual/action_preference/ts5/tkpr_cpr.json",
         "configs/continual/action_preference/ts5/tkpr_cpr_1m.json",
         "configs/continual/action_preference/ts5/tkpr_k1.json",
@@ -5981,6 +6025,18 @@
         "docs/results/parameter-ablations/ts5-native-tkpr-k1-gap/runs.csv#row=3",
         "docs/results/parameter-ablations/ts5-native-tkpr-k1-gap/runs.csv#row=4",
         "docs/results/parameter-ablations/ts5-native-tkpr-k1-gap/runs.csv#row=5",
+        "docs/results/parameter-ablations/ts5-native-tkpr-k1-own-gap/runs.csv#row=2",
+        "docs/results/parameter-ablations/ts5-native-tkpr-k1-own-gap/runs.csv#row=3",
+        "docs/results/parameter-ablations/ts5-native-tkpr-k1-own-gap/runs.csv#row=4",
+        "docs/results/parameter-ablations/ts5-native-tkpr-k1-own-gap/runs.csv#row=5",
+        "docs/results/parameter-ablations/ts5-native-tkpr-k1-own-gap/runs.csv#row=6",
+        "docs/results/parameter-ablations/ts5-native-tkpr-k1-own-gap/runs.csv#row=7",
+        "docs/results/parameter-ablations/ts5-native-tkpr-k1-own-gap/runs.csv#row=8",
+        "docs/results/parameter-ablations/ts5-native-tkpr-k1-own-gap/runs.csv#row=9",
+        "docs/results/parameter-ablations/ts5-native-tkpr-k1-own-gap/runs.csv#row=10",
+        "docs/results/parameter-ablations/ts5-native-tkpr-k1-own-gap/runs.csv#row=11",
+        "docs/results/parameter-ablations/ts5-native-tkpr-k1-own-gap/runs.csv#row=12",
+        "docs/results/parameter-ablations/ts5-native-tkpr-k1-own-gap/runs.csv#row=13",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:docs/results/comparisons/szc-vdn64/runs.csv#row=2",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:docs/results/comparisons/szc-vdn64/runs.csv#row=3",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:docs/results/comparisons/szc-vdn64/runs.csv#row=4",
@@ -6319,7 +6375,7 @@
         "docs/results/runtime_records.jsonl#line=1015",
         "docs/results/runtime_records.jsonl#line=1016"
       ],
-      "associated_run_count": 172
+      "associated_run_count": 180
     },
     {
       "id": "smacv2-task-6fa5123d809928da",
@@ -6463,6 +6519,18 @@
         "docs/results/parameter-ablations/ts5-native-tkpr-k1-gap/runs.csv#row=3",
         "docs/results/parameter-ablations/ts5-native-tkpr-k1-gap/runs.csv#row=4",
         "docs/results/parameter-ablations/ts5-native-tkpr-k1-gap/runs.csv#row=5",
+        "docs/results/parameter-ablations/ts5-native-tkpr-k1-own-gap/runs.csv#row=2",
+        "docs/results/parameter-ablations/ts5-native-tkpr-k1-own-gap/runs.csv#row=3",
+        "docs/results/parameter-ablations/ts5-native-tkpr-k1-own-gap/runs.csv#row=4",
+        "docs/results/parameter-ablations/ts5-native-tkpr-k1-own-gap/runs.csv#row=5",
+        "docs/results/parameter-ablations/ts5-native-tkpr-k1-own-gap/runs.csv#row=6",
+        "docs/results/parameter-ablations/ts5-native-tkpr-k1-own-gap/runs.csv#row=7",
+        "docs/results/parameter-ablations/ts5-native-tkpr-k1-own-gap/runs.csv#row=8",
+        "docs/results/parameter-ablations/ts5-native-tkpr-k1-own-gap/runs.csv#row=9",
+        "docs/results/parameter-ablations/ts5-native-tkpr-k1-own-gap/runs.csv#row=10",
+        "docs/results/parameter-ablations/ts5-native-tkpr-k1-own-gap/runs.csv#row=11",
+        "docs/results/parameter-ablations/ts5-native-tkpr-k1-own-gap/runs.csv#row=12",
+        "docs/results/parameter-ablations/ts5-native-tkpr-k1-own-gap/runs.csv#row=13",
         "git:3726b2264615fcdfb136ca37f9490d7bd6508438:docs/results/comparisons/ts5-tkpr-refresh/runs.csv#row=2",
         "git:3726b2264615fcdfb136ca37f9490d7bd6508438:docs/results/comparisons/ts5-tkpr-refresh/runs.csv#row=3",
         "git:3726b2264615fcdfb136ca37f9490d7bd6508438:docs/results/comparisons/ts5-tkpr-refresh/runs.csv#row=4",
@@ -6564,7 +6632,7 @@
         "docs/results/runtime_records.jsonl#line=1015",
         "docs/results/runtime_records.jsonl#line=1016"
       ],
-      "associated_run_count": 42
+      "associated_run_count": 50
     },
     {
       "id": "smacv2-task-71997f2f072c0682",
@@ -6649,6 +6717,18 @@
         "docs/results/parameter-ablations/ts5-native-tkpr-k1-gap/runs.csv#row=3",
         "docs/results/parameter-ablations/ts5-native-tkpr-k1-gap/runs.csv#row=4",
         "docs/results/parameter-ablations/ts5-native-tkpr-k1-gap/runs.csv#row=5",
+        "docs/results/parameter-ablations/ts5-native-tkpr-k1-own-gap/runs.csv#row=2",
+        "docs/results/parameter-ablations/ts5-native-tkpr-k1-own-gap/runs.csv#row=3",
+        "docs/results/parameter-ablations/ts5-native-tkpr-k1-own-gap/runs.csv#row=4",
+        "docs/results/parameter-ablations/ts5-native-tkpr-k1-own-gap/runs.csv#row=5",
+        "docs/results/parameter-ablations/ts5-native-tkpr-k1-own-gap/runs.csv#row=6",
+        "docs/results/parameter-ablations/ts5-native-tkpr-k1-own-gap/runs.csv#row=7",
+        "docs/results/parameter-ablations/ts5-native-tkpr-k1-own-gap/runs.csv#row=8",
+        "docs/results/parameter-ablations/ts5-native-tkpr-k1-own-gap/runs.csv#row=9",
+        "docs/results/parameter-ablations/ts5-native-tkpr-k1-own-gap/runs.csv#row=10",
+        "docs/results/parameter-ablations/ts5-native-tkpr-k1-own-gap/runs.csv#row=11",
+        "docs/results/parameter-ablations/ts5-native-tkpr-k1-own-gap/runs.csv#row=12",
+        "docs/results/parameter-ablations/ts5-native-tkpr-k1-own-gap/runs.csv#row=13",
         "git:3726b2264615fcdfb136ca37f9490d7bd6508438:docs/results/comparisons/ts5-tkpr-refresh/runs.csv#row=2",
         "git:3726b2264615fcdfb136ca37f9490d7bd6508438:docs/results/comparisons/ts5-tkpr-refresh/runs.csv#row=3",
         "git:3726b2264615fcdfb136ca37f9490d7bd6508438:docs/results/comparisons/ts5-tkpr-refresh/runs.csv#row=4",
@@ -6752,7 +6832,7 @@
         "docs/results/runtime_records.jsonl#line=1015",
         "docs/results/runtime_records.jsonl#line=1016"
       ],
-      "associated_run_count": 44
+      "associated_run_count": 52
     },
     {
       "id": "smacv2-task-7305eacc9b49ca97",
@@ -7029,6 +7109,11 @@
         "configs/continual/action_preference/ts5/native_k1_gap/gap05_seed3535.json",
         "configs/continual/action_preference/ts5/native_k1_gap/gap0_seed2222.json",
         "configs/continual/action_preference/ts5/native_k1_gap/gap0_seed3535.json",
+        "configs/continual/action_preference/ts5/native_k1_own_gap/gap_000.json",
+        "configs/continual/action_preference/ts5/native_k1_own_gap/gap_025.json",
+        "configs/continual/action_preference/ts5/native_k1_own_gap/gap_050.json",
+        "configs/continual/action_preference/ts5/native_k1_own_gap/gap_075.json",
+        "configs/continual/action_preference/ts5/native_k1_own_gap/gap_100.json",
         "configs/continual/action_preference/ts5/tkpr_cpr.json",
         "configs/continual/action_preference/ts5/tkpr_cpr_1m.json",
         "configs/continual/action_preference/ts5/tkpr_k1.json",
@@ -10554,6 +10639,11 @@
         "configs/continual/action_preference/ts5/native_k1_gap/gap05_seed3535.json",
         "configs/continual/action_preference/ts5/native_k1_gap/gap0_seed2222.json",
         "configs/continual/action_preference/ts5/native_k1_gap/gap0_seed3535.json",
+        "configs/continual/action_preference/ts5/native_k1_own_gap/gap_000.json",
+        "configs/continual/action_preference/ts5/native_k1_own_gap/gap_025.json",
+        "configs/continual/action_preference/ts5/native_k1_own_gap/gap_050.json",
+        "configs/continual/action_preference/ts5/native_k1_own_gap/gap_075.json",
+        "configs/continual/action_preference/ts5/native_k1_own_gap/gap_100.json",
         "configs/continual/action_preference/ts5/tkpr_cpr.json",
         "configs/continual/action_preference/ts5/tkpr_cpr_1m.json",
         "configs/continual/action_preference/ts5/tkpr_k1.json",
@@ -11928,6 +12018,18 @@
         "docs/results/parameter-ablations/ts5-native-tkpr-k1-gap/runs.csv#row=3",
         "docs/results/parameter-ablations/ts5-native-tkpr-k1-gap/runs.csv#row=4",
         "docs/results/parameter-ablations/ts5-native-tkpr-k1-gap/runs.csv#row=5",
+        "docs/results/parameter-ablations/ts5-native-tkpr-k1-own-gap/runs.csv#row=2",
+        "docs/results/parameter-ablations/ts5-native-tkpr-k1-own-gap/runs.csv#row=3",
+        "docs/results/parameter-ablations/ts5-native-tkpr-k1-own-gap/runs.csv#row=4",
+        "docs/results/parameter-ablations/ts5-native-tkpr-k1-own-gap/runs.csv#row=5",
+        "docs/results/parameter-ablations/ts5-native-tkpr-k1-own-gap/runs.csv#row=6",
+        "docs/results/parameter-ablations/ts5-native-tkpr-k1-own-gap/runs.csv#row=7",
+        "docs/results/parameter-ablations/ts5-native-tkpr-k1-own-gap/runs.csv#row=8",
+        "docs/results/parameter-ablations/ts5-native-tkpr-k1-own-gap/runs.csv#row=9",
+        "docs/results/parameter-ablations/ts5-native-tkpr-k1-own-gap/runs.csv#row=10",
+        "docs/results/parameter-ablations/ts5-native-tkpr-k1-own-gap/runs.csv#row=11",
+        "docs/results/parameter-ablations/ts5-native-tkpr-k1-own-gap/runs.csv#row=12",
+        "docs/results/parameter-ablations/ts5-native-tkpr-k1-own-gap/runs.csv#row=13",
         "git:3726b2264615fcdfb136ca37f9490d7bd6508438:docs/results/comparisons/ts5-tkpr-refresh/runs.csv#row=2",
         "git:3726b2264615fcdfb136ca37f9490d7bd6508438:docs/results/comparisons/ts5-tkpr-refresh/runs.csv#row=3",
         "git:3726b2264615fcdfb136ca37f9490d7bd6508438:docs/results/comparisons/ts5-tkpr-refresh/runs.csv#row=4",
@@ -12030,8 +12132,8 @@
         "docs/results/runtime_records.jsonl#line=1016"
       ],
       "task_sequence_id": "smacv2-sequence-95640c4b6fd20148",
-      "actual_run_count": 42,
-      "reported_complete_result_count": 40,
+      "actual_run_count": 50,
+      "reported_complete_result_count": 48,
       "evidence_level": "complete_results"
     },
     {
@@ -13312,6 +13414,36 @@
     {
       "path": "configs/continual/action_preference/ts5/native_k1_gap/gap0_seed3535.json",
       "protocol_id": "ts5_native_tkpr_k1_gap_20261126_gap0_seed3535",
+      "environment_id": "smacv2",
+      "benchmark_id": "smacv2-task_sequence-0a75ceaa72fc5ec6"
+    },
+    {
+      "path": "configs/continual/action_preference/ts5/native_k1_own_gap/gap_000.json",
+      "protocol_id": "ts5_cpr_shared_1m_tkpr_k1",
+      "environment_id": "smacv2",
+      "benchmark_id": "smacv2-task_sequence-0a75ceaa72fc5ec6"
+    },
+    {
+      "path": "configs/continual/action_preference/ts5/native_k1_own_gap/gap_025.json",
+      "protocol_id": "ts5_cpr_shared_1m_tkpr_k1",
+      "environment_id": "smacv2",
+      "benchmark_id": "smacv2-task_sequence-0a75ceaa72fc5ec6"
+    },
+    {
+      "path": "configs/continual/action_preference/ts5/native_k1_own_gap/gap_050.json",
+      "protocol_id": "ts5_cpr_shared_1m_tkpr_k1",
+      "environment_id": "smacv2",
+      "benchmark_id": "smacv2-task_sequence-0a75ceaa72fc5ec6"
+    },
+    {
+      "path": "configs/continual/action_preference/ts5/native_k1_own_gap/gap_075.json",
+      "protocol_id": "ts5_cpr_shared_1m_tkpr_k1",
+      "environment_id": "smacv2",
+      "benchmark_id": "smacv2-task_sequence-0a75ceaa72fc5ec6"
+    },
+    {
+      "path": "configs/continual/action_preference/ts5/native_k1_own_gap/gap_100.json",
+      "protocol_id": "ts5_cpr_shared_1m_tkpr_k1",
       "environment_id": "smacv2",
       "benchmark_id": "smacv2-task_sequence-0a75ceaa72fc5ec6"
     },

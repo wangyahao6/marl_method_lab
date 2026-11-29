@@ -1,0 +1,807 @@
+{
+  "id": "ts5_native_k1_own_gap_20261127_attempt002",
+  "commit": "8ba02fe065e89cce0044abee78999b4ad3b0a971",
+  "method": "topk_preference",
+  "k": 1,
+  "runs": [
+    {
+      "seed": 2222,
+      "min_gap": 0,
+      "run_id": "ts5_native_k1_own_gap_20261127_g000_seed2222_attempt002",
+      "run_dir": "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_20261127_g000_seed2222_attempt002",
+      "prefix_id": "ts5_tkpr_cpr_1m_20261124_A_seed2222_attempt001",
+      "prefix_dir": "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_A_seed2222_attempt001",
+      "reused": false
+    },
+    {
+      "seed": 2222,
+      "min_gap": 0.25,
+      "run_id": "ts5_native_k1_own_gap_20261127_g025_seed2222_attempt002",
+      "run_dir": "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_20261127_g025_seed2222_attempt002",
+      "prefix_id": "ts5_tkpr_cpr_1m_20261124_A_seed2222_attempt001",
+      "prefix_dir": "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_A_seed2222_attempt001",
+      "reused": false
+    },
+    {
+      "seed": 2222,
+      "min_gap": 0.5,
+      "run_id": "ts5_tkpr_cpr_1m_20261124_tkpr_k1_seed2222_attempt001",
+      "run_dir": "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_tkpr_k1_seed2222_attempt001",
+      "prefix_id": "ts5_tkpr_cpr_1m_20261124_A_seed2222_attempt001",
+      "prefix_dir": "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_A_seed2222_attempt001",
+      "reused": true
+    },
+    {
+      "seed": 2222,
+      "min_gap": 0.75,
+      "run_id": "ts5_native_k1_own_gap_20261127_g075_seed2222_attempt002",
+      "run_dir": "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_20261127_g075_seed2222_attempt002",
+      "prefix_id": "ts5_tkpr_cpr_1m_20261124_A_seed2222_attempt001",
+      "prefix_dir": "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_A_seed2222_attempt001",
+      "reused": false
+    },
+    {
+      "seed": 2222,
+      "min_gap": 1.0,
+      "run_id": "ts5_native_k1_own_gap_20261127_g100_seed2222_attempt002",
+      "run_dir": "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_20261127_g100_seed2222_attempt002",
+      "prefix_id": "ts5_tkpr_cpr_1m_20261124_A_seed2222_attempt001",
+      "prefix_dir": "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_A_seed2222_attempt001",
+      "reused": false
+    },
+    {
+      "seed": 3535,
+      "min_gap": 0,
+      "run_id": "ts5_native_k1_own_gap_20261127_g000_seed3535_attempt002",
+      "run_dir": "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_20261127_g000_seed3535_attempt002",
+      "prefix_id": "ts5_tkpr_cpr_1m_20261124_A_seed3535_attempt001",
+      "prefix_dir": "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_A_seed3535_attempt001",
+      "reused": false
+    },
+    {
+      "seed": 3535,
+      "min_gap": 0.25,
+      "run_id": "ts5_native_k1_own_gap_20261127_g025_seed3535_attempt002",
+      "run_dir": "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_20261127_g025_seed3535_attempt002",
+      "prefix_id": "ts5_tkpr_cpr_1m_20261124_A_seed3535_attempt001",
+      "prefix_dir": "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_A_seed3535_attempt001",
+      "reused": false
+    },
+    {
+      "seed": 3535,
+      "min_gap": 0.5,
+      "run_id": "ts5_tkpr_cpr_1m_20261124_tkpr_k1_seed3535_attempt001",
+      "run_dir": "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_tkpr_k1_seed3535_attempt001",
+      "prefix_id": "ts5_tkpr_cpr_1m_20261124_A_seed3535_attempt001",
+      "prefix_dir": "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_A_seed3535_attempt001",
+      "reused": true
+    },
+    {
+      "seed": 3535,
+      "min_gap": 0.75,
+      "run_id": "ts5_native_k1_own_gap_20261127_g075_seed3535_attempt002",
+      "run_dir": "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_20261127_g075_seed3535_attempt002",
+      "prefix_id": "ts5_tkpr_cpr_1m_20261124_A_seed3535_attempt001",
+      "prefix_dir": "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_A_seed3535_attempt001",
+      "reused": false
+    },
+    {
+      "seed": 3535,
+      "min_gap": 1.0,
+      "run_id": "ts5_native_k1_own_gap_20261127_g100_seed3535_attempt002",
+      "run_dir": "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_20261127_g100_seed3535_attempt002",
+      "prefix_id": "ts5_tkpr_cpr_1m_20261124_A_seed3535_attempt001",
+      "prefix_dir": "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_A_seed3535_attempt001",
+      "reused": false
+    }
+  ],
+  "tasks": [
+    {
+      "id": "ts5_native_k1_own_gap_20261127_g000_seed2222_attempt002",
+      "type": "training",
+      "run_dir": "/home/wyh/marl_method_lab_ts5_cpr_1m_20261124/runs/ts5_native_k1_own_gap_20261127_g000_seed2222_attempt002",
+      "dependencies": [],
+      "resources": {
+        "gpu": 0,
+        "gpu_mib": 2000,
+        "ram_mib": 7500
+      },
+      "cwd": "/home/wyh/marl_method_lab_ts5_cpr_1m_20261124",
+      "queue": "ts5_native_k1_own_gap_20261127",
+      "queue_limit": 4,
+      "metadata": {
+        "experiment_group_id": "ts5_native_k1_own_gap_20261127",
+        "experiment_group_title": "TS5-1M native K1 own-policy min-gap",
+        "branch_id": "g000_seed2222",
+        "branch_title": "min_gap=0, seed 2222",
+        "role": "shared-branch",
+        "method": "TKPR-K1",
+        "seed": 2222,
+        "min_gap": 0,
+        "prefix_id": "ts5_tkpr_cpr_1m_20261124_A_seed2222_attempt001",
+        "results": "/home/wyh/marl_method_lab/results/ts5_native_k1_own_gap_20261127",
+        "attempt": 2
+      },
+      "argv": [
+        "/home/wyh/marl_method_lab_ts5_cpr_1m_20261124/.venv/bin/python",
+        "scripts/run.py",
+        "--suite",
+        "vdn_action_set",
+        "--algorithm",
+        "vdn_1ff",
+        "--method",
+        "topk_preference",
+        "--seed",
+        "2222",
+        "--run-id",
+        "ts5_native_k1_own_gap_20261127_g000_seed2222_attempt002",
+        "--protocol",
+        "/home/wyh/marl_method_lab/results/ts5_native_k1_own_gap_20261127/protocols/gap_000.json",
+        "--preference-role",
+        "shared-branch",
+        "--parent",
+        "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_A_seed2222_attempt001"
+      ]
+    },
+    {
+      "id": "ts5_native_k1_own_gap_20261127_g000_seed2222_independent_final_attempt002",
+      "type": "evaluation",
+      "run_dir": "/home/wyh/marl_method_lab_ts5_cpr_1m_20261124/runs/ts5_native_k1_own_gap_20261127_g000_seed2222_attempt002/evaluation",
+      "dependencies": [
+        "ts5_native_k1_own_gap_20261127_g000_seed2222_attempt002"
+      ],
+      "resources": {
+        "gpu_mib": 0,
+        "ram_mib": 2000
+      },
+      "cwd": "/home/wyh/marl_method_lab_ts5_cpr_1m_20261124",
+      "queue": "ts5_native_k1_own_gap_20261127",
+      "queue_limit": 4,
+      "metadata": {
+        "experiment_group_id": "ts5_native_k1_own_gap_20261127",
+        "experiment_group_title": "TS5-1M native K1 own-policy min-gap",
+        "branch_id": "g000_seed2222",
+        "branch_title": "min_gap=0, seed 2222",
+        "role": "shared-branch",
+        "method": "TKPR-K1",
+        "seed": 2222,
+        "min_gap": 0,
+        "prefix_id": "ts5_tkpr_cpr_1m_20261124_A_seed2222_attempt001",
+        "results": "/home/wyh/marl_method_lab/results/ts5_native_k1_own_gap_20261127",
+        "attempt": 2
+      },
+      "argv": [
+        "/home/wyh/marl_method_lab_ts5_cpr_1m_20261124/.venv/bin/python",
+        "scripts/evaluate.py",
+        "--run",
+        "/home/wyh/marl_method_lab_ts5_cpr_1m_20261124/runs/ts5_native_k1_own_gap_20261127_g000_seed2222_attempt002",
+        "--episodes",
+        "128"
+      ]
+    },
+    {
+      "id": "ts5_native_k1_own_gap_20261127_g025_seed2222_attempt002",
+      "type": "training",
+      "run_dir": "/home/wyh/marl_method_lab_ts5_cpr_1m_20261124/runs/ts5_native_k1_own_gap_20261127_g025_seed2222_attempt002",
+      "dependencies": [],
+      "resources": {
+        "gpu": 0,
+        "gpu_mib": 2000,
+        "ram_mib": 7500
+      },
+      "cwd": "/home/wyh/marl_method_lab_ts5_cpr_1m_20261124",
+      "queue": "ts5_native_k1_own_gap_20261127",
+      "queue_limit": 4,
+      "metadata": {
+        "experiment_group_id": "ts5_native_k1_own_gap_20261127",
+        "experiment_group_title": "TS5-1M native K1 own-policy min-gap",
+        "branch_id": "g025_seed2222",
+        "branch_title": "min_gap=0.25, seed 2222",
+        "role": "shared-branch",
+        "method": "TKPR-K1",
+        "seed": 2222,
+        "min_gap": 0.25,
+        "prefix_id": "ts5_tkpr_cpr_1m_20261124_A_seed2222_attempt001",
+        "results": "/home/wyh/marl_method_lab/results/ts5_native_k1_own_gap_20261127",
+        "attempt": 2
+      },
+      "argv": [
+        "/home/wyh/marl_method_lab_ts5_cpr_1m_20261124/.venv/bin/python",
+        "scripts/run.py",
+        "--suite",
+        "vdn_action_set",
+        "--algorithm",
+        "vdn_1ff",
+        "--method",
+        "topk_preference",
+        "--seed",
+        "2222",
+        "--run-id",
+        "ts5_native_k1_own_gap_20261127_g025_seed2222_attempt002",
+        "--protocol",
+        "/home/wyh/marl_method_lab/results/ts5_native_k1_own_gap_20261127/protocols/gap_025.json",
+        "--preference-role",
+        "shared-branch",
+        "--parent",
+        "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_A_seed2222_attempt001"
+      ]
+    },
+    {
+      "id": "ts5_native_k1_own_gap_20261127_g025_seed2222_independent_final_attempt002",
+      "type": "evaluation",
+      "run_dir": "/home/wyh/marl_method_lab_ts5_cpr_1m_20261124/runs/ts5_native_k1_own_gap_20261127_g025_seed2222_attempt002/evaluation",
+      "dependencies": [
+        "ts5_native_k1_own_gap_20261127_g025_seed2222_attempt002"
+      ],
+      "resources": {
+        "gpu_mib": 0,
+        "ram_mib": 2000
+      },
+      "cwd": "/home/wyh/marl_method_lab_ts5_cpr_1m_20261124",
+      "queue": "ts5_native_k1_own_gap_20261127",
+      "queue_limit": 4,
+      "metadata": {
+        "experiment_group_id": "ts5_native_k1_own_gap_20261127",
+        "experiment_group_title": "TS5-1M native K1 own-policy min-gap",
+        "branch_id": "g025_seed2222",
+        "branch_title": "min_gap=0.25, seed 2222",
+        "role": "shared-branch",
+        "method": "TKPR-K1",
+        "seed": 2222,
+        "min_gap": 0.25,
+        "prefix_id": "ts5_tkpr_cpr_1m_20261124_A_seed2222_attempt001",
+        "results": "/home/wyh/marl_method_lab/results/ts5_native_k1_own_gap_20261127",
+        "attempt": 2
+      },
+      "argv": [
+        "/home/wyh/marl_method_lab_ts5_cpr_1m_20261124/.venv/bin/python",
+        "scripts/evaluate.py",
+        "--run",
+        "/home/wyh/marl_method_lab_ts5_cpr_1m_20261124/runs/ts5_native_k1_own_gap_20261127_g025_seed2222_attempt002",
+        "--episodes",
+        "128"
+      ]
+    },
+    {
+      "id": "ts5_native_k1_own_gap_20261127_g075_seed2222_attempt002",
+      "type": "training",
+      "run_dir": "/home/wyh/marl_method_lab_ts5_cpr_1m_20261124/runs/ts5_native_k1_own_gap_20261127_g075_seed2222_attempt002",
+      "dependencies": [],
+      "resources": {
+        "gpu": 0,
+        "gpu_mib": 2000,
+        "ram_mib": 7500
+      },
+      "cwd": "/home/wyh/marl_method_lab_ts5_cpr_1m_20261124",
+      "queue": "ts5_native_k1_own_gap_20261127",
+      "queue_limit": 4,
+      "metadata": {
+        "experiment_group_id": "ts5_native_k1_own_gap_20261127",
+        "experiment_group_title": "TS5-1M native K1 own-policy min-gap",
+        "branch_id": "g075_seed2222",
+        "branch_title": "min_gap=0.75, seed 2222",
+        "role": "shared-branch",
+        "method": "TKPR-K1",
+        "seed": 2222,
+        "min_gap": 0.75,
+        "prefix_id": "ts5_tkpr_cpr_1m_20261124_A_seed2222_attempt001",
+        "results": "/home/wyh/marl_method_lab/results/ts5_native_k1_own_gap_20261127",
+        "attempt": 2
+      },
+      "argv": [
+        "/home/wyh/marl_method_lab_ts5_cpr_1m_20261124/.venv/bin/python",
+        "scripts/run.py",
+        "--suite",
+        "vdn_action_set",
+        "--algorithm",
+        "vdn_1ff",
+        "--method",
+        "topk_preference",
+        "--seed",
+        "2222",
+        "--run-id",
+        "ts5_native_k1_own_gap_20261127_g075_seed2222_attempt002",
+        "--protocol",
+        "/home/wyh/marl_method_lab/results/ts5_native_k1_own_gap_20261127/protocols/gap_075.json",
+        "--preference-role",
+        "shared-branch",
+        "--parent",
+        "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_A_seed2222_attempt001"
+      ]
+    },
+    {
+      "id": "ts5_native_k1_own_gap_20261127_g075_seed2222_independent_final_attempt002",
+      "type": "evaluation",
+      "run_dir": "/home/wyh/marl_method_lab_ts5_cpr_1m_20261124/runs/ts5_native_k1_own_gap_20261127_g075_seed2222_attempt002/evaluation",
+      "dependencies": [
+        "ts5_native_k1_own_gap_20261127_g075_seed2222_attempt002"
+      ],
+      "resources": {
+        "gpu_mib": 0,
+        "ram_mib": 2000
+      },
+      "cwd": "/home/wyh/marl_method_lab_ts5_cpr_1m_20261124",
+      "queue": "ts5_native_k1_own_gap_20261127",
+      "queue_limit": 4,
+      "metadata": {
+        "experiment_group_id": "ts5_native_k1_own_gap_20261127",
+        "experiment_group_title": "TS5-1M native K1 own-policy min-gap",
+        "branch_id": "g075_seed2222",
+        "branch_title": "min_gap=0.75, seed 2222",
+        "role": "shared-branch",
+        "method": "TKPR-K1",
+        "seed": 2222,
+        "min_gap": 0.75,
+        "prefix_id": "ts5_tkpr_cpr_1m_20261124_A_seed2222_attempt001",
+        "results": "/home/wyh/marl_method_lab/results/ts5_native_k1_own_gap_20261127",
+        "attempt": 2
+      },
+      "argv": [
+        "/home/wyh/marl_method_lab_ts5_cpr_1m_20261124/.venv/bin/python",
+        "scripts/evaluate.py",
+        "--run",
+        "/home/wyh/marl_method_lab_ts5_cpr_1m_20261124/runs/ts5_native_k1_own_gap_20261127_g075_seed2222_attempt002",
+        "--episodes",
+        "128"
+      ]
+    },
+    {
+      "id": "ts5_native_k1_own_gap_20261127_g100_seed2222_attempt002",
+      "type": "training",
+      "run_dir": "/home/wyh/marl_method_lab_ts5_cpr_1m_20261124/runs/ts5_native_k1_own_gap_20261127_g100_seed2222_attempt002",
+      "dependencies": [],
+      "resources": {
+        "gpu": 0,
+        "gpu_mib": 2000,
+        "ram_mib": 7500
+      },
+      "cwd": "/home/wyh/marl_method_lab_ts5_cpr_1m_20261124",
+      "queue": "ts5_native_k1_own_gap_20261127",
+      "queue_limit": 4,
+      "metadata": {
+        "experiment_group_id": "ts5_native_k1_own_gap_20261127",
+        "experiment_group_title": "TS5-1M native K1 own-policy min-gap",
+        "branch_id": "g100_seed2222",
+        "branch_title": "min_gap=1, seed 2222",
+        "role": "shared-branch",
+        "method": "TKPR-K1",
+        "seed": 2222,
+        "min_gap": 1.0,
+        "prefix_id": "ts5_tkpr_cpr_1m_20261124_A_seed2222_attempt001",
+        "results": "/home/wyh/marl_method_lab/results/ts5_native_k1_own_gap_20261127",
+        "attempt": 2
+      },
+      "argv": [
+        "/home/wyh/marl_method_lab_ts5_cpr_1m_20261124/.venv/bin/python",
+        "scripts/run.py",
+        "--suite",
+        "vdn_action_set",
+        "--algorithm",
+        "vdn_1ff",
+        "--method",
+        "topk_preference",
+        "--seed",
+        "2222",
+        "--run-id",
+        "ts5_native_k1_own_gap_20261127_g100_seed2222_attempt002",
+        "--protocol",
+        "/home/wyh/marl_method_lab/results/ts5_native_k1_own_gap_20261127/protocols/gap_100.json",
+        "--preference-role",
+        "shared-branch",
+        "--parent",
+        "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_A_seed2222_attempt001"
+      ]
+    },
+    {
+      "id": "ts5_native_k1_own_gap_20261127_g100_seed2222_independent_final_attempt002",
+      "type": "evaluation",
+      "run_dir": "/home/wyh/marl_method_lab_ts5_cpr_1m_20261124/runs/ts5_native_k1_own_gap_20261127_g100_seed2222_attempt002/evaluation",
+      "dependencies": [
+        "ts5_native_k1_own_gap_20261127_g100_seed2222_attempt002"
+      ],
+      "resources": {
+        "gpu_mib": 0,
+        "ram_mib": 2000
+      },
+      "cwd": "/home/wyh/marl_method_lab_ts5_cpr_1m_20261124",
+      "queue": "ts5_native_k1_own_gap_20261127",
+      "queue_limit": 4,
+      "metadata": {
+        "experiment_group_id": "ts5_native_k1_own_gap_20261127",
+        "experiment_group_title": "TS5-1M native K1 own-policy min-gap",
+        "branch_id": "g100_seed2222",
+        "branch_title": "min_gap=1, seed 2222",
+        "role": "shared-branch",
+        "method": "TKPR-K1",
+        "seed": 2222,
+        "min_gap": 1.0,
+        "prefix_id": "ts5_tkpr_cpr_1m_20261124_A_seed2222_attempt001",
+        "results": "/home/wyh/marl_method_lab/results/ts5_native_k1_own_gap_20261127",
+        "attempt": 2
+      },
+      "argv": [
+        "/home/wyh/marl_method_lab_ts5_cpr_1m_20261124/.venv/bin/python",
+        "scripts/evaluate.py",
+        "--run",
+        "/home/wyh/marl_method_lab_ts5_cpr_1m_20261124/runs/ts5_native_k1_own_gap_20261127_g100_seed2222_attempt002",
+        "--episodes",
+        "128"
+      ]
+    },
+    {
+      "id": "ts5_native_k1_own_gap_20261127_g000_seed3535_attempt002",
+      "type": "training",
+      "run_dir": "/home/wyh/marl_method_lab_ts5_cpr_1m_20261124/runs/ts5_native_k1_own_gap_20261127_g000_seed3535_attempt002",
+      "dependencies": [],
+      "resources": {
+        "gpu": 0,
+        "gpu_mib": 2000,
+        "ram_mib": 7500
+      },
+      "cwd": "/home/wyh/marl_method_lab_ts5_cpr_1m_20261124",
+      "queue": "ts5_native_k1_own_gap_20261127",
+      "queue_limit": 4,
+      "metadata": {
+        "experiment_group_id": "ts5_native_k1_own_gap_20261127",
+        "experiment_group_title": "TS5-1M native K1 own-policy min-gap",
+        "branch_id": "g000_seed3535",
+        "branch_title": "min_gap=0, seed 3535",
+        "role": "shared-branch",
+        "method": "TKPR-K1",
+        "seed": 3535,
+        "min_gap": 0,
+        "prefix_id": "ts5_tkpr_cpr_1m_20261124_A_seed3535_attempt001",
+        "results": "/home/wyh/marl_method_lab/results/ts5_native_k1_own_gap_20261127",
+        "attempt": 2
+      },
+      "argv": [
+        "/home/wyh/marl_method_lab_ts5_cpr_1m_20261124/.venv/bin/python",
+        "scripts/run.py",
+        "--suite",
+        "vdn_action_set",
+        "--algorithm",
+        "vdn_1ff",
+        "--method",
+        "topk_preference",
+        "--seed",
+        "3535",
+        "--run-id",
+        "ts5_native_k1_own_gap_20261127_g000_seed3535_attempt002",
+        "--protocol",
+        "/home/wyh/marl_method_lab/results/ts5_native_k1_own_gap_20261127/protocols/gap_000.json",
+        "--preference-role",
+        "shared-branch",
+        "--parent",
+        "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_A_seed3535_attempt001"
+      ]
+    },
+    {
+      "id": "ts5_native_k1_own_gap_20261127_g000_seed3535_independent_final_attempt002",
+      "type": "evaluation",
+      "run_dir": "/home/wyh/marl_method_lab_ts5_cpr_1m_20261124/runs/ts5_native_k1_own_gap_20261127_g000_seed3535_attempt002/evaluation",
+      "dependencies": [
+        "ts5_native_k1_own_gap_20261127_g000_seed3535_attempt002"
+      ],
+      "resources": {
+        "gpu_mib": 0,
+        "ram_mib": 2000
+      },
+      "cwd": "/home/wyh/marl_method_lab_ts5_cpr_1m_20261124",
+      "queue": "ts5_native_k1_own_gap_20261127",
+      "queue_limit": 4,
+      "metadata": {
+        "experiment_group_id": "ts5_native_k1_own_gap_20261127",
+        "experiment_group_title": "TS5-1M native K1 own-policy min-gap",
+        "branch_id": "g000_seed3535",
+        "branch_title": "min_gap=0, seed 3535",
+        "role": "shared-branch",
+        "method": "TKPR-K1",
+        "seed": 3535,
+        "min_gap": 0,
+        "prefix_id": "ts5_tkpr_cpr_1m_20261124_A_seed3535_attempt001",
+        "results": "/home/wyh/marl_method_lab/results/ts5_native_k1_own_gap_20261127",
+        "attempt": 2
+      },
+      "argv": [
+        "/home/wyh/marl_method_lab_ts5_cpr_1m_20261124/.venv/bin/python",
+        "scripts/evaluate.py",
+        "--run",
+        "/home/wyh/marl_method_lab_ts5_cpr_1m_20261124/runs/ts5_native_k1_own_gap_20261127_g000_seed3535_attempt002",
+        "--episodes",
+        "128"
+      ]
+    },
+    {
+      "id": "ts5_native_k1_own_gap_20261127_g025_seed3535_attempt002",
+      "type": "training",
+      "run_dir": "/home/wyh/marl_method_lab_ts5_cpr_1m_20261124/runs/ts5_native_k1_own_gap_20261127_g025_seed3535_attempt002",
+      "dependencies": [],
+      "resources": {
+        "gpu": 0,
+        "gpu_mib": 2000,
+        "ram_mib": 7500
+      },
+      "cwd": "/home/wyh/marl_method_lab_ts5_cpr_1m_20261124",
+      "queue": "ts5_native_k1_own_gap_20261127",
+      "queue_limit": 4,
+      "metadata": {
+        "experiment_group_id": "ts5_native_k1_own_gap_20261127",
+        "experiment_group_title": "TS5-1M native K1 own-policy min-gap",
+        "branch_id": "g025_seed3535",
+        "branch_title": "min_gap=0.25, seed 3535",
+        "role": "shared-branch",
+        "method": "TKPR-K1",
+        "seed": 3535,
+        "min_gap": 0.25,
+        "prefix_id": "ts5_tkpr_cpr_1m_20261124_A_seed3535_attempt001",
+        "results": "/home/wyh/marl_method_lab/results/ts5_native_k1_own_gap_20261127",
+        "attempt": 2
+      },
+      "argv": [
+        "/home/wyh/marl_method_lab_ts5_cpr_1m_20261124/.venv/bin/python",
+        "scripts/run.py",
+        "--suite",
+        "vdn_action_set",
+        "--algorithm",
+        "vdn_1ff",
+        "--method",
+        "topk_preference",
+        "--seed",
+        "3535",
+        "--run-id",
+        "ts5_native_k1_own_gap_20261127_g025_seed3535_attempt002",
+        "--protocol",
+        "/home/wyh/marl_method_lab/results/ts5_native_k1_own_gap_20261127/protocols/gap_025.json",
+        "--preference-role",
+        "shared-branch",
+        "--parent",
+        "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_A_seed3535_attempt001"
+      ]
+    },
+    {
+      "id": "ts5_native_k1_own_gap_20261127_g025_seed3535_independent_final_attempt002",
+      "type": "evaluation",
+      "run_dir": "/home/wyh/marl_method_lab_ts5_cpr_1m_20261124/runs/ts5_native_k1_own_gap_20261127_g025_seed3535_attempt002/evaluation",
+      "dependencies": [
+        "ts5_native_k1_own_gap_20261127_g025_seed3535_attempt002"
+      ],
+      "resources": {
+        "gpu_mib": 0,
+        "ram_mib": 2000
+      },
+      "cwd": "/home/wyh/marl_method_lab_ts5_cpr_1m_20261124",
+      "queue": "ts5_native_k1_own_gap_20261127",
+      "queue_limit": 4,
+      "metadata": {
+        "experiment_group_id": "ts5_native_k1_own_gap_20261127",
+        "experiment_group_title": "TS5-1M native K1 own-policy min-gap",
+        "branch_id": "g025_seed3535",
+        "branch_title": "min_gap=0.25, seed 3535",
+        "role": "shared-branch",
+        "method": "TKPR-K1",
+        "seed": 3535,
+        "min_gap": 0.25,
+        "prefix_id": "ts5_tkpr_cpr_1m_20261124_A_seed3535_attempt001",
+        "results": "/home/wyh/marl_method_lab/results/ts5_native_k1_own_gap_20261127",
+        "attempt": 2
+      },
+      "argv": [
+        "/home/wyh/marl_method_lab_ts5_cpr_1m_20261124/.venv/bin/python",
+        "scripts/evaluate.py",
+        "--run",
+        "/home/wyh/marl_method_lab_ts5_cpr_1m_20261124/runs/ts5_native_k1_own_gap_20261127_g025_seed3535_attempt002",
+        "--episodes",
+        "128"
+      ]
+    },
+    {
+      "id": "ts5_native_k1_own_gap_20261127_g075_seed3535_attempt002",
+      "type": "training",
+      "run_dir": "/home/wyh/marl_method_lab_ts5_cpr_1m_20261124/runs/ts5_native_k1_own_gap_20261127_g075_seed3535_attempt002",
+      "dependencies": [],
+      "resources": {
+        "gpu": 0,
+        "gpu_mib": 2000,
+        "ram_mib": 7500
+      },
+      "cwd": "/home/wyh/marl_method_lab_ts5_cpr_1m_20261124",
+      "queue": "ts5_native_k1_own_gap_20261127",
+      "queue_limit": 4,
+      "metadata": {
+        "experiment_group_id": "ts5_native_k1_own_gap_20261127",
+        "experiment_group_title": "TS5-1M native K1 own-policy min-gap",
+        "branch_id": "g075_seed3535",
+        "branch_title": "min_gap=0.75, seed 3535",
+        "role": "shared-branch",
+        "method": "TKPR-K1",
+        "seed": 3535,
+        "min_gap": 0.75,
+        "prefix_id": "ts5_tkpr_cpr_1m_20261124_A_seed3535_attempt001",
+        "results": "/home/wyh/marl_method_lab/results/ts5_native_k1_own_gap_20261127",
+        "attempt": 2
+      },
+      "argv": [
+        "/home/wyh/marl_method_lab_ts5_cpr_1m_20261124/.venv/bin/python",
+        "scripts/run.py",
+        "--suite",
+        "vdn_action_set",
+        "--algorithm",
+        "vdn_1ff",
+        "--method",
+        "topk_preference",
+        "--seed",
+        "3535",
+        "--run-id",
+        "ts5_native_k1_own_gap_20261127_g075_seed3535_attempt002",
+        "--protocol",
+        "/home/wyh/marl_method_lab/results/ts5_native_k1_own_gap_20261127/protocols/gap_075.json",
+        "--preference-role",
+        "shared-branch",
+        "--parent",
+        "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_A_seed3535_attempt001"
+      ]
+    },
+    {
+      "id": "ts5_native_k1_own_gap_20261127_g075_seed3535_independent_final_attempt002",
+      "type": "evaluation",
+      "run_dir": "/home/wyh/marl_method_lab_ts5_cpr_1m_20261124/runs/ts5_native_k1_own_gap_20261127_g075_seed3535_attempt002/evaluation",
+      "dependencies": [
+        "ts5_native_k1_own_gap_20261127_g075_seed3535_attempt002"
+      ],
+      "resources": {
+        "gpu_mib": 0,
+        "ram_mib": 2000
+      },
+      "cwd": "/home/wyh/marl_method_lab_ts5_cpr_1m_20261124",
+      "queue": "ts5_native_k1_own_gap_20261127",
+      "queue_limit": 4,
+      "metadata": {
+        "experiment_group_id": "ts5_native_k1_own_gap_20261127",
+        "experiment_group_title": "TS5-1M native K1 own-policy min-gap",
+        "branch_id": "g075_seed3535",
+        "branch_title": "min_gap=0.75, seed 3535",
+        "role": "shared-branch",
+        "method": "TKPR-K1",
+        "seed": 3535,
+        "min_gap": 0.75,
+        "prefix_id": "ts5_tkpr_cpr_1m_20261124_A_seed3535_attempt001",
+        "results": "/home/wyh/marl_method_lab/results/ts5_native_k1_own_gap_20261127",
+        "attempt": 2
+      },
+      "argv": [
+        "/home/wyh/marl_method_lab_ts5_cpr_1m_20261124/.venv/bin/python",
+        "scripts/evaluate.py",
+        "--run",
+        "/home/wyh/marl_method_lab_ts5_cpr_1m_20261124/runs/ts5_native_k1_own_gap_20261127_g075_seed3535_attempt002",
+        "--episodes",
+        "128"
+      ]
+    },
+    {
+      "id": "ts5_native_k1_own_gap_20261127_g100_seed3535_attempt002",
+      "type": "training",
+      "run_dir": "/home/wyh/marl_method_lab_ts5_cpr_1m_20261124/runs/ts5_native_k1_own_gap_20261127_g100_seed3535_attempt002",
+      "dependencies": [],
+      "resources": {
+        "gpu": 0,
+        "gpu_mib": 2000,
+        "ram_mib": 7500
+      },
+      "cwd": "/home/wyh/marl_method_lab_ts5_cpr_1m_20261124",
+      "queue": "ts5_native_k1_own_gap_20261127",
+      "queue_limit": 4,
+      "metadata": {
+        "experiment_group_id": "ts5_native_k1_own_gap_20261127",
+        "experiment_group_title": "TS5-1M native K1 own-policy min-gap",
+        "branch_id": "g100_seed3535",
+        "branch_title": "min_gap=1, seed 3535",
+        "role": "shared-branch",
+        "method": "TKPR-K1",
+        "seed": 3535,
+        "min_gap": 1.0,
+        "prefix_id": "ts5_tkpr_cpr_1m_20261124_A_seed3535_attempt001",
+        "results": "/home/wyh/marl_method_lab/results/ts5_native_k1_own_gap_20261127",
+        "attempt": 2
+      },
+      "argv": [
+        "/home/wyh/marl_method_lab_ts5_cpr_1m_20261124/.venv/bin/python",
+        "scripts/run.py",
+        "--suite",
+        "vdn_action_set",
+        "--algorithm",
+        "vdn_1ff",
+        "--method",
+        "topk_preference",
+        "--seed",
+        "3535",
+        "--run-id",
+        "ts5_native_k1_own_gap_20261127_g100_seed3535_attempt002",
+        "--protocol",
+        "/home/wyh/marl_method_lab/results/ts5_native_k1_own_gap_20261127/protocols/gap_100.json",
+        "--preference-role",
+        "shared-branch",
+        "--parent",
+        "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_A_seed3535_attempt001"
+      ]
+    },
+    {
+      "id": "ts5_native_k1_own_gap_20261127_g100_seed3535_independent_final_attempt002",
+      "type": "evaluation",
+      "run_dir": "/home/wyh/marl_method_lab_ts5_cpr_1m_20261124/runs/ts5_native_k1_own_gap_20261127_g100_seed3535_attempt002/evaluation",
+      "dependencies": [
+        "ts5_native_k1_own_gap_20261127_g100_seed3535_attempt002"
+      ],
+      "resources": {
+        "gpu_mib": 0,
+        "ram_mib": 2000
+      },
+      "cwd": "/home/wyh/marl_method_lab_ts5_cpr_1m_20261124",
+      "queue": "ts5_native_k1_own_gap_20261127",
+      "queue_limit": 4,
+      "metadata": {
+        "experiment_group_id": "ts5_native_k1_own_gap_20261127",
+        "experiment_group_title": "TS5-1M native K1 own-policy min-gap",
+        "branch_id": "g100_seed3535",
+        "branch_title": "min_gap=1, seed 3535",
+        "role": "shared-branch",
+        "method": "TKPR-K1",
+        "seed": 3535,
+        "min_gap": 1.0,
+        "prefix_id": "ts5_tkpr_cpr_1m_20261124_A_seed3535_attempt001",
+        "results": "/home/wyh/marl_method_lab/results/ts5_native_k1_own_gap_20261127",
+        "attempt": 2
+      },
+      "argv": [
+        "/home/wyh/marl_method_lab_ts5_cpr_1m_20261124/.venv/bin/python",
+        "scripts/evaluate.py",
+        "--run",
+        "/home/wyh/marl_method_lab_ts5_cpr_1m_20261124/runs/ts5_native_k1_own_gap_20261127_g100_seed3535_attempt002",
+        "--episodes",
+        "128"
+      ]
+    },
+    {
+      "id": "ts5_native_k1_own_gap_20261127_report_attempt002",
+      "type": "summary",
+      "run_dir": "/home/wyh/marl_method_lab/results/ts5_native_k1_own_gap_20261127/report_task_attempt002",
+      "cwd": "/home/wyh/marl_method_lab_ts5_cpr_1m_20261124",
+      "queue": "ts5_native_k1_own_gap_20261127",
+      "queue_limit": 4,
+      "dependency_mode": "terminal",
+      "dependencies": [
+        "ts5_native_k1_own_gap_20261127_g000_seed2222_attempt002",
+        "ts5_native_k1_own_gap_20261127_g000_seed2222_independent_final_attempt002",
+        "ts5_native_k1_own_gap_20261127_g025_seed2222_attempt002",
+        "ts5_native_k1_own_gap_20261127_g025_seed2222_independent_final_attempt002",
+        "ts5_native_k1_own_gap_20261127_g075_seed2222_attempt002",
+        "ts5_native_k1_own_gap_20261127_g075_seed2222_independent_final_attempt002",
+        "ts5_native_k1_own_gap_20261127_g100_seed2222_attempt002",
+        "ts5_native_k1_own_gap_20261127_g100_seed2222_independent_final_attempt002",
+        "ts5_native_k1_own_gap_20261127_g000_seed3535_attempt002",
+        "ts5_native_k1_own_gap_20261127_g000_seed3535_independent_final_attempt002",
+        "ts5_native_k1_own_gap_20261127_g025_seed3535_attempt002",
+        "ts5_native_k1_own_gap_20261127_g025_seed3535_independent_final_attempt002",
+        "ts5_native_k1_own_gap_20261127_g075_seed3535_attempt002",
+        "ts5_native_k1_own_gap_20261127_g075_seed3535_independent_final_attempt002",
+        "ts5_native_k1_own_gap_20261127_g100_seed3535_attempt002",
+        "ts5_native_k1_own_gap_20261127_g100_seed3535_independent_final_attempt002"
+      ],
+      "resources": {
+        "gpu_mib": 0,
+        "ram_mib": 4500
+      },
+      "argv": [
+        "/home/wyh/marl_method_lab_ts5_cpr_1m_20261124/.venv/bin/python",
+        "/home/wyh/marl_method_lab/results/ts5_native_k1_own_gap_20261127/report.py",
+        "/home/wyh/marl_method_lab/results/ts5_native_k1_own_gap_20261127/plan_attempt002.json"
+      ],
+      "metadata": {
+        "experiment_group_id": "ts5_native_k1_own_gap_20261127",
+        "results": "/home/wyh/marl_method_lab/results/ts5_native_k1_own_gap_20261127",
+        "attempt": 2
+      }
+    }
+  ],
+  "previous_plan": "/home/wyh/marl_method_lab/results/ts5_native_k1_own_gap_20261127/plan.json",
+  "retry_reason": "The scheduler uses the frozen worktree run path string for launcher handoff. Initial attempts used the main-repository alias and exited before SC2 or artifact creation."
+}

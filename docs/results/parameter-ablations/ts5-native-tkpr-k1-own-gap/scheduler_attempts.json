@@ -1,0 +1,308 @@
+[
+  {
+    "id": "ts5_native_k1_own_gap_20261127_g000_seed2222",
+    "state": "failed",
+    "reason": "exit code 1",
+    "started_at_epoch": 1795785487.130279,
+    "ended_at_epoch": 1795785487.189455,
+    "exit_code": 1,
+    "log_path": "/home/wyh/marl_method_lab/runtime/scheduler/logs/da908955effd4405bac582cd30e97de1.log"
+  },
+  {
+    "id": "ts5_native_k1_own_gap_20261127_g000_seed2222_independent_final",
+    "state": "blocked",
+    "reason": "dependency_failed",
+    "started_at_epoch": null,
+    "ended_at_epoch": null,
+    "exit_code": null,
+    "log_path": null
+  },
+  {
+    "id": "ts5_native_k1_own_gap_20261127_g025_seed2222",
+    "state": "failed",
+    "reason": "exit code 1",
+    "started_at_epoch": 1795785492.3130903,
+    "ended_at_epoch": 1795785492.3709304,
+    "exit_code": 1,
+    "log_path": "/home/wyh/marl_method_lab/runtime/scheduler/logs/5d3c9bd841474be9988b5216d3ae9aab.log"
+  },
+  {
+    "id": "ts5_native_k1_own_gap_20261127_g025_seed2222_independent_final",
+    "state": "blocked",
+    "reason": "dependency_failed",
+    "started_at_epoch": null,
+    "ended_at_epoch": null,
+    "exit_code": null,
+    "log_path": null
+  },
+  {
+    "id": "ts5_native_k1_own_gap_20261127_g075_seed2222",
+    "state": "failed",
+    "reason": "exit code 1",
+    "started_at_epoch": 1795785497.4752316,
+    "ended_at_epoch": 1795785497.5333085,
+    "exit_code": 1,
+    "log_path": "/home/wyh/marl_method_lab/runtime/scheduler/logs/5268ac727f714a7ca028e319ee450497.log"
+  },
+  {
+    "id": "ts5_native_k1_own_gap_20261127_g075_seed2222_independent_final",
+    "state": "blocked",
+    "reason": "dependency_failed",
+    "started_at_epoch": null,
+    "ended_at_epoch": null,
+    "exit_code": null,
+    "log_path": null
+  },
+  {
+    "id": "ts5_native_k1_own_gap_20261127_g100_seed2222",
+    "state": "failed",
+    "reason": "exit code 1",
+    "started_at_epoch": 1795785502.6260982,
+    "ended_at_epoch": 1795785502.6842847,
+    "exit_code": 1,
+    "log_path": "/home/wyh/marl_method_lab/runtime/scheduler/logs/ce8ee67bb6ef49e5872aef3e79c3baaf.log"
+  },
+  {
+    "id": "ts5_native_k1_own_gap_20261127_g100_seed2222_independent_final",
+    "state": "blocked",
+    "reason": "dependency_failed",
+    "started_at_epoch": null,
+    "ended_at_epoch": null,
+    "exit_code": null,
+    "log_path": null
+  },
+  {
+    "id": "ts5_native_k1_own_gap_20261127_g000_seed3535",
+    "state": "failed",
+    "reason": "exit code 1",
+    "started_at_epoch": 1795785507.759568,
+    "ended_at_epoch": 1795785507.8183804,
+    "exit_code": 1,
+    "log_path": "/home/wyh/marl_method_lab/runtime/scheduler/logs/1e5313064eec4cafa74722aef9aca947.log"
+  },
+  {
+    "id": "ts5_native_k1_own_gap_20261127_g000_seed3535_independent_final",
+    "state": "blocked",
+    "reason": "dependency_failed",
+    "started_at_epoch": null,
+    "ended_at_epoch": null,
+    "exit_code": null,
+    "log_path": null
+  },
+  {
+    "id": "ts5_native_k1_own_gap_20261127_g025_seed3535",
+    "state": "failed",
+    "reason": "exit code 1",
+    "started_at_epoch": 1795785512.8772116,
+    "ended_at_epoch": 1795785512.936221,
+    "exit_code": 1,
+    "log_path": "/home/wyh/marl_method_lab/runtime/scheduler/logs/900560ba5c19414ea1803eb260fab12d.log"
+  },
+  {
+    "id": "ts5_native_k1_own_gap_20261127_g025_seed3535_independent_final",
+    "state": "blocked",
+    "reason": "dependency_failed",
+    "started_at_epoch": null,
+    "ended_at_epoch": null,
+    "exit_code": null,
+    "log_path": null
+  },
+  {
+    "id": "ts5_native_k1_own_gap_20261127_g075_seed3535",
+    "state": "failed",
+    "reason": "exit code 1",
+    "started_at_epoch": 1795785517.9905503,
+    "ended_at_epoch": 1795785518.0498176,
+    "exit_code": 1,
+    "log_path": "/home/wyh/marl_method_lab/runtime/scheduler/logs/1a0dbac959b14e519835168bc564db0d.log"
+  },
+  {
+    "id": "ts5_native_k1_own_gap_20261127_g075_seed3535_independent_final",
+    "state": "blocked",
+    "reason": "dependency_failed",
+    "started_at_epoch": null,
+    "ended_at_epoch": null,
+    "exit_code": null,
+    "log_path": null
+  },
+  {
+    "id": "ts5_native_k1_own_gap_20261127_g100_seed3535",
+    "state": "failed",
+    "reason": "exit code 1",
+    "started_at_epoch": 1795785523.0804315,
+    "ended_at_epoch": 1795785523.139355,
+    "exit_code": 1,
+    "log_path": "/home/wyh/marl_method_lab/runtime/scheduler/logs/c99f1993122643659330f857b6817a7b.log"
+  },
+  {
+    "id": "ts5_native_k1_own_gap_20261127_g100_seed3535_independent_final",
+    "state": "blocked",
+    "reason": "dependency_failed",
+    "started_at_epoch": null,
+    "ended_at_epoch": null,
+    "exit_code": null,
+    "log_path": null
+  },
+  {
+    "id": "ts5_native_k1_own_gap_20261127_report",
+    "state": "failed",
+    "reason": "exit code 2",
+    "started_at_epoch": 1795785528.1550586,
+    "ended_at_epoch": 1795785528.184802,
+    "exit_code": 2,
+    "log_path": "/home/wyh/marl_method_lab/runtime/scheduler/logs/f415c716901e4c17a40dcbd97ebf29d8.log"
+  },
+  {
+    "id": "ts5_native_k1_own_gap_20261127_g000_seed2222_attempt002",
+    "state": "completed",
+    "reason": "exit code 0",
+    "started_at_epoch": 1795785685.0006924,
+    "ended_at_epoch": 1795818248.6253288,
+    "exit_code": 0,
+    "log_path": "/home/wyh/marl_method_lab/runtime/scheduler/logs/49fe7adcf57d43ecb3a45aa29a5e8868.log"
+  },
+  {
+    "id": "ts5_native_k1_own_gap_20261127_g000_seed2222_independent_final_attempt002",
+    "state": "completed",
+    "reason": "exit code 0",
+    "started_at_epoch": 1795818251.0386364,
+    "ended_at_epoch": 1795818475.8471143,
+    "exit_code": 0,
+    "log_path": "/home/wyh/marl_method_lab/runtime/scheduler/logs/0f9b2b44c96945b28eb7bfbf4ce0c4a5.log"
+  },
+  {
+    "id": "ts5_native_k1_own_gap_20261127_g025_seed2222_attempt002",
+    "state": "completed",
+    "reason": "exit code 0",
+    "started_at_epoch": 1795818022.558697,
+    "ended_at_epoch": 1795844456.532971,
+    "exit_code": 0,
+    "log_path": "/home/wyh/marl_method_lab/runtime/scheduler/logs/eeedff47ad244906a28f7387a207bcc9.log"
+  },
+  {
+    "id": "ts5_native_k1_own_gap_20261127_g025_seed2222_independent_final_attempt002",
+    "state": "completed",
+    "reason": "exit code 0",
+    "started_at_epoch": 1795844461.2092643,
+    "ended_at_epoch": 1795844660.1275253,
+    "exit_code": 0,
+    "log_path": "/home/wyh/marl_method_lab/runtime/scheduler/logs/1beb76e8ba1b4ffb83d88f3d0269ac4f.log"
+  },
+  {
+    "id": "ts5_native_k1_own_gap_20261127_g075_seed2222_attempt002",
+    "state": "completed",
+    "reason": "exit code 0",
+    "started_at_epoch": 1795818251.0564587,
+    "ended_at_epoch": 1795844586.624851,
+    "exit_code": 0,
+    "log_path": "/home/wyh/marl_method_lab/runtime/scheduler/logs/01ac0445b44b4f029cea267311c86106.log"
+  },
+  {
+    "id": "ts5_native_k1_own_gap_20261127_g075_seed2222_independent_final_attempt002",
+    "state": "completed",
+    "reason": "exit code 0",
+    "started_at_epoch": 1795844588.998711,
+    "ended_at_epoch": 1795844787.3907764,
+    "exit_code": 0,
+    "log_path": "/home/wyh/marl_method_lab/runtime/scheduler/logs/5d7e5093616f477392474c161671b91f.log"
+  },
+  {
+    "id": "ts5_native_k1_own_gap_20261127_g100_seed2222_attempt002",
+    "state": "completed",
+    "reason": "exit code 0",
+    "started_at_epoch": 1795818453.9290183,
+    "ended_at_epoch": 1795844776.1251972,
+    "exit_code": 0,
+    "log_path": "/home/wyh/marl_method_lab/runtime/scheduler/logs/bdbb7f66a0d448ae880d14a1f31f32fb.log"
+  },
+  {
+    "id": "ts5_native_k1_own_gap_20261127_g100_seed2222_independent_final_attempt002",
+    "state": "completed",
+    "reason": "exit code 0",
+    "started_at_epoch": 1795844777.7360687,
+    "ended_at_epoch": 1795844975.0275784,
+    "exit_code": 0,
+    "log_path": "/home/wyh/marl_method_lab/runtime/scheduler/logs/b47709c4845940108154cac00b802898.log"
+  },
+  {
+    "id": "ts5_native_k1_own_gap_20261127_g000_seed3535_attempt002",
+    "state": "completed",
+    "reason": "exit code 0",
+    "started_at_epoch": 1795818479.2659333,
+    "ended_at_epoch": 1795844990.0504386,
+    "exit_code": 0,
+    "log_path": "/home/wyh/marl_method_lab/runtime/scheduler/logs/6af2c7ef7f654371b30a9ff3d90bc32d.log"
+  },
+  {
+    "id": "ts5_native_k1_own_gap_20261127_g000_seed3535_independent_final_attempt002",
+    "state": "completed",
+    "reason": "exit code 0",
+    "started_at_epoch": 1795844990.9568927,
+    "ended_at_epoch": 1795845186.8017688,
+    "exit_code": 0,
+    "log_path": "/home/wyh/marl_method_lab/runtime/scheduler/logs/3716b0beefcb45c1a6a66f7eaec2407c.log"
+  },
+  {
+    "id": "ts5_native_k1_own_gap_20261127_g025_seed3535_attempt002",
+    "state": "completed",
+    "reason": "exit code 0",
+    "started_at_epoch": 1795844660.5400033,
+    "ended_at_epoch": 1795867596.4974766,
+    "exit_code": 0,
+    "log_path": "/home/wyh/marl_method_lab/runtime/scheduler/logs/fcffadd8242646cdae96c40dd5987ba9.log"
+  },
+  {
+    "id": "ts5_native_k1_own_gap_20261127_g025_seed3535_independent_final_attempt002",
+    "state": "completed",
+    "reason": "exit code 0",
+    "started_at_epoch": 1795867600.8803134,
+    "ended_at_epoch": 1795867790.9626815,
+    "exit_code": 0,
+    "log_path": "/home/wyh/marl_method_lab/runtime/scheduler/logs/8cff372315814971b7ed33b7be6f7048.log"
+  },
+  {
+    "id": "ts5_native_k1_own_gap_20261127_g075_seed3535_attempt002",
+    "state": "completed",
+    "reason": "exit code 0",
+    "started_at_epoch": 1795844787.9392095,
+    "ended_at_epoch": 1795867630.0899146,
+    "exit_code": 0,
+    "log_path": "/home/wyh/marl_method_lab/runtime/scheduler/logs/28b21df7e1224032976aa8fc46cccd46.log"
+  },
+  {
+    "id": "ts5_native_k1_own_gap_20261127_g075_seed3535_independent_final_attempt002",
+    "state": "completed",
+    "reason": "exit code 0",
+    "started_at_epoch": 1795867631.236626,
+    "ended_at_epoch": 1795867824.1464386,
+    "exit_code": 0,
+    "log_path": "/home/wyh/marl_method_lab/runtime/scheduler/logs/b22dcf0f45b34175b34c7a21c17504af.log"
+  },
+  {
+    "id": "ts5_native_k1_own_gap_20261127_g100_seed3535_attempt002",
+    "state": "completed",
+    "reason": "exit code 0",
+    "started_at_epoch": 1795844975.7695735,
+    "ended_at_epoch": 1795867835.520582,
+    "exit_code": 0,
+    "log_path": "/home/wyh/marl_method_lab/runtime/scheduler/logs/c84e9c87bc9642ef89ad38bfa4bb5f06.log"
+  },
+  {
+    "id": "ts5_native_k1_own_gap_20261127_g100_seed3535_independent_final_attempt002",
+    "state": "completed",
+    "reason": "exit code 0",
+    "started_at_epoch": 1795867838.5688844,
+    "ended_at_epoch": 1795868015.6117175,
+    "exit_code": 0,
+    "log_path": "/home/wyh/marl_method_lab/runtime/scheduler/logs/858069bf3ead4ade8212531a5f95d616.log"
+  },
+  {
+    "id": "ts5_native_k1_own_gap_20261127_report_attempt002",
+    "state": "completed",
+    "reason": "exit code 0",
+    "started_at_epoch": 1795868020.5280638,
+    "ended_at_epoch": 1795868058.3735714,
+    "exit_code": 0,
+    "log_path": "/home/wyh/marl_method_lab/runtime/scheduler/logs/067d2539f6eb4db0a893a6135fd2ceaa.log"
+  }
+]

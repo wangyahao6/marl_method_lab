@@ -1376,6 +1376,75 @@
         "原生 RankingPreference/topk_preference，不是 pair_tc_k1；历史池按任务边界激活。",
         "S前缀每种子共享，两训练种子不足以推断普遍最优阈值。"
       ]
+    },
+    {
+      "id": "ts5-native-tkpr-k1-own-gap",
+      "category": "parameter-ablations",
+      "report": "parameter-ablations/ts5-native-tkpr-k1-own-gap/README.md",
+      "files": {
+        "runs": "parameter-ablations/ts5-native-tkpr-k1-own-gap/runs.csv",
+        "evaluations": "parameter-ablations/ts5-native-tkpr-k1-own-gap/evaluations.csv",
+        "stage_metrics": "parameter-ablations/ts5-native-tkpr-k1-own-gap/stage_metrics.csv",
+        "stage_means": "parameter-ablations/ts5-native-tkpr-k1-own-gap/stage_means.csv",
+        "seed_summary": "parameter-ablations/ts5-native-tkpr-k1-own-gap/seed_summary.csv",
+        "paired_vs_05": "parameter-ablations/ts5-native-tkpr-k1-own-gap/paired_vs_05.csv",
+        "checkpoint_preference": "parameter-ablations/ts5-native-tkpr-k1-own-gap/checkpoint_preference.csv",
+        "checkpoint_seed": "parameter-ablations/ts5-native-tkpr-k1-own-gap/checkpoint_seed.csv",
+        "checkpoint_means": "parameter-ablations/ts5-native-tkpr-k1-own-gap/checkpoint_means.csv",
+        "training_pair_counts": "parameter-ablations/ts5-native-tkpr-k1-own-gap/training_pair_counts.csv",
+        "training_pair_seed": "parameter-ablations/ts5-native-tkpr-k1-own-gap/training_pair_seed.csv",
+        "training_pair_means": "parameter-ablations/ts5-native-tkpr-k1-own-gap/training_pair_means.csv",
+        "independent_final": "parameter-ablations/ts5-native-tkpr-k1-own-gap/independent_final.csv",
+        "memory_provenance": "parameter-ablations/ts5-native-tkpr-k1-own-gap/memory_provenance.csv"
+      },
+      "task_order": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "training_seeds": [
+        2222,
+        3535
+      ],
+      "final_phase": 4,
+      "comparison": {
+        "kind": "native_TKPR_K1_gap_own_policy_history",
+        "match_on": [
+          "seed",
+          "parent_run_id"
+        ],
+        "methods": {
+          "control": {
+            "role": "shared-branch",
+            "min_gap": 0.5
+          },
+          "treatments": {
+            "role": "shared-branch",
+            "min_gap": [
+              0,
+              0.25,
+              0.75,
+              1.0
+            ]
+          }
+        },
+        "method": "topk_preference",
+        "k": 1,
+        "min_gap": [
+          0,
+          0.25,
+          0.5,
+          0.75,
+          1.0
+        ]
+      },
+      "interpretation_limits": [
+        "同一种子共享 S 全状态前缀与成功轨迹，后续成功池由各分支自身策略生成。",
+        "共享 S 允许同候选集比较，后续历史状态和旧 Q 随训练变化。",
+        "两种子与五个离散阈值不足以外推连续最优区间。"
+      ]
     }
   ],
   "global_index": {

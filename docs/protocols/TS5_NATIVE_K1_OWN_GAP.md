@@ -17,3 +17,5 @@
 未筛候选是原生 K1 在 gap=0 下的全部严格排序对，实际保留对按各分支 gap 计算。有效状态覆盖率以存活且至少有两个合法动作的历史决策为分母。按训练采样的 episode 索引重建候选数，用逐更新日志累积保留数与保留集违反率。重放历史成功池并读取各阶段末检查点，另行计算候选集和保留集的违反率。当前 Q 排序反向或打平均计为违反；共享 S 可比较同一旧轨迹与旧 Q，后续历史测量随分支采集策略而变。
 
 原始数据和配置快照留在 Ubuntu 的 `/home/wyh/marl_method_lab/runs/` 和 `/home/wyh/marl_method_lab/results/ts5_native_k1_own_gap_20261127/`。队列由仓库调度器记录。分析产物在所有运行进入终态后生成。
+
+[完整结果](../results/parameter-ablations/ts5-native-tkpr-k1-own-gap/README.md)包含每个种子和阈值的阶段指标、配对差值与历史动作诊断。
