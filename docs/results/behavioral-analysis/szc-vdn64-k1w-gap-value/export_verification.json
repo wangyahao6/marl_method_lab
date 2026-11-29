@@ -1,0 +1,22 @@
+{
+  "pairs": 899,
+  "origin_episodes": 144,
+  "pairs_by_run": {
+    "szc_gap_value_20261129_expansion_attempt001": 599,
+    "szc_gap_value_20261129_pilot_attempt003": 300
+  },
+  "max_replay_errors": {
+    "a_state": 0.0,
+    "a_obs": 0.0,
+    "a_avail_actions": 0.0,
+    "a_reward": 0.0,
+    "b_state": 0.0,
+    "b_obs": 0.0,
+    "b_avail_actions": 0.0,
+    "b_reward": 0.0
+  },
+  "timeouts_a": 0,
+  "timeouts_b": 0,
+  "warm_retries": 0,
+  "reused_sc2_game_process": 663
+}

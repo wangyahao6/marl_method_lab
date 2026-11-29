@@ -1,0 +1,383 @@
+{
+  "run_id": "szc_gap_value_20261129_expansion_attempt001",
+  "code_commit": "2d86303f10b13b42121cdad747b5058353615181",
+  "source_sha256": {
+    "rollout.py": "d04f4e87940c6d564f3470e04b3a74210ab7eb70c31cbc7313489f3550911ab2",
+    "summarize.py": "f1bfb9bef96c07edb89da6bcf768469d753548ed41a5c2caa83f2403a3090298",
+    "verify_smacv2_replay.py": "b4a940f792b396e2614e74e35174d85eaf99ef61e4bb4661ab371b3268018439",
+    "verify_smacv2_counterfactual.py": "14805b4bc25186d8acd9a6c0a08454bf455151926fa2a4f8d97211044d3a7efb"
+  },
+  "previous": "results/szc_gap_value_20261129_pilot_attempt003",
+  "episodes_per_block": 6,
+  "pairs_per_task_seed_bin": 20,
+  "sample_seed": 20261129,
+  "warm_games": true,
+  "workers": 5,
+  "runtime": {
+    "Versions/Base75689/SC2_x64": "115f65a49191c504f6336f7d5b7818b23dbba3d7a45cacf9142c86c959abaa41",
+    "Maps/SMAC_Maps/32x32_flat.SC2Map": "c6dc0ce9eb59387a91828b434f2ab802890da75d49a9c7a6e677f78ff6ab4a8c"
+  },
+  "abs_tolerance": 1e-06,
+  "sources": {
+    "stalker-2222": {
+      "task": "stalker",
+      "train_seed": 2222,
+      "run": "runs/szc_vdn64_tkpr_k1_shared_20261117_S_seed2222_attempt001",
+      "phase": 0,
+      "gamma": 0.99,
+      "training_commit": "2c761c44b3aa2ab4dda68f71ec9b7dccbdb86818",
+      "blocks": [
+        {
+          "seed": 303223,
+          "attempts": 36,
+          "wins": 25
+        },
+        {
+          "seed": 304223,
+          "attempts": 34,
+          "wins": 25
+        },
+        {
+          "seed": 305223,
+          "attempts": 41,
+          "wins": 25
+        },
+        {
+          "seed": 306223,
+          "attempts": 40,
+          "wins": 25
+        }
+      ],
+      "files": {
+        "checkpoint": {
+          "path": "runs/szc_vdn64_tkpr_k1_shared_20261117_S_seed2222_attempt001/models/phase0000_2000007/agent.th",
+          "sha256": "91b23e4bd06d32e6c97c331b064bfb86b0edce69a60dd458cd4200312d59a86c"
+        },
+        "config": {
+          "path": "runs/szc_vdn64_tkpr_k1_shared_20261117_S_seed2222_attempt001/config.json",
+          "sha256": "7e4237723ab4da9b0026faa93567c81b9b6c5c92bf213d9b56ff402222075e87"
+        },
+        "protocol": {
+          "path": "runs/szc_vdn64_tkpr_k1_shared_20261117_S_seed2222_attempt001/protocol.json",
+          "sha256": "0cd42148dfee6f06be120b2eb68d359f3e086dd467e8eeb8ef8e543f5ca2088c"
+        },
+        "env_info": {
+          "path": "runs/szc_vdn64_tkpr_k1_shared_20261117_S_seed2222_attempt001/env_info.json",
+          "sha256": "d26d88ea4817f55e25bef8e9f70696962b29907bf895a146c8b348cc785c2e87"
+        },
+        "summary": {
+          "path": "runs/szc_vdn64_tkpr_k1_shared_20261117_S_seed2222_attempt001/action_set_memory/phase0000/summary.json",
+          "sha256": "7ad5476a92b72fc1f57afc98f8966e543645f60ef201b3e9850e34e49c0fdaf4"
+        },
+        "success": {
+          "path": "runs/szc_vdn64_tkpr_k1_shared_20261117_S_seed2222_attempt001/action_set_memory/phase0000/success.th",
+          "sha256": "0c1503ff29d27b84e4995f5140b90986f6b9f374ef69212bf8e9ebfc0fb39134"
+        },
+        "failure": {
+          "path": "runs/szc_vdn64_tkpr_k1_shared_20261117_S_seed2222_attempt001/action_set_memory/phase0000/failure.th",
+          "sha256": "6568bb62b68443cdfbd328e42824d30a110b804f37221c1acafffdbdf6358622"
+        }
+      }
+    },
+    "zealot-2222": {
+      "task": "zealot",
+      "train_seed": 2222,
+      "run": "runs/szc_vdn64_tkpr_k1_shared_20261117_k1w_seed2222_attempt001",
+      "phase": 1,
+      "gamma": 0.99,
+      "training_commit": "2c761c44b3aa2ab4dda68f71ec9b7dccbdb86818",
+      "blocks": [
+        {
+          "seed": 303223,
+          "attempts": 30,
+          "wins": 25
+        },
+        {
+          "seed": 304223,
+          "attempts": 35,
+          "wins": 25
+        },
+        {
+          "seed": 305223,
+          "attempts": 36,
+          "wins": 25
+        },
+        {
+          "seed": 306223,
+          "attempts": 29,
+          "wins": 25
+        }
+      ],
+      "files": {
+        "checkpoint": {
+          "path": "runs/szc_vdn64_tkpr_k1_shared_20261117_k1w_seed2222_attempt001/models/phase0001_4000068/agent.th",
+          "sha256": "3fc79be11cd558d2dbb2906e61eeb58037788d77d328eaea70ea580794d3d713"
+        },
+        "config": {
+          "path": "runs/szc_vdn64_tkpr_k1_shared_20261117_k1w_seed2222_attempt001/config.json",
+          "sha256": "a70c9b65ac1810be6a2cc27fd320e4882fe778bb53ac0a32ca2eca2487993994"
+        },
+        "protocol": {
+          "path": "runs/szc_vdn64_tkpr_k1_shared_20261117_k1w_seed2222_attempt001/protocol.json",
+          "sha256": "b7e27f1a1e66eb0b6cc7bbf5c6aff7c6b7a5b2c6df955c2279f2a4d137bbd4af"
+        },
+        "env_info": {
+          "path": "runs/szc_vdn64_tkpr_k1_shared_20261117_k1w_seed2222_attempt001/env_info.json",
+          "sha256": "d26d88ea4817f55e25bef8e9f70696962b29907bf895a146c8b348cc785c2e87"
+        },
+        "summary": {
+          "path": "runs/szc_vdn64_tkpr_k1_shared_20261117_k1w_seed2222_attempt001/action_set_memory/phase0001/summary.json",
+          "sha256": "4e44a85b76ca4a346317b1c5e85de03508b1c659da27b509b45476348945e8ec"
+        },
+        "success": {
+          "path": "runs/szc_vdn64_tkpr_k1_shared_20261117_k1w_seed2222_attempt001/action_set_memory/phase0001/success.th",
+          "sha256": "e48d48d96e47c201a9f9e10b27505132bf3b2243062b09be0b9108f99ec19032"
+        },
+        "failure": {
+          "path": "runs/szc_vdn64_tkpr_k1_shared_20261117_k1w_seed2222_attempt001/action_set_memory/phase0001/failure.th",
+          "sha256": "ccdfc5adf2e09370bef31b2145c9f579d5a5a78a18e9ac8c9e8dc5160f357f30"
+        }
+      }
+    },
+    "colossus-2222": {
+      "task": "colossus",
+      "train_seed": 2222,
+      "run": "runs/szc_vdn64_tkpr_k1_shared_20261117_k1w_seed2222_attempt001",
+      "phase": 2,
+      "gamma": 0.99,
+      "training_commit": "2c761c44b3aa2ab4dda68f71ec9b7dccbdb86818",
+      "blocks": [
+        {
+          "seed": 303223,
+          "attempts": 38,
+          "wins": 25
+        },
+        {
+          "seed": 304223,
+          "attempts": 44,
+          "wins": 25
+        },
+        {
+          "seed": 305223,
+          "attempts": 40,
+          "wins": 25
+        },
+        {
+          "seed": 306223,
+          "attempts": 37,
+          "wins": 25
+        }
+      ],
+      "files": {
+        "checkpoint": {
+          "path": "runs/szc_vdn64_tkpr_k1_shared_20261117_k1w_seed2222_attempt001/models/phase0002_6000038/agent.th",
+          "sha256": "86e9acd0ada224a29ca5cb4256df590c5312ebddfc9030a63460f042ad3072a7"
+        },
+        "config": {
+          "path": "runs/szc_vdn64_tkpr_k1_shared_20261117_k1w_seed2222_attempt001/config.json",
+          "sha256": "a70c9b65ac1810be6a2cc27fd320e4882fe778bb53ac0a32ca2eca2487993994"
+        },
+        "protocol": {
+          "path": "runs/szc_vdn64_tkpr_k1_shared_20261117_k1w_seed2222_attempt001/protocol.json",
+          "sha256": "b7e27f1a1e66eb0b6cc7bbf5c6aff7c6b7a5b2c6df955c2279f2a4d137bbd4af"
+        },
+        "env_info": {
+          "path": "runs/szc_vdn64_tkpr_k1_shared_20261117_k1w_seed2222_attempt001/env_info.json",
+          "sha256": "d26d88ea4817f55e25bef8e9f70696962b29907bf895a146c8b348cc785c2e87"
+        },
+        "summary": {
+          "path": "runs/szc_vdn64_tkpr_k1_shared_20261117_k1w_seed2222_attempt001/action_set_memory/phase0002/summary.json",
+          "sha256": "a2e69d5012abbe90458ddeb71f41d9f855859a41a4d48d596f554e3aab5b9c41"
+        },
+        "success": {
+          "path": "runs/szc_vdn64_tkpr_k1_shared_20261117_k1w_seed2222_attempt001/action_set_memory/phase0002/success.th",
+          "sha256": "207234b99f376efa577b57238bd2b091a64cf3cc3d71ad990777adc7cc8dc727"
+        },
+        "failure": {
+          "path": "runs/szc_vdn64_tkpr_k1_shared_20261117_k1w_seed2222_attempt001/action_set_memory/phase0002/failure.th",
+          "sha256": "c24e13ab0467ff7ad12178d9b34dba0cb6f9629b91e12952e69be7c77886ecb4"
+        }
+      }
+    },
+    "stalker-3535": {
+      "task": "stalker",
+      "train_seed": 3535,
+      "run": "runs/szc_vdn64_tkpr_k1_shared_20261117_S_seed3535_attempt001",
+      "phase": 0,
+      "gamma": 0.99,
+      "training_commit": "2c761c44b3aa2ab4dda68f71ec9b7dccbdb86818",
+      "blocks": [
+        {
+          "seed": 304536,
+          "attempts": 38,
+          "wins": 25
+        },
+        {
+          "seed": 305536,
+          "attempts": 55,
+          "wins": 25
+        },
+        {
+          "seed": 306536,
+          "attempts": 50,
+          "wins": 25
+        },
+        {
+          "seed": 307536,
+          "attempts": 47,
+          "wins": 25
+        }
+      ],
+      "files": {
+        "checkpoint": {
+          "path": "runs/szc_vdn64_tkpr_k1_shared_20261117_S_seed3535_attempt001/models/phase0000_2000032/agent.th",
+          "sha256": "cec458a1884efa98292ac259909ce9babc21fd91d53ebc62bddf0e724a10dd6a"
+        },
+        "config": {
+          "path": "runs/szc_vdn64_tkpr_k1_shared_20261117_S_seed3535_attempt001/config.json",
+          "sha256": "c8d797cc461a5dec3293f645ee21108d57c6a6fa9501ed1d013fa3bd1e28f14d"
+        },
+        "protocol": {
+          "path": "runs/szc_vdn64_tkpr_k1_shared_20261117_S_seed3535_attempt001/protocol.json",
+          "sha256": "0cd42148dfee6f06be120b2eb68d359f3e086dd467e8eeb8ef8e543f5ca2088c"
+        },
+        "env_info": {
+          "path": "runs/szc_vdn64_tkpr_k1_shared_20261117_S_seed3535_attempt001/env_info.json",
+          "sha256": "d26d88ea4817f55e25bef8e9f70696962b29907bf895a146c8b348cc785c2e87"
+        },
+        "summary": {
+          "path": "runs/szc_vdn64_tkpr_k1_shared_20261117_S_seed3535_attempt001/action_set_memory/phase0000/summary.json",
+          "sha256": "729670a98ea8fd074e1e268c7b7c376465defeb44f4f78f5a9fee825d8456284"
+        },
+        "success": {
+          "path": "runs/szc_vdn64_tkpr_k1_shared_20261117_S_seed3535_attempt001/action_set_memory/phase0000/success.th",
+          "sha256": "101948f19f5ef2368b4f1239916dd11f01184d494e14d37861d56367b3ba978e"
+        },
+        "failure": {
+          "path": "runs/szc_vdn64_tkpr_k1_shared_20261117_S_seed3535_attempt001/action_set_memory/phase0000/failure.th",
+          "sha256": "661030f989ed574cb2e07d24777bb235015234c0b2271146c3163c563e17e67a"
+        }
+      }
+    },
+    "zealot-3535": {
+      "task": "zealot",
+      "train_seed": 3535,
+      "run": "runs/szc_vdn64_tkpr_k1_shared_20261117_k1w_seed3535_attempt001",
+      "phase": 1,
+      "gamma": 0.99,
+      "training_commit": "2c761c44b3aa2ab4dda68f71ec9b7dccbdb86818",
+      "blocks": [
+        {
+          "seed": 304536,
+          "attempts": 30,
+          "wins": 25
+        },
+        {
+          "seed": 305536,
+          "attempts": 30,
+          "wins": 25
+        },
+        {
+          "seed": 306536,
+          "attempts": 26,
+          "wins": 25
+        },
+        {
+          "seed": 307536,
+          "attempts": 28,
+          "wins": 25
+        }
+      ],
+      "files": {
+        "checkpoint": {
+          "path": "runs/szc_vdn64_tkpr_k1_shared_20261117_k1w_seed3535_attempt001/models/phase0001_4000022/agent.th",
+          "sha256": "92becffbcfc3c298e2151d8dfb8860e32b9d3d7c7d6a182dd2015d417b3b604b"
+        },
+        "config": {
+          "path": "runs/szc_vdn64_tkpr_k1_shared_20261117_k1w_seed3535_attempt001/config.json",
+          "sha256": "2144dc249845ebac222e09f345e8b46098c733d8ce6d0b534c4ca75a96f67ba5"
+        },
+        "protocol": {
+          "path": "runs/szc_vdn64_tkpr_k1_shared_20261117_k1w_seed3535_attempt001/protocol.json",
+          "sha256": "b7e27f1a1e66eb0b6cc7bbf5c6aff7c6b7a5b2c6df955c2279f2a4d137bbd4af"
+        },
+        "env_info": {
+          "path": "runs/szc_vdn64_tkpr_k1_shared_20261117_k1w_seed3535_attempt001/env_info.json",
+          "sha256": "d26d88ea4817f55e25bef8e9f70696962b29907bf895a146c8b348cc785c2e87"
+        },
+        "summary": {
+          "path": "runs/szc_vdn64_tkpr_k1_shared_20261117_k1w_seed3535_attempt001/action_set_memory/phase0001/summary.json",
+          "sha256": "5696d2267ec3f8e6292f7c85d01cd29734bbf64491f7ff4cebf3193595a068eb"
+        },
+        "success": {
+          "path": "runs/szc_vdn64_tkpr_k1_shared_20261117_k1w_seed3535_attempt001/action_set_memory/phase0001/success.th",
+          "sha256": "a20fc288ff5c58610b5d0ff8aacb1327fd5e13d0952b6aea23c6ca6d52a9e1fa"
+        },
+        "failure": {
+          "path": "runs/szc_vdn64_tkpr_k1_shared_20261117_k1w_seed3535_attempt001/action_set_memory/phase0001/failure.th",
+          "sha256": "507ea6e2f619232783ab9cf520897ee56956e5e476367327192718650d709c5c"
+        }
+      }
+    },
+    "colossus-3535": {
+      "task": "colossus",
+      "train_seed": 3535,
+      "run": "runs/szc_vdn64_tkpr_k1_shared_20261117_k1w_seed3535_attempt001",
+      "phase": 2,
+      "gamma": 0.99,
+      "training_commit": "2c761c44b3aa2ab4dda68f71ec9b7dccbdb86818",
+      "blocks": [
+        {
+          "seed": 304536,
+          "attempts": 32,
+          "wins": 25
+        },
+        {
+          "seed": 305536,
+          "attempts": 35,
+          "wins": 25
+        },
+        {
+          "seed": 306536,
+          "attempts": 42,
+          "wins": 25
+        },
+        {
+          "seed": 307536,
+          "attempts": 41,
+          "wins": 25
+        }
+      ],
+      "files": {
+        "checkpoint": {
+          "path": "runs/szc_vdn64_tkpr_k1_shared_20261117_k1w_seed3535_attempt001/models/phase0002_6000035/agent.th",
+          "sha256": "8133264ee70792e7fcc4f044da485ed9b24ae792c22614da96a26d4045790748"
+        },
+        "config": {
+          "path": "runs/szc_vdn64_tkpr_k1_shared_20261117_k1w_seed3535_attempt001/config.json",
+          "sha256": "2144dc249845ebac222e09f345e8b46098c733d8ce6d0b534c4ca75a96f67ba5"
+        },
+        "protocol": {
+          "path": "runs/szc_vdn64_tkpr_k1_shared_20261117_k1w_seed3535_attempt001/protocol.json",
+          "sha256": "b7e27f1a1e66eb0b6cc7bbf5c6aff7c6b7a5b2c6df955c2279f2a4d137bbd4af"
+        },
+        "env_info": {
+          "path": "runs/szc_vdn64_tkpr_k1_shared_20261117_k1w_seed3535_attempt001/env_info.json",
+          "sha256": "d26d88ea4817f55e25bef8e9f70696962b29907bf895a146c8b348cc785c2e87"
+        },
+        "summary": {
+          "path": "runs/szc_vdn64_tkpr_k1_shared_20261117_k1w_seed3535_attempt001/action_set_memory/phase0002/summary.json",
+          "sha256": "c600415b595c6fb50b7ee6835c6e3bed80e48f39d221454ad921408f52699f4f"
+        },
+        "success": {
+          "path": "runs/szc_vdn64_tkpr_k1_shared_20261117_k1w_seed3535_attempt001/action_set_memory/phase0002/success.th",
+          "sha256": "affdb88caadf41637224ca6b566d35464184c230470d578f530e8a9df1484a07"
+        },
+        "failure": {
+          "path": "runs/szc_vdn64_tkpr_k1_shared_20261117_k1w_seed3535_attempt001/action_set_memory/phase0002/failure.th",
+          "sha256": "7350f33f24e95f3835edefe2d4d17c63193be8520014d012e3b9392db22d6771"
+        }
+      }
+    }
+  }
+}

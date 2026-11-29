@@ -1,0 +1,22 @@
+{
+  "complete_paired_matches": 13,
+  "fields": [
+    "source_episode_id",
+    "step",
+    "agent",
+    "joint_a",
+    "joint_b",
+    "target_sha256_a",
+    "target_sha256_b",
+    "rewards_a",
+    "rewards_b",
+    "win_a",
+    "win_b",
+    "timeout_a",
+    "timeout_b"
+  ],
+  "files": {
+    "results/szc_gap_value_20261129_pilot_attempt001/zealot-2222-303223/pairs.jsonl": "ddc8e1a45e268a76564225ebbd43caa88ffaf17fbfa7cc9527e8bd3d040e7bcb",
+    "results/szc_gap_value_20261129_pilot_attempt002/zealot-2222-303223/pairs.jsonl": "32bc64b5fe496ff3ca50d5d8bfed643d255e8435d18f03d7b8c4b9f0703770ec"
+  }
+}

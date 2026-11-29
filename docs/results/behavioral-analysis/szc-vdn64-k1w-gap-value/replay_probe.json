@@ -1,0 +1,225 @@
+[
+  {
+    "task": "stalker",
+    "seed": 303223,
+    "index": 0,
+    "checked_to": 53,
+    "source_length": 53,
+    "max_error": {
+      "state": 0.0,
+      "obs": 0.0,
+      "avail_actions": 0.0,
+      "reward": 0.0
+    },
+    "first_error": [],
+    "launches": [
+      303223
+    ],
+    "restarts": 0
+  },
+  {
+    "task": "stalker",
+    "seed": 303223,
+    "index": 1,
+    "checked_to": 62,
+    "source_length": 62,
+    "max_error": {
+      "state": 0.0,
+      "obs": 0.0,
+      "avail_actions": 0.0,
+      "reward": 0.0
+    },
+    "first_error": [],
+    "launches": [
+      303223
+    ],
+    "restarts": 0
+  },
+  {
+    "task": "stalker",
+    "seed": 303223,
+    "index": 2,
+    "checked_to": 76,
+    "source_length": 76,
+    "max_error": {
+      "state": 0.0,
+      "obs": 0.0,
+      "avail_actions": 0.0,
+      "reward": 0.0
+    },
+    "first_error": [],
+    "launches": [
+      303223
+    ],
+    "restarts": 0
+  },
+  {
+    "task": "stalker",
+    "seed": 303223,
+    "index": 3,
+    "checked_to": 55,
+    "source_length": 55,
+    "max_error": {
+      "state": 0.0,
+      "obs": 0.0,
+      "avail_actions": 0.0,
+      "reward": 0.0
+    },
+    "first_error": [],
+    "launches": [
+      303223
+    ],
+    "restarts": 0
+  },
+  {
+    "snapshot_probe": {
+      "save": "",
+      "load": "",
+      "raw_observation_exact": false
+    }
+  },
+  {
+    "task": "zealot",
+    "seed": 303223,
+    "index": 0,
+    "checked_to": 51,
+    "source_length": 51,
+    "max_error": {
+      "state": 0.0,
+      "obs": 0.0,
+      "avail_actions": 0.0,
+      "reward": 0.0
+    },
+    "first_error": [],
+    "launches": [
+      303223
+    ],
+    "restarts": 0
+  },
+  {
+    "task": "zealot",
+    "seed": 303223,
+    "index": 1,
+    "checked_to": 54,
+    "source_length": 54,
+    "max_error": {
+      "state": 0.0,
+      "obs": 0.0,
+      "avail_actions": 0.0,
+      "reward": 0.0
+    },
+    "first_error": [],
+    "launches": [
+      303223
+    ],
+    "restarts": 0
+  },
+  {
+    "task": "zealot",
+    "seed": 303223,
+    "index": 2,
+    "checked_to": 50,
+    "source_length": 50,
+    "max_error": {
+      "state": 0.0,
+      "obs": 0.0,
+      "avail_actions": 0.0,
+      "reward": 0.0
+    },
+    "first_error": [],
+    "launches": [
+      303223
+    ],
+    "restarts": 0
+  },
+  {
+    "task": "zealot",
+    "seed": 303223,
+    "index": 3,
+    "checked_to": 56,
+    "source_length": 56,
+    "max_error": {
+      "state": 0.0,
+      "obs": 0.0,
+      "avail_actions": 0.0,
+      "reward": 0.0
+    },
+    "first_error": [],
+    "launches": [
+      303223
+    ],
+    "restarts": 0
+  },
+  {
+    "task": "colossus",
+    "seed": 303223,
+    "index": 0,
+    "checked_to": 64,
+    "source_length": 64,
+    "max_error": {
+      "state": 0.0,
+      "obs": 0.0,
+      "avail_actions": 0.0,
+      "reward": 0.0
+    },
+    "first_error": [],
+    "launches": [
+      303223
+    ],
+    "restarts": 0
+  },
+  {
+    "task": "colossus",
+    "seed": 303223,
+    "index": 1,
+    "checked_to": 89,
+    "source_length": 89,
+    "max_error": {
+      "state": 0.0,
+      "obs": 0.0,
+      "avail_actions": 0.0,
+      "reward": 0.0
+    },
+    "first_error": [],
+    "launches": [
+      303223
+    ],
+    "restarts": 0
+  },
+  {
+    "task": "colossus",
+    "seed": 303223,
+    "index": 2,
+    "checked_to": 104,
+    "source_length": 104,
+    "max_error": {
+      "state": 0.0,
+      "obs": 0.0,
+      "avail_actions": 0.0,
+      "reward": 0.0
+    },
+    "first_error": [],
+    "launches": [
+      303223
+    ],
+    "restarts": 0
+  },
+  {
+    "task": "colossus",
+    "seed": 303223,
+    "index": 3,
+    "checked_to": 69,
+    "source_length": 69,
+    "max_error": {
+      "state": 0.0,
+      "obs": 0.0,
+      "avail_actions": 0.0,
+      "reward": 0.0
+    },
+    "first_error": [],
+    "launches": [
+      303223
+    ],
+    "restarts": 0
+  }
+]

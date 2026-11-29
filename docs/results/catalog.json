@@ -633,6 +633,48 @@
       ]
     },
     {
+      "id": "szc-vdn64-k1w-gap-value",
+      "category": "behavioral-analysis",
+      "report": "behavioral-analysis/szc-vdn64-k1w-gap-value/README.md",
+      "files": {
+        "pairs": "behavioral-analysis/szc-vdn64-k1w-gap-value/pairs.csv",
+        "confidence": "behavioral-analysis/szc-vdn64-k1w-gap-value/group_statistics.csv",
+        "gap_contrasts": "behavioral-analysis/szc-vdn64-k1w-gap-value/gap_contrasts.csv",
+        "successful_history": "behavioral-analysis/szc-vdn64-k1w-gap-value/successful_history_statistics.csv",
+        "successful_history_contrasts": "behavioral-analysis/szc-vdn64-k1w-gap-value/successful_history_contrasts.csv",
+        "figure": "behavioral-analysis/szc-vdn64-k1w-gap-value/gap_return.png",
+        "manifest": "behavioral-analysis/szc-vdn64-k1w-gap-value/manifest.json",
+        "pilot_manifest": "behavioral-analysis/szc-vdn64-k1w-gap-value/pilot_manifest.json",
+        "audit": "behavioral-analysis/szc-vdn64-k1w-gap-value/completion.json",
+        "export_verification": "behavioral-analysis/szc-vdn64-k1w-gap-value/export_verification.json"
+      },
+      "task_order": [
+        "stalker",
+        "zealot",
+        "colossus"
+      ],
+      "training_seeds": [
+        2222,
+        3535
+      ],
+      "comparison": {
+        "kind": "paired_top1_top2_environment_return",
+        "source_experiment": "szc-vdn64-tkpr-k1-shared",
+        "match_on": [
+          "source_episode_id",
+          "step",
+          "agent"
+        ],
+        "bootstrap_cluster": "source_episode_id",
+        "gamma": 0.99
+      },
+      "interpretation_limits": [
+        "使用阶段末冻结旧策略，单次改变一个智能体动作，逐帧核验重放。",
+        "覆盖两个训练种子和原始采集各环境种子块的早期 episode，跨任务和训练种子等权。",
+        "按原始 episode 簇计算配对区间，结论针对当前历史数据与冻结延续策略。"
+      ]
+    },
+    {
       "id": "szc-vdn64-shapley-frpr",
       "category": "behavioral-analysis",
       "report": "behavioral-analysis/szc-vdn64-shapley-frpr/README.md",

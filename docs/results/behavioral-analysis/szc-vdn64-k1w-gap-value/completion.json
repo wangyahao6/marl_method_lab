@@ -1,0 +1,736 @@
+{
+  "complete": true,
+  "attempted": 899,
+  "verified": 899,
+  "newly_attempted": 599,
+  "candidate_shortfalls": {
+    "colossus/2222/4": 1
+  },
+  "missing": {},
+  "errors": [],
+  "bootstrap_replicates": 10000,
+  "bootstrap_seed": 307191,
+  "block_audits": {
+    "stalker-2222-303223": {
+      "baseline": {
+        "frames": 393,
+        "transitions": 387,
+        "max_abs_error": {
+          "state": 0.0,
+          "obs": 0.0,
+          "avail_actions": 0.0,
+          "reward": 0.0
+        },
+        "launches": [
+          303223
+        ],
+        "sc2_version": [
+          "4.10.0",
+          75689,
+          "B89B5D6FA7CBF6452E721311BFBC6CB2",
+          null
+        ],
+        "episodes": 6,
+        "force_restarts": 0
+      },
+      "eligible": [
+        573,
+        337,
+        261,
+        79,
+        51
+      ]
+    },
+    "stalker-2222-304223": {
+      "baseline": {
+        "frames": 385,
+        "transitions": 379,
+        "max_abs_error": {
+          "state": 0.0,
+          "obs": 0.0,
+          "avail_actions": 0.0,
+          "reward": 0.0
+        },
+        "launches": [
+          304223
+        ],
+        "sc2_version": [
+          "4.10.0",
+          75689,
+          "B89B5D6FA7CBF6452E721311BFBC6CB2",
+          null
+        ],
+        "episodes": 6,
+        "force_restarts": 0
+      },
+      "eligible": [
+        620,
+        326,
+        245,
+        76,
+        81
+      ]
+    },
+    "stalker-2222-305223": {
+      "baseline": {
+        "frames": 350,
+        "transitions": 344,
+        "max_abs_error": {
+          "state": 0.0,
+          "obs": 0.0,
+          "avail_actions": 0.0,
+          "reward": 0.0
+        },
+        "launches": [
+          305223
+        ],
+        "sc2_version": [
+          "4.10.0",
+          75689,
+          "B89B5D6FA7CBF6452E721311BFBC6CB2",
+          null
+        ],
+        "episodes": 6,
+        "force_restarts": 0
+      },
+      "eligible": [
+        533,
+        293,
+        272,
+        84,
+        32
+      ]
+    },
+    "stalker-2222-306223": {
+      "baseline": {
+        "frames": 367,
+        "transitions": 361,
+        "max_abs_error": {
+          "state": 0.0,
+          "obs": 0.0,
+          "avail_actions": 0.0,
+          "reward": 0.0
+        },
+        "launches": [
+          306223
+        ],
+        "sc2_version": [
+          "4.10.0",
+          75689,
+          "B89B5D6FA7CBF6452E721311BFBC6CB2",
+          null
+        ],
+        "episodes": 6,
+        "force_restarts": 0
+      },
+      "eligible": [
+        632,
+        308,
+        244,
+        85,
+        70
+      ]
+    },
+    "zealot-2222-303223": {
+      "baseline": {
+        "frames": 327,
+        "transitions": 321,
+        "max_abs_error": {
+          "state": 0.0,
+          "obs": 0.0,
+          "avail_actions": 0.0,
+          "reward": 0.0
+        },
+        "launches": [
+          303223
+        ],
+        "sc2_version": [
+          "4.10.0",
+          75689,
+          "B89B5D6FA7CBF6452E721311BFBC6CB2",
+          null
+        ],
+        "episodes": 6,
+        "force_restarts": 0
+      },
+      "eligible": [
+        397,
+        256,
+        326,
+        159,
+        108
+      ]
+    },
+    "zealot-2222-304223": {
+      "baseline": {
+        "frames": 369,
+        "transitions": 363,
+        "max_abs_error": {
+          "state": 0.0,
+          "obs": 0.0,
+          "avail_actions": 0.0,
+          "reward": 0.0
+        },
+        "launches": [
+          304223
+        ],
+        "sc2_version": [
+          "4.10.0",
+          75689,
+          "B89B5D6FA7CBF6452E721311BFBC6CB2",
+          null
+        ],
+        "episodes": 6,
+        "force_restarts": 0
+      },
+      "eligible": [
+        509,
+        305,
+        368,
+        191,
+        132
+      ]
+    },
+    "zealot-2222-305223": {
+      "baseline": {
+        "frames": 322,
+        "transitions": 316,
+        "max_abs_error": {
+          "state": 0.0,
+          "obs": 0.0,
+          "avail_actions": 0.0,
+          "reward": 0.0
+        },
+        "launches": [
+          305223
+        ],
+        "sc2_version": [
+          "4.10.0",
+          75689,
+          "B89B5D6FA7CBF6452E721311BFBC6CB2",
+          null
+        ],
+        "episodes": 6,
+        "force_restarts": 0
+      },
+      "eligible": [
+        376,
+        231,
+        285,
+        179,
+        148
+      ]
+    },
+    "zealot-2222-306223": {
+      "baseline": {
+        "frames": 354,
+        "transitions": 348,
+        "max_abs_error": {
+          "state": 0.0,
+          "obs": 0.0,
+          "avail_actions": 0.0,
+          "reward": 0.0
+        },
+        "launches": [
+          306223
+        ],
+        "sc2_version": [
+          "4.10.0",
+          75689,
+          "B89B5D6FA7CBF6452E721311BFBC6CB2",
+          null
+        ],
+        "episodes": 6,
+        "force_restarts": 0
+      },
+      "eligible": [
+        411,
+        281,
+        328,
+        189,
+        163
+      ]
+    },
+    "colossus-2222-303223": {
+      "baseline": {
+        "frames": 484,
+        "transitions": 478,
+        "max_abs_error": {
+          "state": 0.0,
+          "obs": 0.0,
+          "avail_actions": 0.0,
+          "reward": 0.0
+        },
+        "launches": [
+          303223
+        ],
+        "sc2_version": [
+          "4.10.0",
+          75689,
+          "B89B5D6FA7CBF6452E721311BFBC6CB2",
+          null
+        ],
+        "episodes": 6,
+        "force_restarts": 0
+      },
+      "eligible": [
+        907,
+        518,
+        360,
+        65,
+        4
+      ]
+    },
+    "colossus-2222-304223": {
+      "baseline": {
+        "frames": 564,
+        "transitions": 558,
+        "max_abs_error": {
+          "state": 0.0,
+          "obs": 0.0,
+          "avail_actions": 0.0,
+          "reward": 0.0
+        },
+        "launches": [
+          304223
+        ],
+        "sc2_version": [
+          "4.10.0",
+          75689,
+          "B89B5D6FA7CBF6452E721311BFBC6CB2",
+          null
+        ],
+        "episodes": 6,
+        "force_restarts": 0
+      },
+      "eligible": [
+        968,
+        614,
+        408,
+        90,
+        30
+      ]
+    },
+    "colossus-2222-305223": {
+      "baseline": {
+        "frames": 539,
+        "transitions": 533,
+        "max_abs_error": {
+          "state": 0.0,
+          "obs": 0.0,
+          "avail_actions": 0.0,
+          "reward": 0.0
+        },
+        "launches": [
+          305223
+        ],
+        "sc2_version": [
+          "4.10.0",
+          75689,
+          "B89B5D6FA7CBF6452E721311BFBC6CB2",
+          null
+        ],
+        "episodes": 6,
+        "force_restarts": 0
+      },
+      "eligible": [
+        1125,
+        633,
+        342,
+        55,
+        6
+      ]
+    },
+    "colossus-2222-306223": {
+      "baseline": {
+        "frames": 531,
+        "transitions": 525,
+        "max_abs_error": {
+          "state": 0.0,
+          "obs": 0.0,
+          "avail_actions": 0.0,
+          "reward": 0.0
+        },
+        "launches": [
+          306223
+        ],
+        "sc2_version": [
+          "4.10.0",
+          75689,
+          "B89B5D6FA7CBF6452E721311BFBC6CB2",
+          null
+        ],
+        "episodes": 6,
+        "force_restarts": 0
+      },
+      "eligible": [
+        971,
+        570,
+        330,
+        68,
+        30
+      ]
+    },
+    "stalker-3535-304536": {
+      "baseline": {
+        "frames": 394,
+        "transitions": 388,
+        "max_abs_error": {
+          "state": 0.0,
+          "obs": 0.0,
+          "avail_actions": 0.0,
+          "reward": 0.0
+        },
+        "launches": [
+          304536
+        ],
+        "sc2_version": [
+          "4.10.0",
+          75689,
+          "B89B5D6FA7CBF6452E721311BFBC6CB2",
+          null
+        ],
+        "episodes": 6,
+        "force_restarts": 0
+      },
+      "eligible": [
+        552,
+        307,
+        297,
+        131,
+        94
+      ]
+    },
+    "stalker-3535-305536": {
+      "baseline": {
+        "frames": 409,
+        "transitions": 403,
+        "max_abs_error": {
+          "state": 0.0,
+          "obs": 0.0,
+          "avail_actions": 0.0,
+          "reward": 0.0
+        },
+        "launches": [
+          305536
+        ],
+        "sc2_version": [
+          "4.10.0",
+          75689,
+          "B89B5D6FA7CBF6452E721311BFBC6CB2",
+          null
+        ],
+        "episodes": 6,
+        "force_restarts": 0
+      },
+      "eligible": [
+        498,
+        341,
+        307,
+        77,
+        64
+      ]
+    },
+    "stalker-3535-306536": {
+      "baseline": {
+        "frames": 391,
+        "transitions": 385,
+        "max_abs_error": {
+          "state": 0.0,
+          "obs": 0.0,
+          "avail_actions": 0.0,
+          "reward": 0.0
+        },
+        "launches": [
+          306536
+        ],
+        "sc2_version": [
+          "4.10.0",
+          75689,
+          "B89B5D6FA7CBF6452E721311BFBC6CB2",
+          null
+        ],
+        "episodes": 6,
+        "force_restarts": 0
+      },
+      "eligible": [
+        492,
+        343,
+        341,
+        98,
+        52
+      ]
+    },
+    "stalker-3535-307536": {
+      "baseline": {
+        "frames": 350,
+        "transitions": 344,
+        "max_abs_error": {
+          "state": 0.0,
+          "obs": 0.0,
+          "avail_actions": 0.0,
+          "reward": 0.0
+        },
+        "launches": [
+          307536
+        ],
+        "sc2_version": [
+          "4.10.0",
+          75689,
+          "B89B5D6FA7CBF6452E721311BFBC6CB2",
+          null
+        ],
+        "episodes": 6,
+        "force_restarts": 0
+      },
+      "eligible": [
+        472,
+        290,
+        309,
+        137,
+        67
+      ]
+    },
+    "zealot-3535-304536": {
+      "baseline": {
+        "frames": 317,
+        "transitions": 311,
+        "max_abs_error": {
+          "state": 0.0,
+          "obs": 0.0,
+          "avail_actions": 0.0,
+          "reward": 0.0
+        },
+        "launches": [
+          304536
+        ],
+        "sc2_version": [
+          "4.10.0",
+          75689,
+          "B89B5D6FA7CBF6452E721311BFBC6CB2",
+          null
+        ],
+        "episodes": 6,
+        "force_restarts": 0
+      },
+      "eligible": [
+        450,
+        264,
+        346,
+        148,
+        114
+      ]
+    },
+    "zealot-3535-305536": {
+      "baseline": {
+        "frames": 335,
+        "transitions": 329,
+        "max_abs_error": {
+          "state": 0.0,
+          "obs": 0.0,
+          "avail_actions": 0.0,
+          "reward": 0.0
+        },
+        "launches": [
+          305536
+        ],
+        "sc2_version": [
+          "4.10.0",
+          75689,
+          "B89B5D6FA7CBF6452E721311BFBC6CB2",
+          null
+        ],
+        "episodes": 6,
+        "force_restarts": 0
+      },
+      "eligible": [
+        373,
+        244,
+        330,
+        177,
+        119
+      ]
+    },
+    "zealot-3535-306536": {
+      "baseline": {
+        "frames": 350,
+        "transitions": 344,
+        "max_abs_error": {
+          "state": 0.0,
+          "obs": 0.0,
+          "avail_actions": 0.0,
+          "reward": 0.0
+        },
+        "launches": [
+          306536
+        ],
+        "sc2_version": [
+          "4.10.0",
+          75689,
+          "B89B5D6FA7CBF6452E721311BFBC6CB2",
+          null
+        ],
+        "episodes": 6,
+        "force_restarts": 0
+      },
+      "eligible": [
+        424,
+        357,
+        404,
+        209,
+        60
+      ]
+    },
+    "zealot-3535-307536": {
+      "baseline": {
+        "frames": 325,
+        "transitions": 319,
+        "max_abs_error": {
+          "state": 0.0,
+          "obs": 0.0,
+          "avail_actions": 0.0,
+          "reward": 0.0
+        },
+        "launches": [
+          307536
+        ],
+        "sc2_version": [
+          "4.10.0",
+          75689,
+          "B89B5D6FA7CBF6452E721311BFBC6CB2",
+          null
+        ],
+        "episodes": 6,
+        "force_restarts": 0
+      },
+      "eligible": [
+        411,
+        314,
+        332,
+        160,
+        91
+      ]
+    },
+    "colossus-3535-304536": {
+      "baseline": {
+        "frames": 591,
+        "transitions": 585,
+        "max_abs_error": {
+          "state": 0.0,
+          "obs": 0.0,
+          "avail_actions": 0.0,
+          "reward": 0.0
+        },
+        "launches": [
+          304536
+        ],
+        "sc2_version": [
+          "4.10.0",
+          75689,
+          "B89B5D6FA7CBF6452E721311BFBC6CB2",
+          null
+        ],
+        "episodes": 6,
+        "force_restarts": 0
+      },
+      "eligible": [
+        1132,
+        573,
+        394,
+        111,
+        41
+      ]
+    },
+    "colossus-3535-305536": {
+      "baseline": {
+        "frames": 552,
+        "transitions": 546,
+        "max_abs_error": {
+          "state": 0.0,
+          "obs": 0.0,
+          "avail_actions": 0.0,
+          "reward": 0.0
+        },
+        "launches": [
+          305536
+        ],
+        "sc2_version": [
+          "4.10.0",
+          75689,
+          "B89B5D6FA7CBF6452E721311BFBC6CB2",
+          null
+        ],
+        "episodes": 6,
+        "force_restarts": 0
+      },
+      "eligible": [
+        950,
+        531,
+        362,
+        91,
+        24
+      ]
+    },
+    "colossus-3535-306536": {
+      "baseline": {
+        "frames": 617,
+        "transitions": 611,
+        "max_abs_error": {
+          "state": 0.0,
+          "obs": 0.0,
+          "avail_actions": 0.0,
+          "reward": 0.0
+        },
+        "launches": [
+          306536
+        ],
+        "sc2_version": [
+          "4.10.0",
+          75689,
+          "B89B5D6FA7CBF6452E721311BFBC6CB2",
+          null
+        ],
+        "episodes": 6,
+        "force_restarts": 0
+      },
+      "eligible": [
+        1054,
+        606,
+        400,
+        91,
+        39
+      ]
+    },
+    "colossus-3535-307536": {
+      "baseline": {
+        "frames": 536,
+        "transitions": 530,
+        "max_abs_error": {
+          "state": 0.0,
+          "obs": 0.0,
+          "avail_actions": 0.0,
+          "reward": 0.0
+        },
+        "launches": [
+          307536
+        ],
+        "sc2_version": [
+          "4.10.0",
+          75689,
+          "B89B5D6FA7CBF6452E721311BFBC6CB2",
+          null
+        ],
+        "episodes": 6,
+        "force_restarts": 0
+      },
+      "eligible": [
+        947,
+        513,
+        407,
+        101,
+        18
+      ]
+    }
+  },
+  "summary_sha256": "9bc0951f4b8d2449f6fe85baf20d0bf4f47d96ac646d40b3105d197c36fabc78"
+}
