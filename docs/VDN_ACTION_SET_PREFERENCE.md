@@ -345,3 +345,8 @@ G1-G3 的诊断有效对指可统计的非平局对，`participates_in_loss=fals
 ## 自身策略采集与胜率门控换池
 
 修正后的PerTask8在各任务结束时由该分支策略采集成功轨迹，不使用FT参考的未来池。独立方法 `tkpr_win_refresh` 每阶段复用已见任务评价；只有任务当前胜率严格超过现池采集时胜率，才重新采集最多100成功轨迹和对应rollout Q并全量换池；相等/下降不采，零成功保留旧池。两组均每历史任务8条。规则、配置和来源边界见 [Own-policy TS5协议](protocols/TS5_TKPR_OWN_POLICY.md)。
+
+
+## TKPR-CPR-Simple
+
+独立方法 `tkpr_cpr_simple` 以自身策略采集PerTask8为基础，固定历史轨迹，仅当历史任务阶段末胜率严格超过该池best_win_rate时，用当前在线MAC完整RNN展开原轨迹、全量替换参考Q并推进best。允许Top-1改变，无置信度、uncertain掩码、margin或Anchor。每历史任务8条，K1/min_gap0.5及任务等权归约不变。规则、来源字段和配对实验配置见 [CPR-Simple协议](protocols/TS5_TKPR_CPR_SIMPLE.md)。
