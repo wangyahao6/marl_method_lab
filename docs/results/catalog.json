@@ -1273,6 +1273,53 @@
       ]
     },
     {
+      "id": "ts5-1m-k1w-weight-ablation",
+      "category": "comparisons",
+      "report": "comparisons/ts5-1m-k1w-weight-ablation/README.md",
+      "files": {
+        "runs": "comparisons/ts5-1m-k1w-weight-ablation/runs.csv",
+        "evaluations": "comparisons/ts5-1m-k1w-weight-ablation/evaluations.csv",
+        "stage_metrics": "comparisons/ts5-1m-k1w-weight-ablation/stage_metrics.csv",
+        "learning_curves": "comparisons/ts5-1m-k1w-weight-ablation/learning_curves.csv",
+        "paired_metrics": "comparisons/ts5-1m-k1w-weight-ablation/paired_metrics.csv",
+        "weight_diagnostics": "comparisons/ts5-1m-k1w-weight-ablation/weight_diagnostics.csv",
+        "gap_diagnostics": "comparisons/ts5-1m-k1w-weight-ablation/gap_diagnostics.csv",
+        "gradient_diagnostics": "comparisons/ts5-1m-k1w-weight-ablation/gradient_diagnostics.csv",
+        "gradient_samples": "comparisons/ts5-1m-k1w-weight-ablation/gradient_samples.csv",
+        "diagnostic_audit": "comparisons/ts5-1m-k1w-weight-ablation/diagnostic_audit.json",
+        "terminal_status": "comparisons/ts5-1m-k1w-weight-ablation/terminal_status.json"
+      },
+      "task_order": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "training_seeds": [
+        2222,
+        3535
+      ],
+      "final_phase": 4,
+      "comparison": {
+        "kind": "shared_prefix_matched_by_seed",
+        "match_on": [
+          "seed",
+          "parent_run_id"
+        ],
+        "primary_control": {
+          "method": "TKPR-K1",
+          "role": "shared-branch"
+        },
+        "source_experiment": "ts5-tkpr-cpr-1m"
+      },
+      "interpretation_limits": [
+        "两个训练种子；比较使用同种子 A 前缀和其历史记忆。",
+        "B 至 E 各分支由自身策略采集历史记忆。",
+        "AUC 使用常规种子块，末值延续到阶段实际端点。"
+      ]
+    },
+    {
       "id": "ts5-vdn64-tc-gap-extension",
       "category": "parameter-ablations",
       "report": "parameter-ablations/ts5-vdn64-tc-gap-extension/README.md",

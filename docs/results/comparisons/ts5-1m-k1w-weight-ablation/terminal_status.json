@@ -1,0 +1,98 @@
+{
+  "ts5_k1w_weight_ablation_20261129_linear_seed2222_attempt001": {
+    "status": {
+      "status": "completed",
+      "phase": 4,
+      "t_env": 5000024,
+      "episode": 73671,
+      "updates": 73516,
+      "elapsed_seconds": 31392.721279874444
+    },
+    "launcher": {
+      "state": "exited",
+      "meaning": "process execution only; experiment completion requires result review",
+      "exit_code": 0,
+      "ended": "2026-11-30T02:35:40.518381+00:00"
+    }
+  },
+  "ts5_k1w_weight_ablation_20261129_clip_seed2222_attempt001": {
+    "status": {
+      "status": "completed",
+      "phase": 4,
+      "t_env": 5000009,
+      "episode": 73893,
+      "updates": 73738,
+      "elapsed_seconds": 30247.483433116227
+    },
+    "launcher": {
+      "state": "exited",
+      "meaning": "process execution only; experiment completion requires result review",
+      "exit_code": 0,
+      "ended": "2026-11-30T04:07:00.380869+00:00"
+    }
+  },
+  "ts5_k1w_weight_ablation_20261129_shuffle_seed2222_attempt001": {
+    "status": {
+      "status": "completed",
+      "phase": 4,
+      "t_env": 5000059,
+      "episode": 73462,
+      "updates": 73307,
+      "elapsed_seconds": 30076.612386979163
+    },
+    "launcher": {
+      "state": "exited",
+      "meaning": "process execution only; experiment completion requires result review",
+      "exit_code": 0,
+      "ended": "2026-11-30T10:47:38.552964+00:00"
+    }
+  },
+  "ts5_k1w_weight_ablation_20261129_linear_seed3535_attempt001": {
+    "status": {
+      "status": "completed",
+      "phase": 4,
+      "t_env": 5000013,
+      "episode": 73567,
+      "updates": 73412,
+      "elapsed_seconds": 29831.754415724427
+    },
+    "launcher": {
+      "state": "exited",
+      "meaning": "process execution only; experiment completion requires result review",
+      "exit_code": 0,
+      "ended": "2026-11-30T10:47:42.404432+00:00"
+    }
+  },
+  "ts5_k1w_weight_ablation_20261129_clip_seed3535_attempt001": {
+    "status": {
+      "status": "completed",
+      "phase": 4,
+      "t_env": 5000010,
+      "episode": 75078,
+      "updates": 74923,
+      "elapsed_seconds": 29926.929550055414
+    },
+    "launcher": {
+      "state": "exited",
+      "meaning": "process execution only; experiment completion requires result review",
+      "exit_code": 0,
+      "ended": "2026-11-30T10:54:33.308227+00:00"
+    }
+  },
+  "ts5_k1w_weight_ablation_20261129_shuffle_seed3535_attempt001": {
+    "status": {
+      "status": "completed",
+      "phase": 4,
+      "t_env": 5000026,
+      "episode": 73806,
+      "updates": 73651,
+      "elapsed_seconds": 30811.34076335095
+    },
+    "launcher": {
+      "state": "exited",
+      "meaning": "process execution only; experiment completion requires result review",
+      "exit_code": 0,
+      "ended": "2026-11-30T12:40:37.737057+00:00"
+    }
+  }
+}

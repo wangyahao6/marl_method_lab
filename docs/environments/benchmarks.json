@@ -356,7 +356,7 @@
         "smacv2-task-71997f2f072c0682",
         "smacv2-task-71166defd8d9d685"
       ],
-      "actual_run_count": 42
+      "actual_run_count": 48
     },
     {
       "id": "smacv2-sequence-a214b9c0c6baef85",
@@ -2095,6 +2095,16 @@
         "docs/results/comparisons/ts5-tkpr-cpr-1m/runs.csv#row=9",
         "docs/results/comparisons/ts5-tkpr-cpr-1m/runs.csv#row=10",
         "docs/results/comparisons/ts5-tkpr-cpr-1m/runs.csv#row=11",
+        "docs/results/comparisons/ts5-1m-k1w-weight-ablation/runs.csv#row=2",
+        "docs/results/comparisons/ts5-1m-k1w-weight-ablation/runs.csv#row=3",
+        "docs/results/comparisons/ts5-1m-k1w-weight-ablation/runs.csv#row=4",
+        "docs/results/comparisons/ts5-1m-k1w-weight-ablation/runs.csv#row=5",
+        "docs/results/comparisons/ts5-1m-k1w-weight-ablation/runs.csv#row=6",
+        "docs/results/comparisons/ts5-1m-k1w-weight-ablation/runs.csv#row=7",
+        "docs/results/comparisons/ts5-1m-k1w-weight-ablation/runs.csv#row=8",
+        "docs/results/comparisons/ts5-1m-k1w-weight-ablation/runs.csv#row=9",
+        "docs/results/comparisons/ts5-1m-k1w-weight-ablation/runs.csv#row=10",
+        "docs/results/comparisons/ts5-1m-k1w-weight-ablation/runs.csv#row=11",
         "docs/results/parameter-ablations/ts5-vdn64-tc-gap-extension/comparison_runs.csv#row=2",
         "docs/results/parameter-ablations/ts5-vdn64-tc-gap-extension/comparison_runs.csv#row=3",
         "docs/results/parameter-ablations/ts5-vdn64-tc-gap-extension/comparison_runs.csv#row=4",
@@ -2457,7 +2467,7 @@
         "docs/results/runtime_records.jsonl#line=1015",
         "docs/results/runtime_records.jsonl#line=1016"
       ],
-      "associated_run_count": 172
+      "associated_run_count": 178
     },
     {
       "id": "smacv2-task-0e5ae4de90d8fd77",
@@ -3062,6 +3072,16 @@
         "docs/results/comparisons/ts5-tkpr-cpr-1m/runs.csv#row=9",
         "docs/results/comparisons/ts5-tkpr-cpr-1m/runs.csv#row=10",
         "docs/results/comparisons/ts5-tkpr-cpr-1m/runs.csv#row=11",
+        "docs/results/comparisons/ts5-1m-k1w-weight-ablation/runs.csv#row=2",
+        "docs/results/comparisons/ts5-1m-k1w-weight-ablation/runs.csv#row=3",
+        "docs/results/comparisons/ts5-1m-k1w-weight-ablation/runs.csv#row=4",
+        "docs/results/comparisons/ts5-1m-k1w-weight-ablation/runs.csv#row=5",
+        "docs/results/comparisons/ts5-1m-k1w-weight-ablation/runs.csv#row=6",
+        "docs/results/comparisons/ts5-1m-k1w-weight-ablation/runs.csv#row=7",
+        "docs/results/comparisons/ts5-1m-k1w-weight-ablation/runs.csv#row=8",
+        "docs/results/comparisons/ts5-1m-k1w-weight-ablation/runs.csv#row=9",
+        "docs/results/comparisons/ts5-1m-k1w-weight-ablation/runs.csv#row=10",
+        "docs/results/comparisons/ts5-1m-k1w-weight-ablation/runs.csv#row=11",
         "docs/results/parameter-ablations/ts5-vdn64-tc-gap-extension/comparison_runs.csv#row=2",
         "docs/results/parameter-ablations/ts5-vdn64-tc-gap-extension/comparison_runs.csv#row=3",
         "docs/results/parameter-ablations/ts5-vdn64-tc-gap-extension/comparison_runs.csv#row=4",
@@ -3424,7 +3444,7 @@
         "docs/results/runtime_records.jsonl#line=1015",
         "docs/results/runtime_records.jsonl#line=1016"
       ],
-      "associated_run_count": 172
+      "associated_run_count": 178
     },
     {
       "id": "smacv2-task-1d52a74b344b2a18",
@@ -5957,6 +5977,16 @@
         "docs/results/comparisons/ts5-tkpr-cpr-1m/runs.csv#row=9",
         "docs/results/comparisons/ts5-tkpr-cpr-1m/runs.csv#row=10",
         "docs/results/comparisons/ts5-tkpr-cpr-1m/runs.csv#row=11",
+        "docs/results/comparisons/ts5-1m-k1w-weight-ablation/runs.csv#row=2",
+        "docs/results/comparisons/ts5-1m-k1w-weight-ablation/runs.csv#row=3",
+        "docs/results/comparisons/ts5-1m-k1w-weight-ablation/runs.csv#row=4",
+        "docs/results/comparisons/ts5-1m-k1w-weight-ablation/runs.csv#row=5",
+        "docs/results/comparisons/ts5-1m-k1w-weight-ablation/runs.csv#row=6",
+        "docs/results/comparisons/ts5-1m-k1w-weight-ablation/runs.csv#row=7",
+        "docs/results/comparisons/ts5-1m-k1w-weight-ablation/runs.csv#row=8",
+        "docs/results/comparisons/ts5-1m-k1w-weight-ablation/runs.csv#row=9",
+        "docs/results/comparisons/ts5-1m-k1w-weight-ablation/runs.csv#row=10",
+        "docs/results/comparisons/ts5-1m-k1w-weight-ablation/runs.csv#row=11",
         "docs/results/parameter-ablations/ts5-vdn64-tc-gap-extension/comparison_runs.csv#row=2",
         "docs/results/parameter-ablations/ts5-vdn64-tc-gap-extension/comparison_runs.csv#row=3",
         "docs/results/parameter-ablations/ts5-vdn64-tc-gap-extension/comparison_runs.csv#row=4",
@@ -6319,7 +6349,7 @@
         "docs/results/runtime_records.jsonl#line=1015",
         "docs/results/runtime_records.jsonl#line=1016"
       ],
-      "associated_run_count": 172
+      "associated_run_count": 178
     },
     {
       "id": "smacv2-task-6fa5123d809928da",
@@ -6439,6 +6469,16 @@
         "docs/results/comparisons/ts5-tkpr-cpr-1m/runs.csv#row=9",
         "docs/results/comparisons/ts5-tkpr-cpr-1m/runs.csv#row=10",
         "docs/results/comparisons/ts5-tkpr-cpr-1m/runs.csv#row=11",
+        "docs/results/comparisons/ts5-1m-k1w-weight-ablation/runs.csv#row=2",
+        "docs/results/comparisons/ts5-1m-k1w-weight-ablation/runs.csv#row=3",
+        "docs/results/comparisons/ts5-1m-k1w-weight-ablation/runs.csv#row=4",
+        "docs/results/comparisons/ts5-1m-k1w-weight-ablation/runs.csv#row=5",
+        "docs/results/comparisons/ts5-1m-k1w-weight-ablation/runs.csv#row=6",
+        "docs/results/comparisons/ts5-1m-k1w-weight-ablation/runs.csv#row=7",
+        "docs/results/comparisons/ts5-1m-k1w-weight-ablation/runs.csv#row=8",
+        "docs/results/comparisons/ts5-1m-k1w-weight-ablation/runs.csv#row=9",
+        "docs/results/comparisons/ts5-1m-k1w-weight-ablation/runs.csv#row=10",
+        "docs/results/comparisons/ts5-1m-k1w-weight-ablation/runs.csv#row=11",
         "docs/results/parameter-ablations/ts5-vdn64-tc-gap-extension/comparison_runs.csv#row=2",
         "docs/results/parameter-ablations/ts5-vdn64-tc-gap-extension/comparison_runs.csv#row=3",
         "docs/results/parameter-ablations/ts5-vdn64-tc-gap-extension/comparison_runs.csv#row=4",
@@ -6564,7 +6604,7 @@
         "docs/results/runtime_records.jsonl#line=1015",
         "docs/results/runtime_records.jsonl#line=1016"
       ],
-      "associated_run_count": 42
+      "associated_run_count": 48
     },
     {
       "id": "smacv2-task-71997f2f072c0682",
@@ -6625,6 +6665,16 @@
         "docs/results/comparisons/ts5-tkpr-cpr-1m/runs.csv#row=9",
         "docs/results/comparisons/ts5-tkpr-cpr-1m/runs.csv#row=10",
         "docs/results/comparisons/ts5-tkpr-cpr-1m/runs.csv#row=11",
+        "docs/results/comparisons/ts5-1m-k1w-weight-ablation/runs.csv#row=2",
+        "docs/results/comparisons/ts5-1m-k1w-weight-ablation/runs.csv#row=3",
+        "docs/results/comparisons/ts5-1m-k1w-weight-ablation/runs.csv#row=4",
+        "docs/results/comparisons/ts5-1m-k1w-weight-ablation/runs.csv#row=5",
+        "docs/results/comparisons/ts5-1m-k1w-weight-ablation/runs.csv#row=6",
+        "docs/results/comparisons/ts5-1m-k1w-weight-ablation/runs.csv#row=7",
+        "docs/results/comparisons/ts5-1m-k1w-weight-ablation/runs.csv#row=8",
+        "docs/results/comparisons/ts5-1m-k1w-weight-ablation/runs.csv#row=9",
+        "docs/results/comparisons/ts5-1m-k1w-weight-ablation/runs.csv#row=10",
+        "docs/results/comparisons/ts5-1m-k1w-weight-ablation/runs.csv#row=11",
         "docs/results/parameter-ablations/ts5-vdn64-tc-gap-extension/comparison_runs.csv#row=2",
         "docs/results/parameter-ablations/ts5-vdn64-tc-gap-extension/comparison_runs.csv#row=3",
         "docs/results/parameter-ablations/ts5-vdn64-tc-gap-extension/comparison_runs.csv#row=4",
@@ -6752,7 +6802,7 @@
         "docs/results/runtime_records.jsonl#line=1015",
         "docs/results/runtime_records.jsonl#line=1016"
       ],
-      "associated_run_count": 44
+      "associated_run_count": 50
     },
     {
       "id": "smacv2-task-7305eacc9b49ca97",
@@ -11861,6 +11911,9 @@
         "ts5_cpr_shared_1m_tkpr_k1",
         "ts5_cpr_shared_1m_tkpr_cpr",
         "ts5_cpr_shared_1m_tkpr_refresh",
+        "ts5_k1w_ablation_linear",
+        "ts5_k1w_ablation_clip",
+        "ts5_k1w_ablation_shuffle",
         "ts5_tc_gap_extension_20261125_gap0_k1_seed2222",
         "ts5_tc_gap_extension_20261125_gap0_k1_seed3535",
         "ts5_tc_gap_extension_20261125_gap05_k1_seed2222",
@@ -11904,6 +11957,16 @@
         "docs/results/comparisons/ts5-tkpr-cpr-1m/runs.csv#row=9",
         "docs/results/comparisons/ts5-tkpr-cpr-1m/runs.csv#row=10",
         "docs/results/comparisons/ts5-tkpr-cpr-1m/runs.csv#row=11",
+        "docs/results/comparisons/ts5-1m-k1w-weight-ablation/runs.csv#row=2",
+        "docs/results/comparisons/ts5-1m-k1w-weight-ablation/runs.csv#row=3",
+        "docs/results/comparisons/ts5-1m-k1w-weight-ablation/runs.csv#row=4",
+        "docs/results/comparisons/ts5-1m-k1w-weight-ablation/runs.csv#row=5",
+        "docs/results/comparisons/ts5-1m-k1w-weight-ablation/runs.csv#row=6",
+        "docs/results/comparisons/ts5-1m-k1w-weight-ablation/runs.csv#row=7",
+        "docs/results/comparisons/ts5-1m-k1w-weight-ablation/runs.csv#row=8",
+        "docs/results/comparisons/ts5-1m-k1w-weight-ablation/runs.csv#row=9",
+        "docs/results/comparisons/ts5-1m-k1w-weight-ablation/runs.csv#row=10",
+        "docs/results/comparisons/ts5-1m-k1w-weight-ablation/runs.csv#row=11",
         "docs/results/parameter-ablations/ts5-vdn64-tc-gap-extension/comparison_runs.csv#row=2",
         "docs/results/parameter-ablations/ts5-vdn64-tc-gap-extension/comparison_runs.csv#row=3",
         "docs/results/parameter-ablations/ts5-vdn64-tc-gap-extension/comparison_runs.csv#row=4",
@@ -12030,8 +12093,8 @@
         "docs/results/runtime_records.jsonl#line=1016"
       ],
       "task_sequence_id": "smacv2-sequence-95640c4b6fd20148",
-      "actual_run_count": 42,
-      "reported_complete_result_count": 40,
+      "actual_run_count": 48,
+      "reported_complete_result_count": 46,
       "evidence_level": "complete_results"
     },
     {
