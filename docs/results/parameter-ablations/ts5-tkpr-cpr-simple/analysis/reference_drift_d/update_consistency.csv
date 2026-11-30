@@ -1,0 +1,7 @@
+seed,task,was_historical_at_C,gate_at_C,reference_evidence,reference_source_phase,legal_Q_mae,legal_Q_max_abs,all_real_Q_including_bootstrap_max_abs,top1_agreement,top1_states,saved_reference_available,saved_at_C,note
+2222,A,True,False,original_rollout_Q,0,0.7861440181732178,4.165186405181885,4.165186405181885,0.837598245293365,21884,True,False,No update accepted: equality with C policy is not required
+2222,B,True,True,persisted_last_reference_Q,2,3.3516607800265774e-07,3.337860107421875e-06,3.6954879760742188e-06,1.0,23625,True,True,Stored C-reference checked against independently unrolled C model
+2222,C,False,,original_rollout_Q,2,6.451388312456174e-10,1.430511474609375e-06,1.430511474609375e-06,1.0,32947,True,True,"C pool was newly initialized, not a history refresh"
+3535,A,True,True,checkpoint_reconstruction_not_snapshot,2,0.0,0.0,0.0,1.0,22293,False,False,Reconstruction identity is not independent correctness evidence
+3535,B,True,True,persisted_last_reference_Q,2,3.6253445045986155e-07,3.6954879760742188e-06,3.6954879760742188e-06,1.0,23157,True,True,Stored C-reference checked against independently unrolled C model
+3535,C,False,,original_rollout_Q,2,8.021143749203929e-10,1.9073486328125e-06,1.9073486328125e-06,1.0,38600,True,True,"C pool was newly initialized, not a history refresh"

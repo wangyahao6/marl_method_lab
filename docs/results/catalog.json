@@ -1441,7 +1441,12 @@
         "q_updates": "parameter-ablations/ts5-tkpr-cpr-simple/q_updates.csv",
         "memory_updates": "parameter-ablations/ts5-tkpr-cpr-simple/memory_updates.csv",
         "final_summary": "parameter-ablations/ts5-tkpr-cpr-simple/final_summary.csv",
-        "evaluations": "parameter-ablations/ts5-tkpr-cpr-simple/evaluations.csv"
+        "evaluations": "parameter-ablations/ts5-tkpr-cpr-simple/evaluations.csv",
+        "offline_reference_consistency": "parameter-ablations/ts5-tkpr-cpr-simple/analysis/reference_drift_d/update_consistency.csv",
+        "offline_reference_gap": "parameter-ablations/ts5-tkpr-cpr-simple/analysis/reference_drift_d/reference_gap_stats.csv",
+        "offline_preference_drift": "parameter-ablations/ts5-tkpr-cpr-simple/analysis/reference_drift_d/preference_drift.csv",
+        "offline_D_drift_delta": "parameter-ablations/ts5-tkpr-cpr-simple/analysis/reference_drift_d/D_drift_deltas.csv",
+        "online_D_gradient_monitor": "parameter-ablations/ts5-tkpr-cpr-simple/analysis/reference_drift_d/online_D_gradient_summary.csv"
       },
       "task_order": [
         "A",
@@ -1471,7 +1476,11 @@
         "仅新增Simple两个分支；对照PerTask8只读复用，同前缀同训练设置。",
         "本分支轨迹固定；严格胜率提高才全量替换Q，没有CPR状态筛选。",
         "独立进程复核沿用focus种子，不是独立测试集。"
-      ]
+      ],
+      "analysis_reports": {
+        "reference_drift_D": "parameter-ablations/ts5-tkpr-cpr-simple/analysis/reference_drift_d/analysis_report.md",
+        "data_audit": "parameter-ablations/ts5-tkpr-cpr-simple/analysis/reference_drift_d/data_audit.md"
+      }
     }
   ]
 }
