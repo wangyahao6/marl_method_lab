@@ -148,7 +148,9 @@ def table(headers, rows):
 
 
 def plot(ex, final, stages, shared):
-    labels = ("K1", "ASPR", "ASPR-Gap", "FRPR")
+    short = {"tkpr_k1": "K1", "aspr_pairwise": "ASPR", "aspr_pairwise_gap": "ASPR-Gap",
+             "frpr": "FRPR 1.0", "frpr_gap2": "FRPR 2.0"}
+    labels = tuple(short[method] for method in METHODS)
     fig, axes = plt.subplots(2, 2, figsize=(9, 6), layout="constrained")
     for ax, key, unit in zip(axes.flat, PERFORMANCE, ("ACC (%)", "BWT (pp)", "FWT (pp)", "Mean Z–E AUC (%)")):
         ax.bar(labels, [mean(row[key] for row in final if row["method"] == method) for method in METHODS],
@@ -165,7 +167,7 @@ def plot(ex, final, stages, shared):
         ax.plot(STAGES, [next(r["learning_auc_pct"] for r in stages if r["method"] == method
                              and r["phase"] == phase) for phase in range(5)], marker="o", label=label)
     ax.set_ylabel("Learning AUC (%)")
-    ax.legend(frameon=False, ncols=4)
+    ax.legend(frameon=False, ncols=len(METHODS))
     fig.savefig(ex.out / "stage_auc.png", dpi=180)
     plt.close(fig)
     fig, axes = plt.subplots(2, 2, figsize=(9, 6), layout="constrained")
@@ -198,6 +200,8 @@ def conclude(ex, prior, plan, stages, decisions):
         dict.fromkeys(key for row in seed for key in row if key not in ("method","seed","phase","scope"))))
     shared = {r["method"]: r for r in mechanism if r["phase"] == 4 and r["scope"] == "shared_S"}
     pairs = (("frpr","tkpr_k1"), ("aspr_pairwise_gap","frpr"), ("aspr_pairwise_gap","aspr_pairwise"))
+    if "frpr_gap2" in METHODS:
+        pairs = (*pairs, ("frpr_gap2", "frpr"))
     lookup = {(r["method"],r["seed"]):r for r in final}
     paired = [dict(seed=seed,method=method,reference=ref,
                    **{k: lookup[method,seed][k]-lookup[ref,seed][k] for k in PERFORMANCE})
@@ -228,8 +232,15 @@ def conclude(ex, prior, plan, stages, decisions):
         values = "，".join(f'{r["seed"]} 的 ACC {r["acc_pct"]:+.2f}、BWT {r["bwt_pp"]:+.2f}、'
                            f'FWT {r["fwt_pp"]:+.2f}、新任务 AUC {r["new_task_mean_auc_pct"]:+.2f}' for r in rows)
         contrasts.append(f"- {METHODS[method]} 相对 {METHODS[ref]} 的同种子差值（百分点）为 {values}。")
+    intro = base.split("## 结果")[0]
+    if "frpr_gap2" in METHODS:
+        intro = intro.replace("新增六条 Z–E 分支", "新增八条 Z–E 分支")
+        intro = intro.replace("| FRPR | 所有合法严格排序对 | — | 1.0 |",
+                              "| FRPR | 所有合法严格排序对 | — | 1.0 |\n"
+                              "| FRPR-Gap2 | 所有合法严格排序对 | — | 2.0 |")
+        intro += "两条 FRPR-Gap2 是补充实验，沿用 FRPR 的配置并将 min_gap 改为 2.0。\n\n"
     results = [
-        f'八条分支及最终进程复核齐全。新增训练版本为 `{plan["commit"]}`，K1 版本为 `{plan["control_commit"]}`。',
+        f'{len(final)} 条分支及最终进程复核齐全。新增训练版本为 `{plan["commit"]}`，K1 版本为 `{plan["control_commit"]}`。',
         perf_table, "![性能](performance.png)", "![分阶段 Learning AUC](stage_auc.png)",
         "## 共享 S 历史上的最终检查点机制",
         "有效覆盖为至少保留一对的决策比例，分组覆盖为同时存在 Good 和 Bad 的比例。"
@@ -248,7 +259,7 @@ def conclude(ex, prior, plan, stages, decisions):
         "- [评价计数](evaluations.csv)、[最终复核](independent_final.csv)、[调度计划](plan.json)、"
         "[原始数据指纹](source_manifest.json)。",
     ]
-    (ex.out / "README.md").write_text(base.split("## 结果")[0] + "## 结果\n\n" + "\n\n".join(results) + "\n")
+    (ex.out / "README.md").write_text(intro + "## 结果\n\n" + "\n\n".join(results) + "\n")
 
 
 def export(plan_path, previous_exporter):
@@ -257,6 +268,8 @@ def export(plan_path, previous_exporter):
     spec.loader.exec_module(prior)
     ex = prior.Export(plan_path, plan_path.parent / "report")
     plan = ex.read(plan_path)
+    if any(row["method"] == "frpr_gap2" for row in plan["runs"]):
+        METHODS["frpr_gap2"] = "FRPR-Gap2"
     runs, stages, independent, decisions, sampled, memory, errors = [], [], [], [], [], [], []
     all_evaluations = {}
     for row in plan["runs"]:
@@ -303,9 +316,10 @@ def export(plan_path, previous_exporter):
         ex.csv(name+".csv",rows,[])
     shutil.copyfile(plan_path,ex.out / "plan.json")
     ex.json("source_manifest.json",dict(artifact_host="rl-navigation-ubuntu",files=ex.sources))
-    if not errors and len(runs)==8:
+    ready = not errors and len(runs) == len(plan["runs"])
+    if ready:
         conclude(ex,prior,plan,stages,decisions)
-    ex.json("execution_summary.json",dict(ready=not errors and len(runs)==8,errors=errors))
+    ex.json("execution_summary.json",dict(ready=ready,errors=errors))
     print(ex.out, len(runs), errors, flush=True)
 
 
