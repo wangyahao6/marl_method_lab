@@ -1,0 +1,11 @@
+run_id,seed,method,parent_run_id,min_gap,task,pool_phase,collection_phase,successful,reference_win_rate,reference_checkpoint,reused_own_A_prefix
+ts5_tkpr_cpr_simple_20261129_seed2222_attempt001,2222,TKPR-CPR-Simple,ts5_tc_coverage_20261123_reference_seed2222,0.5,A,0,0,100,0.2578125,/home/wyh/marl_method_lab/runs/tc_coverage/ts5_tc_coverage_20261123_reference_seed2222/models/phase0000_1000038/agent.th,True
+ts5_tkpr_cpr_simple_20261129_seed2222_attempt001,2222,TKPR-CPR-Simple,ts5_tc_coverage_20261123_reference_seed2222,0.5,B,1,1,100,0.6953125,models/phase0001_2000003/agent.th,False
+ts5_tkpr_cpr_simple_20261129_seed2222_attempt001,2222,TKPR-CPR-Simple,ts5_tc_coverage_20261123_reference_seed2222,0.5,C,2,2,100,0.578125,models/phase0002_3000065/agent.th,False
+ts5_tkpr_cpr_simple_20261129_seed2222_attempt001,2222,TKPR-CPR-Simple,ts5_tc_coverage_20261123_reference_seed2222,0.5,D,3,3,100,0.2109375,models/phase0003_4000050/agent.th,False
+ts5_tkpr_cpr_simple_20261129_seed2222_attempt001,2222,TKPR-CPR-Simple,ts5_tc_coverage_20261123_reference_seed2222,0.5,E,4,4,100,0.4609375,models/phase0004_5000030/agent.th,False
+ts5_tkpr_cpr_simple_20261129_seed3535_attempt001,3535,TKPR-CPR-Simple,ts5_tc_coverage_20261123_reference_seed3535,0.5,A,0,0,100,0.3203125,/home/wyh/marl_method_lab/runs/tc_coverage/ts5_tc_coverage_20261123_reference_seed3535/models/phase0000_1000025/agent.th,True
+ts5_tkpr_cpr_simple_20261129_seed3535_attempt001,3535,TKPR-CPR-Simple,ts5_tc_coverage_20261123_reference_seed3535,0.5,B,1,1,100,0.765625,models/phase0001_2000034/agent.th,False
+ts5_tkpr_cpr_simple_20261129_seed3535_attempt001,3535,TKPR-CPR-Simple,ts5_tc_coverage_20261123_reference_seed3535,0.5,C,2,2,100,0.53125,models/phase0002_3000009/agent.th,False
+ts5_tkpr_cpr_simple_20261129_seed3535_attempt001,3535,TKPR-CPR-Simple,ts5_tc_coverage_20261123_reference_seed3535,0.5,D,3,3,100,0.2421875,models/phase0003_4000044/agent.th,False
+ts5_tkpr_cpr_simple_20261129_seed3535_attempt001,3535,TKPR-CPR-Simple,ts5_tc_coverage_20261123_reference_seed3535,0.5,E,4,4,100,0.5,models/phase0004_5000071/agent.th,False

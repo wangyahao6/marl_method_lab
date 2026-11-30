@@ -1,0 +1,12 @@
+{
+  "training_complete": 2,
+  "new_training_total": 2,
+  "independent_new_points": 10,
+  "sampling_violations": 0,
+  "report_recovery": {
+    "original_scheduler_state": "failed",
+    "cause": "Mixed CSV string and integer sampling violation counts",
+    "recovered_offline": true,
+    "training_rerun": false
+  }
+}

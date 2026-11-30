@@ -1424,6 +1424,54 @@
         "新实验按任务末自身策略采集；WinRefresh性能严格提高才全量换池，历史原生K1的数据来源不同。",
         "独立进程复核沿用focus种子，不是独立测试集。"
       ]
+    },
+    {
+      "id": "ts5-tkpr-cpr-simple",
+      "category": "parameter-ablations",
+      "report": "parameter-ablations/ts5-tkpr-cpr-simple/README.md",
+      "files": {
+        "stage_metrics": "parameter-ablations/ts5-tkpr-cpr-simple/stage_metrics.csv",
+        "runs": "parameter-ablations/ts5-tkpr-cpr-simple/runs.csv",
+        "sampling_budget": "parameter-ablations/ts5-tkpr-cpr-simple/sampling_budget.csv",
+        "gradient_diagnostics": "parameter-ablations/ts5-tkpr-cpr-simple/gradient_diagnostics.csv",
+        "learning_curves": "parameter-ablations/ts5-tkpr-cpr-simple/learning_curves.csv",
+        "paired_by_phase": "parameter-ablations/ts5-tkpr-cpr-simple/paired_by_phase.csv",
+        "preference_diagnostics": "parameter-ablations/ts5-tkpr-cpr-simple/preference_diagnostics.csv",
+        "independent_final": "parameter-ablations/ts5-tkpr-cpr-simple/independent_final.csv",
+        "q_updates": "parameter-ablations/ts5-tkpr-cpr-simple/q_updates.csv",
+        "memory_updates": "parameter-ablations/ts5-tkpr-cpr-simple/memory_updates.csv",
+        "final_summary": "parameter-ablations/ts5-tkpr-cpr-simple/final_summary.csv",
+        "evaluations": "parameter-ablations/ts5-tkpr-cpr-simple/evaluations.csv"
+      },
+      "task_order": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "training_seeds": [
+        2222,
+        3535
+      ],
+      "final_phase": 4,
+      "comparison": {
+        "kind": "fixed_trajectory_q_reevaluation",
+        "match_on": [
+          "seed",
+          "parent_run_id"
+        ],
+        "primary_control": {
+          "method": "TKPR-K1-PerTask8",
+          "min_gap": 0.5
+        }
+      },
+      "interpretation_limits": [
+        "两训练种子；A为共享前缀引用。",
+        "仅新增Simple两个分支；对照PerTask8只读复用，同前缀同训练设置。",
+        "本分支轨迹固定；严格胜率提高才全量替换Q，没有CPR状态筛选。",
+        "独立进程复核沿用focus种子，不是独立测试集。"
+      ]
     }
   ]
 }

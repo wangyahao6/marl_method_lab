@@ -1,0 +1,158 @@
+{
+  "sources": {
+    "/home/wyh/marl_method_lab_cpr_simple/runs/ts5_tkpr_cpr_simple_20261129_seed2222_attempt001/status.json": {
+      "bytes": 101,
+      "sha256": "03a0bc62ee11b1ed0df263fbfe2e4df0f5ee621cb23877c02f123999ec5b1d94"
+    },
+    "/home/wyh/marl_method_lab_cpr_simple/runs/ts5_tkpr_cpr_simple_20261129_seed2222_attempt001/launch.json": {
+      "bytes": 181712,
+      "sha256": "4acc00c9621e98464ad18fe36bb0b74c80eab1a61a6339340e9eedaa492805ef"
+    },
+    "/home/wyh/marl_method_lab_cpr_simple/runs/ts5_tkpr_cpr_simple_20261129_seed2222_attempt001/retention.json": {
+      "bytes": 1942,
+      "sha256": "d8114f1cfebfe6d0847a0782d927e996c3a2ec40f60e1ffd9593685ec81fd47b"
+    },
+    "/home/wyh/marl_method_lab_cpr_simple/runs/ts5_tkpr_cpr_simple_20261129_seed2222_attempt001/evaluations.jsonl": {
+      "bytes": 439955,
+      "sha256": "9a34cb543409c31ad43ab5e4906cafa3db6c1430497e0ddc39af55795a17100a"
+    },
+    "/home/wyh/marl_method_lab_cpr_simple/runs/ts5_tkpr_cpr_simple_20261129_seed2222_attempt001/tkpr_cpr_simple_updates.jsonl": {
+      "bytes": 100111713,
+      "sha256": "0130c6ff97e6786d9fbdc73ce7ebbc6b128f4fa7b6070c454a0666f69b29490d"
+    },
+    "/home/wyh/marl_method_lab_cpr_simple/runs/ts5_tkpr_cpr_simple_20261129_seed2222_attempt001/experiment_metrics.jsonl": {
+      "bytes": 840910267,
+      "sha256": "787cc7bc9834012331b7f56e4555d15ed679f6cc4ded38fb2fb37c61f3296b5a"
+    },
+    "/home/wyh/marl_method_lab_cpr_simple/runs/ts5_tkpr_cpr_simple_20261129_seed2222_attempt001/own_policy_memory.jsonl": {
+      "bytes": 1070,
+      "sha256": "52522d3d294b601a3d9f7f3800d2e4670e9a54559d7dfa1c8b74e9e999af4304"
+    },
+    "/home/wyh/marl_method_lab_cpr_simple/runs/ts5_tkpr_cpr_simple_20261129_seed2222_attempt001/tkpr_cpr_simple_q_updates.jsonl": {
+      "bytes": 4714,
+      "sha256": "8f74337b52ef36567479c10215614d68379d463dd54108d60db771bd84ec7823"
+    },
+    "/home/wyh/marl_method_lab_cpr_simple/runs/ts5_tkpr_cpr_simple_20261129_seed3535_attempt001/status.json": {
+      "bytes": 101,
+      "sha256": "560039421881478fb6995597cd4784aa8a434a64837cd08e535dcf6e6ca3d9ca"
+    },
+    "/home/wyh/marl_method_lab_cpr_simple/runs/ts5_tkpr_cpr_simple_20261129_seed3535_attempt001/launch.json": {
+      "bytes": 181712,
+      "sha256": "a54d3a424406dbba37598c79fc7bce07bb17c928b609a3d1f9efbe4187245283"
+    },
+    "/home/wyh/marl_method_lab_cpr_simple/runs/ts5_tkpr_cpr_simple_20261129_seed3535_attempt001/retention.json": {
+      "bytes": 1943,
+      "sha256": "0883ea47bfb1c9a50c5d6984dd13ab8b066563c693aaf6ad3bfbc1511d0b09b5"
+    },
+    "/home/wyh/marl_method_lab_cpr_simple/runs/ts5_tkpr_cpr_simple_20261129_seed3535_attempt001/evaluations.jsonl": {
+      "bytes": 440244,
+      "sha256": "e61320a1d29c5dced0061d4d0839ae840c661865ea2f97aaac2a5dbda0cce85a"
+    },
+    "/home/wyh/marl_method_lab_cpr_simple/runs/ts5_tkpr_cpr_simple_20261129_seed3535_attempt001/tkpr_cpr_simple_updates.jsonl": {
+      "bytes": 99093385,
+      "sha256": "a82639952f4a0bbc5d76f78ad3130bda3d2807f6933f15ce791ccc2a5d8436d7"
+    },
+    "/home/wyh/marl_method_lab_cpr_simple/runs/ts5_tkpr_cpr_simple_20261129_seed3535_attempt001/experiment_metrics.jsonl": {
+      "bytes": 831798632,
+      "sha256": "290ab0ae7d1cc5aa039034dd5c8a8cd7581ee75adcd97a4bf6231e87d8208c90"
+    },
+    "/home/wyh/marl_method_lab_cpr_simple/runs/ts5_tkpr_cpr_simple_20261129_seed3535_attempt001/own_policy_memory.jsonl": {
+      "bytes": 1062,
+      "sha256": "6a900f8efbed706d4b5baa6d743a6d4eb91003af82215b66b11f106c53fe09a6"
+    },
+    "/home/wyh/marl_method_lab_cpr_simple/runs/ts5_tkpr_cpr_simple_20261129_seed3535_attempt001/tkpr_cpr_simple_q_updates.jsonl": {
+      "bytes": 4612,
+      "sha256": "02f86d66a0ed113897fedb07983ea7d6f0ad8b3b1bde0a8ff48b9270b41d0fe8"
+    }
+  },
+  "plan": "/home/wyh/marl_method_lab/results/ts5_tkpr_cpr_simple_20261129/plan.json",
+  "baseline": "/home/wyh/marl_method_lab_own_policy_refresh/docs/results/parameter-ablations/ts5-tkpr-own-policy-refresh",
+  "baseline_files": {
+    "/home/wyh/marl_method_lab_own_policy_refresh/docs/results/parameter-ablations/ts5-tkpr-own-policy-refresh/stage_metrics.csv": "22cb35da9b9b5ed90d49940e6ae238ac8a9a8a50b00dace54ffa18af2cda5d5b",
+    "/home/wyh/marl_method_lab_own_policy_refresh/docs/results/parameter-ablations/ts5-tkpr-own-policy-refresh/runs.csv": "4fe4895961b57e03dd2a006ca25bc5ac93860b04f2e2449ab1519d17de840b66",
+    "/home/wyh/marl_method_lab_own_policy_refresh/docs/results/parameter-ablations/ts5-tkpr-own-policy-refresh/sampling_budget.csv": "9f6474979feab971b60cc10ed0b79a8d14720adf68d019fb71e7a125b6522b86",
+    "/home/wyh/marl_method_lab_own_policy_refresh/docs/results/parameter-ablations/ts5-tkpr-own-policy-refresh/gradient_diagnostics.csv": "202dfdb68303347a5bed58c999f7f444195af695190feee6bc4093adda56a039",
+    "/home/wyh/marl_method_lab_own_policy_refresh/docs/results/parameter-ablations/ts5-tkpr-own-policy-refresh/learning_curves.csv": "6581e120000392584e12ee6deaa9262ee0cac9ccd88c6c0825f9155bbb319cc6",
+    "/home/wyh/marl_method_lab_own_policy_refresh/docs/results/parameter-ablations/ts5-tkpr-own-policy-refresh/memory_copies.csv": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "/home/wyh/marl_method_lab_own_policy_refresh/docs/results/parameter-ablations/ts5-tkpr-own-policy-refresh/paired_by_phase.csv": "c5c705b383b3fa19eec63f475904caad30c82891743388357fa3ad58cd3c1720",
+    "/home/wyh/marl_method_lab_own_policy_refresh/docs/results/parameter-ablations/ts5-tkpr-own-policy-refresh/preference_diagnostics.csv": "33af4c383d77a3470e40301e2761507b7f2549ccae52a6afc18b85751e57da4f",
+    "/home/wyh/marl_method_lab_own_policy_refresh/docs/results/parameter-ablations/ts5-tkpr-own-policy-refresh/independent_final.csv": "f593a2af54f946d92fdaf9438a5d1f4408313cab98537d648b3ddd98c9763a37",
+    "/home/wyh/marl_method_lab_own_policy_refresh/docs/results/parameter-ablations/ts5-tkpr-own-policy-refresh/memory_updates.csv": "698e9350e63d8818d2716e7ef8526561e1c3e6f53f15bcb88ce9a58fb0a05406",
+    "/home/wyh/marl_method_lab_own_policy_refresh/docs/results/parameter-ablations/ts5-tkpr-own-policy-refresh/final_summary.csv": "cd68c17042f9a404de0433dd1b85fdda54a6446f6fafd8536ad23f25aec73b9a",
+    "/home/wyh/marl_method_lab_own_policy_refresh/docs/results/parameter-ablations/ts5-tkpr-own-policy-refresh/evaluations.csv": "a7df3b9c4a892c8335132b0292fb22cc8ff301bcf66f0d248c4baf108184449a"
+  },
+  "checkpoint_and_memory_artifacts": {
+    "runs/ts5_tkpr_cpr_simple_20261129_seed2222_attempt001/models/phase0001_2000003/agent.th": {
+      "bytes": 133387,
+      "sha256": "86cc513c04b0d78042cbe9e6968e48ff72b81daff6fc7ce33fdb7cc5673c653d"
+    },
+    "runs/ts5_tkpr_cpr_simple_20261129_seed2222_attempt001/models/phase0004_5000030/agent.th": {
+      "bytes": 133387,
+      "sha256": "35c1ccd36a8ca270695e1be69632978bb60728ea90427749c67803cfc882d6f1"
+    },
+    "runs/ts5_tkpr_cpr_simple_20261129_seed2222_attempt001/models/phase0003_4000050/agent.th": {
+      "bytes": 133387,
+      "sha256": "8762f85117cd257e4101ef0cae0be4caac8ae846f2027ac27bfd8e3dd1289672"
+    },
+    "runs/ts5_tkpr_cpr_simple_20261129_seed2222_attempt001/models/phase0002_3000065/agent.th": {
+      "bytes": 133387,
+      "sha256": "9a3e49862d66658651f27d2aa8075f98c5a336aeaea586e913413c37d2c2cd76"
+    },
+    "runs/ts5_tkpr_cpr_simple_20261129_seed2222_attempt001/action_set_memory/phase0001/success.th": {
+      "bytes": 20066097,
+      "sha256": "701e06b0e23e81ffee344a887a73d0bd13d27e83e939574d68cf7fe81f61ff0d"
+    },
+    "runs/ts5_tkpr_cpr_simple_20261129_seed2222_attempt001/action_set_memory/phase0000/success.th": {
+      "bytes": 20386545,
+      "sha256": "16444f7f10181541d2033761c9cfd8cd4616f4bda72fb87f0ff4d1cfae041c1c"
+    },
+    "runs/ts5_tkpr_cpr_simple_20261129_seed2222_attempt001/action_set_memory/phase0002/success.th": {
+      "bytes": 27914545,
+      "sha256": "5520c7f96848f73bec837df8898ea97a03305f8124ab9694b65610af01b8de13"
+    },
+    "runs/ts5_tkpr_cpr_simple_20261129_seed2222_attempt001/action_set_memory/phase0004/success.th": {
+      "bytes": 29582577,
+      "sha256": "2f2b474512cc79a0705e4d769d16b784fc680230bd31d08bb1762c9db0be01ff"
+    },
+    "runs/ts5_tkpr_cpr_simple_20261129_seed2222_attempt001/action_set_memory/phase0003/success.th": {
+      "bytes": 25555377,
+      "sha256": "4e2daf2c917eb433e4fb92f3d00e1bf1b10b5fb906d1f739dd7ec872bb159f69"
+    },
+    "runs/ts5_tkpr_cpr_simple_20261129_seed3535_attempt001/models/phase0003_4000044/agent.th": {
+      "bytes": 133387,
+      "sha256": "c1ce2b79daa892d7da9f185697492ccf70ca6319af4911e583c1f54caf96310a"
+    },
+    "runs/ts5_tkpr_cpr_simple_20261129_seed3535_attempt001/models/phase0001_2000034/agent.th": {
+      "bytes": 133387,
+      "sha256": "c810843ad4329163424fa655062405bf999e181671a618d6489373191248d022"
+    },
+    "runs/ts5_tkpr_cpr_simple_20261129_seed3535_attempt001/models/phase0002_3000009/agent.th": {
+      "bytes": 133387,
+      "sha256": "fa38813ed7f1b659b0b5ed20280285a67e00fd25597c608b6cf01b3ecf7efee3"
+    },
+    "runs/ts5_tkpr_cpr_simple_20261129_seed3535_attempt001/models/phase0004_5000071/agent.th": {
+      "bytes": 133387,
+      "sha256": "f8cfeb660c10fc0ef4f98729ee90c349296c82ff956bc889dee76d6d545ed009"
+    },
+    "runs/ts5_tkpr_cpr_simple_20261129_seed3535_attempt001/action_set_memory/phase0001/success.th": {
+      "bytes": 19203889,
+      "sha256": "91faaf0d95ff2ee8a867320ed86a88d721103900f4eaa20b173ff6b5cdf43d6d"
+    },
+    "runs/ts5_tkpr_cpr_simple_20261129_seed3535_attempt001/action_set_memory/phase0000/success.th": {
+      "bytes": 20221617,
+      "sha256": "26fb86966ef25ffc12b7b4da6c2feb0f5a484d15321bbe52fd83fa73468f8e17"
+    },
+    "runs/ts5_tkpr_cpr_simple_20261129_seed3535_attempt001/action_set_memory/phase0002/success.th": {
+      "bytes": 33237425,
+      "sha256": "b7b29b86daf461c97b16961269e1632b88f9222ec7c0b7aaf92e8056fb27ead2"
+    },
+    "runs/ts5_tkpr_cpr_simple_20261129_seed3535_attempt001/action_set_memory/phase0004/success.th": {
+      "bytes": 29587697,
+      "sha256": "44e77968dd92e71a5554757483594af3add8fb0366824013d74dee2ac377ed81"
+    },
+    "runs/ts5_tkpr_cpr_simple_20261129_seed3535_attempt001/action_set_memory/phase0003/success.th": {
+      "bytes": 26786673,
+      "sha256": "37c45ce4c8e3b0821cc42b1a7fb0d7b900bb59b5051514589e02976892f03699"
+    }
+  }
+}

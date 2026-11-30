@@ -120,6 +120,9 @@ def report(plan_path):
     for seed in plan['seeds']:
         for metric in (() if simple else GRADS):gradients.append(dict(seed=seed,method='TKPR-K1-native',metric=metric,n=0,missing_reason='baseline gradient_monitor_interval=0'))
     for name,rows in (('runs',runs),('stage_metrics',stages),('learning_curves',curves),('evaluations',evals),('sampling_budget',sampling),('preference_diagnostics',prefs),('gradient_diagnostics',gradients),('independent_final',independent),('memory_copies',memory),('memory_updates',memory_updates),('q_updates',q_updates),('paired_by_phase',paired)):
+        if simple and not rows:
+            (target/(name+'.csv')).unlink(missing_ok=True)
+            continue
         write(target/(name+'.csv'),rows)
     final=[]
     methods=('TKPR-K1-PerTask8','TKPR-CPR-Simple') if simple else ('TKPR-K1-native','TKPR-K1-PerTask8','TKPR-WinRefresh') if own else ('TKPR-K1-native','TKPR-K1-PerTask8')
@@ -128,7 +131,7 @@ def report(plan_path):
         for key in METRICS:final.append(dict(method=method,metric=key,**stats([float(r[key]) for r in rs if r.get(key) not in (None,'') ])))
     write(target/'final_summary.csv',final)
     summary=dict(training_complete=sum(r['status']=='completed' for r in runs if r['run_id'] in new_ids),new_training_total=len(new_ids),
-                 independent_new_points=sum(r['run_id'] in new_ids for r in independent),sampling_violations=sum(r['violations'] for r in sampling))
+                 independent_new_points=sum(r['run_id'] in new_ids for r in independent),sampling_violations=sum(int(r['violations']) for r in sampling))
     (target/'execution_summary.json').write_text(json.dumps(summary,indent=2)+'\n')
     (target/'source_manifest.json').write_text(json.dumps(dict(sources=sources,plan=str(plan_path),baseline=str(baseline),baseline_files={str(p):digest(p) for p in baseline.glob('*.csv')}),indent=2)+'\n')
     lines=['# TS5-1M · '+('CPR-Simple vs PerTask8' if simple else 'Own-policy PerTask8 vs WinRefresh' if own else 'TKPR-K1-PerTask8'),'',f"新训练完成 {summary['training_complete']}/{summary['new_training_total']}；最终独立进程评价 {summary['independent_new_points']}/{summary['new_training_total']*5}。",'',

@@ -6,6 +6,7 @@
 
 | 实验 | 设置 | 从哪里读起 |
 | --- | --- | --- |
+| [TS5-1M · CPR-Simple/PerTask8](parameter-ablations/ts5-tkpr-cpr-simple/README.md) | K1 gap0.5，seed2222/3535，相同A前缀、逐任务8条 | 固定轨迹、胜率提高才重评全部Q；与PerTask8的配对性能和Top-1漂移。 |
 | [TS5-1M · Own-policy PerTask8/Refresh](parameter-ablations/ts5-tkpr-own-policy-refresh/README.md) | K1 gap0.5，seed2222/3535，相同A前缀、各任务自身策略采集 | PerTask8静态自身池与胜率提高才全量换池的配对结果、采样与梯度诊断。 |
 | [TS5-1M · TKPR-CPR共同前缀对照](comparisons/ts5-tkpr-cpr-1m/README.md) | 单前馈VDN64，seed3535/2222，A共用1M、B–E各1M | ER、K1、CPR、Refresh的保持矩阵、学习AUC、参考更新及梯度诊断。 |
 | [TS5 · TKPR-Refresh 四方法对照](comparisons/ts5-tkpr-refresh/README.md) | 单前馈层 VDN64，seed 3535，五阶段各 2M | TKPR-K1、TKPR-Refresh、VDN-FT/ER 的评价矩阵、学习曲线数据、实际配置与记忆更新记录。 |
