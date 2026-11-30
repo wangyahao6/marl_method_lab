@@ -265,7 +265,8 @@ def collect_memory(args, spec, expected_layout, reference, checkpoint, task, pha
     successful, failed, blocks = [], [], []
     offsets = settings["seed_offsets"]
     target = settings["success_episodes"] if target is None else target
-    label_action_sets = args.method in (*ASPR_MAX_METHODS, "aspr_preference")
+    label_action_sets = (args.method in ASPR_MAX_METHODS or
+                         (args.method == "aspr_preference" and "good_gap" not in args.aspr_preference))
     q_steps = [] if args.method in HISTORY_RANK_METHODS else None
     with isolated_rollouts():
         for block, offset in enumerate(offsets):
@@ -431,6 +432,7 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
         settings = protocol["action_set"]
         method = protocol["method"]
         aspr = method == "aspr_preference"
+        legacy_aspr = aspr and "good_gap" not in protocol[method]
         aspr_group = method in ("aspr_3g_preference", "aspr_3g_adjacent_preference", "aspr_4g_preference")
         selected_frpr = method in SELECTED_METHODS
         pair_ablation = method in PAIR_METHODS
@@ -668,7 +670,7 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
                 elif pair_ablation:
                     shared_history.restore_success(parent, range(len(stages) - 1), require_old_q=True)
                     prepare_shared_pair_pool(0)
-                elif aspr and role == "shared-branch":
+                elif legacy_aspr and role == "shared-branch":
                     restore_aspr_shared_memory(preference.history, parent, range(first_phase),
                                                settings, augmented, groups, out)
                 elif aspr_group and role == "shared-branch":
@@ -682,7 +684,7 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
                 else:
                     preference.history.restore_success(parent, range(first_phase),
                                                        require_old_q=method in HISTORY_RANK_METHODS,
-                                                       require_good=aspr, require_group=aspr_group)
+                                                       require_good=legacy_aspr, require_group=aspr_group)
             elif full_shared:
                 full_restore.update(copy_prefix_memory(parent, out, method))
             restore_rng(state["rng"])
@@ -783,9 +785,8 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
             checkpoint = out / "models" / f"phase{phase:04d}_{runner.t_env}"
             save_models(learner, checkpoint)
             reference = agent_snapshot()
-            probe_records = ([] if method in (*ASPR_MAX_METHODS, "aspr_preference", "aspr_3g_preference", "aspr_3g_adjacent_preference",
-                                               "aspr_4g_preference") and preference is not None
-                             and settings["probe_episodes_per_seed"] else None)
+            probe_records = ([] if (method in ASPR_MAX_METHODS or legacy_aspr or aspr_group)
+                             and preference is not None and settings["probe_episodes_per_seed"] else None)
             row = {seen: evaluate(reference, seen, "stage_end", probe_records if seen == task else None)
                    for seen in dict.fromkeys(stage["task"] for stage in stages[:phase + 1])}
             latest[task] = row[task]

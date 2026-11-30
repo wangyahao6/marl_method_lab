@@ -202,7 +202,8 @@ def validate(protocol, algorithm, method):
                 defaults = {key: value for key, value in anchor_base.items() if key != "k"}
                 if settings_with_defaults(protocol.get(name, {}), defaults) != defaults:
                     raise ValueError(f"{name} must use the same loss settings as TKPR-K1")
-            options = settings_with_defaults(protocol.get(name, {}), defaults)
+            optional = ("good_gap",) if name == "aspr_preference" else ()
+            options = settings_with_defaults(protocol.get(name, {}), defaults, optional)
             for key, value in options.items():
                 if key == "k":
                     if not positive_integer(value):
@@ -214,7 +215,7 @@ def validate(protocol, algorithm, method):
                     if value != ASPR_GROUP_DEFAULTS[name]["group_count"]:
                         raise ValueError(f"{name}.group_count must match its method")
                     continue
-                positive = key in ("temperature", "q_scale_floor", "hr_temperature")
+                positive = key in ("temperature", "q_scale_floor", "hr_temperature", "good_gap")
                 if not nonnegative(value) or (positive and value == 0):
                     bound = "positive" if positive else "nonnegative"
                     raise ValueError(f"{name}.{key} must be finite and {bound}")
@@ -249,7 +250,8 @@ def validate(protocol, algorithm, method):
                 raise ValueError(f"{name} requires the fixed ablation settings and a valid pair_seed")
             ranking[name] = options
     uses_sets = ((method in ASPR_MAX_METHODS and settings["weight"])
-                 or (method == "aspr_preference" and ranking[method]["weight"]))
+                 or (method == "aspr_preference" and ranking[method]["weight"]
+                     and "good_gap" not in ranking[method]))
     if uses_sets and quantile is None:
         missing = {stage["task"] for stage in stages} - deltas.keys()
         if missing:
@@ -278,8 +280,10 @@ def validate_fork(protocol, role, parent):
         if ((protocol.get("replay_on_switch", "ft") != "ft" and not er_branch)
                 or len(protocol["stages"]) < 2):
             raise ValueError("a shared S prefix requires FT and at least two stages")
-        if full and method not in ("baseline", "topk_preference", "tkpr_refresh", "tkpr_cpr"):
-            raise ValueError("full shared prefix supports baseline, TKPR-K1, Refresh and CPR")
+        full_methods = ("baseline", "topk_preference", "tkpr_refresh", "tkpr_cpr", "full_rank_preference")
+        standardized_aspr = method == "aspr_preference" and "good_gap" in protocol[method]
+        if full and method not in full_methods and not standardized_aspr:
+            raise ValueError("full shared prefix requires a supported method with stored old Q")
         if role == "shared-prefix" and (method not in RANK_METHODS or not protocol[method]["weight"]):
             raise ValueError("a shared prefix needs an enabled ranking method to collect old Q")
         if role == "shared-branch" and method not in ("baseline", *HISTORY_RANK_METHODS):

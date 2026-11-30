@@ -30,6 +30,13 @@ def reference_order(reference_q, legal, q_scale_floor):
     return centered / scale, scale, best_two[..., :1], confidence
 
 
+@th.no_grad()
+def standardized_good_mask(reference_q, legal, threshold, q_scale_floor):
+    _, _, scale = reference_scale(reference_q, legal, q_scale_floor)
+    best = reference_q.masked_fill(~legal, -th.inf).amax(dim=-1, keepdim=True)
+    return legal & ((best - reference_q) / scale < threshold)
+
+
 def full_rank_preference(current_q, reference_q, legal, decisions, settings, *, pair_audit=False,
                          pair_selection=None):
     return _full_rank_loss(current_q, reference_q, legal, decisions, settings,
@@ -580,6 +587,7 @@ class RankingPreference(ActionSetPreference):
     def __init__(self, method, settings, rng, scheme, groups, log):
         super().__init__(settings, rng, scheme, groups, log)
         self.use_good_mask = method == "aspr_preference"
+        self.good_gap = settings.get("good_gap") if self.use_good_mask else None
         self.use_reference_valid_mask = method == "tkpr_cpr"
         self.use_group_ids = method in ("aspr_3g_preference", "aspr_3g_adjacent_preference", "aspr_4g_preference")
         self.loss = {
@@ -623,7 +631,7 @@ class RankingPreference(ActionSetPreference):
 
     def task_loss(self, mac, pool, episodes):
         batch, good = batch_episodes(episodes, self.scheme, self.groups, mac.args.device,
-                                     include_good=self.use_good_mask, include_old_q=True)
+                                     include_good=self.use_good_mask and self.good_gap is None, include_old_q=True)
         legal, decisions = decision_masks(batch)
         if self.use_reference_valid_mask:
             valid = th.nn.utils.rnn.pad_sequence([ep["reference_valid_mask"] for ep in episodes],
@@ -636,8 +644,13 @@ class RankingPreference(ActionSetPreference):
             return self.loss(current_q, batch["old_q_values"][:, :-1], legal, decisions,
                              self.settings, group_ids=group_ids[:, :-1])
         if self.use_good_mask:
-            return self.loss(current_q, batch["old_q_values"][:, :-1], legal, decisions,
-                             self.settings, good=good[:, :-1])
+            old_q = batch["old_q_values"][:, :-1]
+            if self.good_gap is None:
+                good = good[:, :-1]
+            else:
+                good = standardized_good_mask(old_q, legal, self.good_gap, self.settings["q_scale_floor"])
+                decisions = decisions & (legal.sum(dim=-1) >= 2)
+            return self.loss(current_q, old_q, legal, decisions, self.settings, good=good)
         decisions = decisions & (legal.sum(dim=-1) >= 2)
         return self.loss(current_q, batch["old_q_values"][:, :-1], legal, decisions, self.settings)
 
