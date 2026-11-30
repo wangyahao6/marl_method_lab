@@ -9,6 +9,7 @@ from common.checkpoints import (continuation_state, cpu_snapshot, parent_hash_fi
                                 save_stage_models)
 from common.evaluation import evaluate_block, fixed_seed_plan
 from common.metrics import Metrics, method_for_group, record_evaluation
+from common.prefix_spec import ts3_state_weighted_screening
 from common.records import attach_legacy_metrics
 from common.runtime import begin_environment_audit, episode_spec, log_phase_end, restore_rng, td_sample, write_sequence_status
 from hetero_environment import TEAMS
@@ -118,6 +119,12 @@ def sequence_metrics(order, sources, *, stage_end_steps=None):
                 metrics=metrics, sources=[str(source/'evaluations.jsonl') for source, _ in sources])
 
 
+def restore_prefix_distribution(env, env_args, state):
+    env.restore_distribution(state)
+    if env_args.get('rosters') is not None:
+        env.wrapped.env_key_to_distribution_map['team_gen'].rosters = env_args['rosters']
+
+
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('--role',choices=['prefix','branch','eval_fwt','resume','full'],required=True)
     parser.add_argument('--parent');parser.add_argument('--group',choices=P['groups'],default='N');parser.add_argument('--seed',type=int,required=True);o=parser.parse_args()
@@ -145,7 +152,7 @@ def main():
         cfg['algorithm']=algorithm;cfg['top_k']=P.get('top_k')
         if FACTORIAL:
             cfg.update(a2_trace=True, trace_stages=len(P['order']),
-                       state_weighted_screening=(o.group != 'A_equal_union' and P.get('state_weighted_screening', True)))
+                       state_weighted_screening=ts3_state_weighted_screening(P, o.group))
             if o.group in ('TRHR', 'A_union_TRHR'):
                 cfg['trhr'] = P['trhr_settings']
         elif 'trhr' in P:
@@ -198,7 +205,10 @@ def main():
                                 event='activation_window', start_t_env=row['start_t_env'])
             learner.a2_trace.record = record_trace
         gem_mode=P.get('intervention')=='a2_local_gem'
-        initial_agent=cpu_snapshot(mac.agent) if gem_mode or (track_retention and o.role in ('prefix', 'resume', 'full')) else None
+        managed_prefix = o.role == 'prefix' and os.environ.get('MARL_MANAGED_PREFIX')
+        initial_agent=cpu_snapshot(mac.agent) if managed_prefix or gem_mode or (track_retention and o.role in ('prefix', 'resume', 'full')) else None
+        if managed_prefix:
+            th.save(initial_agent, out/'prefix_initial_agent.th')
         initial_hashes = set()
         if gem_mode or (track_retention and o.role == 'resume'):
             initial_hashes.add(digest(initial_agent))
@@ -208,7 +218,9 @@ def main():
             parent=Path(o.parent);state=th.load(parent/'prefix_state.th',map_location='cpu')
             restore_networks_and_optimizer(learner, state)
             buffer=restore_replay_buffer(buffer,state['buffer'],P['order'][:phase+1]);episode=state['episode'];updates=state['updates'];learner.last_target_update_episode=state['last_target_update_episode'];learner.log_stats_t=state['log_stats_t'];runner.t_env=state['t_env']
-            mac.action_selector.epsilon=state['epsilon'];runner.env.restore_distribution(state['environment_distributions']);restore_rng(state['rng'])
+            mac.action_selector.epsilon = state['epsilon']
+            restore_prefix_distribution(runner.env, args.env_args, state['environment_distributions'])
+            restore_rng(state['rng'])
             if 'trhr' not in P and not CHI:
                 selection_path = ROOT / P['prefix_selection_override'] if P.get('prefix_selection_override') else parent/'selection.json'
                 if TS4_FACTORIAL and o.group == 'A_equal_union':
@@ -432,6 +444,19 @@ def main():
             except Exception:
                 append(out/'neuron_detection_errors.jsonl', dict(record, error=traceback.format_exc()))
 
+        regenerated_reference = False
+        if track_retention and o.role == 'branch' and os.environ.get('MARL_PREFIX_FINGERPRINT'):
+            source_protocol = json.loads((parent/'protocol.json').read_text())
+            if any(P[key] != source_protocol[key] for key in ('order', 'tasks')):
+                phase, prefix_step = 0, runner.t_env
+                runner.t_env = 0
+                reference = th.load(parent/'prefix_initial_agent.th', map_location='cpu')
+                for unseen in list(dict.fromkeys(P['order']))[1:]:
+                    evaluate(unseen, True, 'initial_reference', reference, reference_phase=-1)
+                runner.t_env = prefix_step
+                if P['order'][1] != P['order'][0]:
+                    evaluate(P['order'][1], True, 'next_unseen', reference_phase=0)
+                regenerated_reference = True
         if track_retention:
             if o.role in ('prefix', 'full'):
                 for unseen in list(dict.fromkeys(P['order']))[1:]:
@@ -662,7 +687,9 @@ def main():
             elif o.role == 'full':
                 sources = []
             else:
-                sources = [(Path(o.parent), all_labels)]
+                prefix_labels = tuple(label for label in all_labels if label not in
+                                      ('initial_reference', 'next_unseen')) if regenerated_reference else all_labels
+                sources = [(Path(o.parent), prefix_labels)]
                 if P.get('earlier_evaluation_source'):
                     sources.insert(0, (ROOT/P['earlier_evaluation_source'], all_labels))
                 if release_trial:

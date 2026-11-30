@@ -13,7 +13,15 @@ def build(a, p, out, env):
         p.error('vdn_action_set takes its complete sequence and settings from a named --protocol JSON')
     try:
         protocol = validate(load_protocol(a.protocol), a.algorithm, a.method)
-        validate_fork(protocol, a.preference_role, a.parent)
+        automatic = (a.preference_role == 'shared-branch' and not a.parent
+                     and not protocol.get('pair_ablation_experiment')
+                     and not protocol.get('fixed_reference_history'))
+        fork_protocol = protocol
+        if (a.preference_role == 'shared-prefix' and not protocol.get('pair_ablation_experiment')
+                and not protocol.get('fixed_reference_history')):
+            from .shared_prefix import producer_protocol
+            fork_protocol = producer_protocol('action-preference', protocol)
+        validate_fork(fork_protocol, a.preference_role, a.parent or automatic)
     except (ValueError, OSError) as exc:
         p.error(str(exc))
     prepare_smacv2(env, out)

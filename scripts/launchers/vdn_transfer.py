@@ -61,7 +61,8 @@ def build(a, p, out, env, chi, chi_trhr, chi_control, factorial, trhr):
         if a.set or a.steps is not None:
             p.error('CHI settings belong in the named protocol')
         groups = ('A1_chi', 'A2_chi', 'A2_chi_union') if a.algorithm == 'vdn' else ('A_chi', 'A_chi_union', 'A_chi_input', 'A_chi_union_input')
-        if a.ts3_role not in ('full', 'prefix', 'branch') or bool(a.parent) != (a.ts3_role == 'branch'):
+        automatic = a.suite == 'ts3' and a.ts3_role == 'branch'
+        if a.ts3_role not in ('full', 'prefix', 'branch') or bool(a.parent or automatic) != (a.ts3_role == 'branch'):
             p.error('CHI requires full, prefix, or branch with --parent')
         if chi_control:
             groups = ('A_union',)
@@ -193,7 +194,8 @@ def build(a, p, out, env, chi, chi_trhr, chi_control, factorial, trhr):
                 or protocol.get('algorithm') != a.algorithm or a.seed not in protocol['seeds']):
             p.error('use the named 128-unit TRHR protocol for this suite and seed')
         roles = ('prefix', 'branch', 'full') if a.suite == 'ts4' and a.ts3_group == 'TRHR' else ('prefix', 'branch')
-        if (a.ts3_role not in roles or bool(a.parent) != (a.ts3_role == 'branch')
+        automatic = a.suite == 'ts3' and a.ts3_role == 'branch'
+        if (a.ts3_role not in roles or bool(a.parent or automatic) != (a.ts3_role == 'branch')
                 or a.ts3_group not in protocol['groups'] or methods.get(a.ts3_group) != a.method
                 or (a.ts3_role == 'prefix' and a.ts3_group != 'N')):
             p.error('use prefix/N, a matching branch with parent, or full/TRHR on TS4')
@@ -208,7 +210,6 @@ def build(a, p, out, env, chi, chi_trhr, chi_control, factorial, trhr):
                           'full':end[-1]}[a.ts3_role]}
     elif a.suite=='ts3':
         if a.algorithm not in ['qmix','vdn'] or a.ts3_role not in ('prefix','branch','eval_fwt'):p.error('ts3 requires qmix/vdn and --ts3-role')
-        if a.ts3_role=='branch' and not a.parent:p.error('ts3 branch requires --parent')
         expected='gem' if a.ts3_group.startswith('GEM_') else ('baseline' if a.ts3_group=='N' else 'softprotect')
         if a.method!=expected and trhr is None:p.error('ts3 group and method must agree')
         if a.ts3_role=='eval_fwt' and (a.algorithm!='vdn' or a.ts3_group!='N' or not a.parent):p.error('FWT evaluation requires VDN baseline and parent')

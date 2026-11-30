@@ -9,12 +9,35 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
 
+import numpy as np
 import torch as th
 
 from test_action_set_preference import ROOT, driver, jsonlines
 
 
 class TS3DriverTest(unittest.TestCase):
+    def test_prefix_restore_uses_child_rosters_and_preserves_distribution_rng(self):
+        from hetero_environment import ExactProtoss, ExactTeams, TEAMS
+        protocol = json.loads((ROOT / 'configs/continual/neuron_protection/softprotect/ts3_agent_3535.json').read_text())
+        with patch.object(driver.base, 'PROTOCOL', protocol), patch.dict(TEAMS):
+            ts3 = importlib.import_module('ts3_train')
+        self.addCleanup(sys.modules.pop, 'ts3_train', None)
+
+        parent_rosters = {'A': {'ally': [2, 3, 0], 'enemy': [2, 3, 0]}}
+        child_rosters = {**parent_rosters, 'B': {'ally': [5, 0, 0], 'enemy': [0, 5, 0]}}
+        rng = np.random.default_rng(71)
+        rng.random()
+        saved = {'team_gen': ExactTeams(parent_rosters), 'start_positions': SimpleNamespace(rng=rng)}
+        env = ExactProtoss.__new__(ExactProtoss)
+        env.task = 'A'
+        env.wrapped = SimpleNamespace(env_key_to_distribution_map={})
+        ts3.restore_prefix_distribution(env, {'rosters': child_rosters}, saved)
+        env.set_task('B')
+        restored = env.wrapped.env_key_to_distribution_map
+        self.assertEqual(restored['team_gen'].generate()['team_gen']['enemy_team'], ['zealot'] * 5)
+        self.assertEqual(restored['start_positions'].rng.random(), rng.random())
+        self.assertEqual(saved['team_gen'].rosters, parent_rosters)
+
     def test_prefix_evaluates_and_saves_with_original_layout(self):
         protocol = json.loads((ROOT / 'configs/continual/neuron_protection/softprotect/ts3_agent_3535.json').read_text())
         # Zero budget exercises both boundary evaluations without collecting TD data.
@@ -61,7 +84,7 @@ class TS3DriverTest(unittest.TestCase):
             result.save_models = lambda dest: th.save(mac.agent.state_dict(), Path(dest) / 'agent.th')
             return result
 
-        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {'MARL_RUN_DIR': tmp}), \
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {'MARL_RUN_DIR': tmp, 'MARL_MANAGED_PREFIX': '1'}), \
                 patch.object(sys, 'argv', ['ts3_train.py', '--role', 'prefix', '--seed', '3535']), \
                 patch.object(ts3.base, 'EpisodeRunner', Runner), \
                 patch.dict(ts3.base.controllers, {'basic_mac': make_controller}), \
@@ -77,6 +100,11 @@ class TS3DriverTest(unittest.TestCase):
             self.assertTrue((out / 'models/phase0_A_0/targets.th').is_file())
             self.assertEqual(th.load(out / 'prefix_state.th')['t_env'], 0)
             self.assertEqual(json.loads((out / 'status.json').read_text())['status'], 'completed')
+            self.assertTrue((out / 'prefix_initial_agent.th').is_file())
+            from common.prefix_spec import first_stage
+            actual = json.loads((out / 'config.json').read_text())
+            self.assertEqual(first_stage(ROOT, 'ts3', protocol, 3535, True, actual),
+                             first_stage(ROOT, 'ts3', protocol, 3535, True))
 
 
 if __name__ == '__main__':

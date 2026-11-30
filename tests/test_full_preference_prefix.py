@@ -1,8 +1,10 @@
 """Full A-prefix round trip and independent ER/K1/CPR/Refresh branch ownership."""
 import copy
 import json
+import os
 from pathlib import Path
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -18,6 +20,11 @@ from drivers.continual.action_set_protocol import CPR_DEFAULTS
 
 
 class ForkableScriptedProtoss(ScriptedProtoss):
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        self.wrapped.env_key_to_distribution_map = {
+            'team_gen': SimpleNamespace(rosters=kwargs['rosters'])}
+
     def distribution_state(self):
         return {'episodes': self.episodes}
 
@@ -26,6 +33,52 @@ class ForkableScriptedProtoss(ScriptedProtoss):
 
 
 class FullPrefixTest(unittest.TestCase):
+    def test_registered_prefix_restores_with_different_future_tasks_and_recomputes_fwt_inputs(self):
+        raw = json.loads(PROTOCOL_PATH.read_text())
+        raw.update(full_shared_prefix=True, phase_boundary='cumulative')
+        for stage in raw['stages']:
+            stage['steps'] = 8
+        raw['evaluation'].update(seeds=[3], episodes_per_seed=1, interval=0)
+        raw['action_set'].update(success_episodes=2, seed_offsets=[101, 102], attempts_per_seed=2)
+        original_config = driver.config
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(
+            driver.base.environments, {'action_set_protoss': ForkableScriptedProtoss}
+        ), patch.object(driver, 'config', lambda *args: dict(original_config(*args), buffer_size=8,
+                                                              batch_size=2)), patch.object(
+            th.cuda, 'is_available', return_value=False
+        ), patch.dict(os.environ, {'MARL_MANAGED_PREFIX': '1'}):
+            parent = Path(tmp) / 'prefix'
+            parent.mkdir()
+            producer = driver.validate(raw, 'vdn_1ff', 'topk_preference')
+            driver.train_sequence(producer, 7, parent, role='shared-prefix')
+            from common.prefix_registry import PrefixRegistry
+            from common.prefix_spec import fingerprint, first_stage
+            from test_action_set_preference import ROOT
+            (parent/'protocol.json').write_text(json.dumps(producer))
+            (parent/'launch.json').write_text(json.dumps({'request': {'run_id': parent.name}}))
+            (parent/'launcher_status.json').write_text(json.dumps(dict(state='exited', exit_code=0)))
+            config = json.loads((parent/'config.json').read_text())
+            spec = first_stage(ROOT, 'action-preference', producer, 7, False, config)
+            registry = PrefixRegistry(Path(tmp)/'prefix_registry.json', Path(tmp))
+            with registry.claim(spec):
+                registry.register(parent, spec)
+                self.assertEqual(registry.find(spec), parent.resolve())
+            branch = Path(tmp) / 'branch'
+            branch.mkdir()
+            child = copy.deepcopy(raw)
+            child['stages'][1:] = list(reversed(child['stages'][1:]))
+            child['stages'][1]['steps'] += 4
+            with patch.dict(os.environ, {'MARL_PREFIX_FINGERPRINT': fingerprint(spec)}):
+                driver.train_sequence(driver.validate(child, 'vdn_1ff', 'tkpr_cpr'), 7, branch,
+                                      role='shared-branch', parent=parent)
+            rows = jsonlines(branch/'evaluations.jsonl')
+            self.assertEqual([row['task'] for row in rows if row['label']=='initial_reference'],
+                             [stage['task'] for stage in child['stages'][1:]])
+            next_rows = [r for r in rows if r['label']=='next_unseen' and r['phase']==0]
+            self.assertEqual([r['task'] for r in next_rows], [child['stages'][1]['task']])
+            restore = json.loads((branch/'branch_restore.json').read_text())
+            self.assertEqual(restore['parent_model_hash'], restore['model_hash'])
+
     def test_complete_state_and_four_independent_branches(self):
         raw = json.loads(PROTOCOL_PATH.read_text())
         raw.update(full_shared_prefix=True, phase_boundary='cumulative', epsilon_on_switch='per_task')

@@ -51,7 +51,6 @@ from drivers.continual.memory.cpr import (
 )
 import numpy as np
 import torch as th
-import yaml
 
 
 base.environments["action_set_protoss"] = ExactProtoss
@@ -59,10 +58,8 @@ ROOT = base.ROOT
 
 
 def config(protocol, seed, out):
-    cfg = {}
-    for file in ("src/config/default.yaml", "vendor/smacv2/smacv2/examples/configs/sc2_gen_protoss.yaml",
-                 f"src/config/algs/{protocol['algorithm']}.yaml"):
-        base.merge(cfg, yaml.safe_load((ROOT / file).read_text()))
+    from common.prefix_spec import baseline_config
+    cfg = baseline_config(ROOT, protocol["algorithm"])
     use_cuda = th.cuda.is_available()
     cfg.update(env="action_set_protoss", seed=seed, use_cuda=use_cuda,
                device="cuda:0" if use_cuda else "cpu", local_results_path=str(out),
@@ -615,6 +612,7 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
         prefix_buffer = None
         full_restore = {}
         if parent:
+            managed_parent = os.environ.get("MARL_PREFIX_FINGERPRINT") if role == "shared-branch" else None
             state = th.load(parent / "return_state.th", map_location="cpu")
             if full_shared:
                 if state.get("full_state_version") != 1:
@@ -635,6 +633,11 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
             elif pair_ablation:
                 prefix_role = "pair-reference"
                 same_protocol = matching_pair_reference(parent_protocol, protocol)
+            elif managed_parent:
+                # The launcher verified the producer's manifest and all artifact hashes.
+                from common.prefix_registry import MANIFEST
+                manifest = json.loads((parent / MANIFEST).read_text())
+                same_protocol = manifest["fingerprint"] == managed_parent
             else:
                 same_protocol = (matching_shared_protocol(parent_protocol, protocol)
                                  if role == "shared-branch" else parent_protocol == protocol)
@@ -673,6 +676,9 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
             mac.action_selector.exploration_start = state["exploration_start"]
             mac.action_selector.epsilon = state["epsilon"]
             runner.env.restore_distribution(state["environment_distributions"])
+            if managed_parent:
+                # Preserve distribution RNG while using the child's complete task table.
+                runner.env.wrapped.env_key_to_distribution_map["team_gen"].rosters = args.env_args["rosters"]
             if preference is not None:
                 preference.rng.bit_generator.state = state["preference_rng"]
                 if full_shared:
@@ -714,9 +720,30 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
                 model_hash=base.parameter_hash(learner), **parent_hash,
                 **full_restore,
                 engine="new SC2 process, distribution RNG restored"))
+            if managed_parent:
+                def eval_inputs(p):
+                    return [(name, p["tasks"][name]) for name in
+                            dict.fromkeys(stage["task"] for stage in p["stages"])]
+
+                if (eval_inputs(parent_protocol) != eval_inputs(protocol)
+                        or parent_protocol["stages"][1]["task"] != stages[1]["task"]):
+                    # The existing FWT formula uses the child's initial and unseen evaluations.
+                    phase, prefix_step = 0, runner.t_env
+                    runner.t_env = 0
+                    reference = th.load(parent / "prefix_initial_agent.th", map_location="cpu")
+                    initial = {name: evaluate(reference, name, "initial_reference")
+                               for name, _ in eval_inputs(protocol)[1:]}
+                    runner.t_env = prefix_step
+                    before = {}
+                    next_task = stages[first_phase]["task"]
+                    if next_task != stages[0]["task"]:
+                        before[next_task] = evaluate(agent_snapshot(), next_task, "next_unseen")
+                    phase = first_phase
         status("running")
         if not parent:
             reference = agent_snapshot()
+            if role == "shared-prefix" and os.environ.get("MARL_MANAGED_PREFIX"):
+                th.save(reference, out / "prefix_initial_agent.th")
             for task in dict.fromkeys(stage["task"] for stage in stages if stage["task"] != stages[0]["task"]):
                 initial[task] = evaluate(reference, task, "initial_reference")
 

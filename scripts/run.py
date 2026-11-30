@@ -9,10 +9,39 @@ def git(*args):
     return subprocess.check_output(['git', '-C', str(ROOT), *args], text=True).strip()
 
 
+def launch_run(plan, env, out):
+    """Record and execute one actual training or evaluation process."""
+    out.mkdir(parents=True, exist_ok=False)
+    if os.name == 'nt':
+        temp = out/'tmp'
+        temp.mkdir()
+        env.update(TEMP=str(temp), TMP=str(temp))
+    if plan['request']['suite']=='smac':save(out/'config.json',plan['details']['config'])
+    else:save(out/'protocol.json',plan['details']['protocol'])
+    tracked=subprocess.check_output(['git','-C',str(ROOT),'ls-files','-z']).decode().split('\0')
+    files={x for x in tracked if x and (ROOT/x).is_file()}
+    for folder in ['src','scripts','drivers','configs']:
+        files.update(str(x.relative_to(ROOT)) for x in (ROOT/folder).rglob('*') if x.is_file() and '__pycache__' not in x.parts and x.suffix!='.pyc')
+    hashes={x:hashlib.sha256((ROOT/x).read_bytes()).hexdigest() for x in sorted(files)}
+    save(out/'launch.json',dict(plan,git_commit=git('rev-parse','HEAD'),git_status=git('status','--porcelain'),source_sha256=hashes,started=datetime.datetime.now(datetime.timezone.utc).isoformat(),python=sys.executable,sc2path=env['SC2PATH'],temp_dir=env.get('TEMP')))
+    with tarfile.open(out/'source.tar.gz','w:gz') as tar:
+        for name in sorted(files):tar.add(ROOT/name,arcname=name,recursive=False)
+    status={'state':'running','meaning':'process execution only; experiment completion requires result review'}
+    save(out/'launcher_status.json',status)
+    try:
+        with (out/'console.log').open('w') as log:
+            code=subprocess.call(plan['command'],cwd=str(ROOT),env=env,stdout=log,stderr=subprocess.STDOUT)
+    except BaseException as e:
+        save(out/'launcher_status.json',dict(status,state='interrupted',error=repr(e)));raise
+    save(out/'launcher_status.json',dict(status,state='exited' if code==0 else 'failed',exit_code=code,ended=datetime.datetime.now(datetime.timezone.utc).isoformat()))
+    return code
+
+
 def main():
     sys.path.insert(0, str(ROOT / 'drivers/continual'))
     from action_set_protocol import ASPR_MAX_METHODS, FORK_ROLES, PREFERENCE_RANK_METHODS, validate
     from common.exploration import epsilon_on_switch
+    from launchers import shared_prefix
     preference_methods = (*ASPR_MAX_METHODS, *PREFERENCE_RANK_METHODS)
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--suite',choices=['smac','continual','hetero','ts3','ts4','ts5','ts6','ts7','ts8','history','network_similarity','vdn_action_set'],required=True)
@@ -59,6 +88,8 @@ def main():
     if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]*',a.run_id): p.error('run-id must be a simple directory name')
     out=ROOT/'runs'/a.run_id
     env=os.environ.copy();env['MARL_RUN_DIR']=str(out)
+    env.pop('MARL_MANAGED_PREFIX', None)
+    env.pop('MARL_PREFIX_FINGERPRINT', None)
     env.setdefault('SC2PATH',str(ROOT/'runtime/StarCraftII'))
     env.setdefault('OMP_NUM_THREADS','1');env.setdefault('MKL_NUM_THREADS','1')
     if a.capture_timing and (a.suite, a.method, a.preference_role) != (
@@ -119,6 +150,12 @@ def main():
             p.error('VDN-ER requires historical replay; the TS6 weight-only resume has none')
         protocol['replay_on_switch'] = replay
     plan={'request':vars(a),'command':command,'output':str(out),'details':details}
+    prefix_mode = shared_prefix.mode(a, protocol)
+    if a.suite == 'ts3' and a.ts3_role == 'branch' and not a.parent and not prefix_mode:
+        p.error('this TS3 continuation requires --parent')
+    if prefix_mode:
+        plan['prefix'] = dict(type=prefix_mode[0],
+                              resolution='explicit-parent' if a.parent else 'registry-or-train')
     if metadata:
         plan['metadata']=metadata
     if a.dry_run:
@@ -130,28 +167,9 @@ def main():
         scheduled=forward_run(a.run_id,[sys.executable,'scripts/run.py']+sys.argv[1:],ROOT,out,task_type,metadata)
         if scheduled or metadata:
             plan['metadata']=dict(metadata,**scheduled)
-    out.mkdir(parents=True,exist_ok=False)
-    if os.name == 'nt':
-        temp = out/'tmp'
-        temp.mkdir()
-        env.update(TEMP=str(temp), TMP=str(temp))
-    if a.suite=='smac':save(out/'config.json',details['config'])
-    else:save(out/'protocol.json',protocol)
-    tracked=subprocess.check_output(['git','-C',str(ROOT),'ls-files','-z']).decode().split('\0')
-    files={x for x in tracked if x and (ROOT/x).is_file()}
-    for folder in ['src','scripts','drivers','configs']:
-        files.update(str(x.relative_to(ROOT)) for x in (ROOT/folder).rglob('*') if x.is_file() and '__pycache__' not in x.parts and x.suffix!='.pyc')
-    hashes={x:hashlib.sha256((ROOT/x).read_bytes()).hexdigest() for x in sorted(files)}
-    save(out/'launch.json',dict(plan,git_commit=git('rev-parse','HEAD'),git_status=git('status','--porcelain'),source_sha256=hashes,started=datetime.datetime.now(datetime.timezone.utc).isoformat(),python=sys.executable,sc2path=env['SC2PATH'],temp_dir=env.get('TEMP')))
-    with tarfile.open(out/'source.tar.gz','w:gz') as tar:
-        for name in sorted(files):tar.add(ROOT/name,arcname=name,recursive=False)
-    status={'state':'running','meaning':'process execution only; experiment completion requires result review'}
-    save(out/'launcher_status.json',status)
-    try:
-        with (out/'console.log').open('w') as log:
-            code=subprocess.call(command,cwd=str(ROOT),env=env,stdout=log,stderr=subprocess.STDOUT)
-    except BaseException as e:
-        save(out/'launcher_status.json',dict(status,state='interrupted',error=repr(e)));raise
-    save(out/'launcher_status.json',dict(status,state='exited' if code==0 else 'failed',exit_code=code,ended=datetime.datetime.now(datetime.timezone.utc).isoformat()))
+    if prefix_mode:
+        code = shared_prefix.execute(a, plan, env, out, launch_run)
+    else:
+        code = launch_run(plan, env, out)
     raise SystemExit(code)
 if __name__=='__main__':main()

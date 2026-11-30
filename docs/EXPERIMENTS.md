@@ -81,6 +81,8 @@ cd /home/wyh/marl_method_lab
 
 多方法/多种子由后续具体实验的方案定义，必要时编写简单队列；某run失败不连带取消剩余已授权任务。不默认新增验证训练、种子或中止条件。汇总图表和REPORT按具体研究问题生成，不预设所有实验都用同一CI或图。
 
+第一阶段共享实验通过统一启动入口自动检索兼容前缀。支持范围、指纹、显式父运行和归档方式见 [Prefix 注册与复用](PREFIX_REGISTRY.md)。
+
 ## 查询与更新实验索引
 
 查询已有实验时，先用[环境与任务索引](environments/README.md)定位环境和 Benchmark，再按[网络骨架](architectures/README.md)、方法和种子筛选运行。结果同时包含失败、前缀和未完整归档的记录，需结合 `status`、`result_status`及原报告判断可比较范围。网络骨架由 `architecture_id`单独标识；启动参数中的 `vdn_1ff`等选择器仍按原命令使用，不作为不同方法的依据。
