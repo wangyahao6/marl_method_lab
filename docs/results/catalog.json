@@ -1445,6 +1445,82 @@
         "共享 S 允许同候选集比较，后续历史状态和旧 Q 随训练变化。",
         "两种子与五个离散阈值不足以外推连续最优区间。"
       ]
+    },
+    {
+      "id": "ts5-native-tkpr-k1-own-gap-extension",
+      "category": "parameter-ablations",
+      "report": "parameter-ablations/ts5-native-tkpr-k1-own-gap-extension/README.md",
+      "files": {
+        "runs": "parameter-ablations/ts5-native-tkpr-k1-own-gap-extension/runs.csv",
+        "evaluations": "parameter-ablations/ts5-native-tkpr-k1-own-gap-extension/evaluations.csv",
+        "stage_metrics": "parameter-ablations/ts5-native-tkpr-k1-own-gap-extension/stage_metrics.csv",
+        "stage_means": "parameter-ablations/ts5-native-tkpr-k1-own-gap-extension/stage_means.csv",
+        "seed_summary": "parameter-ablations/ts5-native-tkpr-k1-own-gap-extension/seed_summary.csv",
+        "paired_vs_10": "parameter-ablations/ts5-native-tkpr-k1-own-gap-extension/paired_vs_10.csv",
+        "final_means": "parameter-ablations/ts5-native-tkpr-k1-own-gap-extension/final_means.csv",
+        "checkpoint_preference": "parameter-ablations/ts5-native-tkpr-k1-own-gap-extension/checkpoint_preference.csv",
+        "checkpoint_seed": "parameter-ablations/ts5-native-tkpr-k1-own-gap-extension/checkpoint_seed.csv",
+        "checkpoint_means": "parameter-ablations/ts5-native-tkpr-k1-own-gap-extension/checkpoint_means.csv",
+        "training_pair_counts": "parameter-ablations/ts5-native-tkpr-k1-own-gap-extension/training_pair_counts.csv",
+        "training_pair_seed": "parameter-ablations/ts5-native-tkpr-k1-own-gap-extension/training_pair_seed.csv",
+        "training_pair_means": "parameter-ablations/ts5-native-tkpr-k1-own-gap-extension/training_pair_means.csv",
+        "independent_final": "parameter-ablations/ts5-native-tkpr-k1-own-gap-extension/independent_final.csv",
+        "memory_provenance": "parameter-ablations/ts5-native-tkpr-k1-own-gap-extension/memory_provenance.csv"
+      },
+      "task_order": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "training_seeds": [
+        2222,
+        3535
+      ],
+      "final_phase": 4,
+      "comparison": {
+        "kind": "native_TKPR_K1_gap_own_policy_history_extension",
+        "match_on": [
+          "seed",
+          "parent_run_id"
+        ],
+        "methods": {
+          "control": {
+            "role": "shared-branch",
+            "min_gap": 1.0
+          },
+          "treatments": {
+            "role": "shared-branch",
+            "min_gap": [
+              0,
+              0.25,
+              0.5,
+              0.75,
+              1.25,
+              1.5,
+              2.0
+            ]
+          }
+        },
+        "method": "topk_preference",
+        "k": 1,
+        "min_gap": [
+          0,
+          0.25,
+          0.5,
+          0.75,
+          1.0,
+          1.25,
+          1.5,
+          2.0
+        ]
+      },
+      "interpretation_limits": [
+        "同一种子共享 S 全状态前缀与成功轨迹，后续成功池由各分支自身策略生成。",
+        "共享 S 允许同候选集比较，后续历史状态和旧 Q 随训练变化。",
+        "两种子与八个离散阈值只定位已测点之间的变化。"
+      ]
     }
   ],
   "global_index": {

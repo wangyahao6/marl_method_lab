@@ -1,0 +1,971 @@
+{
+  "artifact_host": "rl-navigation-ubuntu",
+  "training_source_sha256": {
+    "src/learners/ranking_preference.py": "e9f1fd5ed91b187470bd90d22d8ab0b77380031d579046bf263bf278d16a9948",
+    "src/learners/q_learner.py": "b917a7ce8a2ae01bb2e876696d6281f3e4092991a358d66987aae67513bef151",
+    "drivers/continual/action_set_train.py": "729a52e3f0a4c6d9e18b709bfd86a3bfc93100c871664c20851bb1c41880fdeb",
+    "drivers/continual/action_set_protocol.py": "ee57ea0bb93fc031ee8beb918ac06d0509a8074ff1574fed59a336800161aefe"
+  },
+  "files": {
+    "/home/wyh/marl_method_lab/results/ts5_native_k1_own_gap_extension_20261129/plan.json": {
+      "bytes": 25815,
+      "sha256": "192e8ec7002ae16d585ae5ea8bba5fbb1f4b80c99ecfcba1c2599488d9cf7324"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_tkpr_k1_seed2222_attempt001/status.json": {
+      "bytes": 142,
+      "sha256": "c9a548409680cfaff343434ed386bfc6dfacca6b316a054f7825d378bd39f187"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_tkpr_k1_seed2222_attempt001/launch.json": {
+      "bytes": 143759,
+      "sha256": "97747fed7426ba6ae9097c06ae6e5f7b1636245e10f1c11e3f691d58727e0f61"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_tkpr_k1_seed2222_attempt001/launcher_status.json": {
+      "bytes": 174,
+      "sha256": "c08c1c4d7462236d903fee9959903380a35330fcdc9f10c5703f682e664e7b94"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_tkpr_k1_seed2222_attempt001/protocol.json": {
+      "bytes": 2007,
+      "sha256": "c57cab0f8f05594284440efc310f8acc5b090e24528dfc91c4418d1a32251164"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_tkpr_k1_seed2222_attempt001/config.json": {
+      "bytes": 4601,
+      "sha256": "6e9b620ca31c3d8bd95ccbaf629224c5f99fec15942ee45850b47ddbd77e0de4"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_tkpr_k1_seed2222_attempt001/branch_restore.json": {
+      "bytes": 1147,
+      "sha256": "fec10750662e1b045d04ec11b5d101e0222f0a8baba84ab37fbc320019aae4c1"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_A_seed2222_attempt001/prefix_state_manifest.json": {
+      "bytes": 703,
+      "sha256": "a3ad732286eda5f74d9b80a8e16c27602c09699412ec8fe177773ddee9e61365"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_tkpr_k1_seed2222_attempt001/final_state_manifest.json": {
+      "bytes": 708,
+      "sha256": "54fb3e4eb46ec65ffebfdbf3b48a786639215b8af11a455ee5ddc18e2b0aca64"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_A_seed2222_attempt001/protocol.json": {
+      "bytes": 2006,
+      "sha256": "73cb1ba77371af1584e479c7539daae9dcdfcb5b81b3cb5a3028bafd26adeb99"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_A_seed2222_attempt001/status.json": {
+      "bytes": 141,
+      "sha256": "5801d9d2044a4ded87431cab630700e13faaeba15944fa183948ef3d931763d6"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_A_seed2222_attempt001/launch.json": {
+      "bytes": 143455,
+      "sha256": "9ea43a596276a47e31bf522ea13fcb080d03994f70feb7afae01b65323f22965"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_A_seed2222_attempt001/config.json": {
+      "bytes": 4520,
+      "sha256": "34ebe14de2177e6b0d6f087e107ae6558811941539448a6a11a4385c2cabafbd"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_tkpr_k1_seed2222_attempt001/retention.json": {
+      "bytes": 1928,
+      "sha256": "9dd6e8b2154fe6c1130cb2cab9162669f58ff233426f7009d8a4abcc74285e7d"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_A_seed2222_attempt001/retention.json": {
+      "bytes": 431,
+      "sha256": "7aff3e7489df95bcfc76a70c094aa4bc6a65f4830c376534d8c3f3768038c984"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_tkpr_k1_seed2222_attempt001/evaluations.jsonl": {
+      "bytes": 439912,
+      "sha256": "ba922636581e88f5fea5f0e6be911f0b2257983308dbf7d5b1f71265562823d4",
+      "lines": 177
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_A_seed2222_attempt001/evaluations.jsonl": {
+      "bytes": 123172,
+      "sha256": "3d125891aa12a4313a40fedcee9e95b7845144d9b4d0e4d581a94051147d261b",
+      "lines": 46
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_tkpr_k1_seed2222_attempt001/evaluation/20261125T210228877890/results.json": {
+      "bytes": 74546,
+      "sha256": "9334bc697a5b6ec9199b28dbebcaba9fa2c4196772a006ffd809869a0883dce1"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_tkpr_k1_seed2222_attempt001/evaluation/20261125T210228877890/launcher_status.json": {
+      "bytes": 35,
+      "sha256": "bc3eab1d15d1966b73e75e8d531d5ea91c00bdebcb0a39a585e2b9f25e2a2afd"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_tkpr_k1_seed2222_attempt001/env_info.json": {
+      "bytes": 598,
+      "sha256": "d26d88ea4817f55e25bef8e9f70696962b29907bf895a146c8b348cc785c2e87"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_A_seed2222_attempt001/action_set_memory/phase0000/summary.json": {
+      "bytes": 534,
+      "sha256": "b367b9b9668ddab007518918c4f71c5be5bcdba6354fa76840a9633fd995e283"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_tkpr_k1_seed2222_attempt001/action_set_memory/phase0000/success.th": {
+      "bytes": 19015033,
+      "sha256": "4851e443a9025f410793f641b7cec51d6077566b6d2f5dbc1bf2b9085c4698c9"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_A_seed2222_attempt001/models/phase0000_1000038/agent.th": {
+      "bytes": 133387,
+      "sha256": "b305acaf6ee25c61826402ca1d0750ecafcdbb19521b02ca15df90cb439d1247"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_tkpr_k1_seed2222_attempt001/action_set_memory/phase0001/summary.json": {
+      "bytes": 532,
+      "sha256": "26b99337a4e88297f0060ec3e24270c21192c89e670ae2c2f5874fd73b1162dc"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_tkpr_k1_seed2222_attempt001/action_set_memory/phase0001/success.th": {
+      "bytes": 18716025,
+      "sha256": "39e66b4299fd0168007e2d097fd351eb44ccdd9bdeed6940cbed55198fefe49b"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_tkpr_k1_seed2222_attempt001/models/phase0001_2000003/agent.th": {
+      "bytes": 133387,
+      "sha256": "86cc513c04b0d78042cbe9e6968e48ff72b81daff6fc7ce33fdb7cc5673c653d"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_tkpr_k1_seed2222_attempt001/action_set_memory/phase0002/summary.json": {
+      "bytes": 532,
+      "sha256": "2d9671ef9255155b71c96572c598ec17cfe84126e9797eb6f593b78042854564"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_tkpr_k1_seed2222_attempt001/action_set_memory/phase0002/success.th": {
+      "bytes": 27129337,
+      "sha256": "cad976876fb56d37dce0cff3a9e3730d9adcfaa53de36790f72c0391a6dc5afc"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_tkpr_k1_seed2222_attempt001/models/phase0002_3000042/agent.th": {
+      "bytes": 133387,
+      "sha256": "1fa00295cca44e953cce9534b4e7ef86e6204d30a4444a71d1164a999e536ff7"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_tkpr_k1_seed2222_attempt001/action_set_memory/phase0003/summary.json": {
+      "bytes": 533,
+      "sha256": "95f0cc081557286f7f443bd2420221f3f58f06ed45698de449dfa7d1acbc70d3"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_tkpr_k1_seed2222_attempt001/action_set_memory/phase0003/success.th": {
+      "bytes": 24287993,
+      "sha256": "945a7f067864c5b56226cf187b6758ff643599f4d3229b691a51b142f3947ea0"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_tkpr_k1_seed2222_attempt001/models/phase0003_4000070/agent.th": {
+      "bytes": 133387,
+      "sha256": "d24be843bfbc6d99d9bee42fc1c8370eb80e51e7a5d37324d2624d2db00f666b"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_tkpr_k1_seed2222_attempt001/action_set_memory/phase0004/summary.json": {
+      "bytes": 533,
+      "sha256": "3b4264a2c2944e837641442d72320e2b12d6f40abdafdd9d127a6c94ab842c0b"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_tkpr_k1_seed2222_attempt001/action_set_memory/phase0004/success.th": {
+      "bytes": 27142329,
+      "sha256": "aaecf1a2f180495a0d1aea6f670acfe4c52a9570464235beef3e6f1fe939906c"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_tkpr_k1_seed2222_attempt001/models/phase0004_5000008/agent.th": {
+      "bytes": 133387,
+      "sha256": "51d1801e81da7b7ab0554f46d4872c25d8188ed9c53e97e48f7044f164b114d7"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_tkpr_k1_seed2222_attempt001/topk_preference_updates.jsonl": {
+      "bytes": 97084203,
+      "sha256": "67ca262697a19c547a4a6bec123e1fe60fd470e4d4c8c1c51c41f9562865c2e5",
+      "lines": 53521
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_tkpr_k1_seed3535_attempt001/status.json": {
+      "bytes": 141,
+      "sha256": "eff6da1f56032514fc8c8f6bbc40a7c5eeba0be2b9c15b5ffeceb70c192495cd"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_tkpr_k1_seed3535_attempt001/launch.json": {
+      "bytes": 143759,
+      "sha256": "ae338edfc39a1c012432b928f65f05ca37109cd8fd607383228bb99ad609c963"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_tkpr_k1_seed3535_attempt001/launcher_status.json": {
+      "bytes": 174,
+      "sha256": "ab0b0506262ac3b81e9e33bb0b4c0fde8b12df3becaa91052edff2a719c6da2a"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_tkpr_k1_seed3535_attempt001/protocol.json": {
+      "bytes": 2007,
+      "sha256": "c57cab0f8f05594284440efc310f8acc5b090e24528dfc91c4418d1a32251164"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_tkpr_k1_seed3535_attempt001/config.json": {
+      "bytes": 4601,
+      "sha256": "0d75e87777f020b661d5c02cbcb581520072394074abeafcf5b44544df1d3290"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_tkpr_k1_seed3535_attempt001/branch_restore.json": {
+      "bytes": 1147,
+      "sha256": "22117c7ab5c08037f49e53af56346bbdc85ccb6e571452b6b1af57865d4cefcf"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_A_seed3535_attempt001/prefix_state_manifest.json": {
+      "bytes": 703,
+      "sha256": "4ef9acff4ebe9c1eff340640b411d5960094d999f30692411faf3c37e2a1d0c8"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_tkpr_k1_seed3535_attempt001/final_state_manifest.json": {
+      "bytes": 708,
+      "sha256": "493b518d6007ad098758eab275f2de694bff1b9c9e4c36cdc4c84961dd42954e"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_A_seed3535_attempt001/protocol.json": {
+      "bytes": 2006,
+      "sha256": "73cb1ba77371af1584e479c7539daae9dcdfcb5b81b3cb5a3028bafd26adeb99"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_A_seed3535_attempt001/status.json": {
+      "bytes": 141,
+      "sha256": "4aad55533b18b994aa6f47d31a99958a680d17d04ceac9273ce23a35f0f42892"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_A_seed3535_attempt001/launch.json": {
+      "bytes": 143455,
+      "sha256": "654b58979dfa6fc358e8fa7304a5e6d9fb37dd6081cea229af1e6e7775651fcf"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_A_seed3535_attempt001/config.json": {
+      "bytes": 4520,
+      "sha256": "cac2a67cfb8fcfb3ce57c1ab0f46f750d5ac55018c359ba81db50da4cd4212dc"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_tkpr_k1_seed3535_attempt001/retention.json": {
+      "bytes": 1930,
+      "sha256": "d05d325b1c3b0196e323601bac5b9170222816e9d213917d6bd546797461ca6f"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_A_seed3535_attempt001/retention.json": {
+      "bytes": 428,
+      "sha256": "f390d39d2a213e7ba445ebf3dfd77b043e75feb4126aec88e33896d096bb685f"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_tkpr_k1_seed3535_attempt001/evaluations.jsonl": {
+      "bytes": 439811,
+      "sha256": "3120e58ddd075f135ee79ac2746638ab60c50a96cf4ebfa06702a164cc0c6f38",
+      "lines": 177
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_A_seed3535_attempt001/evaluations.jsonl": {
+      "bytes": 123083,
+      "sha256": "62c1a954a002ed522887a460fdd464905b9957ea153702e1495ed41e6d05a1f2",
+      "lines": 46
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_tkpr_k1_seed3535_attempt001/evaluation/20261125T140509566391/results.json": {
+      "bytes": 74514,
+      "sha256": "f8b694ea3a5da8536b534f7a443c6d30f891634f9fd6fe42363cafc32f51ac6b"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_tkpr_k1_seed3535_attempt001/evaluation/20261125T140509566391/launcher_status.json": {
+      "bytes": 35,
+      "sha256": "bc3eab1d15d1966b73e75e8d531d5ea91c00bdebcb0a39a585e2b9f25e2a2afd"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_tkpr_k1_seed3535_attempt001/env_info.json": {
+      "bytes": 598,
+      "sha256": "d26d88ea4817f55e25bef8e9f70696962b29907bf895a146c8b348cc785c2e87"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_A_seed3535_attempt001/action_set_memory/phase0000/summary.json": {
+      "bytes": 534,
+      "sha256": "9c35546c85d9e3d9e3a110ee5a7635847fa80e5f282843986de0ad273c0354bb"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_tkpr_k1_seed3535_attempt001/action_set_memory/phase0000/success.th": {
+      "bytes": 18860921,
+      "sha256": "f793b778553a188b6fb92bb7b6eea8bbdf2bbc081131b9ab4e3f39cdec530f86"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_A_seed3535_attempt001/models/phase0000_1000025/agent.th": {
+      "bytes": 133387,
+      "sha256": "1da19389f502d6d95c61c4b74117c6c3aa82bf28c6db0b5c26707fec07138eb3"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_tkpr_k1_seed3535_attempt001/action_set_memory/phase0001/summary.json": {
+      "bytes": 532,
+      "sha256": "797535f8462050c4206d6b40218ba60b3758b950634db5b4c89b7d18ddeccbf3"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_tkpr_k1_seed3535_attempt001/action_set_memory/phase0001/success.th": {
+      "bytes": 17911673,
+      "sha256": "4ee3e5caf8a63b05a4a5484c0c52aa43fad9068223f000571a1a221d860ec72b"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_tkpr_k1_seed3535_attempt001/models/phase0001_2000034/agent.th": {
+      "bytes": 133387,
+      "sha256": "c810843ad4329163424fa655062405bf999e181671a618d6489373191248d022"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_tkpr_k1_seed3535_attempt001/action_set_memory/phase0002/summary.json": {
+      "bytes": 532,
+      "sha256": "e298585dc80a0b3a49f5ccbe0920707152270f07a7c9729ba1ce0a2177603a1a"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_tkpr_k1_seed3535_attempt001/action_set_memory/phase0002/success.th": {
+      "bytes": 30633721,
+      "sha256": "9943fb56cacf75d23db8ae671fa8eb61f7709cef5c5c5b4abd08d99c9108a053"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_tkpr_k1_seed3535_attempt001/models/phase0002_3000039/agent.th": {
+      "bytes": 133387,
+      "sha256": "3a8f09ab3c3fe1b8823c89fbe95ddd84642981777c53311dc69321b315ab1656"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_tkpr_k1_seed3535_attempt001/action_set_memory/phase0003/summary.json": {
+      "bytes": 533,
+      "sha256": "94cd38f1a509f98765d9184aa0a6d402760a78d4e9c4a4379a158d2ffe41b63d"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_tkpr_k1_seed3535_attempt001/action_set_memory/phase0003/success.th": {
+      "bytes": 23718841,
+      "sha256": "6ef09bb62e6a1f78a24ee4189410ee7847de050a8925b61cf1249ddebe4d5826"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_tkpr_k1_seed3535_attempt001/models/phase0003_4000042/agent.th": {
+      "bytes": 133387,
+      "sha256": "a454ca829b25329febc52de618ffe58aafc4dff92881ec929f492a79dbfe729c"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_tkpr_k1_seed3535_attempt001/action_set_memory/phase0004/summary.json": {
+      "bytes": 533,
+      "sha256": "3fdcc40fa97fd2501851ddc1d76712e1399137436be2894faa6270a412cc1cce"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_tkpr_k1_seed3535_attempt001/action_set_memory/phase0004/success.th": {
+      "bytes": 26430649,
+      "sha256": "1921fc7e7e59779ce2c2d5b7b950242d133d4db1cc078483e01d301f799c20e6"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_tkpr_k1_seed3535_attempt001/models/phase0004_5000017/agent.th": {
+      "bytes": 133387,
+      "sha256": "5d3f150fb830315c3c24ce565f19f06c5697142ed8bddee9f314359786e08de7"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_tkpr_k1_seed3535_attempt001/topk_preference_updates.jsonl": {
+      "bytes": 99686088,
+      "sha256": "06db906f6fb0b35fabb3db35e416f0f7b42c517b06c704f7840a3369bc51c9ac",
+      "lines": 54840
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g125_seed2222_attempt001/status.json": {
+      "bytes": 142,
+      "sha256": "669b7a840ee2b376bd5520bbbc5984b79140d56451fb7484ceb2edc5b10b6183"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g125_seed2222_attempt001/launch.json": {
+      "bytes": 143840,
+      "sha256": "4b92e8201f0a8ea277763012668cd0f98628867c477567f863efc3371e857360"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g125_seed2222_attempt001/launcher_status.json": {
+      "bytes": 174,
+      "sha256": "f1f0cba0ace844683f2e92a984187fe18e58afe6223223e880ff9e8042e565d5"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g125_seed2222_attempt001/protocol.json": {
+      "bytes": 2008,
+      "sha256": "0d7cee4a205358782c2a63afadeeb6db17ada4282b18fbd5215a18787dc69230"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g125_seed2222_attempt001/config.json": {
+      "bytes": 4615,
+      "sha256": "e3ef47d59297e47c5167ecacc5cd151e3364d996a4e50c0aea4baa9bd0df0373"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g125_seed2222_attempt001/branch_restore.json": {
+      "bytes": 1160,
+      "sha256": "bbf95813739495c58f63fa8547b9056b39a63c877c12471ab5a682b4de801553"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g125_seed2222_attempt001/final_state_manifest.json": {
+      "bytes": 721,
+      "sha256": "ccd55b5bfed992add8aef13301931d54e35a40938ebba9c0977257a5cde615cc"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g125_seed2222_attempt001/retention.json": {
+      "bytes": 1917,
+      "sha256": "0db21571c50144deabff4eb73e584d2cd4404a826e200d621d1cbf97b1c3b2c2"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g125_seed2222_attempt001/evaluations.jsonl": {
+      "bytes": 440108,
+      "sha256": "d565d4fc4499b4c8e817845039fc225deea859fd3262050a8fbfac1e9f0ae9cd",
+      "lines": 177
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g125_seed2222_attempt001/evaluation/20261130T014705254597/results.json": {
+      "bytes": 74544,
+      "sha256": "0d3068e14bacd6034391faede7868f24d2111201e6ad5a5241a8c5f27a2bd42a"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g125_seed2222_attempt001/evaluation/20261130T014705254597/launcher_status.json": {
+      "bytes": 35,
+      "sha256": "bc3eab1d15d1966b73e75e8d531d5ea91c00bdebcb0a39a585e2b9f25e2a2afd"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g125_seed2222_attempt001/env_info.json": {
+      "bytes": 598,
+      "sha256": "d26d88ea4817f55e25bef8e9f70696962b29907bf895a146c8b348cc785c2e87"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g125_seed2222_attempt001/action_set_memory/phase0000/success.th": {
+      "bytes": 19015033,
+      "sha256": "4851e443a9025f410793f641b7cec51d6077566b6d2f5dbc1bf2b9085c4698c9"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g125_seed2222_attempt001/action_set_memory/phase0001/summary.json": {
+      "bytes": 533,
+      "sha256": "6baf07094f2065a2f8138c06f219220cf967c6b92022b6697f4da63bdcd5b754"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g125_seed2222_attempt001/action_set_memory/phase0001/success.th": {
+      "bytes": 18053753,
+      "sha256": "8a2c2ec70c1fb288a91256bc6505e2e2de6d602c75176d715351ea6f64bfa94c"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g125_seed2222_attempt001/models/phase0001_2000050/agent.th": {
+      "bytes": 133387,
+      "sha256": "061e6018587942dbb7568b992fc77d2dd50b8e7981e622239e50f163d369e896"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g125_seed2222_attempt001/action_set_memory/phase0002/summary.json": {
+      "bytes": 533,
+      "sha256": "36635aa358b8e3857402fc72a0c07552bec5631ba2f085d60373f915c3f674fe"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g125_seed2222_attempt001/action_set_memory/phase0002/success.th": {
+      "bytes": 29105081,
+      "sha256": "d7733850dc81abb26feb5efde4e9a2484641d2cf5daad9ee191c42c74954041a"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g125_seed2222_attempt001/models/phase0002_3000042/agent.th": {
+      "bytes": 133387,
+      "sha256": "8bd59ac473a1e1b6ab8b7ee5406852ccccab6d6e8390e757b18f2cb361fcaf03"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g125_seed2222_attempt001/action_set_memory/phase0003/summary.json": {
+      "bytes": 534,
+      "sha256": "7469c4beccf2d581d178e5053ca87150464c8e2546d2be8068823554375ceabf"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g125_seed2222_attempt001/action_set_memory/phase0003/success.th": {
+      "bytes": 24123129,
+      "sha256": "8dfc79c58c6a9306ca050e443d4b362406ed36ebd057ee76c2822cd58b1f9690"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g125_seed2222_attempt001/models/phase0003_4000096/agent.th": {
+      "bytes": 133387,
+      "sha256": "e2a333073751ef6cb7b63560bf09aa90241db810934ceeef65390222bc95531f"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g125_seed2222_attempt001/action_set_memory/phase0004/summary.json": {
+      "bytes": 533,
+      "sha256": "e122cb4c24dc63ac29de2615f410df762e0e3e667c99b1ac47c587887b1af2a6"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g125_seed2222_attempt001/action_set_memory/phase0004/success.th": {
+      "bytes": 26984185,
+      "sha256": "1beffb1987c358d396d7d0d83993a3c1c6a18794a6f2be744773f19cf470b368"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g125_seed2222_attempt001/models/phase0004_5000026/agent.th": {
+      "bytes": 133387,
+      "sha256": "26c9144281e51ef4792d86367d171016ecf635dc3039754e7598d2d0f7732289"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g125_seed2222_attempt001/topk_preference_updates.jsonl": {
+      "bytes": 94935394,
+      "sha256": "d800465af0b0d2ef9e2e0d2e8b5717bad35b523434f09c947b608184e136da0c",
+      "lines": 52963
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g150_seed2222_attempt001/status.json": {
+      "bytes": 141,
+      "sha256": "12d99f0dee3dfdadf78cfab308d4f87bff7b018d7f7a3eebfbdd7da0abae42e5"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g150_seed2222_attempt001/launch.json": {
+      "bytes": 143837,
+      "sha256": "35722fda1327057c23ce4471ca82dcd9c684816631ef37e6a7a267769b7a2558"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g150_seed2222_attempt001/launcher_status.json": {
+      "bytes": 174,
+      "sha256": "c092bd028428adf70c362eb31e516132b267b2d908a0efbd6bf4d59b1233eef0"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g150_seed2222_attempt001/protocol.json": {
+      "bytes": 2007,
+      "sha256": "28f5e274c92c50d19ef774d75158f7385a4dd65a690ac56630f855ae7af68047"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g150_seed2222_attempt001/config.json": {
+      "bytes": 4614,
+      "sha256": "e235f0078e3b1c410ef906b587645308c3bb4d1ef49076a4dc6f0877e0ce70ec"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g150_seed2222_attempt001/branch_restore.json": {
+      "bytes": 1160,
+      "sha256": "2dcb32fcdbe6fa3133a7f54f0a1cd3bffe975717f4fa5ba3b66ec98a2d692b87"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g150_seed2222_attempt001/final_state_manifest.json": {
+      "bytes": 721,
+      "sha256": "f1def9a64a82d58b4c2508812bc7da20066aa9b9799d1f1047cfcdb4d49dad33"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g150_seed2222_attempt001/retention.json": {
+      "bytes": 1942,
+      "sha256": "2ba946abb5c3dc466046726dd0ee0e4fbe1026e005c3a2179ebba5d80f9eb328"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g150_seed2222_attempt001/evaluations.jsonl": {
+      "bytes": 439402,
+      "sha256": "a48575a1b18891d4ede10b759fb6bf9ec22645437ee05fee683f5dc5d129b330",
+      "lines": 177
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g150_seed2222_attempt001/evaluation/20261130T014846746186/results.json": {
+      "bytes": 74474,
+      "sha256": "46387bf63e24d2ed929b70cb97a02e87dd21e3d68e4c5972fc4d399442b3c748"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g150_seed2222_attempt001/evaluation/20261130T014846746186/launcher_status.json": {
+      "bytes": 35,
+      "sha256": "bc3eab1d15d1966b73e75e8d531d5ea91c00bdebcb0a39a585e2b9f25e2a2afd"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g150_seed2222_attempt001/env_info.json": {
+      "bytes": 598,
+      "sha256": "d26d88ea4817f55e25bef8e9f70696962b29907bf895a146c8b348cc785c2e87"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g150_seed2222_attempt001/action_set_memory/phase0000/success.th": {
+      "bytes": 19015033,
+      "sha256": "4851e443a9025f410793f641b7cec51d6077566b6d2f5dbc1bf2b9085c4698c9"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g150_seed2222_attempt001/action_set_memory/phase0001/summary.json": {
+      "bytes": 533,
+      "sha256": "7cc8b97901f352bfe622a5c81fa21fca39482747eceab1cf2460686269cbe47b"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g150_seed2222_attempt001/action_set_memory/phase0001/success.th": {
+      "bytes": 17951801,
+      "sha256": "176bf14162e9e74d55c91deb8ee54665a555dd08be3f1db7557f315ac6a34e22"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g150_seed2222_attempt001/models/phase0001_2000026/agent.th": {
+      "bytes": 133387,
+      "sha256": "58fe1973f21c106af106d90f5657b6c35e7c35bd8c5dd5fd1e909872a5ef327a"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g150_seed2222_attempt001/action_set_memory/phase0002/summary.json": {
+      "bytes": 532,
+      "sha256": "215f33ec5b174161f1babb627efd6b54827a812c3cfb28a22886cda245337afd"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g150_seed2222_attempt001/action_set_memory/phase0002/success.th": {
+      "bytes": 26104377,
+      "sha256": "1dc597caea95e49ce0ecea3836fa65e7dc137543a8995ff4aaad75cb9f1697b7"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g150_seed2222_attempt001/models/phase0002_3000000/agent.th": {
+      "bytes": 133387,
+      "sha256": "d4f8bc6ac2549b3de84d012af67116cd385684aad11e31a21251b0894a7c266b"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g150_seed2222_attempt001/action_set_memory/phase0003/summary.json": {
+      "bytes": 533,
+      "sha256": "01cfdc63f06bfe447ffed0bdce7af72ba5fe3e79d7da587afc791d3d55e1b2fe"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g150_seed2222_attempt001/action_set_memory/phase0003/success.th": {
+      "bytes": 23148857,
+      "sha256": "fa3978da08c8c3d0f46792eaad5e9bc68125a93e7e4a25f7596b9131ce55195d"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g150_seed2222_attempt001/models/phase0003_4000067/agent.th": {
+      "bytes": 133387,
+      "sha256": "39148c4972395cb31aa118a0b18853c487f078edc4bdd5272907d9a7b8edc790"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g150_seed2222_attempt001/action_set_memory/phase0004/summary.json": {
+      "bytes": 532,
+      "sha256": "6744fe44c9c772fea44bf929215e1caa010e42572481d8a868658cd4b9237226"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g150_seed2222_attempt001/action_set_memory/phase0004/success.th": {
+      "bytes": 24996089,
+      "sha256": "988e3640ed7b6dedea65187e5a9784da8e9dbd957eaaefe2ecf8807737321eba"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g150_seed2222_attempt001/models/phase0004_5000063/agent.th": {
+      "bytes": 133387,
+      "sha256": "1e8384ccecec6c26156081e23612c81d8f6222081c6a5a4e8d16cdf6eed58842"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g150_seed2222_attempt001/topk_preference_updates.jsonl": {
+      "bytes": 101091442,
+      "sha256": "2e2698c8aa7457d65b3b98b1b48102df515ec1913fadf53f02fff91cd2b887a2",
+      "lines": 55992
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g200_seed2222_attempt001/status.json": {
+      "bytes": 142,
+      "sha256": "01d5f02fbe86ca9620b95d421c098832e4c696100f1b83d6a81a30512fae92b9"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g200_seed2222_attempt001/launch.json": {
+      "bytes": 143835,
+      "sha256": "26a00bde0d9c04ba4f1f94baa904ea3c8504bf2a21f33fbf6c7ce4b3eee61e85"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g200_seed2222_attempt001/launcher_status.json": {
+      "bytes": 174,
+      "sha256": "6a8636d6dee5304116f43bfcd6df233e218ffbc19e4251f7884fb5ddcd6c4961"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g200_seed2222_attempt001/protocol.json": {
+      "bytes": 2007,
+      "sha256": "3eaafa6495c9d179073cba7f25dd58a010412add9b168058b417c657935b0178"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g200_seed2222_attempt001/config.json": {
+      "bytes": 4614,
+      "sha256": "10bd2699163900e7661f2e8c9bda23b56610910d1bad21af933be7534eba31cb"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g200_seed2222_attempt001/branch_restore.json": {
+      "bytes": 1160,
+      "sha256": "ec437e3b8fc2b4fcb6353bcf83e4df84d2492da6420da995294abf0bcb43db8e"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g200_seed2222_attempt001/final_state_manifest.json": {
+      "bytes": 721,
+      "sha256": "62612d97b8e7dccf3aa392221f0969552610c84ef500a8f535730b8a7dd16734"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g200_seed2222_attempt001/retention.json": {
+      "bytes": 1923,
+      "sha256": "a22c56c6872c54af2df33671ebaceeb63fa13636697a5220712ff3e4817ebda3"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g200_seed2222_attempt001/evaluations.jsonl": {
+      "bytes": 439602,
+      "sha256": "14976cab4053d1c2361eafa0756f35fb0734efc62933062a1ee37c0751f58f92",
+      "lines": 177
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g200_seed2222_attempt001/evaluation/20261130T015028227306/results.json": {
+      "bytes": 74501,
+      "sha256": "e3d9711552b9a55f65859f5ca87be0c221d645a330b053cdcc6b097f3122760b"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g200_seed2222_attempt001/evaluation/20261130T015028227306/launcher_status.json": {
+      "bytes": 35,
+      "sha256": "bc3eab1d15d1966b73e75e8d531d5ea91c00bdebcb0a39a585e2b9f25e2a2afd"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g200_seed2222_attempt001/env_info.json": {
+      "bytes": 598,
+      "sha256": "d26d88ea4817f55e25bef8e9f70696962b29907bf895a146c8b348cc785c2e87"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g200_seed2222_attempt001/action_set_memory/phase0000/success.th": {
+      "bytes": 19015033,
+      "sha256": "4851e443a9025f410793f641b7cec51d6077566b6d2f5dbc1bf2b9085c4698c9"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g200_seed2222_attempt001/action_set_memory/phase0001/summary.json": {
+      "bytes": 533,
+      "sha256": "2d5448cb46db650c61b0712403b4171532b71d7b3554c34c52493256c00b536e"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g200_seed2222_attempt001/action_set_memory/phase0001/success.th": {
+      "bytes": 19335097,
+      "sha256": "509f05777c3f37f5cc1410860c4de133606b249c5d425fee35bba977193f725f"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g200_seed2222_attempt001/models/phase0001_2000069/agent.th": {
+      "bytes": 133387,
+      "sha256": "d1376279b62f458a23f44b0fe7f6efbef76e29aaf44996f05403edfd56662880"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g200_seed2222_attempt001/action_set_memory/phase0002/summary.json": {
+      "bytes": 533,
+      "sha256": "04c95a56bec7356c5b697e5a4def2dfd9e96ce4801730594db77e0a76f66a9f6"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g200_seed2222_attempt001/action_set_memory/phase0002/success.th": {
+      "bytes": 25939385,
+      "sha256": "aa2df494187dc8a732d109d82971f7e428951bc36206b0c52ee3c4fd76bc246a"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g200_seed2222_attempt001/models/phase0002_3000070/agent.th": {
+      "bytes": 133387,
+      "sha256": "7c6c7ecefaa42dd05bab0a9f7e0ad4576bc448e156a0fb2effb127c4d4d4463a"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g200_seed2222_attempt001/action_set_memory/phase0003/summary.json": {
+      "bytes": 532,
+      "sha256": "9affde5e2f0f84921af00eb52ca0f90d9b2abef508ec9f2300e3851af9162dba"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g200_seed2222_attempt001/action_set_memory/phase0003/success.th": {
+      "bytes": 23760633,
+      "sha256": "f760b19bbbd45e0844c4ff6a7170ad9772946b75839e15f4362ad9243593a02b"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g200_seed2222_attempt001/models/phase0003_4000048/agent.th": {
+      "bytes": 133387,
+      "sha256": "4b3c78fc76f3970ced7313ba26de8533b516b6dc53e53c3693a98bbef95479f8"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g200_seed2222_attempt001/action_set_memory/phase0004/summary.json": {
+      "bytes": 532,
+      "sha256": "4c8f2835f2acc73168dabb786d6125a40b17764503040591cc81b4de2680e657"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g200_seed2222_attempt001/action_set_memory/phase0004/success.th": {
+      "bytes": 24826233,
+      "sha256": "6c032183e1fd30d9fdfd52b8c1abb629f762e7e5ab02274708474aa9b3e247e5"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g200_seed2222_attempt001/models/phase0004_5000054/agent.th": {
+      "bytes": 133387,
+      "sha256": "fb57323936a4689b278f0240681455d50c8823ca23f8ef90cf262c46dedeb69a"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g200_seed2222_attempt001/topk_preference_updates.jsonl": {
+      "bytes": 100253610,
+      "sha256": "6221ab8a7e7d873164e289785df0592d4cebd6084f69b150cfd77dbd2e593ad6",
+      "lines": 56286
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g125_seed3535_attempt001/status.json": {
+      "bytes": 142,
+      "sha256": "426016ce99758952f20b9b4fb452b979e4310902c80a0743c239429106e2f027"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g125_seed3535_attempt001/launch.json": {
+      "bytes": 143840,
+      "sha256": "a12d97c6f05eecefa9e3c434b841f78a85fd492c8e882c0760676462a37a9487"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g125_seed3535_attempt001/launcher_status.json": {
+      "bytes": 174,
+      "sha256": "dea2019393d40e3e4826c8ea2eb315f7f25fc0db83ffeb2a83a237230762b5d6"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g125_seed3535_attempt001/protocol.json": {
+      "bytes": 2008,
+      "sha256": "0d7cee4a205358782c2a63afadeeb6db17ada4282b18fbd5215a18787dc69230"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g125_seed3535_attempt001/config.json": {
+      "bytes": 4615,
+      "sha256": "aa85996ec641fbbbd3d85264aba101ccacc8ff4116bfb6ced0ea5ef0dd1b810d"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g125_seed3535_attempt001/branch_restore.json": {
+      "bytes": 1160,
+      "sha256": "b74625228fac5faaa20efc3e935c2ad931006678bc8912e0efeeba3fe34b39c5"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g125_seed3535_attempt001/final_state_manifest.json": {
+      "bytes": 721,
+      "sha256": "d80c5f5697417dd03a38bb88c18e99925f1186abe012cadc9579e57bb3b49822"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g125_seed3535_attempt001/retention.json": {
+      "bytes": 1955,
+      "sha256": "0cdb230def3164755c5ab05ee4e637f218ecba5ad45ca779186d57500895ca04"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g125_seed3535_attempt001/evaluations.jsonl": {
+      "bytes": 439423,
+      "sha256": "0ef1785a599cc396357332a27392f76cbce7a58d8fdfc2e743f74d75869b96ca",
+      "lines": 177
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g125_seed3535_attempt001/evaluation/20261130T014710404352/results.json": {
+      "bytes": 74486,
+      "sha256": "db6787b3b86371707ae619ee8ff082d16089a6932814949e9673f2d1a1fe1cc9"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g125_seed3535_attempt001/evaluation/20261130T014710404352/launcher_status.json": {
+      "bytes": 35,
+      "sha256": "bc3eab1d15d1966b73e75e8d531d5ea91c00bdebcb0a39a585e2b9f25e2a2afd"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g125_seed3535_attempt001/env_info.json": {
+      "bytes": 598,
+      "sha256": "d26d88ea4817f55e25bef8e9f70696962b29907bf895a146c8b348cc785c2e87"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g125_seed3535_attempt001/action_set_memory/phase0000/success.th": {
+      "bytes": 18860921,
+      "sha256": "f793b778553a188b6fb92bb7b6eea8bbdf2bbc081131b9ab4e3f39cdec530f86"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g125_seed3535_attempt001/action_set_memory/phase0001/summary.json": {
+      "bytes": 532,
+      "sha256": "5b785426e584c2ac099a10b0a3351c79017ab1d6abc52a2d153847c86b1b8e3f"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g125_seed3535_attempt001/action_set_memory/phase0001/success.th": {
+      "bytes": 17966009,
+      "sha256": "2ee386c71333f3afa09240f42dbb81efe0361567e46e07c8437772d4c3fb019c"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g125_seed3535_attempt001/models/phase0001_2000038/agent.th": {
+      "bytes": 133387,
+      "sha256": "c6c11c888de86fba13f3ec61ae57ac3f1461604a6a3b49a743c5b10c01ed777b"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g125_seed3535_attempt001/action_set_memory/phase0002/summary.json": {
+      "bytes": 533,
+      "sha256": "5dd665fce04a0e991af2823100806a29b22ead7b7bfcd4e559007ccceefdaf10"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g125_seed3535_attempt001/action_set_memory/phase0002/success.th": {
+      "bytes": 26573113,
+      "sha256": "78af2724ce85ea8b6597c33ed0d0de0faef4ba6d9be49159a01b3edab106b4f0"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g125_seed3535_attempt001/models/phase0002_3000024/agent.th": {
+      "bytes": 133387,
+      "sha256": "a0590fe3c60b4fcdfbb5fac0bcf9f1bfc4c38eab3234d88576d4b1d4252711c6"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g125_seed3535_attempt001/action_set_memory/phase0003/summary.json": {
+      "bytes": 532,
+      "sha256": "8992181568b5ac5682ff30ac3349f9d7eb602c2df2acb360243971e616d94289"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g125_seed3535_attempt001/action_set_memory/phase0003/success.th": {
+      "bytes": 22416057,
+      "sha256": "b0407b78e825e4aeeddaaa456ea21942348ef0286a56bdec7972c2f635e993ec"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g125_seed3535_attempt001/models/phase0003_4000040/agent.th": {
+      "bytes": 133387,
+      "sha256": "281f4fb9cc8b81bb381b808e8a2ed140a76d99380ead8f5b84d187c83c85b6ca"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g125_seed3535_attempt001/action_set_memory/phase0004/summary.json": {
+      "bytes": 532,
+      "sha256": "1769af694c8f86de13df8e42b2ab493fcd3fc120606b126c218ae54ce3c05f39"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g125_seed3535_attempt001/action_set_memory/phase0004/success.th": {
+      "bytes": 25659897,
+      "sha256": "c658eec989d152bc5931db03b825674c9f681f14fda00226b62a30dae620d612"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g125_seed3535_attempt001/models/phase0004_5000031/agent.th": {
+      "bytes": 133387,
+      "sha256": "a3de360cf2e4e33a71e69559e0f259c1adc9dda539bdcee2d45f0179b6b78ea1"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g125_seed3535_attempt001/topk_preference_updates.jsonl": {
+      "bytes": 101058598,
+      "sha256": "0036356a07020aa184e50be7f58bf338b137292327aaa67e08ef4562b860eada",
+      "lines": 55936
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g150_seed3535_attempt001/status.json": {
+      "bytes": 140,
+      "sha256": "cca0b3e98f59dec7ae260dee137acdcaec4a8261d59faff37055f1dab217d791"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g150_seed3535_attempt001/launch.json": {
+      "bytes": 143837,
+      "sha256": "7f3fd6eef13a868226a610d55a700820b45db0ce734514e32fda96a4bf7413f8"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g150_seed3535_attempt001/launcher_status.json": {
+      "bytes": 174,
+      "sha256": "fa618cd4f5b3428f511e88867a620aee4622a92738f12223628ff2c21349951e"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g150_seed3535_attempt001/protocol.json": {
+      "bytes": 2007,
+      "sha256": "28f5e274c92c50d19ef774d75158f7385a4dd65a690ac56630f855ae7af68047"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g150_seed3535_attempt001/config.json": {
+      "bytes": 4614,
+      "sha256": "018c550e07d8002329589b68276f388306f5552a4aa03dd20275fb463bd8b942"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g150_seed3535_attempt001/branch_restore.json": {
+      "bytes": 1160,
+      "sha256": "569bae0e4b9956c0d1c6d79c8290466045278ae500cdea819d6fb5a900005fcd"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g150_seed3535_attempt001/final_state_manifest.json": {
+      "bytes": 721,
+      "sha256": "b40e00f7a7ef3e127d829a9c8bc62f003b0d3ffa406211a159deec259b2b2845"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g150_seed3535_attempt001/retention.json": {
+      "bytes": 1937,
+      "sha256": "fe41026e95471447ea9bd0e7fea5f5c7c25a18b8cc7c51240488ddb13f78eb35"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g150_seed3535_attempt001/evaluations.jsonl": {
+      "bytes": 439662,
+      "sha256": "82d46b54ed36421ad8eff1af7335e231da13c39adfc7401631d7258616b32089",
+      "lines": 177
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g150_seed3535_attempt001/evaluation/20261130T102947247499/results.json": {
+      "bytes": 74480,
+      "sha256": "f884a50df7c7b97756d4709100030193400240c0e77c876bdfdd34cd694ce4e3"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g150_seed3535_attempt001/evaluation/20261130T102947247499/launcher_status.json": {
+      "bytes": 35,
+      "sha256": "bc3eab1d15d1966b73e75e8d531d5ea91c00bdebcb0a39a585e2b9f25e2a2afd"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g150_seed3535_attempt001/env_info.json": {
+      "bytes": 598,
+      "sha256": "d26d88ea4817f55e25bef8e9f70696962b29907bf895a146c8b348cc785c2e87"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g150_seed3535_attempt001/action_set_memory/phase0000/success.th": {
+      "bytes": 18860921,
+      "sha256": "f793b778553a188b6fb92bb7b6eea8bbdf2bbc081131b9ab4e3f39cdec530f86"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g150_seed3535_attempt001/action_set_memory/phase0001/summary.json": {
+      "bytes": 532,
+      "sha256": "df78758090135eb272db446ffcdc6b0d723a5831320d5e548251736f39122edf"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g150_seed3535_attempt001/action_set_memory/phase0001/success.th": {
+      "bytes": 17837689,
+      "sha256": "98a69539b177049a2881dbb0901d9d4a9364d145d106378a4593be1593d9735c"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g150_seed3535_attempt001/models/phase0001_2000059/agent.th": {
+      "bytes": 133387,
+      "sha256": "30a96147b2da1c8f922df73868bfc78d9c7930c5dfdbd8e070c67a43541d7c1d"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g150_seed3535_attempt001/action_set_memory/phase0002/summary.json": {
+      "bytes": 533,
+      "sha256": "66a9f64b2947d4eeadd9a3243790e42946730165a315d4c832083a80dd1d62bb"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g150_seed3535_attempt001/action_set_memory/phase0002/success.th": {
+      "bytes": 29790201,
+      "sha256": "5a68abc966bc6531f1d187b6e946f7f670f0c7b576e1ad27a451b9297771f800"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g150_seed3535_attempt001/models/phase0002_3000004/agent.th": {
+      "bytes": 133387,
+      "sha256": "523316dd9b35b5cde9f41dab4bf14a073204e2673ef4d412daa9c6ae8402697c"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g150_seed3535_attempt001/action_set_memory/phase0003/summary.json": {
+      "bytes": 533,
+      "sha256": "5dd43fec095c6be439419add90ff252887d48bdbdca9001e689a7e4624249654"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g150_seed3535_attempt001/action_set_memory/phase0003/success.th": {
+      "bytes": 22288185,
+      "sha256": "c748780797f08cacd0ce802c492eacdb3f3d19be657bd815987022d4ebdb5d9b"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g150_seed3535_attempt001/models/phase0003_4000039/agent.th": {
+      "bytes": 133387,
+      "sha256": "0f871fca8eb9710c72f6644115963985c82d3e436f978d97572fb09f1f9a9028"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g150_seed3535_attempt001/action_set_memory/phase0004/summary.json": {
+      "bytes": 532,
+      "sha256": "9cfc69d7edec945c75318cf41f1a4012f7294862815eb2851e0fbd16eacf8664"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g150_seed3535_attempt001/action_set_memory/phase0004/success.th": {
+      "bytes": 24804665,
+      "sha256": "83b01d3ffbdd13b6a185688b5768848a3736765d89dcbd085fc701eb9dc6b00d"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g150_seed3535_attempt001/models/phase0004_5000071/agent.th": {
+      "bytes": 133387,
+      "sha256": "08d2d6bb4f8be779561454e8e5beb3dbab55db6446d140105e22bc9303795e0d"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g150_seed3535_attempt001/topk_preference_updates.jsonl": {
+      "bytes": 97773653,
+      "sha256": "f23f87fbf972f5d93678c9f310b3dd450ad19a03c0699d6d611bfac81a682f12",
+      "lines": 54540
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g200_seed3535_attempt001/status.json": {
+      "bytes": 142,
+      "sha256": "6662783ab21454cb6387435a853c0c2ce76fecfe53a3cefdd6d6e1f5fe90225c"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g200_seed3535_attempt001/launch.json": {
+      "bytes": 143835,
+      "sha256": "dbb22db0b5cbe6d9f24a6385e615f57c9959f68f629a492faaf533e5e2fc517c"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g200_seed3535_attempt001/launcher_status.json": {
+      "bytes": 174,
+      "sha256": "836a3d4b23970d3757df8b7b06dd7e6efa11950b1354f6cf4ff6440cdb9c50ed"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g200_seed3535_attempt001/protocol.json": {
+      "bytes": 2007,
+      "sha256": "3eaafa6495c9d179073cba7f25dd58a010412add9b168058b417c657935b0178"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g200_seed3535_attempt001/config.json": {
+      "bytes": 4614,
+      "sha256": "d0dad255fdb6e4f6ccc76d298917ae5ce0bad79bad9526f324888f92ecf257d8"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g200_seed3535_attempt001/branch_restore.json": {
+      "bytes": 1160,
+      "sha256": "27c3a2565865ba646f0b338b355875b5b145ba88797c323e06f308494ac27e93"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g200_seed3535_attempt001/final_state_manifest.json": {
+      "bytes": 721,
+      "sha256": "6b5b5c922fc89a9a7477f95f59fe40b0ca4b2102e4a08f6c2f60fd024d86b336"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g200_seed3535_attempt001/retention.json": {
+      "bytes": 1920,
+      "sha256": "80be2e79cd3a575330a197d7898263f85c2aca413fac16f61c825e3312da6225"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g200_seed3535_attempt001/evaluations.jsonl": {
+      "bytes": 439437,
+      "sha256": "c21fa95b5ed1f1b5a12186fadbf598a7f15f7d732bcbb334ed693a7562864d80",
+      "lines": 177
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g200_seed3535_attempt001/evaluation/20261130T103431978274/results.json": {
+      "bytes": 74516,
+      "sha256": "6c90e2cf381883d81488a4be0ee38b915064b2696c2bae8b02fc593cc2abd274"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g200_seed3535_attempt001/evaluation/20261130T103431978274/launcher_status.json": {
+      "bytes": 35,
+      "sha256": "bc3eab1d15d1966b73e75e8d531d5ea91c00bdebcb0a39a585e2b9f25e2a2afd"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g200_seed3535_attempt001/env_info.json": {
+      "bytes": 598,
+      "sha256": "d26d88ea4817f55e25bef8e9f70696962b29907bf895a146c8b348cc785c2e87"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g200_seed3535_attempt001/action_set_memory/phase0000/success.th": {
+      "bytes": 18860921,
+      "sha256": "f793b778553a188b6fb92bb7b6eea8bbdf2bbc081131b9ab4e3f39cdec530f86"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g200_seed3535_attempt001/action_set_memory/phase0001/summary.json": {
+      "bytes": 532,
+      "sha256": "0d5fa53ba7a9ea8f2516d8345cd532e97e1fafa5cf872659fb27c2ca77856550"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g200_seed3535_attempt001/action_set_memory/phase0001/success.th": {
+      "bytes": 17505145,
+      "sha256": "302d7e750cd4dbe6313d36d0a58bf3e5340be5fb61022b460d9cbb9d6315cc9f"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g200_seed3535_attempt001/models/phase0001_2000007/agent.th": {
+      "bytes": 133387,
+      "sha256": "739e2bc741d795014223a898b514ce414e8c1d426072d5860463fca56e228a02"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g200_seed3535_attempt001/action_set_memory/phase0002/summary.json": {
+      "bytes": 533,
+      "sha256": "a9ab4b475c0d620977ff870d544836b0e6988896c41232be601dbf4faa694e85"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g200_seed3535_attempt001/action_set_memory/phase0002/success.th": {
+      "bytes": 28633657,
+      "sha256": "0f9082b4eb16b658e44516a61303c17f614426989e0b0dc14322b20a21c61150"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g200_seed3535_attempt001/models/phase0002_3000035/agent.th": {
+      "bytes": 133387,
+      "sha256": "ba9b19997fbb2bcfe52d31fd7e8c84a19337139323b80b99adeb22d4a2f4a9ed"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g200_seed3535_attempt001/action_set_memory/phase0003/summary.json": {
+      "bytes": 533,
+      "sha256": "210caf9bd6106d57a9a58c377a56e4115dfe8cb2ab6ffd2fbacf86a527c58e6e"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g200_seed3535_attempt001/action_set_memory/phase0003/success.th": {
+      "bytes": 23241337,
+      "sha256": "89aad4728e475b90ad65bc3fe9e0d7faf1aed3c5e12e55fe0939b388a140576c"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g200_seed3535_attempt001/models/phase0003_4000036/agent.th": {
+      "bytes": 133387,
+      "sha256": "8104cd804e7ec2167902e02faa1cb934ef0791e2a7ce45f4fca5a3c455f883bb"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g200_seed3535_attempt001/action_set_memory/phase0004/summary.json": {
+      "bytes": 532,
+      "sha256": "650380c85e59ec853fb7a87ac648009c8c4afdd69a74253693cc9f6dcd8c4e61"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g200_seed3535_attempt001/action_set_memory/phase0004/success.th": {
+      "bytes": 23193209,
+      "sha256": "b9472b03fa80c64a68adf44b253672d0f33d9951d916ca83329d222e191130cc"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g200_seed3535_attempt001/models/phase0004_5000048/agent.th": {
+      "bytes": 133387,
+      "sha256": "035bc0fdf1da37d2c80e4a989eca9b3b5f9103a0b4db6a9de0617d2a3c319445"
+    },
+    "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_extension_20261129_g200_seed3535_attempt001/topk_preference_updates.jsonl": {
+      "bytes": 99933006,
+      "sha256": "bc64731b920f673d82a9c49afeefeb429bda4ba327fe01347d975879c20ed6ae",
+      "lines": 55956
+    }
+  },
+  "run_roots": [
+    {
+      "run_dir": "runs/ts5_tkpr_cpr_1m_20261124_tkpr_k1_seed2222_attempt001",
+      "prefix_dir": "runs/ts5_tkpr_cpr_1m_20261124_A_seed2222_attempt001"
+    },
+    {
+      "run_dir": "runs/ts5_tkpr_cpr_1m_20261124_tkpr_k1_seed3535_attempt001",
+      "prefix_dir": "runs/ts5_tkpr_cpr_1m_20261124_A_seed3535_attempt001"
+    },
+    {
+      "run_dir": "runs/ts5_native_k1_own_gap_extension_20261129_g125_seed2222_attempt001",
+      "prefix_dir": "runs/ts5_tkpr_cpr_1m_20261124_A_seed2222_attempt001"
+    },
+    {
+      "run_dir": "runs/ts5_native_k1_own_gap_extension_20261129_g150_seed2222_attempt001",
+      "prefix_dir": "runs/ts5_tkpr_cpr_1m_20261124_A_seed2222_attempt001"
+    },
+    {
+      "run_dir": "runs/ts5_native_k1_own_gap_extension_20261129_g200_seed2222_attempt001",
+      "prefix_dir": "runs/ts5_tkpr_cpr_1m_20261124_A_seed2222_attempt001"
+    },
+    {
+      "run_dir": "runs/ts5_native_k1_own_gap_extension_20261129_g125_seed3535_attempt001",
+      "prefix_dir": "runs/ts5_tkpr_cpr_1m_20261124_A_seed3535_attempt001"
+    },
+    {
+      "run_dir": "runs/ts5_native_k1_own_gap_extension_20261129_g150_seed3535_attempt001",
+      "prefix_dir": "runs/ts5_tkpr_cpr_1m_20261124_A_seed3535_attempt001"
+    },
+    {
+      "run_dir": "runs/ts5_native_k1_own_gap_extension_20261129_g200_seed3535_attempt001",
+      "prefix_dir": "runs/ts5_tkpr_cpr_1m_20261124_A_seed3535_attempt001"
+    }
+  ]
+}
