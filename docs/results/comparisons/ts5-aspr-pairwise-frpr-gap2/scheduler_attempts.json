@@ -1,0 +1,47 @@
+[
+  {
+    "id": "ts5_frpr_gap2_20261130_seed2222_attempt001",
+    "state": "completed",
+    "reason": "exit code 0",
+    "started_at_epoch": 1796095372.6994865,
+    "ended_at_epoch": 1796126745.6939542,
+    "exit_code": 0,
+    "log_path": "/home/wyh/marl_method_lab/runtime/scheduler/logs/54b874f271db45a9bc3094fc3f8d5358.log"
+  },
+  {
+    "id": "ts5_frpr_gap2_20261130_seed2222_attempt001_independent_final",
+    "state": "completed",
+    "reason": "exit code 0",
+    "started_at_epoch": 1796126749.669351,
+    "ended_at_epoch": 1796126963.6776328,
+    "exit_code": 0,
+    "log_path": "/home/wyh/marl_method_lab/runtime/scheduler/logs/539aa78156364121be88b8b6c235f114.log"
+  },
+  {
+    "id": "ts5_frpr_gap2_20261130_seed3535_attempt001",
+    "state": "completed",
+    "reason": "exit code 0",
+    "started_at_epoch": 1796095484.2777245,
+    "ended_at_epoch": 1796126743.9151788,
+    "exit_code": 0,
+    "log_path": "/home/wyh/marl_method_lab/runtime/scheduler/logs/4fd497bf1d9046559ce1029b394433e4.log"
+  },
+  {
+    "id": "ts5_frpr_gap2_20261130_seed3535_attempt001_independent_final",
+    "state": "completed",
+    "reason": "exit code 0",
+    "started_at_epoch": 1796126744.5452192,
+    "ended_at_epoch": 1796126963.952569,
+    "exit_code": 0,
+    "log_path": "/home/wyh/marl_method_lab/runtime/scheduler/logs/38c7118778dd41c8b9304843ae0f5ca6.log"
+  },
+  {
+    "id": "ts5_frpr_gap2_20261130_report",
+    "state": "completed",
+    "reason": "exit code 0",
+    "started_at_epoch": 1796126967.7322485,
+    "ended_at_epoch": 1796126997.036892,
+    "exit_code": 0,
+    "log_path": "/home/wyh/marl_method_lab/runtime/scheduler/logs/41d002e032624e3196e62a31022f5a60.log"
+  }
+]
