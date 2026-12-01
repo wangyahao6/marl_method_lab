@@ -148,10 +148,11 @@ def table(headers, rows):
 
 
 def plot(ex, final, stages, shared):
-    short = {"tkpr_k1": "K1", "aspr_pairwise": "ASPR", "aspr_pairwise_gap": "ASPR-Gap",
+    short = {"tkpr_k1": "K1", "aspr_pairwise": "ASPR", "aspr_pairwise_gap": "ASPR-Gap 1.0",
+             "aspr_pairwise_gap2": "ASPR-Gap 2.0",
              "frpr": "FRPR 1.0", "frpr_gap2": "FRPR 2.0"}
     labels = tuple(short[method] for method in METHODS)
-    fig, axes = plt.subplots(2, 2, figsize=(9, 6), layout="constrained")
+    fig, axes = plt.subplots(2, 2, figsize=(11, 6), layout="constrained")
     for ax, key, unit in zip(axes.flat, PERFORMANCE, ("ACC (%)", "BWT (pp)", "FWT (pp)", "Mean Z–E AUC (%)")):
         ax.bar(labels, [mean(row[key] for row in final if row["method"] == method) for method in METHODS],
                color="#a8c8df")
@@ -162,7 +163,7 @@ def plot(ex, final, stages, shared):
         ax.legend(frameon=False, fontsize=8)
     fig.savefig(ex.out / "performance.png", dpi=180)
     plt.close(fig)
-    fig, ax = plt.subplots(figsize=(8, 4), layout="constrained")
+    fig, ax = plt.subplots(figsize=(10, 4), layout="constrained")
     for method, label in zip(METHODS, labels):
         ax.plot(STAGES, [next(r["learning_auc_pct"] for r in stages if r["method"] == method
                              and r["phase"] == phase) for phase in range(5)], marker="o", label=label)
@@ -170,7 +171,7 @@ def plot(ex, final, stages, shared):
     ax.legend(frameon=False, ncols=len(METHODS))
     fig.savefig(ex.out / "stage_auc.png", dpi=180)
     plt.close(fig)
-    fig, axes = plt.subplots(2, 2, figsize=(9, 6), layout="constrained")
+    fig, axes = plt.subplots(2, 2, figsize=(11, 6), layout="constrained")
     for ax, key, title in zip(axes.flat, ("keep_rate","effective_coverage","common_pvr","kept_pvr"),
                              ("Retained / method candidates", "Effective state coverage",
                               "Violations on all legal ordered pairs", "Violations on retained pairs")):
@@ -202,6 +203,8 @@ def conclude(ex, prior, plan, stages, decisions):
     pairs = (("frpr","tkpr_k1"), ("aspr_pairwise_gap","frpr"), ("aspr_pairwise_gap","aspr_pairwise"))
     if "frpr_gap2" in METHODS:
         pairs = (*pairs, ("frpr_gap2", "frpr"))
+    if "aspr_pairwise_gap2" in METHODS:
+        pairs = (*pairs, ("aspr_pairwise_gap2", "aspr_pairwise_gap"), ("aspr_pairwise_gap2", "frpr_gap2"))
     lookup = {(r["method"],r["seed"]):r for r in final}
     paired = [dict(seed=seed,method=method,reference=ref,
                    **{k: lookup[method,seed][k]-lookup[ref,seed][k] for k in PERFORMANCE})
@@ -239,6 +242,12 @@ def conclude(ex, prior, plan, stages, decisions):
                               "| FRPR | 所有合法严格排序对 | — | 1.0 |\n"
                               "| FRPR-Gap2 | 所有合法严格排序对 | — | 2.0 |")
         intro += "两条 FRPR-Gap2 是补充实验，沿用 FRPR 的配置并将 min_gap 改为 2.0。\n\n"
+    if "aspr_pairwise_gap2" in METHODS:
+        intro = intro.replace("新增八条 Z–E 分支", "新增十条 Z–E 分支")
+        intro = intro.replace("| FRPR-Gap2 | 所有合法严格排序对 | — | 2.0 |",
+                              "| FRPR-Gap2 | 所有合法严格排序对 | — | 2.0 |\n"
+                              "| ASPR-Pairwise-Gap2 | Good–Bad 跨集合对 | 1.0 | 2.0 |")
+        intro += "ASPR-Pairwise-Gap2 复用 1.0 的分组阈值，只将跨集合对的二次筛选提高到 2.0。\n\n"
     results = [
         f'{len(final)} 条分支及最终进程复核齐全。新增训练版本为 `{plan["commit"]}`，K1 版本为 `{plan["control_commit"]}`。',
         perf_table, "![性能](performance.png)", "![分阶段 Learning AUC](stage_auc.png)",
@@ -270,6 +279,8 @@ def export(plan_path, previous_exporter):
     plan = ex.read(plan_path)
     if any(row["method"] == "frpr_gap2" for row in plan["runs"]):
         METHODS["frpr_gap2"] = "FRPR-Gap2"
+    if any(row["method"] == "aspr_pairwise_gap2" for row in plan["runs"]):
+        METHODS["aspr_pairwise_gap2"] = "ASPR-Pairwise-Gap2"
     runs, stages, independent, decisions, sampled, memory, errors = [], [], [], [], [], [], []
     all_evaluations = {}
     for row in plan["runs"]:
