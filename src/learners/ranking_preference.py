@@ -162,6 +162,53 @@ def topk_preference(current_q, reference_q, legal, decisions, settings):
     return _full_rank_loss(current_q, reference_q, legal, decisions, settings, k=settings["k"])
 
 
+def topk_preference_hinge(current_q, reference_q, legal, decisions, settings):
+    decisions = decisions & (legal.sum(dim=-1) >= 2)
+    penalty = lambda inverted: th.relu((settings["margin"] + inverted) / settings["temperature"])
+    loss, count, summary = _full_rank_loss(current_q, reference_q, legal, decisions, settings,
+                                           penalty=penalty, k=settings["k"])
+    return loss, count, th.cat((summary, hinge_gap_summary(current_q, reference_q, legal, decisions, settings)))
+
+
+@th.no_grad()
+def topk_pair_gap_values(current_q, reference_q, legal, decisions, settings):
+    """Diagnostic values on exactly the native filtered K1 pairs; no gradient effect."""
+    decisions = decisions & (legal.sum(-1) >= 2)
+    old, scale, _, _ = reference_order(reference_q, legal, settings["q_scale_floor"])
+    old_gap, _, _, pairs = full_rank_pairs(old, legal, decisions, settings)
+    effective = (legal.sum(-1) - 1).clamp_min(0).clamp_max(settings["k"])
+    top = _topk_actions(reference_q, legal, effective)
+    pairs = pairs & (top.unsqueeze(-1) | top.unsqueeze(-2))
+    signed = old_gap.sign() * (current_q.detach().unsqueeze(-1) - current_q.detach().unsqueeze(-2)) / scale.unsqueeze(-1)
+    counts = pairs.sum((-2, -1))
+    state_means = signed.masked_fill(~pairs, 0).sum((-2, -1)) / counts.clamp_min(1)
+    return signed[pairs], old_gap.abs()[pairs], state_means[counts > 0]
+
+
+@th.no_grad()
+def hinge_gap_summary(current_q, reference_q, legal, decisions, settings):
+    current, reference, state_means = topk_pair_gap_values(current_q, reference_q, legal, decisions, settings)
+    if current.numel():
+        quantiles = th.quantile(current, current.new_tensor([.5, .9]))
+        ref_quantiles = th.quantile(reference, reference.new_tensor([.5, .9]))
+        values = [current.mean(), quantiles[0], quantiles[1], state_means.mean(),
+                  reference.mean(), ref_quantiles[0], ref_quantiles[1], (current >= settings["margin"]).sum()]
+    else:
+        values = [current_q.new_zeros(()) for _ in range(8)]
+    return th.stack([*values, current_q.new_tensor(settings["margin"])])
+
+
+def topk_hinge_statistics(summary):
+    stats = topk_statistics(summary[:-9])
+    names = ("pair_gap_current_mean", "pair_gap_current_median", "pair_gap_current_p90",
+             "pair_gap_current_state_mean", "pair_gap_reference_mean", "pair_gap_reference_median",
+             "pair_gap_reference_p90", "margin_reached_pairs", "target_margin")
+    for name, value in zip(names, summary[-9:]):
+        stats[name] = (int(value) if name == "margin_reached_pairs" else value) if stats["valid_pairs"] or name == "target_margin" else None
+    stats["margin_reached_rate"] = summary[-2] / stats["valid_pairs"] if stats["valid_pairs"] else None
+    return stats
+
+
 def topk_preference_weighted(current_q, reference_q, legal, decisions, settings):
     decisions = decisions & (legal.sum(dim=-1) >= 2)
     return _full_rank_loss(current_q, reference_q, legal, decisions, settings,
@@ -597,6 +644,7 @@ class RankingPreference(ActionSetPreference):
             "tkpr_k1_per_task8": topk_preference,
             "tkpr_win_refresh": topk_preference,
             "tkpr_cpr_simple": topk_preference,
+            "tkpr_cpr_simple_hinge": topk_preference_hinge,
             "tkpr_cpr": topk_preference,
             "tkpr_k1_gap0": topk_preference,
             "topk_preference_weighted": topk_preference_weighted,
@@ -617,6 +665,8 @@ class RankingPreference(ActionSetPreference):
             self.statistics = top1_max_statistics
         elif method == "top1_unfiltered_preference":
             self.statistics = top1_unfiltered_statistics
+        elif method == "tkpr_cpr_simple_hinge":
+            self.statistics = topk_hinge_statistics
         elif method in ("topk_preference", "tkpr_refresh", "tkpr_k1_gap0", "tkpr_cpr", "tkpr_k1_per_task8", "tkpr_win_refresh", "tkpr_cpr_simple"):
             self.statistics = topk_statistics
         elif method == "topk_preference_weighted":

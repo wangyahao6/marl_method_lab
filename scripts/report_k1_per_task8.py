@@ -35,11 +35,13 @@ def digest(p):
 
 
 def report(plan_path):
-    plan=read(plan_path);own=plan.get('own_policy_history',False);simple=plan.get('method')=='tkpr_cpr_simple'
+    plan=read(plan_path);own=plan.get('own_policy_history',False);simple=plan.get('method') in ('tkpr_cpr_simple','tkpr_cpr_simple_hinge')
+    hinge=plan.get('method')=='tkpr_cpr_simple_hinge'
+    control_label=plan.get('control_method','TKPR-K1-PerTask8' if simple else 'TKPR-K1-native')
     new_ids={t['id'] for t in plan['tasks'] if t['type']=='training'}
     target=ROOT/'docs/results/parameter-ablations'/plan.get('dataset_name','ts5-tkpr-own-policy-refresh' if own else 'ts5-tkpr-k1-per-task8')
     target.mkdir(parents=True,exist_ok=True);(target/'configs').mkdir(exist_ok=True)
-    runs=[];stages=[];curves=[];evals=[];sampling=[];prefs=[];gradients=[];independent=[];memory=[];memory_updates=[];q_updates=[];sources={}
+    runs=[];stages=[];curves=[];evals=[];sampling=[];prefs=[];gradients=[];independent=[];memory=[];memory_updates=[];q_updates=[];update_losses=[];sources={}
     for task in plan['tasks']:
         if task['type']!='training':continue
         run=Path(task['run_dir']);seed=task['metadata']['seed'];parent=Path(task['argv'][task['argv'].index('--parent')+1])
@@ -69,13 +71,17 @@ def report(plan_path):
                 acc_pct=100*mean(row.values()),bwt_pp=100*mean(bw) if bw else None,fwt_pp=100*mean(fw) if fw else None,
                 learning_auc_pct=area,**{k+'_win_pct':v*100 for k,v in row.items()}))
             curves.extend(dict(ident,phase=phase,task=task_name,t_env=r['t_env'],stage_steps=r['t_env']-s['start'],label=r['label'],wins=r['wins'],episodes=r['episodes'],win_pct=100*r['wins']/r['episodes'],shared_prefix=phase==0) for r in points)
+        phase_loss=defaultdict(list)
         byphase=defaultdict(list);hist=defaultdict(lambda:defaultdict(list))
         for event in records(run/(method_key+'_updates.jsonl')):
-            phase=event['phase'];byphase[phase].append(sum(h['sampled_episodes'] for h in event['historical_tasks']))
+            phase=event['phase']
+            if event.get('preference_loss') is not None:phase_loss[phase].append(event['preference_loss'])
+            byphase[phase].append(sum(h['sampled_episodes'] for h in event['historical_tasks']))
             for h in event['historical_tasks']:
                 bucket=hist[phase,h['task']]
-                for k in ('sampled_episodes','loss','valid_states','decision_states','valid_pairs','pair_violation_rate','top1_flip_rate'):
+                for k in ('sampled_episodes','loss','valid_states','decision_states','valid_pairs','pair_violation_rate','top1_flip_rate',*plan.get('extra_preference_fields',[])):
                     if h.get(k) is not None:bucket[k].append(h[k])
+        for phase,values in phase_loss.items():update_losses.append(dict(ident,phase=phase,**stats(values)))
         for phase,counts in byphase.items():sampling.append(dict(ident,phase=phase,scope='all_historical_tasks',expected=phase*8,violations=sum(n!=phase*8 for n in counts),**stats(counts)))
         for (phase,task_name),values in hist.items():
             sampling.append(dict(ident,phase=phase,historical_task=task_name,scope='task',expected=8,violations=sum(n!=8 for n in values['sampled_episodes']),**stats(values['sampled_episodes'])))
@@ -91,41 +97,41 @@ def report(plan_path):
             memory.append(dict(ident,**r,source_still_matches=digest(Path(r['source_pool']))==r['source_sha256'],local_still_matches=digest(Path(r['local_pool']))==r['local_sha256']))
         memory_updates.extend(dict(ident,**r) for r in records(run/'own_policy_memory.jsonl'))
         memory_updates.extend(dict(ident,**r) for r in records(run/'tkpr_win_refresh_memory_updates.jsonl'))
-        q_updates.extend(dict(ident,**r) for r in records(run/'tkpr_cpr_simple_q_updates.jsonl'))
+        q_updates.extend(dict(ident,**r) for r in records(run/(method_key+'_q_updates.jsonl')))
         for path in sorted((run/'evaluation').glob('*/results.json'),reverse=True):
             if read(path.parent/'launcher_status.json').get('exit_code')==0:
                 independent.extend(dict(ident,**{k:r[k] for k in ('task','wins','episodes','win_rate')}) for r in read(path)['tasks']);break
-        for path in (run/'status.json',run/'launch.json',run/'retention.json',run/'evaluations.jsonl',run/(method_key+'_updates.jsonl'),run/'fixed_reference_memory.jsonl',run/'experiment_metrics.jsonl',run/'own_policy_memory.jsonl',run/'tkpr_win_refresh_memory_updates.jsonl',run/'tkpr_cpr_simple_q_updates.jsonl'):
+        for path in (run/'status.json',run/'launch.json',run/'retention.json',run/'evaluations.jsonl',run/(method_key+'_updates.jsonl'),run/'fixed_reference_memory.jsonl',run/'experiment_metrics.jsonl',run/'own_policy_memory.jsonl',run/'tkpr_win_refresh_memory_updates.jsonl',run/(method_key+'_q_updates.jsonl')):
             if path.exists():sources[str(path)]=dict(bytes=path.stat().st_size,sha256=digest(path))
     baseline=Path(plan['baseline_dataset'])
     for name,rows in (('runs',runs),('stage_metrics',stages),('learning_curves',curves),('evaluations',evals),('independent_final',independent)):
         for r in csvread(baseline/(name+'.csv')):
-            if (r['method']=='TKPR-K1-PerTask8' if simple else float(r['min_gap'])==.5):
-                r=dict(r,method='TKPR-K1-PerTask8' if simple else 'TKPR-K1-native',baseline_reused=True);rows.append(r)
+            if (r['method']==control_label if simple else float(r['min_gap'])==.5):
+                r=dict(r,method=control_label if simple else 'TKPR-K1-native',baseline_reused=True);rows.append(r)
                 if name=='runs':
                     import shutil
                     shutil.copy2(baseline/r['config'],target/r['config'])
     if simple:
         for name,rows in (('sampling_budget',sampling),('preference_diagnostics',prefs),('gradient_diagnostics',gradients)):
-            rows.extend(r for r in csvread(baseline/(name+'.csv')) if r['method']=='TKPR-K1-PerTask8')
+            rows.extend(r for r in csvread(baseline/(name+'.csv')) if r['method']==control_label)
     paired=[]
     for r in stages:
         if r['run_id'] not in new_ids:continue
-        control_method='TKPR-K1-PerTask8' if simple or r['method']=='TKPR-WinRefresh' else 'TKPR-K1-native'
+        control_method=control_label if simple or r['method']=='TKPR-WinRefresh' else 'TKPR-K1-native'
         control=next((x for x in stages if x['method']==control_method and int(x['seed'])==r['seed'] and int(x['phase'])==r['phase']),None)
         if control is None:continue
-        row=dict(seed=r['seed'],phase=r['phase'],run_id=r['run_id'],control_run_id=control['run_id'],method=r['method'],control=control_method,comparison_kind='matched_own_policy_q_update' if simple else 'matched_own_policy_histories' if r['method']=='TKPR-WinRefresh' else 'historical_control_different_history_source' if own else 'budget_only_matched_fixed_histories',same_parent=r['parent_run_id']==control['parent_run_id'])
+        row=dict(seed=r['seed'],phase=r['phase'],run_id=r['run_id'],control_run_id=control['run_id'],method=r['method'],control=control_method,comparison_kind='hinge_penalty_only_same_CPR_update' if hinge else 'matched_own_policy_q_update' if simple else 'matched_own_policy_histories' if r['method']=='TKPR-WinRefresh' else 'historical_control_different_history_source' if own else 'budget_only_matched_fixed_histories',same_parent=r['parent_run_id']==control['parent_run_id'])
         for key in METRICS:row[key+'_delta']=float(r[key])-float(control[key]) if r.get(key) is not None and control.get(key) not in (None,'') else None
         paired.append(row)
     for seed in plan['seeds']:
         for metric in (() if simple else GRADS):gradients.append(dict(seed=seed,method='TKPR-K1-native',metric=metric,n=0,missing_reason='baseline gradient_monitor_interval=0'))
-    for name,rows in (('runs',runs),('stage_metrics',stages),('learning_curves',curves),('evaluations',evals),('sampling_budget',sampling),('preference_diagnostics',prefs),('gradient_diagnostics',gradients),('independent_final',independent),('memory_copies',memory),('memory_updates',memory_updates),('q_updates',q_updates),('paired_by_phase',paired)):
+    for name,rows in (('runs',runs),('stage_metrics',stages),('learning_curves',curves),('evaluations',evals),('sampling_budget',sampling),('preference_diagnostics',prefs),('gradient_diagnostics',gradients),('independent_final',independent),('memory_copies',memory),('memory_updates',memory_updates),('q_updates',q_updates),('preference_update_summary',update_losses),('paired_by_phase',paired)):
         if simple and not rows:
             (target/(name+'.csv')).unlink(missing_ok=True)
             continue
         write(target/(name+'.csv'),rows)
     final=[]
-    methods=('TKPR-K1-PerTask8','TKPR-CPR-Simple') if simple else ('TKPR-K1-native','TKPR-K1-PerTask8','TKPR-WinRefresh') if own else ('TKPR-K1-native','TKPR-K1-PerTask8')
+    methods=tuple(plan['report_methods']) if 'report_methods' in plan else ('TKPR-K1-PerTask8','TKPR-CPR-Simple') if simple else ('TKPR-K1-native','TKPR-K1-PerTask8','TKPR-WinRefresh') if own else ('TKPR-K1-native','TKPR-K1-PerTask8')
     for method in methods:
         rs=[r for r in stages if r['method']==method and int(r['phase'])==4]
         for key in METRICS:final.append(dict(method=method,metric=key,**stats([float(r[key]) for r in rs if r.get(key) not in (None,'') ])))
@@ -145,7 +151,7 @@ def report(plan_path):
     for r in final:
         if r['n']:lines.append(f"| {r['method']} | {r['metric']} | {r['n']} | {r['mean']:.3f} | {r['std'] if r['std'] is not None else 'N/A'} |")
     lines+=['','配对差值及对照类型见paired_by_phase.csv的method/control/comparison_kind字段；各任务AUC与最终胜率见stage_metrics.csv，采样总量和逐任务分配见sampling_budget.csv。诊断含重复采样，不能当独立种子。两个种子不足以证明普遍收益。模型、完整Replay、轨迹与原始日志保留实验主机；不修改原始对照数据。','']
-    if curves:
+    if curves and not hinge:
         import matplotlib;matplotlib.use('Agg')
         import matplotlib.pyplot as plt
         fig,axs=plt.subplots(1,5,figsize=(18,3.3),sharey=True)
@@ -169,7 +175,7 @@ def report(plan_path):
         prefix='parameter-ablations/'+target.name+'/'
         entry=dict(id=target.name,category='parameter-ablations',report=prefix+'README.md',
             files={p.stem:prefix+p.name for p in target.glob('*.csv')},task_order=list('ABCDE'),training_seeds=[2222,3535],final_phase=4,
-            comparison=dict(kind='fixed_trajectory_q_reevaluation' if simple else 'own_policy_history_refresh_ablation' if own else 'native_K1_sampling_budget_same_full_history',match_on=['seed','parent_run_id'],primary_control=dict(method='TKPR-K1-PerTask8' if own else 'TKPR-K1-native',min_gap=.5)),
+            comparison=dict(kind='fixed_trajectory_q_reevaluation' if simple else 'own_policy_history_refresh_ablation' if own else 'native_K1_sampling_budget_same_full_history',match_on=['seed','parent_run_id'],primary_control=dict(method=control_label if simple else 'TKPR-K1-PerTask8' if own else 'TKPR-K1-native',min_gap=.5)),
             interpretation_limits=['两训练种子；A为共享前缀引用。','仅新增Simple两个分支；对照PerTask8只读复用，同前缀同训练设置。' if simple else '新两组相同逐任务8采样，仅历史池更新规则不同；旧原生对照的数据来源也不同。' if own else '仅采样预算改变算法，新分支额外启用既有梯度诊断，旧对照梯度缺失。','本分支轨迹固定；严格胜率提高才全量替换Q，没有CPR状态筛选。' if simple else '新实验按任务末自身策略采集；WinRefresh性能严格提高才全量换池，历史原生K1的数据来源不同。' if own else '静态完整历史池按任务边界激活；不刷新，不替换，不重评Q。','独立进程复核沿用focus种子，不是独立测试集。'])
         catalog['experiments']=[e for e in catalog['experiments'] if e['id']!=target.name]+[entry]
         catalog_path.write_text(json.dumps(catalog,ensure_ascii=False,indent=2)+'\n')

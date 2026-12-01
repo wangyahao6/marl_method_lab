@@ -497,7 +497,7 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
             if method == "tkpr_cpr":
                 update_log = "tkpr_cpr_preference"
             ranking = dict(protocol[method], batch_episodes=settings["batch_episodes"])
-            if method in ("tkpr_refresh", "tkpr_k1_per_task8", "tkpr_win_refresh", "tkpr_cpr_simple"):
+            if method in ("tkpr_refresh", "tkpr_k1_per_task8", "tkpr_win_refresh", "tkpr_cpr_simple", "tkpr_cpr_simple_hinge"):
                 ranking["batch_episodes_per_task"] = settings["batch_episodes_per_task"]
             if pair_ablation:
                 preference_type = (TCPPreference if protocol.get("pair_ablation_experiment") == "tc_coverage"
@@ -686,7 +686,7 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
                     preference.history.restore_success(parent, [0], require_old_q=True)
                     pool = initialize_own_pool(preference.history[0], 0,
                                                results[0]["win_rates"][stages[0]["task"]])
-                    if method == "tkpr_cpr_simple":
+                    if method in ("tkpr_cpr_simple", "tkpr_cpr_simple_hinge"):
                         initialize_simple_pool(pool, results[0]["win_rates"][stages[0]["task"]])
                     History.save(PreferenceHistory.phase_path(out, 0) / "success.th", pool)
                     base.append(out / "own_policy_memory.jsonl", dict(task=pool["task"], pool_phase=0,
@@ -858,7 +858,7 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
                     if update["task_gate_passed"]:
                         History.save(PreferenceHistory.phase_path(out, pool_phase) / "success.th", pool)
                     base.append(out / "tkpr_cpr_updates.jsonl", update)
-            elif preference is not None and method == "tkpr_cpr_simple":
+            elif preference is not None and method in ("tkpr_cpr_simple", "tkpr_cpr_simple_hinge"):
                 status("updating_references")
                 if not any(pool["task"] == task for pool in preference.history.values()):
                     pool = collect_memory(args, spec, expected_layout, reference, checkpoint,
@@ -879,7 +879,7 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
                                                 chunk_size=settings["batch_episodes"])
                     if update["gate_passed"]:
                         History.save(PreferenceHistory.phase_path(out, pool_phase) / "success.th", pool)
-                    base.append(out / "tkpr_cpr_simple_q_updates.jsonl", update)
+                    base.append(out / f"{method}_q_updates.jsonl", update)
             elif preference is not None and method == "tkpr_win_refresh":
                 status("collecting_memory")
                 def collect_updated_pool(memory_task):

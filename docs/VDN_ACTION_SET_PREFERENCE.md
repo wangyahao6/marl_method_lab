@@ -350,3 +350,8 @@ G1-G3 的诊断有效对指可统计的非平局对，`participates_in_loss=fals
 ## TKPR-CPR-Simple
 
 独立方法 `tkpr_cpr_simple` 以自身策略采集PerTask8为基础，固定历史轨迹，仅当历史任务阶段末胜率严格超过该池best_win_rate时，用当前在线MAC完整RNN展开原轨迹、全量替换参考Q并推进best。允许Top-1改变，无置信度、uncertain掩码、margin或Anchor。每历史任务8条，K1/min_gap0.5及任务等权归约不变。规则、来源字段和配对实验配置见 [CPR-Simple协议](protocols/TS5_TKPR_CPR_SIMPLE.md)。
+
+
+## CPR-Simple Hinge Margin
+
+独立 `tkpr_cpr_simple_hinge` 只替换Pair惩罚为 `ReLU((margin - signed_normalized_gap)/temperature)`，Margin0.25/0.5/1.0；保留Softplus、原生K1筛选min_gap0.5、任务等权和同一CPR-Simple参考Q更新函数。达到Margin后偏好梯度停止，并非硬性Gap上界。记录当前/参考Pair Gap和达标率，统一报告用同前缀两种子Softplus对照及阶段末离线Gap评估；详见 [实验协议](protocols/TS5_CPR_SIMPLE_HINGE.md)。
