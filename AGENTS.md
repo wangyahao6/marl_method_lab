@@ -15,3 +15,5 @@
 
 - 已授权实验统一经 scheduler/service.py 的完整计划或 scripts/run.py 入口提交，全局默认 6 个槽位；新批次应提前发布完整任务及依赖。调度运行记录在 runtime/scheduler/state.sqlite3，操作见 docs/SCHEDULER.md。
 - 查询已有实验优先使用[环境与任务索引](docs/environments/README.md)及[架构索引](docs/architectures/README.md)，按环境、Benchmark、骨架、方法和种子定位原报告。归档时更新 Catalog 与来源记录，再按[实验用法](docs/EXPERIMENTS.md#查询与更新实验索引)运行默认 `python3 scripts/experiment_index.py build`和 `python3 scripts/experiment_index.py check`；不手工维护生成的 CSV。索引是离线快照，实时状态以 scheduler 和运行产物为准；索引核对不作为训练启动门槛或队列中止条件。
+
+- 新持续学习偏好实验未指定项按 docs/EXPERIMENTS.md 的“新实验默认设置”执行；计划默认种子2222/3535，同种子共享初始任务完整前缀和偏好记忆，后续由各分支自身策略生成历史。

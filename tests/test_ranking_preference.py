@@ -56,6 +56,19 @@ METHOD_DEFAULTS = {
 
 
 class RankingTest(unittest.TestCase):
+    def test_native_topk_defaults_and_explicit_overrides(self):
+        raw = json.loads(PROTOCOL_PATH.read_text())
+        raw.pop('topk_preference', None)
+        raw.pop('replay_on_switch', None)
+        protocol = driver.validate(raw, 'vdn_1ff', 'topk_preference')
+        self.assertEqual(protocol['topk_preference']['k'], 1)
+        self.assertEqual(protocol['topk_preference']['min_gap'], 0.5)
+        self.assertEqual(protocol.get('replay_on_switch', 'ft'), 'ft')
+        raw['topk_preference'] = dict(k=3, min_gap=0)
+        protocol = driver.validate(raw, 'vdn_1ff', 'topk_preference')
+        self.assertEqual(protocol['topk_preference']['k'], 3)
+        self.assertEqual(protocol['topk_preference']['min_gap'], 0)
+
     def test_aspr_grouping_exact_ties_and_cross_group_loss(self):
         old = th.tensor([[10., 10., 9.9, 5., 5., 0., -100.]])
         legal = th.tensor([[True] * 6 + [False]])

@@ -1,5 +1,7 @@
 # 持续学习协议
 
+新实验省略项采用[默认设置](../../docs/EXPERIMENTS.md#新实验默认设置2026-11-29)。单前馈层 VDN64、原生 TKPR-K1、FT、min-gap 0.5，批次默认种子 2222/3535；同种子共享初始任务训练状态和偏好记忆，之后由各分支自身策略生成历史。派生协议应显式记录这些生效值。
+
 | 目录 | 用途 |
 | --- | --- |
 | [action_preference/szc](action_preference/szc) | SZC 的 FRPR、T1PR、TKPR、`tkpr_refresh`、ASPR、ASPR-Max 及对照。共享前缀使用 `szc_vdn64_tkpr_k1_shared.json`。 |
