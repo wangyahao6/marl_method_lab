@@ -1446,7 +1446,11 @@
         "offline_reference_gap": "parameter-ablations/ts5-tkpr-cpr-simple/analysis/reference_drift_d/reference_gap_stats.csv",
         "offline_preference_drift": "parameter-ablations/ts5-tkpr-cpr-simple/analysis/reference_drift_d/preference_drift.csv",
         "offline_D_drift_delta": "parameter-ablations/ts5-tkpr-cpr-simple/analysis/reference_drift_d/D_drift_deltas.csv",
-        "online_D_gradient_monitor": "parameter-ablations/ts5-tkpr-cpr-simple/analysis/reference_drift_d/online_D_gradient_summary.csv"
+        "online_D_gradient_monitor": "parameter-ablations/ts5-tkpr-cpr-simple/analysis/reference_drift_d/online_D_gradient_summary.csv",
+        "selected_K1_pair_gap": "parameter-ablations/ts5-tkpr-cpr-simple/analysis/selected_pair_gap/selected_pair_gap.csv",
+        "selected_K1_pair_intersection_gap": "parameter-ablations/ts5-tkpr-cpr-simple/analysis/selected_pair_gap/intersection_gap.csv",
+        "selected_K1_pair_membership": "parameter-ablations/ts5-tkpr-cpr-simple/analysis/selected_pair_gap/pair_set_changes.csv",
+        "selected_K1_pair_evidence": "parameter-ablations/ts5-tkpr-cpr-simple/analysis/selected_pair_gap/data_audit.csv"
       },
       "task_order": [
         "A",
@@ -1479,7 +1483,8 @@
       ],
       "analysis_reports": {
         "reference_drift_D": "parameter-ablations/ts5-tkpr-cpr-simple/analysis/reference_drift_d/analysis_report.md",
-        "data_audit": "parameter-ablations/ts5-tkpr-cpr-simple/analysis/reference_drift_d/data_audit.md"
+        "data_audit": "parameter-ablations/ts5-tkpr-cpr-simple/analysis/reference_drift_d/data_audit.md",
+        "selected_pair_gap": "parameter-ablations/ts5-tkpr-cpr-simple/analysis/selected_pair_gap/analysis_report.md"
       }
     }
   ]

@@ -97,3 +97,8 @@ Top-1变化率按通过门控的全部真实合法决策加权，不把失败门
 ## 离线机制分析
 
 [参考Q一致性、Gap分布与D阶段偏好漂移](analysis/reference_drift_d/analysis_report.md)：固定A/B/C完整状态、原生集合/原始目标/Pair交集三口径，区分直接保存参考与重构；D只保存两端点，TD经验缺失，梯度仅复用真实在线日志。
+
+
+## 筛后K1动作对Q-gap（全接受更新事件）
+
+[全量离线分析](analysis/selected_pair_gap/analysis_report.md)：9次门控通过事件，7次前后Q均直接保存、2次涉及已覆盖参考的checkpoint重构。固定轨迹/状态/合法掩码，复用原生min_gap0.5筛选；Pair等权、状态等权及固定动作对交集上的平均gap均9/9上升。中位数、P10/P90、Pair新增/消失和方向变化分别保留，不把Top-1/Top-2 gap冒充全K1 Pair gap。
