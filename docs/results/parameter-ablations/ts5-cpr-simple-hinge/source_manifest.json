@@ -1,0 +1,220 @@
+{
+  "sources": {
+    "/home/wyh/marl_method_lab_cpr_hinge/runs/ts5_cpr_simple_hinge_20261201_m025_seed2222_attempt001/status.json": {
+      "bytes": 101,
+      "sha256": "3be7049cfef4d210551439fd816629dee1b195e905a46bd92a495ec59e9dbb91"
+    },
+    "/home/wyh/marl_method_lab_cpr_hinge/runs/ts5_cpr_simple_hinge_20261201_m025_seed2222_attempt001/launch.json": {
+      "bytes": 189208,
+      "sha256": "780bad74ead156aefa4e5929422f50905b50f677886df65727a9023d5adc8553"
+    },
+    "/home/wyh/marl_method_lab_cpr_hinge/runs/ts5_cpr_simple_hinge_20261201_m025_seed2222_attempt001/retention.json": {
+      "bytes": 1939,
+      "sha256": "b52fc7808537d0c08ae01cf6823da03211daf5a1c1ca9fbe5d1803461534f2f5"
+    },
+    "/home/wyh/marl_method_lab_cpr_hinge/runs/ts5_cpr_simple_hinge_20261201_m025_seed2222_attempt001/evaluations.jsonl": {
+      "bytes": 438757,
+      "sha256": "ea264884bbdf9c69219bc2f767b92c91a75384180b4fa056a3ae863035c43a1b"
+    },
+    "/home/wyh/marl_method_lab_cpr_hinge/runs/ts5_cpr_simple_hinge_20261201_m025_seed2222_attempt001/tkpr_cpr_simple_hinge_updates.jsonl": {
+      "bytes": 171160715,
+      "sha256": "25d7f5266c15719090e82ac1f342af54c0c064230ff26f604dce197dfe2bfaa0"
+    },
+    "/home/wyh/marl_method_lab_cpr_hinge/runs/ts5_cpr_simple_hinge_20261201_m025_seed2222_attempt001/experiment_metrics.jsonl": {
+      "bytes": 1558697552,
+      "sha256": "7d71ffc7d3188f202e649325b1f5af664158fb42c851c75effb799f7c39b8873"
+    },
+    "/home/wyh/marl_method_lab_cpr_hinge/runs/ts5_cpr_simple_hinge_20261201_m025_seed2222_attempt001/own_policy_memory.jsonl": {
+      "bytes": 1064,
+      "sha256": "29ff702a96c1b2f6b6081dfabd0e759103f1823de549ab8545754a5c16029b99"
+    },
+    "/home/wyh/marl_method_lab_cpr_hinge/runs/ts5_cpr_simple_hinge_20261201_m025_seed2222_attempt001/tkpr_cpr_simple_hinge_q_updates.jsonl": {
+      "bytes": 4751,
+      "sha256": "0be487073aedbe16d7f08f7e0fa3ed2197b0b76122cd703e44aeef1f6b9f5e00"
+    },
+    "/home/wyh/marl_method_lab_cpr_hinge/runs/ts5_cpr_simple_hinge_20261201_m05_seed2222_attempt001/status.json": {
+      "bytes": 101,
+      "sha256": "2dbed20000182cef24933ccaebb9e536f74ecc24a77798dd972ef392d1d85f6c"
+    },
+    "/home/wyh/marl_method_lab_cpr_hinge/runs/ts5_cpr_simple_hinge_20261201_m05_seed2222_attempt001/launch.json": {
+      "bytes": 189199,
+      "sha256": "95c28273d9d7dd7becec1fb41aafd801cf006097b96abb2ab9137fe65decf111"
+    },
+    "/home/wyh/marl_method_lab_cpr_hinge/runs/ts5_cpr_simple_hinge_20261201_m05_seed2222_attempt001/retention.json": {
+      "bytes": 1932,
+      "sha256": "a4d941975acace64a8e2c9809052c5b89b157713d8a2de4fb6a8222f7a2d1a0d"
+    },
+    "/home/wyh/marl_method_lab_cpr_hinge/runs/ts5_cpr_simple_hinge_20261201_m05_seed2222_attempt001/evaluations.jsonl": {
+      "bytes": 438887,
+      "sha256": "4270715981b64bbd0fd5bb46a85f8cf471c98902894b5d5230ccc822b2f48026"
+    },
+    "/home/wyh/marl_method_lab_cpr_hinge/runs/ts5_cpr_simple_hinge_20261201_m05_seed2222_attempt001/tkpr_cpr_simple_hinge_updates.jsonl": {
+      "bytes": 165913105,
+      "sha256": "d586e84e25fbc7d33f6fb069bb54bad21d981a38e7fa81ef503b1d4e8cd3637f"
+    },
+    "/home/wyh/marl_method_lab_cpr_hinge/runs/ts5_cpr_simple_hinge_20261201_m05_seed2222_attempt001/experiment_metrics.jsonl": {
+      "bytes": 1511411305,
+      "sha256": "dbaa0a33159a754daaaded7bf74407aa625144df638a60f3a8c9908dc26160f9"
+    },
+    "/home/wyh/marl_method_lab_cpr_hinge/runs/ts5_cpr_simple_hinge_20261201_m05_seed2222_attempt001/own_policy_memory.jsonl": {
+      "bytes": 1068,
+      "sha256": "804d042f2ff403a08fbbf8da16005bac4fc484c46165835db32df295f27dae70"
+    },
+    "/home/wyh/marl_method_lab_cpr_hinge/runs/ts5_cpr_simple_hinge_20261201_m05_seed2222_attempt001/tkpr_cpr_simple_hinge_q_updates.jsonl": {
+      "bytes": 4497,
+      "sha256": "e0e74a376bcd2a68e5871a311692d8653ea193c4339182f154c0929538abb0df"
+    },
+    "/home/wyh/marl_method_lab_cpr_hinge/runs/ts5_cpr_simple_hinge_20261201_m1_seed2222_attempt001/status.json": {
+      "bytes": 101,
+      "sha256": "dcaec979abf507d0560bb05b126d6c7228ade2944fd6082cc277394eb1b1ae5c"
+    },
+    "/home/wyh/marl_method_lab_cpr_hinge/runs/ts5_cpr_simple_hinge_20261201_m1_seed2222_attempt001/launch.json": {
+      "bytes": 189194,
+      "sha256": "26cad9294d511042eb265f4d32f4626b046375a43fec0db3df507c153f48ddb4"
+    },
+    "/home/wyh/marl_method_lab_cpr_hinge/runs/ts5_cpr_simple_hinge_20261201_m1_seed2222_attempt001/retention.json": {
+      "bytes": 1949,
+      "sha256": "0d1a6ea7ac7a9277c89a6888df5ff1290bc2d19b9ff132a2c0ba66c7c5876dc8"
+    },
+    "/home/wyh/marl_method_lab_cpr_hinge/runs/ts5_cpr_simple_hinge_20261201_m1_seed2222_attempt001/evaluations.jsonl": {
+      "bytes": 439556,
+      "sha256": "3253507f6d15add9c2618e5dba49aed2495cca62f34283a2d1b9a2aae3edc744"
+    },
+    "/home/wyh/marl_method_lab_cpr_hinge/runs/ts5_cpr_simple_hinge_20261201_m1_seed2222_attempt001/tkpr_cpr_simple_hinge_updates.jsonl": {
+      "bytes": 162648109,
+      "sha256": "159a31d8bd09fa9997ab99d3fa4f9a63fc64d22730ad32bdc096dc5be795f334"
+    },
+    "/home/wyh/marl_method_lab_cpr_hinge/runs/ts5_cpr_simple_hinge_20261201_m1_seed2222_attempt001/experiment_metrics.jsonl": {
+      "bytes": 1484513124,
+      "sha256": "67fd7cd50c46c13787ba40781b09981f37c9f65ce1f55b6f123b15eb918d12fe"
+    },
+    "/home/wyh/marl_method_lab_cpr_hinge/runs/ts5_cpr_simple_hinge_20261201_m1_seed2222_attempt001/own_policy_memory.jsonl": {
+      "bytes": 1066,
+      "sha256": "b76e3dd690336fb93f69e2f53f281a90f8cb477e2e69d3b80ce2694caf3d5004"
+    },
+    "/home/wyh/marl_method_lab_cpr_hinge/runs/ts5_cpr_simple_hinge_20261201_m1_seed2222_attempt001/tkpr_cpr_simple_hinge_q_updates.jsonl": {
+      "bytes": 4604,
+      "sha256": "6d2c27b0e10e29f004db2541be8c63a15d95ccf9d08dc7f24f15f11fb52ba9a2"
+    },
+    "/home/wyh/marl_method_lab_cpr_hinge/runs/ts5_cpr_simple_hinge_20261201_m025_seed3535_attempt001/status.json": {
+      "bytes": 101,
+      "sha256": "d21192309833525b41465f757a005daf933751bd839032d9e11f5c27967f564f"
+    },
+    "/home/wyh/marl_method_lab_cpr_hinge/runs/ts5_cpr_simple_hinge_20261201_m025_seed3535_attempt001/launch.json": {
+      "bytes": 189208,
+      "sha256": "1bdc19fe1ab25d76bb70a47fbc92e291be87c07375ba5073e07c972b1bcf33b0"
+    },
+    "/home/wyh/marl_method_lab_cpr_hinge/runs/ts5_cpr_simple_hinge_20261201_m025_seed3535_attempt001/retention.json": {
+      "bytes": 1947,
+      "sha256": "188883cd73f492c4c002f5dc2bc49bd9894da0d964085a7205cf6ca3e1ea1713"
+    },
+    "/home/wyh/marl_method_lab_cpr_hinge/runs/ts5_cpr_simple_hinge_20261201_m025_seed3535_attempt001/evaluations.jsonl": {
+      "bytes": 438913,
+      "sha256": "87e6f6df8b00de1d77f2115ab58620f438f7b79aa6efeadcdfdc760eb6685cd0"
+    },
+    "/home/wyh/marl_method_lab_cpr_hinge/runs/ts5_cpr_simple_hinge_20261201_m025_seed3535_attempt001/tkpr_cpr_simple_hinge_updates.jsonl": {
+      "bytes": 167649834,
+      "sha256": "c65ae893f7e2e7cedd592548401c58b10f61039cdb868947e122216785e95545"
+    },
+    "/home/wyh/marl_method_lab_cpr_hinge/runs/ts5_cpr_simple_hinge_20261201_m025_seed3535_attempt001/experiment_metrics.jsonl": {
+      "bytes": 1528283448,
+      "sha256": "56a2ee0e1d04ae4cabcb3eae2c7f30d22511ecb36a155f5778b8ea08166af6ee"
+    },
+    "/home/wyh/marl_method_lab_cpr_hinge/runs/ts5_cpr_simple_hinge_20261201_m025_seed3535_attempt001/own_policy_memory.jsonl": {
+      "bytes": 1067,
+      "sha256": "f996b04b27149bd06de1dbe4a529beb73fc5b3ddd21db81af4396c523056ff00"
+    },
+    "/home/wyh/marl_method_lab_cpr_hinge/runs/ts5_cpr_simple_hinge_20261201_m025_seed3535_attempt001/tkpr_cpr_simple_hinge_q_updates.jsonl": {
+      "bytes": 4513,
+      "sha256": "e2d59521150e6f77c6d1f3e94e65841d00cdb041358f4e1984a67093a4d2dff0"
+    },
+    "/home/wyh/marl_method_lab_cpr_hinge/runs/ts5_cpr_simple_hinge_20261201_m05_seed3535_attempt001/status.json": {
+      "bytes": 101,
+      "sha256": "98634c208f033cd4e39cabcc8748b515076373998fde35bda310df33199095da"
+    },
+    "/home/wyh/marl_method_lab_cpr_hinge/runs/ts5_cpr_simple_hinge_20261201_m05_seed3535_attempt001/launch.json": {
+      "bytes": 189199,
+      "sha256": "4abdf8cb6447bfa6ec81f2e5ce87ccf2dbd948106fcd3eb252a9c920bd2fbeaa"
+    },
+    "/home/wyh/marl_method_lab_cpr_hinge/runs/ts5_cpr_simple_hinge_20261201_m05_seed3535_attempt001/retention.json": {
+      "bytes": 1941,
+      "sha256": "f2207ab39ff64b7a9d1036d7f5bda28668e5c19aebc2adbbd65f5f8f28db6df6"
+    },
+    "/home/wyh/marl_method_lab_cpr_hinge/runs/ts5_cpr_simple_hinge_20261201_m05_seed3535_attempt001/evaluations.jsonl": {
+      "bytes": 439016,
+      "sha256": "f52fff05f913d407b693d20f4833ea6658c404d493ba624235d162058f902b61"
+    },
+    "/home/wyh/marl_method_lab_cpr_hinge/runs/ts5_cpr_simple_hinge_20261201_m05_seed3535_attempt001/tkpr_cpr_simple_hinge_updates.jsonl": {
+      "bytes": 167781192,
+      "sha256": "b21e1a0faf3d721dfeb661a84280fd42ee619680cda49ca9468edcb743944b94"
+    },
+    "/home/wyh/marl_method_lab_cpr_hinge/runs/ts5_cpr_simple_hinge_20261201_m05_seed3535_attempt001/experiment_metrics.jsonl": {
+      "bytes": 1528746744,
+      "sha256": "559dc866430568c61b4f8d2e7a842147596329aee81f6cb3a0821eb484d4cfe0"
+    },
+    "/home/wyh/marl_method_lab_cpr_hinge/runs/ts5_cpr_simple_hinge_20261201_m05_seed3535_attempt001/own_policy_memory.jsonl": {
+      "bytes": 1070,
+      "sha256": "a3c595fa07c4e7e7581f8742a98b96e90b2dbe1a960956d7d7d711dfecae5195"
+    },
+    "/home/wyh/marl_method_lab_cpr_hinge/runs/ts5_cpr_simple_hinge_20261201_m05_seed3535_attempt001/tkpr_cpr_simple_hinge_q_updates.jsonl": {
+      "bytes": 4631,
+      "sha256": "97d7e873074de4d42867d1fd40fba7d728cfd46897d2ecc829e6660571c3cdea"
+    },
+    "/home/wyh/marl_method_lab_cpr_hinge/runs/ts5_cpr_simple_hinge_20261201_m1_seed3535_attempt001/status.json": {
+      "bytes": 101,
+      "sha256": "f9bfb1a8f251283b2b099d2243588b027569bb6f4d10e18072f6d5c100f7b593"
+    },
+    "/home/wyh/marl_method_lab_cpr_hinge/runs/ts5_cpr_simple_hinge_20261201_m1_seed3535_attempt001/launch.json": {
+      "bytes": 189194,
+      "sha256": "cb39155a89a940f545d0ac7c6537ade81577f3956d716b39b7e6cb23a545e1cc"
+    },
+    "/home/wyh/marl_method_lab_cpr_hinge/runs/ts5_cpr_simple_hinge_20261201_m1_seed3535_attempt001/retention.json": {
+      "bytes": 1948,
+      "sha256": "05f2bb71b92d19d26554a8831b21a9b0c43587a7bd6757fa1f053225e5e9fadd"
+    },
+    "/home/wyh/marl_method_lab_cpr_hinge/runs/ts5_cpr_simple_hinge_20261201_m1_seed3535_attempt001/evaluations.jsonl": {
+      "bytes": 439577,
+      "sha256": "85efa7be8db93d0fa421e43a1d7a66e6461e3e53e3f084bc475d237c56a5269f"
+    },
+    "/home/wyh/marl_method_lab_cpr_hinge/runs/ts5_cpr_simple_hinge_20261201_m1_seed3535_attempt001/tkpr_cpr_simple_hinge_updates.jsonl": {
+      "bytes": 159699098,
+      "sha256": "9fe71eb1b0c0c3beb1701302d69ee8df555a72938edf06adeef5a9ce1cb2591d"
+    },
+    "/home/wyh/marl_method_lab_cpr_hinge/runs/ts5_cpr_simple_hinge_20261201_m1_seed3535_attempt001/experiment_metrics.jsonl": {
+      "bytes": 1459251795,
+      "sha256": "b70fafdfabc4abe015961465613c07d374a7a99a31ea06a5958ed10359f299d5"
+    },
+    "/home/wyh/marl_method_lab_cpr_hinge/runs/ts5_cpr_simple_hinge_20261201_m1_seed3535_attempt001/own_policy_memory.jsonl": {
+      "bytes": 1070,
+      "sha256": "9ea1fa0f283dde1f230ebc432df79c31e6059c550e52c26ebef457ce044d3782"
+    },
+    "/home/wyh/marl_method_lab_cpr_hinge/runs/ts5_cpr_simple_hinge_20261201_m1_seed3535_attempt001/tkpr_cpr_simple_hinge_q_updates.jsonl": {
+      "bytes": 4522,
+      "sha256": "b5e3ecef7981b2d9e08935166a05cc6e01b3f1275e2c29c6d079f4b8121406c3"
+    },
+    "/home/wyh/marl_method_lab_cpr_simple/runs/ts5_tkpr_cpr_simple_20261129_seed2222_attempt001/tkpr_cpr_simple_updates.jsonl": {
+      "bytes": 100111713,
+      "sha256": "0130c6ff97e6786d9fbdc73ce7ebbc6b128f4fa7b6070c454a0666f69b29490d"
+    },
+    "/home/wyh/marl_method_lab_cpr_simple/runs/ts5_tkpr_cpr_simple_20261129_seed3535_attempt001/tkpr_cpr_simple_updates.jsonl": {
+      "bytes": 99093385,
+      "sha256": "a82639952f4a0bbc5d76f78ad3130bda3d2807f6933f15ce791ccc2a5d8436d7"
+    }
+  },
+  "plan": "/home/wyh/marl_method_lab/results/ts5_cpr_simple_hinge_20261201/plan.json",
+  "baseline": "/home/wyh/marl_method_lab_cpr_simple/docs/results/parameter-ablations/ts5-tkpr-cpr-simple",
+  "baseline_files": {
+    "/home/wyh/marl_method_lab_cpr_simple/docs/results/parameter-ablations/ts5-tkpr-cpr-simple/stage_metrics.csv": "b5b7cde85cac25334852a4796d1126a73475bcd1c899bde3b7d37489e077c657",
+    "/home/wyh/marl_method_lab_cpr_simple/docs/results/parameter-ablations/ts5-tkpr-cpr-simple/runs.csv": "330dd82dac54ed738e7c39a96bfd1ae72b22c74e1ca80736f109412d2aaadc98",
+    "/home/wyh/marl_method_lab_cpr_simple/docs/results/parameter-ablations/ts5-tkpr-cpr-simple/sampling_budget.csv": "beca03ce9d81cc4e32ae2334ed5e3f4b0e698dffd46c3eaf9c97225b5fbc1fc0",
+    "/home/wyh/marl_method_lab_cpr_simple/docs/results/parameter-ablations/ts5-tkpr-cpr-simple/gradient_diagnostics.csv": "e0ff5474248d4685e12f262217efa53a61f957eedf32a1d53c1fb55961f76244",
+    "/home/wyh/marl_method_lab_cpr_simple/docs/results/parameter-ablations/ts5-tkpr-cpr-simple/learning_curves.csv": "2466d82221bf44fce55ad1cfb7b64076a360a721c031f5ab145c119ebe8805c2",
+    "/home/wyh/marl_method_lab_cpr_simple/docs/results/parameter-ablations/ts5-tkpr-cpr-simple/paired_by_phase.csv": "5ca8eb8c2a2a6d9d60de85a49515b0c79d5c9b5f5203286dd35fac98628f16e6",
+    "/home/wyh/marl_method_lab_cpr_simple/docs/results/parameter-ablations/ts5-tkpr-cpr-simple/preference_diagnostics.csv": "459ccdcf9fdfe1e4a6f1cfa33f130990d9a2f49f65d1adc9e9ccea881df04426",
+    "/home/wyh/marl_method_lab_cpr_simple/docs/results/parameter-ablations/ts5-tkpr-cpr-simple/independent_final.csv": "f3fdb465f1b6d0c8c6e58f0a5eb01df3c4f9be06f6347ad9a9b1ed8807f4c890",
+    "/home/wyh/marl_method_lab_cpr_simple/docs/results/parameter-ablations/ts5-tkpr-cpr-simple/q_updates.csv": "a0be8e240e7132109b46027ddab4581c35e5a59c4ff509924cf39cf5c15b0e49",
+    "/home/wyh/marl_method_lab_cpr_simple/docs/results/parameter-ablations/ts5-tkpr-cpr-simple/memory_updates.csv": "71fc084ee2839b458754e9ae80741cbb9cd1326117a731feaa63ae168ca3728c",
+    "/home/wyh/marl_method_lab_cpr_simple/docs/results/parameter-ablations/ts5-tkpr-cpr-simple/final_summary.csv": "aac5288378399095c97d69e80ed146072b76c45d04924536a1bfa515b70140f2",
+    "/home/wyh/marl_method_lab_cpr_simple/docs/results/parameter-ablations/ts5-tkpr-cpr-simple/evaluations.csv": "f5dcb0e8c0bb31b742460e3a918aca3cb99c8a15e833abaeea168e7d9607cc56"
+  }
+}

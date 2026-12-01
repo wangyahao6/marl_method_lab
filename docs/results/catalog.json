@@ -1481,6 +1481,60 @@
         "reference_drift_D": "parameter-ablations/ts5-tkpr-cpr-simple/analysis/reference_drift_d/analysis_report.md",
         "data_audit": "parameter-ablations/ts5-tkpr-cpr-simple/analysis/reference_drift_d/data_audit.md"
       }
+    },
+    {
+      "id": "ts5-cpr-simple-hinge",
+      "category": "parameter-ablations",
+      "report": "parameter-ablations/ts5-cpr-simple-hinge/README.md",
+      "files": {
+        "stage_metrics": "parameter-ablations/ts5-cpr-simple-hinge/stage_metrics.csv",
+        "runs": "parameter-ablations/ts5-cpr-simple-hinge/runs.csv",
+        "sampling_budget": "parameter-ablations/ts5-cpr-simple-hinge/sampling_budget.csv",
+        "gradient_diagnostics": "parameter-ablations/ts5-cpr-simple-hinge/gradient_diagnostics.csv",
+        "learning_curves": "parameter-ablations/ts5-cpr-simple-hinge/learning_curves.csv",
+        "paired_by_phase": "parameter-ablations/ts5-cpr-simple-hinge/paired_by_phase.csv",
+        "preference_diagnostics": "parameter-ablations/ts5-cpr-simple-hinge/preference_diagnostics.csv",
+        "independent_final": "parameter-ablations/ts5-cpr-simple-hinge/independent_final.csv",
+        "q_updates": "parameter-ablations/ts5-cpr-simple-hinge/q_updates.csv",
+        "preference_update_summary": "parameter-ablations/ts5-cpr-simple-hinge/preference_update_summary.csv",
+        "memory_updates": "parameter-ablations/ts5-cpr-simple-hinge/memory_updates.csv",
+        "final_summary": "parameter-ablations/ts5-cpr-simple-hinge/final_summary.csv",
+        "evaluations": "parameter-ablations/ts5-cpr-simple-hinge/evaluations.csv",
+        "checkpoint_pair_gaps": "parameter-ablations/ts5-cpr-simple-hinge/checkpoint_pair_gaps.csv"
+      },
+      "task_order": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "training_seeds": [
+        2222,
+        3535
+      ],
+      "final_phase": 4,
+      "comparison": {
+        "kind": "CPR_Simple_pair_penalty_only",
+        "match_on": [
+          "seed",
+          "parent_run_id"
+        ],
+        "primary_control": {
+          "method": "TKPR-CPR-Simple"
+        },
+        "margins": [
+          0.25,
+          0.5,
+          1.0
+        ]
+      },
+      "interpretation_limits": [
+        "Only two training seeds; shared A prefix is reused.",
+        "Only pair penalty changes; Hinge stops preference pressure, not a hard gap cap.",
+        "Baseline online gap quantiles missing; unified gap evaluation uses saved checkpoints.",
+        "Reference Q on common states is checkpoint reconstruction, not saved native targets."
+      ]
     }
   ]
 }
