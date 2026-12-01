@@ -1,0 +1,98 @@
+{
+  "ts5_k1w_parameter_ablation_20261130_power05_seed2222_attempt001": {
+    "status": {
+      "status": "completed",
+      "phase": 4,
+      "t_env": 5000003,
+      "episode": 74668,
+      "updates": 74513,
+      "elapsed_seconds": 30405.28153735213
+    },
+    "launcher": {
+      "state": "exited",
+      "meaning": "process execution only; experiment completion requires result review",
+      "exit_code": 0,
+      "ended": "2026-11-30T22:48:39.905837+00:00"
+    }
+  },
+  "ts5_k1w_parameter_ablation_20261130_power2_seed2222_attempt001": {
+    "status": {
+      "status": "completed",
+      "phase": 4,
+      "t_env": 5000055,
+      "episode": 75231,
+      "updates": 75076,
+      "elapsed_seconds": 30550.61004755646
+    },
+    "launcher": {
+      "state": "exited",
+      "meaning": "process execution only; experiment completion requires result review",
+      "exit_code": 0,
+      "ended": "2026-12-01T03:20:47.131381+00:00"
+    }
+  },
+  "ts5_k1w_parameter_ablation_20261130_lambda067_seed2222_attempt001": {
+    "status": {
+      "status": "completed",
+      "phase": 4,
+      "t_env": 5000020,
+      "episode": 74247,
+      "updates": 74092,
+      "elapsed_seconds": 30357.328121164814
+    },
+    "launcher": {
+      "state": "exited",
+      "meaning": "process execution only; experiment completion requires result review",
+      "exit_code": 0,
+      "ended": "2026-12-01T03:24:41.106148+00:00"
+    }
+  },
+  "ts5_k1w_parameter_ablation_20261130_power05_seed3535_attempt001": {
+    "status": {
+      "status": "completed",
+      "phase": 4,
+      "t_env": 5000095,
+      "episode": 72291,
+      "updates": 72136,
+      "elapsed_seconds": 30371.65848593414
+    },
+    "launcher": {
+      "state": "exited",
+      "meaning": "process execution only; experiment completion requires result review",
+      "exit_code": 0,
+      "ended": "2026-12-01T05:04:03.855869+00:00"
+    }
+  },
+  "ts5_k1w_parameter_ablation_20261130_power2_seed3535_attempt001": {
+    "status": {
+      "status": "completed",
+      "phase": 4,
+      "t_env": 5000003,
+      "episode": 74029,
+      "updates": 73874,
+      "elapsed_seconds": 30587.15039733611
+    },
+    "launcher": {
+      "state": "exited",
+      "meaning": "process execution only; experiment completion requires result review",
+      "exit_code": 0,
+      "ended": "2026-12-01T07:18:31.262910+00:00"
+    }
+  },
+  "ts5_k1w_parameter_ablation_20261130_lambda067_seed3535_attempt001": {
+    "status": {
+      "status": "completed",
+      "phase": 4,
+      "t_env": 5000001,
+      "episode": 73136,
+      "updates": 72981,
+      "elapsed_seconds": 30979.513877717778
+    },
+    "launcher": {
+      "state": "exited",
+      "meaning": "process execution only; experiment completion requires result review",
+      "exit_code": 0,
+      "ended": "2026-12-01T11:57:12.208624+00:00"
+    }
+  }
+}
