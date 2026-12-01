@@ -15,4 +15,46 @@ Good 使用 `(Qmax − Qold(a)) / max(std_legal(Qold), 0.1) < good_gap`。分母
 
 ## 结果
 
-训练与评估完成后归档逐阶段 ACC、BWT、FWT、Learning AUC，重放历史池测量动作对与覆盖率。各方法在共享 S 的历史上另用同一全合法严格排序候选集计算违反率，以支持跨方法比较。Good/Bad 大小和分组状态覆盖仅属于两个 ASPR 分支。原始产物位于 Ubuntu 的 `/home/wyh/marl_method_lab/runs/`，批次记录位于 `/home/wyh/marl_method_lab/results/ts5_aspr_pairwise_frpr_20261130/`。
+8 条分支及最终进程复核齐全。新增训练版本为 `068760d8df1b8d1302b63dbd57e4366e191e0bd6`，K1 版本为 `8ba02fe065e89cce0044abee78999b4ad3b0a971`。
+
+| 方法 | ACC % | BWT pp | FWT pp | Z–E 平均 AUC % |
+| --- | --- | --- | --- | --- |
+| TKPR-K1 | 51.56 | 4.39 | 19.43 | 39.35 |
+| ASPR-Pairwise | 45.39 | 3.42 | 15.43 | 28.37 |
+| ASPR-Pairwise-Gap | 52.11 | 2.93 | 16.21 | 37.20 |
+| FRPR | 45.78 | 0.00 | 14.45 | 35.51 |
+
+![性能](performance.png)
+
+![分阶段 Learning AUC](stage_auc.png)
+
+## 共享 S 历史上的最终检查点机制
+
+有效覆盖为至少保留一对的决策比例，分组覆盖为同时存在 Good 和 Bad 的比例。分母为存活且至少两个动作合法的历史决策。当前 Q 反向或打平计为违反。方法候选按各自的动作对范围取严格旧排序，统一候选则使用全合法严格旧排序。每个种子内先汇总计数和比例，再按种子等权。
+
+| 方法 | 候选对 | 保留对 | 保留率 | 有效覆盖 | 全合法违反率 | 方法候选违反率 | 保留对违反率 | 对/决策 | Good 大小 | Bad 大小 | 分组覆盖 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| TKPR-K1 | 126049.00 | 65414.00 | 51.948% | 86.143% | 18.396% | 7.280% | 0.009% | 2.96 | — | — | — |
+| ASPR-Pairwise | 178082.00 | 178082.00 | 100.000% | 86.143% | 12.260% | 0.772% | 0.772% | 8.06 | 3.74 | 2.96 | 86.143% |
+| ASPR-Pairwise-Gap | 178082.00 | 105652.00 | 59.361% | 86.143% | 16.209% | 5.515% | 0.065% | 4.78 | 3.74 | 2.96 | 86.143% |
+| FRPR | 439436.50 | 115606.50 | 26.322% | 86.143% | 16.017% | 16.017% | 0.072% | 5.23 | — | — | — |
+
+![共享 S 机制](shared_s_mechanism.png)
+
+## 配对对照
+
+- FRPR 相对 TKPR-K1 的同种子差值（百分点）为 2222 的 ACC -7.34、BWT -3.12、FWT -8.79、新任务 AUC -0.05，3535 的 ACC -4.22、BWT -5.66、FWT -1.17、新任务 AUC -7.65。
+- ASPR-Pairwise-Gap 相对 FRPR 的同种子差值（百分点）为 2222 的 ACC +10.94、BWT +6.25、FWT +4.49、新任务 AUC +3.63，3535 的 ACC +1.72、BWT -0.39、FWT -0.98、新任务 AUC -0.24。
+- ASPR-Pairwise-Gap 相对 ASPR-Pairwise 的同种子差值（百分点）为 2222 的 ACC +8.12、BWT -0.78、FWT +0.98、新任务 AUC +11.98，3535 的 ACC +5.31、BWT -0.20、FWT +0.59、新任务 AUC +5.68。
+
+同一共享 S 池提供固定轨迹和旧 Q。Z 起各组的轨迹及旧 Q 随策略变化。保留对违反率随各方法的筛选分母而变化。两个种子只支持描述本次配对变化。
+
+## 数据
+
+- [运行与配置](runs.csv)、[逐阶段结果](stage_metrics.csv)、[阶段均值](stage_means.csv)、[最终逐种子](final_seed.csv)、[最终均值](final_means.csv)、[同种子差值](paired.csv)。
+
+- [逐阶段检查点诊断](checkpoint_preference.csv)、[机制逐种子](mechanism_seed.csv)、[机制均值](mechanism_means.csv)、[实际采样计数](training_pairs.csv)、[历史来源](memory_provenance.csv)。
+
+- [评价计数](evaluations.csv)、[最终复核](independent_final.csv)、[调度计划](plan.json)、[原始数据指纹](source_manifest.json)。
+
+[调度尝试及退出记录](scheduler_attempts.json)保留本批训练、评价及汇总的状态、时间和日志位置。

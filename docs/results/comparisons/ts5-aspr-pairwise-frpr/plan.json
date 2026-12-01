@@ -1,0 +1,606 @@
+{
+  "id": "ts5_aspr_pairwise_frpr_20261130",
+  "commit": "068760d8df1b8d1302b63dbd57e4366e191e0bd6",
+  "control_commit": "8ba02fe065e89cce0044abee78999b4ad3b0a971",
+  "runs": [
+    {
+      "seed": 2222,
+      "min_gap": 1.0,
+      "run_id": "ts5_native_k1_own_gap_20261127_g100_seed2222_attempt002",
+      "run_dir": "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_20261127_g100_seed2222_attempt002",
+      "prefix_id": "ts5_tkpr_cpr_1m_20261124_A_seed2222_attempt001",
+      "prefix_dir": "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_A_seed2222_attempt001",
+      "reused": true,
+      "method": "tkpr_k1"
+    },
+    {
+      "seed": 3535,
+      "min_gap": 1.0,
+      "run_id": "ts5_native_k1_own_gap_20261127_g100_seed3535_attempt002",
+      "run_dir": "/home/wyh/marl_method_lab/runs/ts5_native_k1_own_gap_20261127_g100_seed3535_attempt002",
+      "prefix_id": "ts5_tkpr_cpr_1m_20261124_A_seed3535_attempt001",
+      "prefix_dir": "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_A_seed3535_attempt001",
+      "reused": true,
+      "method": "tkpr_k1"
+    },
+    {
+      "run_id": "ts5_aspr_pairwise_frpr_20261130_aspr_pairwise_seed2222_attempt001",
+      "run_dir": "/home/wyh/marl_method_lab/runs/ts5_aspr_pairwise_frpr_20261130_aspr_pairwise_seed2222_attempt001",
+      "seed": 2222,
+      "method": "aspr_pairwise",
+      "prefix_id": "ts5_tkpr_cpr_1m_20261124_A_seed2222_attempt001",
+      "prefix_dir": "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_A_seed2222_attempt001",
+      "reused": false
+    },
+    {
+      "run_id": "ts5_aspr_pairwise_frpr_20261130_aspr_pairwise_gap_seed2222_attempt001",
+      "run_dir": "/home/wyh/marl_method_lab/runs/ts5_aspr_pairwise_frpr_20261130_aspr_pairwise_gap_seed2222_attempt001",
+      "seed": 2222,
+      "method": "aspr_pairwise_gap",
+      "prefix_id": "ts5_tkpr_cpr_1m_20261124_A_seed2222_attempt001",
+      "prefix_dir": "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_A_seed2222_attempt001",
+      "reused": false
+    },
+    {
+      "run_id": "ts5_aspr_pairwise_frpr_20261130_frpr_seed2222_attempt001",
+      "run_dir": "/home/wyh/marl_method_lab/runs/ts5_aspr_pairwise_frpr_20261130_frpr_seed2222_attempt001",
+      "seed": 2222,
+      "method": "frpr",
+      "prefix_id": "ts5_tkpr_cpr_1m_20261124_A_seed2222_attempt001",
+      "prefix_dir": "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_A_seed2222_attempt001",
+      "reused": false
+    },
+    {
+      "run_id": "ts5_aspr_pairwise_frpr_20261130_aspr_pairwise_seed3535_attempt001",
+      "run_dir": "/home/wyh/marl_method_lab/runs/ts5_aspr_pairwise_frpr_20261130_aspr_pairwise_seed3535_attempt001",
+      "seed": 3535,
+      "method": "aspr_pairwise",
+      "prefix_id": "ts5_tkpr_cpr_1m_20261124_A_seed3535_attempt001",
+      "prefix_dir": "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_A_seed3535_attempt001",
+      "reused": false
+    },
+    {
+      "run_id": "ts5_aspr_pairwise_frpr_20261130_aspr_pairwise_gap_seed3535_attempt001",
+      "run_dir": "/home/wyh/marl_method_lab/runs/ts5_aspr_pairwise_frpr_20261130_aspr_pairwise_gap_seed3535_attempt001",
+      "seed": 3535,
+      "method": "aspr_pairwise_gap",
+      "prefix_id": "ts5_tkpr_cpr_1m_20261124_A_seed3535_attempt001",
+      "prefix_dir": "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_A_seed3535_attempt001",
+      "reused": false
+    },
+    {
+      "run_id": "ts5_aspr_pairwise_frpr_20261130_frpr_seed3535_attempt001",
+      "run_dir": "/home/wyh/marl_method_lab/runs/ts5_aspr_pairwise_frpr_20261130_frpr_seed3535_attempt001",
+      "seed": 3535,
+      "method": "frpr",
+      "prefix_id": "ts5_tkpr_cpr_1m_20261124_A_seed3535_attempt001",
+      "prefix_dir": "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_A_seed3535_attempt001",
+      "reused": false
+    }
+  ],
+  "tasks": [
+    {
+      "id": "ts5_aspr_pairwise_frpr_20261130_aspr_pairwise_seed2222_attempt001",
+      "type": "training",
+      "run_dir": "/home/wyh/marl_method_lab_ts5_aspr_pairwise_frpr/runs/ts5_aspr_pairwise_frpr_20261130_aspr_pairwise_seed2222_attempt001",
+      "dependencies": [],
+      "resources": {
+        "gpu": 0,
+        "gpu_mib": 2000,
+        "ram_mib": 7500
+      },
+      "cwd": "/home/wyh/marl_method_lab_ts5_aspr_pairwise_frpr",
+      "queue": "ts5_aspr_pairwise_frpr_20261130",
+      "queue_limit": 4,
+      "metadata": {
+        "experiment_group_id": "ts5_aspr_pairwise_frpr_20261130",
+        "experiment_group_title": "TS5 ASPR-Pairwise vs FRPR",
+        "role": "shared-branch",
+        "seed": 2222,
+        "method": "aspr_pairwise",
+        "branch_id": "aspr_pairwise_seed2222",
+        "branch_title": "aspr_pairwise seed 2222",
+        "prefix_id": "ts5_tkpr_cpr_1m_20261124_A_seed2222_attempt001",
+        "results": "/home/wyh/marl_method_lab/results/ts5_aspr_pairwise_frpr_20261130",
+        "attempt": 1
+      },
+      "argv": [
+        "/home/wyh/marl_method_lab_ts5_aspr_pairwise_frpr/.venv/bin/python",
+        "scripts/run.py",
+        "--suite",
+        "vdn_action_set",
+        "--algorithm",
+        "vdn_1ff",
+        "--method",
+        "aspr_preference",
+        "--seed",
+        "2222",
+        "--run-id",
+        "ts5_aspr_pairwise_frpr_20261130_aspr_pairwise_seed2222_attempt001",
+        "--protocol",
+        "configs/continual/action_preference/ts5/aspr_pairwise_frpr/aspr_pairwise.json",
+        "--preference-role",
+        "shared-branch",
+        "--parent",
+        "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_A_seed2222_attempt001"
+      ]
+    },
+    {
+      "id": "ts5_aspr_pairwise_frpr_20261130_aspr_pairwise_seed2222_attempt001_independent_final",
+      "type": "evaluation",
+      "run_dir": "/home/wyh/marl_method_lab_ts5_aspr_pairwise_frpr/runs/ts5_aspr_pairwise_frpr_20261130_aspr_pairwise_seed2222_attempt001/evaluation",
+      "dependencies": [
+        "ts5_aspr_pairwise_frpr_20261130_aspr_pairwise_seed2222_attempt001"
+      ],
+      "resources": {
+        "gpu_mib": 0,
+        "ram_mib": 2000
+      },
+      "cwd": "/home/wyh/marl_method_lab_ts5_aspr_pairwise_frpr",
+      "queue": "ts5_aspr_pairwise_frpr_20261130",
+      "queue_limit": 4,
+      "metadata": {
+        "experiment_group_id": "ts5_aspr_pairwise_frpr_20261130",
+        "experiment_group_title": "TS5 ASPR-Pairwise vs FRPR",
+        "role": "shared-branch",
+        "seed": 2222,
+        "method": "aspr_pairwise",
+        "branch_id": "aspr_pairwise_seed2222",
+        "branch_title": "aspr_pairwise seed 2222",
+        "prefix_id": "ts5_tkpr_cpr_1m_20261124_A_seed2222_attempt001",
+        "results": "/home/wyh/marl_method_lab/results/ts5_aspr_pairwise_frpr_20261130",
+        "attempt": 1
+      },
+      "argv": [
+        "/home/wyh/marl_method_lab_ts5_aspr_pairwise_frpr/.venv/bin/python",
+        "scripts/evaluate.py",
+        "--run",
+        "/home/wyh/marl_method_lab_ts5_aspr_pairwise_frpr/runs/ts5_aspr_pairwise_frpr_20261130_aspr_pairwise_seed2222_attempt001",
+        "--episodes",
+        "128"
+      ]
+    },
+    {
+      "id": "ts5_aspr_pairwise_frpr_20261130_aspr_pairwise_gap_seed2222_attempt001",
+      "type": "training",
+      "run_dir": "/home/wyh/marl_method_lab_ts5_aspr_pairwise_frpr/runs/ts5_aspr_pairwise_frpr_20261130_aspr_pairwise_gap_seed2222_attempt001",
+      "dependencies": [],
+      "resources": {
+        "gpu": 0,
+        "gpu_mib": 2000,
+        "ram_mib": 7500
+      },
+      "cwd": "/home/wyh/marl_method_lab_ts5_aspr_pairwise_frpr",
+      "queue": "ts5_aspr_pairwise_frpr_20261130",
+      "queue_limit": 4,
+      "metadata": {
+        "experiment_group_id": "ts5_aspr_pairwise_frpr_20261130",
+        "experiment_group_title": "TS5 ASPR-Pairwise vs FRPR",
+        "role": "shared-branch",
+        "seed": 2222,
+        "method": "aspr_pairwise_gap",
+        "branch_id": "aspr_pairwise_gap_seed2222",
+        "branch_title": "aspr_pairwise_gap seed 2222",
+        "prefix_id": "ts5_tkpr_cpr_1m_20261124_A_seed2222_attempt001",
+        "results": "/home/wyh/marl_method_lab/results/ts5_aspr_pairwise_frpr_20261130",
+        "attempt": 1
+      },
+      "argv": [
+        "/home/wyh/marl_method_lab_ts5_aspr_pairwise_frpr/.venv/bin/python",
+        "scripts/run.py",
+        "--suite",
+        "vdn_action_set",
+        "--algorithm",
+        "vdn_1ff",
+        "--method",
+        "aspr_preference",
+        "--seed",
+        "2222",
+        "--run-id",
+        "ts5_aspr_pairwise_frpr_20261130_aspr_pairwise_gap_seed2222_attempt001",
+        "--protocol",
+        "configs/continual/action_preference/ts5/aspr_pairwise_frpr/aspr_pairwise_gap.json",
+        "--preference-role",
+        "shared-branch",
+        "--parent",
+        "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_A_seed2222_attempt001"
+      ]
+    },
+    {
+      "id": "ts5_aspr_pairwise_frpr_20261130_aspr_pairwise_gap_seed2222_attempt001_independent_final",
+      "type": "evaluation",
+      "run_dir": "/home/wyh/marl_method_lab_ts5_aspr_pairwise_frpr/runs/ts5_aspr_pairwise_frpr_20261130_aspr_pairwise_gap_seed2222_attempt001/evaluation",
+      "dependencies": [
+        "ts5_aspr_pairwise_frpr_20261130_aspr_pairwise_gap_seed2222_attempt001"
+      ],
+      "resources": {
+        "gpu_mib": 0,
+        "ram_mib": 2000
+      },
+      "cwd": "/home/wyh/marl_method_lab_ts5_aspr_pairwise_frpr",
+      "queue": "ts5_aspr_pairwise_frpr_20261130",
+      "queue_limit": 4,
+      "metadata": {
+        "experiment_group_id": "ts5_aspr_pairwise_frpr_20261130",
+        "experiment_group_title": "TS5 ASPR-Pairwise vs FRPR",
+        "role": "shared-branch",
+        "seed": 2222,
+        "method": "aspr_pairwise_gap",
+        "branch_id": "aspr_pairwise_gap_seed2222",
+        "branch_title": "aspr_pairwise_gap seed 2222",
+        "prefix_id": "ts5_tkpr_cpr_1m_20261124_A_seed2222_attempt001",
+        "results": "/home/wyh/marl_method_lab/results/ts5_aspr_pairwise_frpr_20261130",
+        "attempt": 1
+      },
+      "argv": [
+        "/home/wyh/marl_method_lab_ts5_aspr_pairwise_frpr/.venv/bin/python",
+        "scripts/evaluate.py",
+        "--run",
+        "/home/wyh/marl_method_lab_ts5_aspr_pairwise_frpr/runs/ts5_aspr_pairwise_frpr_20261130_aspr_pairwise_gap_seed2222_attempt001",
+        "--episodes",
+        "128"
+      ]
+    },
+    {
+      "id": "ts5_aspr_pairwise_frpr_20261130_frpr_seed2222_attempt001",
+      "type": "training",
+      "run_dir": "/home/wyh/marl_method_lab_ts5_aspr_pairwise_frpr/runs/ts5_aspr_pairwise_frpr_20261130_frpr_seed2222_attempt001",
+      "dependencies": [],
+      "resources": {
+        "gpu": 0,
+        "gpu_mib": 2000,
+        "ram_mib": 7500
+      },
+      "cwd": "/home/wyh/marl_method_lab_ts5_aspr_pairwise_frpr",
+      "queue": "ts5_aspr_pairwise_frpr_20261130",
+      "queue_limit": 4,
+      "metadata": {
+        "experiment_group_id": "ts5_aspr_pairwise_frpr_20261130",
+        "experiment_group_title": "TS5 ASPR-Pairwise vs FRPR",
+        "role": "shared-branch",
+        "seed": 2222,
+        "method": "frpr",
+        "branch_id": "frpr_seed2222",
+        "branch_title": "frpr seed 2222",
+        "prefix_id": "ts5_tkpr_cpr_1m_20261124_A_seed2222_attempt001",
+        "results": "/home/wyh/marl_method_lab/results/ts5_aspr_pairwise_frpr_20261130",
+        "attempt": 1
+      },
+      "argv": [
+        "/home/wyh/marl_method_lab_ts5_aspr_pairwise_frpr/.venv/bin/python",
+        "scripts/run.py",
+        "--suite",
+        "vdn_action_set",
+        "--algorithm",
+        "vdn_1ff",
+        "--method",
+        "full_rank_preference",
+        "--seed",
+        "2222",
+        "--run-id",
+        "ts5_aspr_pairwise_frpr_20261130_frpr_seed2222_attempt001",
+        "--protocol",
+        "configs/continual/action_preference/ts5/aspr_pairwise_frpr/frpr.json",
+        "--preference-role",
+        "shared-branch",
+        "--parent",
+        "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_A_seed2222_attempt001"
+      ]
+    },
+    {
+      "id": "ts5_aspr_pairwise_frpr_20261130_frpr_seed2222_attempt001_independent_final",
+      "type": "evaluation",
+      "run_dir": "/home/wyh/marl_method_lab_ts5_aspr_pairwise_frpr/runs/ts5_aspr_pairwise_frpr_20261130_frpr_seed2222_attempt001/evaluation",
+      "dependencies": [
+        "ts5_aspr_pairwise_frpr_20261130_frpr_seed2222_attempt001"
+      ],
+      "resources": {
+        "gpu_mib": 0,
+        "ram_mib": 2000
+      },
+      "cwd": "/home/wyh/marl_method_lab_ts5_aspr_pairwise_frpr",
+      "queue": "ts5_aspr_pairwise_frpr_20261130",
+      "queue_limit": 4,
+      "metadata": {
+        "experiment_group_id": "ts5_aspr_pairwise_frpr_20261130",
+        "experiment_group_title": "TS5 ASPR-Pairwise vs FRPR",
+        "role": "shared-branch",
+        "seed": 2222,
+        "method": "frpr",
+        "branch_id": "frpr_seed2222",
+        "branch_title": "frpr seed 2222",
+        "prefix_id": "ts5_tkpr_cpr_1m_20261124_A_seed2222_attempt001",
+        "results": "/home/wyh/marl_method_lab/results/ts5_aspr_pairwise_frpr_20261130",
+        "attempt": 1
+      },
+      "argv": [
+        "/home/wyh/marl_method_lab_ts5_aspr_pairwise_frpr/.venv/bin/python",
+        "scripts/evaluate.py",
+        "--run",
+        "/home/wyh/marl_method_lab_ts5_aspr_pairwise_frpr/runs/ts5_aspr_pairwise_frpr_20261130_frpr_seed2222_attempt001",
+        "--episodes",
+        "128"
+      ]
+    },
+    {
+      "id": "ts5_aspr_pairwise_frpr_20261130_aspr_pairwise_seed3535_attempt001",
+      "type": "training",
+      "run_dir": "/home/wyh/marl_method_lab_ts5_aspr_pairwise_frpr/runs/ts5_aspr_pairwise_frpr_20261130_aspr_pairwise_seed3535_attempt001",
+      "dependencies": [],
+      "resources": {
+        "gpu": 0,
+        "gpu_mib": 2000,
+        "ram_mib": 7500
+      },
+      "cwd": "/home/wyh/marl_method_lab_ts5_aspr_pairwise_frpr",
+      "queue": "ts5_aspr_pairwise_frpr_20261130",
+      "queue_limit": 4,
+      "metadata": {
+        "experiment_group_id": "ts5_aspr_pairwise_frpr_20261130",
+        "experiment_group_title": "TS5 ASPR-Pairwise vs FRPR",
+        "role": "shared-branch",
+        "seed": 3535,
+        "method": "aspr_pairwise",
+        "branch_id": "aspr_pairwise_seed3535",
+        "branch_title": "aspr_pairwise seed 3535",
+        "prefix_id": "ts5_tkpr_cpr_1m_20261124_A_seed3535_attempt001",
+        "results": "/home/wyh/marl_method_lab/results/ts5_aspr_pairwise_frpr_20261130",
+        "attempt": 1
+      },
+      "argv": [
+        "/home/wyh/marl_method_lab_ts5_aspr_pairwise_frpr/.venv/bin/python",
+        "scripts/run.py",
+        "--suite",
+        "vdn_action_set",
+        "--algorithm",
+        "vdn_1ff",
+        "--method",
+        "aspr_preference",
+        "--seed",
+        "3535",
+        "--run-id",
+        "ts5_aspr_pairwise_frpr_20261130_aspr_pairwise_seed3535_attempt001",
+        "--protocol",
+        "configs/continual/action_preference/ts5/aspr_pairwise_frpr/aspr_pairwise.json",
+        "--preference-role",
+        "shared-branch",
+        "--parent",
+        "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_A_seed3535_attempt001"
+      ]
+    },
+    {
+      "id": "ts5_aspr_pairwise_frpr_20261130_aspr_pairwise_seed3535_attempt001_independent_final",
+      "type": "evaluation",
+      "run_dir": "/home/wyh/marl_method_lab_ts5_aspr_pairwise_frpr/runs/ts5_aspr_pairwise_frpr_20261130_aspr_pairwise_seed3535_attempt001/evaluation",
+      "dependencies": [
+        "ts5_aspr_pairwise_frpr_20261130_aspr_pairwise_seed3535_attempt001"
+      ],
+      "resources": {
+        "gpu_mib": 0,
+        "ram_mib": 2000
+      },
+      "cwd": "/home/wyh/marl_method_lab_ts5_aspr_pairwise_frpr",
+      "queue": "ts5_aspr_pairwise_frpr_20261130",
+      "queue_limit": 4,
+      "metadata": {
+        "experiment_group_id": "ts5_aspr_pairwise_frpr_20261130",
+        "experiment_group_title": "TS5 ASPR-Pairwise vs FRPR",
+        "role": "shared-branch",
+        "seed": 3535,
+        "method": "aspr_pairwise",
+        "branch_id": "aspr_pairwise_seed3535",
+        "branch_title": "aspr_pairwise seed 3535",
+        "prefix_id": "ts5_tkpr_cpr_1m_20261124_A_seed3535_attempt001",
+        "results": "/home/wyh/marl_method_lab/results/ts5_aspr_pairwise_frpr_20261130",
+        "attempt": 1
+      },
+      "argv": [
+        "/home/wyh/marl_method_lab_ts5_aspr_pairwise_frpr/.venv/bin/python",
+        "scripts/evaluate.py",
+        "--run",
+        "/home/wyh/marl_method_lab_ts5_aspr_pairwise_frpr/runs/ts5_aspr_pairwise_frpr_20261130_aspr_pairwise_seed3535_attempt001",
+        "--episodes",
+        "128"
+      ]
+    },
+    {
+      "id": "ts5_aspr_pairwise_frpr_20261130_aspr_pairwise_gap_seed3535_attempt001",
+      "type": "training",
+      "run_dir": "/home/wyh/marl_method_lab_ts5_aspr_pairwise_frpr/runs/ts5_aspr_pairwise_frpr_20261130_aspr_pairwise_gap_seed3535_attempt001",
+      "dependencies": [],
+      "resources": {
+        "gpu": 0,
+        "gpu_mib": 2000,
+        "ram_mib": 7500
+      },
+      "cwd": "/home/wyh/marl_method_lab_ts5_aspr_pairwise_frpr",
+      "queue": "ts5_aspr_pairwise_frpr_20261130",
+      "queue_limit": 4,
+      "metadata": {
+        "experiment_group_id": "ts5_aspr_pairwise_frpr_20261130",
+        "experiment_group_title": "TS5 ASPR-Pairwise vs FRPR",
+        "role": "shared-branch",
+        "seed": 3535,
+        "method": "aspr_pairwise_gap",
+        "branch_id": "aspr_pairwise_gap_seed3535",
+        "branch_title": "aspr_pairwise_gap seed 3535",
+        "prefix_id": "ts5_tkpr_cpr_1m_20261124_A_seed3535_attempt001",
+        "results": "/home/wyh/marl_method_lab/results/ts5_aspr_pairwise_frpr_20261130",
+        "attempt": 1
+      },
+      "argv": [
+        "/home/wyh/marl_method_lab_ts5_aspr_pairwise_frpr/.venv/bin/python",
+        "scripts/run.py",
+        "--suite",
+        "vdn_action_set",
+        "--algorithm",
+        "vdn_1ff",
+        "--method",
+        "aspr_preference",
+        "--seed",
+        "3535",
+        "--run-id",
+        "ts5_aspr_pairwise_frpr_20261130_aspr_pairwise_gap_seed3535_attempt001",
+        "--protocol",
+        "configs/continual/action_preference/ts5/aspr_pairwise_frpr/aspr_pairwise_gap.json",
+        "--preference-role",
+        "shared-branch",
+        "--parent",
+        "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_A_seed3535_attempt001"
+      ]
+    },
+    {
+      "id": "ts5_aspr_pairwise_frpr_20261130_aspr_pairwise_gap_seed3535_attempt001_independent_final",
+      "type": "evaluation",
+      "run_dir": "/home/wyh/marl_method_lab_ts5_aspr_pairwise_frpr/runs/ts5_aspr_pairwise_frpr_20261130_aspr_pairwise_gap_seed3535_attempt001/evaluation",
+      "dependencies": [
+        "ts5_aspr_pairwise_frpr_20261130_aspr_pairwise_gap_seed3535_attempt001"
+      ],
+      "resources": {
+        "gpu_mib": 0,
+        "ram_mib": 2000
+      },
+      "cwd": "/home/wyh/marl_method_lab_ts5_aspr_pairwise_frpr",
+      "queue": "ts5_aspr_pairwise_frpr_20261130",
+      "queue_limit": 4,
+      "metadata": {
+        "experiment_group_id": "ts5_aspr_pairwise_frpr_20261130",
+        "experiment_group_title": "TS5 ASPR-Pairwise vs FRPR",
+        "role": "shared-branch",
+        "seed": 3535,
+        "method": "aspr_pairwise_gap",
+        "branch_id": "aspr_pairwise_gap_seed3535",
+        "branch_title": "aspr_pairwise_gap seed 3535",
+        "prefix_id": "ts5_tkpr_cpr_1m_20261124_A_seed3535_attempt001",
+        "results": "/home/wyh/marl_method_lab/results/ts5_aspr_pairwise_frpr_20261130",
+        "attempt": 1
+      },
+      "argv": [
+        "/home/wyh/marl_method_lab_ts5_aspr_pairwise_frpr/.venv/bin/python",
+        "scripts/evaluate.py",
+        "--run",
+        "/home/wyh/marl_method_lab_ts5_aspr_pairwise_frpr/runs/ts5_aspr_pairwise_frpr_20261130_aspr_pairwise_gap_seed3535_attempt001",
+        "--episodes",
+        "128"
+      ]
+    },
+    {
+      "id": "ts5_aspr_pairwise_frpr_20261130_frpr_seed3535_attempt001",
+      "type": "training",
+      "run_dir": "/home/wyh/marl_method_lab_ts5_aspr_pairwise_frpr/runs/ts5_aspr_pairwise_frpr_20261130_frpr_seed3535_attempt001",
+      "dependencies": [],
+      "resources": {
+        "gpu": 0,
+        "gpu_mib": 2000,
+        "ram_mib": 7500
+      },
+      "cwd": "/home/wyh/marl_method_lab_ts5_aspr_pairwise_frpr",
+      "queue": "ts5_aspr_pairwise_frpr_20261130",
+      "queue_limit": 4,
+      "metadata": {
+        "experiment_group_id": "ts5_aspr_pairwise_frpr_20261130",
+        "experiment_group_title": "TS5 ASPR-Pairwise vs FRPR",
+        "role": "shared-branch",
+        "seed": 3535,
+        "method": "frpr",
+        "branch_id": "frpr_seed3535",
+        "branch_title": "frpr seed 3535",
+        "prefix_id": "ts5_tkpr_cpr_1m_20261124_A_seed3535_attempt001",
+        "results": "/home/wyh/marl_method_lab/results/ts5_aspr_pairwise_frpr_20261130",
+        "attempt": 1
+      },
+      "argv": [
+        "/home/wyh/marl_method_lab_ts5_aspr_pairwise_frpr/.venv/bin/python",
+        "scripts/run.py",
+        "--suite",
+        "vdn_action_set",
+        "--algorithm",
+        "vdn_1ff",
+        "--method",
+        "full_rank_preference",
+        "--seed",
+        "3535",
+        "--run-id",
+        "ts5_aspr_pairwise_frpr_20261130_frpr_seed3535_attempt001",
+        "--protocol",
+        "configs/continual/action_preference/ts5/aspr_pairwise_frpr/frpr.json",
+        "--preference-role",
+        "shared-branch",
+        "--parent",
+        "/home/wyh/marl_method_lab/runs/ts5_tkpr_cpr_1m_20261124_A_seed3535_attempt001"
+      ]
+    },
+    {
+      "id": "ts5_aspr_pairwise_frpr_20261130_frpr_seed3535_attempt001_independent_final",
+      "type": "evaluation",
+      "run_dir": "/home/wyh/marl_method_lab_ts5_aspr_pairwise_frpr/runs/ts5_aspr_pairwise_frpr_20261130_frpr_seed3535_attempt001/evaluation",
+      "dependencies": [
+        "ts5_aspr_pairwise_frpr_20261130_frpr_seed3535_attempt001"
+      ],
+      "resources": {
+        "gpu_mib": 0,
+        "ram_mib": 2000
+      },
+      "cwd": "/home/wyh/marl_method_lab_ts5_aspr_pairwise_frpr",
+      "queue": "ts5_aspr_pairwise_frpr_20261130",
+      "queue_limit": 4,
+      "metadata": {
+        "experiment_group_id": "ts5_aspr_pairwise_frpr_20261130",
+        "experiment_group_title": "TS5 ASPR-Pairwise vs FRPR",
+        "role": "shared-branch",
+        "seed": 3535,
+        "method": "frpr",
+        "branch_id": "frpr_seed3535",
+        "branch_title": "frpr seed 3535",
+        "prefix_id": "ts5_tkpr_cpr_1m_20261124_A_seed3535_attempt001",
+        "results": "/home/wyh/marl_method_lab/results/ts5_aspr_pairwise_frpr_20261130",
+        "attempt": 1
+      },
+      "argv": [
+        "/home/wyh/marl_method_lab_ts5_aspr_pairwise_frpr/.venv/bin/python",
+        "scripts/evaluate.py",
+        "--run",
+        "/home/wyh/marl_method_lab_ts5_aspr_pairwise_frpr/runs/ts5_aspr_pairwise_frpr_20261130_frpr_seed3535_attempt001",
+        "--episodes",
+        "128"
+      ]
+    },
+    {
+      "id": "ts5_aspr_pairwise_frpr_20261130_report",
+      "type": "summary",
+      "run_dir": "/home/wyh/marl_method_lab/results/ts5_aspr_pairwise_frpr_20261130/report_task",
+      "cwd": "/home/wyh/marl_method_lab_ts5_aspr_pairwise_frpr",
+      "queue": "ts5_aspr_pairwise_frpr_20261130",
+      "queue_limit": 4,
+      "dependencies": [
+        "ts5_aspr_pairwise_frpr_20261130_aspr_pairwise_seed2222_attempt001",
+        "ts5_aspr_pairwise_frpr_20261130_aspr_pairwise_seed2222_attempt001_independent_final",
+        "ts5_aspr_pairwise_frpr_20261130_aspr_pairwise_gap_seed2222_attempt001",
+        "ts5_aspr_pairwise_frpr_20261130_aspr_pairwise_gap_seed2222_attempt001_independent_final",
+        "ts5_aspr_pairwise_frpr_20261130_frpr_seed2222_attempt001",
+        "ts5_aspr_pairwise_frpr_20261130_frpr_seed2222_attempt001_independent_final",
+        "ts5_aspr_pairwise_frpr_20261130_aspr_pairwise_seed3535_attempt001",
+        "ts5_aspr_pairwise_frpr_20261130_aspr_pairwise_seed3535_attempt001_independent_final",
+        "ts5_aspr_pairwise_frpr_20261130_aspr_pairwise_gap_seed3535_attempt001",
+        "ts5_aspr_pairwise_frpr_20261130_aspr_pairwise_gap_seed3535_attempt001_independent_final",
+        "ts5_aspr_pairwise_frpr_20261130_frpr_seed3535_attempt001",
+        "ts5_aspr_pairwise_frpr_20261130_frpr_seed3535_attempt001_independent_final"
+      ],
+      "dependency_mode": "terminal",
+      "resources": {
+        "gpu_mib": 0,
+        "ram_mib": 4500
+      },
+      "metadata": {
+        "experiment_group_id": "ts5_aspr_pairwise_frpr_20261130",
+        "results": "/home/wyh/marl_method_lab/results/ts5_aspr_pairwise_frpr_20261130"
+      },
+      "argv": [
+        "/home/wyh/marl_method_lab_ts5_aspr_pairwise_frpr/.venv/bin/python",
+        "/home/wyh/marl_method_lab/results/ts5_aspr_pairwise_frpr_20261130/report.py",
+        "/home/wyh/marl_method_lab/results/ts5_aspr_pairwise_frpr_20261130/plan.json",
+        "/home/wyh/marl_method_lab/results/ts5_native_k1_own_gap_20261127/report.py"
+      ]
+    }
+  ]
+}
