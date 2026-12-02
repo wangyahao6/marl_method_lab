@@ -32,7 +32,7 @@ from drivers.continual.aspr_group_export import export_group_results
 from action_set_protocol import (
     ASPR_MAX_METHODS, FORK_ROLES, PAIR_METHODS, PAIR_DISTANCE, PAIR_GAP_FAR_MID,
     PREFERENCE_RANK_METHODS, HISTORY_RANK_METHODS, SELECTED_METHODS, TOPK_VARIANTS,
-    RANK_POSITION_METHODS, matching_pair_reference, matching_shared_protocol,
+    CPR_SIMPLE_METHODS, RANK_POSITION_METHODS, matching_pair_reference, matching_shared_protocol,
     matching_fixed_reference_protocol, validate, validate_fork,
 )
 from common.preference_timing import capture_update
@@ -45,6 +45,9 @@ from common.runtime import episode_spec, restore_rng, rng_state, td_sample
 from drivers.continual.memory import History, PreferenceHistory
 from drivers.continual.memory.episodes import pack_episode, preference_episode_id
 from drivers.continual.memory.fixed_reference import attach_reference_pool
+from drivers.continual.memory.cpr_simple import (
+    initialize_pool as initialize_simple_pool, update_pool as update_simple_pool,
+)
 from drivers.continual.memory.cpr import (
     initialize_pool as initialize_cpr_pool, update_pool as update_cpr_pool,
     restore_history as restore_cpr_history,
@@ -72,6 +75,8 @@ def config(protocol, seed, out):
                action_set=protocol["action_set"])
     if protocol.get("full_shared_prefix"):
         cfg["full_shared_prefix"] = True
+    if protocol.get("own_policy_history"):
+        cfg["own_policy_history"] = True
     if protocol.get("rank_position_diagnostics"):
         cfg["rank_position_diagnostics"] = True
     if protocol["method"] in PREFERENCE_RANK_METHODS:
@@ -323,7 +328,8 @@ def collect_memory(args, spec, expected_layout, reference, checkpoint, task, pha
             requested_wins=target, stored_wins=len(successful), shortfall=target - len(successful),
             failed=len(failed), blocks=blocks, collection_seconds=perf_counter() - start,
             **labels, **diagnostics))
-    if getattr(args, "full_shared_prefix", False):
+    if (getattr(args, "full_shared_prefix", False) or getattr(args, "own_policy_history", False)
+            or args.method in CPR_SIMPLE_METHODS):
         base.append(out / "memory_collection.jsonl", dict(
             phase=phase, task=task, collection_kind="initial" if persist else "refresh",
             requested_wins=target, successful=len(successful), failed=len(failed),
@@ -434,6 +440,8 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
         selected_frpr = method in SELECTED_METHODS
         pair_ablation = method in PAIR_METHODS
         fixed_reference = protocol.get("fixed_reference_history", False)
+        legacy_own_policy = protocol.get("own_policy_history", False)
+        cpr_simple = method in CPR_SIMPLE_METHODS
         shared_history = PreferenceHistory()
         anchor_rank = RANK_POSITION_METHODS.get(method)
         if method == "topk_preference" and protocol.get("rank_position_diagnostics"):
@@ -489,7 +497,7 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
             if method == "tkpr_cpr":
                 update_log = "tkpr_cpr_preference"
             ranking = dict(protocol[method], batch_episodes=settings["batch_episodes"])
-            if method == "tkpr_refresh":
+            if method == "tkpr_refresh" or cpr_simple:
                 ranking["batch_episodes_per_task"] = settings["batch_episodes_per_task"]
             if pair_ablation:
                 preference_type = (TCPPreference if protocol.get("pair_ablation_experiment") == "tc_coverage"
@@ -627,7 +635,7 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
             prefix_role = "shared-prefix" if role == "shared-branch" else "prefix"
             # Older direct launches used per-task exploration when the field was absent.
             parent_protocol = {"epsilon_on_switch": "per_task", **state["protocol"]}
-            if fixed_reference:
+            if fixed_reference or legacy_own_policy:
                 prefix_role = "pair-reference"
                 same_protocol = matching_fixed_reference_protocol(parent_protocol, protocol)
             elif pair_ablation:
@@ -644,7 +652,7 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
             if state.get("fork_role", "prefix") != prefix_role or not same_protocol or state["seed"] != seed:
                 raise ValueError("preference branch must match its prefix role, protocol and seed")
             report = json.loads((parent / "retention.json").read_text())
-            if pair_ablation or fixed_reference:
+            if pair_ablation or fixed_reference or legacy_own_policy:
                 report["stages"] = report["stages"][:1]
                 # Z must be treated as unseen when restoring at the S boundary.
                 next_task = stages[1]["task"]
@@ -682,7 +690,9 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
             if preference is not None:
                 preference.rng.bit_generator.state = state["preference_rng"]
                 if full_shared:
-                    full_restore.update(copy_prefix_memory(parent, out, method, preference.history))
+                    full_restore.update(copy_prefix_memory(
+                        parent, out, method, preference.history,
+                        initial_win_rate=results[0]["win_rates"][stages[0]["task"]] if cpr_simple else None))
                 elif fixed_reference:
                     shared_history.restore_success(parent, range(len(stages) - 1), require_old_q=True)
                     attach_fixed_reference_pool(0)
@@ -704,6 +714,17 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
                     preference.history.restore_success(parent, range(first_phase),
                                                        require_old_q=method in HISTORY_RANK_METHODS,
                                                        require_good=aspr, require_group=aspr_group)
+                if cpr_simple and not full_shared:
+                    # The archived own-policy branch loads only A, by the common restore path.
+                    for pool_phase, pool in preference.history.items():
+                        initialize_simple_pool(pool, results[pool_phase]["win_rates"][pool["task"]])
+                        History.save(PreferenceHistory.phase_path(out, pool_phase) / "success.th", pool)
+                if cpr_simple:
+                    for pool_phase, pool in preference.history.items():
+                        base.append(out / "own_policy_memory.jsonl", dict(
+                            task=pool["task"], pool_phase=pool_phase, collection_phase=pool["collection_phase"],
+                            successful=len(pool["episodes"]), reference_win_rate=pool["reference_win_rate"],
+                            reference_checkpoint=pool["reference_checkpoint"], reused_own_A_prefix=pool_phase == 0))
             elif full_shared:
                 full_restore.update(copy_prefix_memory(parent, out, method))
             restore_rng(state["rng"])
@@ -869,6 +890,27 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
                     if update["task_gate_passed"]:
                         History.save(PreferenceHistory.phase_path(out, pool_phase) / "success.th", pool)
                     base.append(out / "tkpr_cpr_updates.jsonl", update)
+            elif preference is not None and cpr_simple:
+                status("updating_references")
+                if not any(pool["task"] == task for pool in preference.history.values()):
+                    pool = collect_memory(args, spec, expected_layout, reference, checkpoint,
+                                          task, phase, settings, out)
+                    initialize_simple_pool(pool, row[task])
+                    preference.history[phase] = pool
+                    History.save(PreferenceHistory.phase_path(out, phase) / "success.th", pool)
+                    base.append(out / "own_policy_memory.jsonl", dict(task=task, pool_phase=phase,
+                                collection_phase=phase, successful=len(pool["episodes"]),
+                                reference_win_rate=row[task], reference_checkpoint=pool["reference_checkpoint"],
+                                reused_own_A_prefix=False))
+                for pool_phase, pool in preference.history.items():
+                    if pool_phase == phase:
+                        continue  # The new task already has its initial current-policy Q.
+                    update = update_simple_pool(mac, pool, augmented, groups, phase, row[pool["task"]],
+                                                str(checkpoint.relative_to(out) / "agent.th"),
+                                                chunk_size=settings["batch_episodes"])
+                    if update["gate_passed"]:
+                        History.save(PreferenceHistory.phase_path(out, pool_phase) / "success.th", pool)
+                    base.append(out / f"{method}_q_updates.jsonl", update)
             elif preference is not None and method == "tkpr_refresh":
                 status("collecting_memory")
                 seen_tasks = dict.fromkeys(stage["task"] for stage in stages[:phase + 1])

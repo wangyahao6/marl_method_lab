@@ -10,7 +10,7 @@ from common.prefix_spec import fingerprint, first_stage, implementation, runtime
 
 def mode(request, protocol):
     if request.suite == 'vdn_action_set' and request.preference_role in ('shared-prefix', 'shared-branch'):
-        if not (protocol.get('pair_ablation_experiment') or protocol.get('fixed_reference_history')):
+        if not any(protocol.get(key) for key in ('pair_ablation_experiment', 'fixed_reference_history', 'own_policy_history')):
             return 'action-preference', request.preference_role == 'shared-prefix'
     if request.suite == 'ts3' and request.ts3_role in ('prefix', 'branch'):
         if request.ts3_role == 'prefix' and request.ts3_group != 'N':

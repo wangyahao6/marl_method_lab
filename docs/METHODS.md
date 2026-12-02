@@ -39,6 +39,8 @@
 
 [TKPR-CPR](VDN_ACTION_SET_PREFERENCE.md#当前策略重评估偏好回放tkpr-cpr) 使用 `--method tkpr_cpr`，保持 K1 总8条历史采样，通过阶段末任务性能门控和状态置信度选择更新保存轨迹的参考 Q；保留原始 Q 与逐状态来源。
 
+[CPR-Simple + Margin Hinge](protocols/TS5_CPR_SIMPLE_HINGE.md) 使用 `--method tkpr_cpr_simple_hinge`，在固定成功轨迹上按阶段末胜率严格提升门控更新整池参考 Q，并用 Margin Hinge 约束入选的跨组动作对。每历史任务采样 8 条，Softplus 对照使用 `tkpr_cpr_simple`。
+
 ### Shapley 与随机筛选 FRPR
 
 shapley_selected_frpr 和 random_selected_frpr 在原 FRPR 有效动作对上应用离线筛选掩码。真实单点动作分支提供精确 Shapley 枚举所用的联盟价值。协议、覆盖要求和调度入口见 [SZC Shapley-FRPR](results/behavioral-analysis/szc-vdn64-shapley-frpr/README.md)。

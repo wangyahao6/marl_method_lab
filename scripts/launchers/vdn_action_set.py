@@ -13,12 +13,11 @@ def build(a, p, out, env):
         p.error('vdn_action_set takes its complete sequence and settings from a named --protocol JSON')
     try:
         protocol = validate(load_protocol(a.protocol), a.algorithm, a.method)
-        automatic = (a.preference_role == 'shared-branch' and not a.parent
-                     and not protocol.get('pair_ablation_experiment')
-                     and not protocol.get('fixed_reference_history'))
+        archived_prefix = any(protocol.get(key) for key in
+                              ('pair_ablation_experiment', 'fixed_reference_history', 'own_policy_history'))
+        automatic = a.preference_role == 'shared-branch' and not a.parent and not archived_prefix
         fork_protocol = protocol
-        if (a.preference_role == 'shared-prefix' and not protocol.get('pair_ablation_experiment')
-                and not protocol.get('fixed_reference_history')):
+        if a.preference_role == 'shared-prefix' and not archived_prefix:
             from .shared_prefix import producer_protocol
             fork_protocol = producer_protocol('action-preference', protocol)
         validate_fork(fork_protocol, a.preference_role, a.parent or automatic)

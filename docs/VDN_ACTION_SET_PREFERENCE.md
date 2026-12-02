@@ -335,3 +335,11 @@ G1-G3 的诊断有效对指可统计的非平局对，`participates_in_loss=fals
 `aspr_adjacent_offline_pairs.csv` 保存已有固定贪心探测轨迹的阶段末诊断。
 
 `scripts/plan_aspr_3g_adjacent.py <唯一批次ID>` 只生成包含全部四条分支的预览计划；通过统一调度提交后执行。
+
+## CPR-Simple 与 Margin Hinge
+
+`tkpr_cpr_simple_hinge` 是 IGAPR 的 Top-1 两组实现。每个历史任务保存最多 100 条成功轨迹，每次更新独立采样 8 条。阶段末复用已有胜率评价。某历史任务的当前胜率严格超过历史池的最佳记录时，使用当前在线网络完整展开池内轨迹，替换全部参考 Q 并更新胜率记录。轨迹始终使用该任务首次采集的数据。原始参考 Q 和生效参考的阶段、检查点分别保存。
+
+K1 动作对使用参考合法 Q 的总体标准差归一化，尺度下限为 0.1。参考间隔至少为 `min_gap` 的合法对进入损失。当前间隔 `g` 按参考排序定向，并用同一尺度归一化。单对损失为 `ReLU((margin - g) / temperature)`，达到 Margin 后该对的偏好梯度归零。损失按动作对、有效决策和有效历史任务逐层平均，再与 TD 损失加权相加。`tkpr_cpr_simple` 使用同一参考更新机制与 Softplus 损失，可作为损失对照。原生 `topk_preference` 提供固定参考 K1 对照。
+
+[TS5-1M 启动与归档协议](protocols/TS5_CPR_SIMPLE_HINGE.md)。

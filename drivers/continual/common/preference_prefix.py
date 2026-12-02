@@ -3,6 +3,7 @@ import hashlib
 
 from drivers.continual.memory import History, PreferenceHistory
 from drivers.continual.memory.cpr import initialize_pool
+from drivers.continual.memory.cpr_simple import initialize_pool as initialize_simple_pool
 
 
 def file_sha256(path):
@@ -22,12 +23,14 @@ def reference_input_hash(pool):
     return digest.hexdigest()
 
 
-def copy_prefix_memory(parent, out, method, history=None):
+def copy_prefix_memory(parent, out, method, history=None, *, initial_win_rate=None):
     """Every branch owns its copy of the identical A inputs; only metadata differs."""
     pool = History.load(PreferenceHistory.phase_path(parent, 0) / 'success.th')
     source_hash = reference_input_hash(pool)
     pool['reference_checkpoint'] = str(parent / pool['reference_checkpoint'])
-    if method == 'tkpr_cpr':
+    if initial_win_rate is not None:
+        initialize_simple_pool(pool, initial_win_rate)
+    elif method == 'tkpr_cpr':
         initialize_pool(pool)
     elif method == 'tkpr_refresh':
         pool['reference_checkpoint_role'] = 'original_collection_only'

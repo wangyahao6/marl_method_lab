@@ -79,7 +79,7 @@ class FullPrefixTest(unittest.TestCase):
             restore = json.loads((branch/'branch_restore.json').read_text())
             self.assertEqual(restore['parent_model_hash'], restore['model_hash'])
 
-    def test_complete_state_and_four_independent_branches(self):
+    def test_complete_state_and_independent_branches(self):
         raw = json.loads(PROTOCOL_PATH.read_text())
         raw.update(full_shared_prefix=True, phase_boundary='cumulative', epsilon_on_switch='per_task')
         for stage in raw['stages']:
@@ -121,7 +121,7 @@ class FullPrefixTest(unittest.TestCase):
                                for p in parent.rglob('*.th')}
             prefix_pool = th.load(parent/'action_set_memory/phase0000/success.th')
             prefix_input_hash = reference_input_hash(prefix_pool)
-            for method in ('baseline', 'topk_preference', 'tkpr_cpr', 'tkpr_refresh'):
+            for method in ('baseline', 'topk_preference', 'tkpr_cpr', 'tkpr_refresh', 'tkpr_cpr_simple_hinge'):
                 branch_raw = copy.deepcopy(raw)
                 branch_raw['id'] = 'different_method_id_' + method
                 if method == 'baseline':
@@ -139,6 +139,15 @@ class FullPrefixTest(unittest.TestCase):
                 self.assertEqual(restore['branch_memory_input_hash'], prefix_input_hash)
                 self.assertEqual(restore['restored_replay_episodes'], saved_replay.episodes_in_buffer)
                 self.assertTrue((branch/'action_set_memory/phase0000/success.th').exists())
+                if method == 'tkpr_cpr_simple_hinge':
+                    own_pool = History.load(branch/'action_set_memory/phase0000/success.th')
+                    initial_win_rate = json.loads((parent/'retention.json').read_text())['stages'][0]['win_rates'][prefix_pool['task']]
+                    self.assertEqual(own_pool['reference_win_rate'], initial_win_rate)
+                    self.assertGreaterEqual(own_pool['best_win_rate'], initial_win_rate)
+                    for before, after in zip(prefix_pool['episodes'], own_pool['episodes']):
+                        th.testing.assert_close(before['data']['old_q_values'], after['original_q_values'])
+                    rows = jsonlines(branch/f'{method}_q_updates.jsonl')
+                    self.assertTrue(any(row['pool_phase'] == 0 for row in rows))
                 self.assertTrue((branch/'final_replay.th').exists())
                 final_state = th.load(branch/'return_state.th', map_location='cpu')
                 self.assertIn('target_agent', final_state)

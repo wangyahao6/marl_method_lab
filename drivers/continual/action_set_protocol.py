@@ -3,7 +3,8 @@ from math import isfinite
 
 from common.exploration import epsilon_on_switch
 
-TOPK_VARIANTS = ("topk_preference_weighted", "topk_preference_high_regret", "tkpr_refresh", "tkpr_k1_gap0", "tkpr_cpr")
+CPR_SIMPLE_METHODS = ("tkpr_cpr_simple", "tkpr_cpr_simple_hinge")
+TOPK_VARIANTS = (*CPR_SIMPLE_METHODS, "topk_preference_weighted", "topk_preference_high_regret", "tkpr_refresh", "tkpr_k1_gap0", "tkpr_cpr")
 FORK_ROLES = ("prefix", "keep", "release", "shared-prefix", "shared-branch", "pair-reference")
 
 ALGORITHMS = ("vdn", "vdn_1ff", "vdn_1ff_128")
@@ -120,7 +121,8 @@ def validate(protocol, algorithm, method):
         raise ValueError("task_seed_stride must be a nonnegative integer")
 
     refresh_defaults = (dict(batch_episodes_per_task=8, refresh_success_episodes=50)
-                        if method == "tkpr_refresh" else {})
+                        if method == "tkpr_refresh" else
+                        dict(batch_episodes_per_task=8) if method in CPR_SIMPLE_METHODS else {})
     settings = settings_with_defaults(protocol.get("action_set", {}),
                                       dict(DEFAULTS, **refresh_defaults), ("delta_by_task",))
     for key in ("weight", "margin"):
@@ -129,6 +131,9 @@ def validate(protocol, algorithm, method):
     for key in ("batch_episodes", "success_episodes", "attempts_per_seed"):
         if not positive_integer(settings[key]):
             raise ValueError(f"action_set.{key} must be a positive integer")
+    if method in CPR_SIMPLE_METHODS and (
+            not positive_integer(settings["batch_episodes_per_task"]) or settings["batch_episodes_per_task"] != 8):
+        raise ValueError(f"{method} requires batch_episodes_per_task=8")
     if method == "tkpr_refresh":
         for key in refresh_defaults:
             if not positive_integer(settings.get(key)):
@@ -168,6 +173,8 @@ def validate(protocol, algorithm, method):
                 "topk_preference": TOPK_DEFAULTS,
                 "tkpr_refresh": TOPK_WEIGHTED_DEFAULTS,
                 "tkpr_cpr": CPR_DEFAULTS,
+                "tkpr_cpr_simple": TOPK_WEIGHTED_DEFAULTS,
+                "tkpr_cpr_simple_hinge": dict(TOPK_WEIGHTED_DEFAULTS, margin=0.5),
                 "tkpr_k1_gap0": dict(TOPK_WEIGHTED_DEFAULTS, min_gap=0.0),
                 "topk_preference_weighted": TOPK_WEIGHTED_DEFAULTS,
                 "topk_preference_high_regret": TOPK_HIGH_REGRET_DEFAULTS,
@@ -258,6 +265,11 @@ def validate(protocol, algorithm, method):
             method != "topk_preference" or ranking[method]["k"] != 1
             or protocol.get("pair_ablation_experiment") or protocol.get("full_shared_prefix"))):
         raise ValueError("fixed_reference_history is supported for native TKPR-K1 only")
+    own_policy = protocol.get("own_policy_history", False)
+    if type(own_policy) is not bool or (own_policy and (
+            method not in CPR_SIMPLE_METHODS or fixed
+            or protocol.get("pair_ablation_experiment") or protocol.get("full_shared_prefix"))):
+        raise ValueError("own_policy_history requires a CPR-Simple branch from an archived pair-reference prefix")
     uses_sets = ((method in ASPR_MAX_METHODS and settings["weight"])
                  or (method == "aspr_preference" and ranking[method]["weight"]))
     if uses_sets and quantile is None:
@@ -274,6 +286,8 @@ def validate_fork(protocol, role, parent):
     method = protocol["method"]
     if protocol.get("fixed_reference_history") and role != "shared-branch":
         raise ValueError("fixed native K1 history requires a shared branch with its reference parent")
+    if protocol.get("own_policy_history") and role != "shared-branch":
+        raise ValueError("own_policy_history requires shared-branch and an explicit --parent")
     if role == "pair-reference":
         if method != "full_rank_preference" or not protocol.get("pair_ablation_experiment") or not protocol[method]["weight"]:
             raise ValueError("pair-reference requires enabled FRPR on a pair ablation protocol")
@@ -290,8 +304,8 @@ def validate_fork(protocol, role, parent):
         if ((protocol.get("replay_on_switch", "ft") != "ft" and not er_branch)
                 or len(protocol["stages"]) < 2):
             raise ValueError("a shared S prefix requires FT and at least two stages")
-        if full and method not in ("baseline", "topk_preference", "tkpr_refresh", "tkpr_cpr"):
-            raise ValueError("full shared prefix supports baseline, TKPR-K1, Refresh and CPR")
+        if full and method not in ("baseline", "topk_preference", "tkpr_refresh", "tkpr_cpr", *CPR_SIMPLE_METHODS):
+            raise ValueError("full shared prefix supports baseline, TKPR-K1, Refresh, CPR and CPR-Simple")
         if role == "shared-prefix" and (method not in RANK_METHODS or not protocol[method]["weight"]):
             raise ValueError("a shared prefix needs an enabled ranking method to collect old Q")
         if role == "shared-branch" and method not in ("baseline", *HISTORY_RANK_METHODS):
@@ -346,6 +360,12 @@ def matching_pair_reference(parent, branch):
 def matching_fixed_reference_protocol(parent, branch):
     """Keep original FT training/environment settings; only the native K1 intervention differs."""
     ignored = {"id", "method", "pair_ablation_experiment", "fixed_reference_history", "topk_preference"}
+    if branch.get("own_policy_history"):
+        ignored |= {"own_policy_history", *CPR_SIMPLE_METHODS}
+        branch = dict(branch, gradient_monitor_interval=parent.get("gradient_monitor_interval", 0),
+                      action_set={key: value for key, value in branch["action_set"].items()
+                                  if key != "batch_episodes_per_task"})
+
     def common(protocol):
         return {"optimizer": "rmsprop", **{k: v for k, v in protocol.items() if k not in ignored}}
     return common(parent) == common(branch)
