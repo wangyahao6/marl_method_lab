@@ -1,0 +1,47 @@
+[
+  {
+    "id": "ts5_aspr_pairwise_gap2_20261201_seed2222_attempt001",
+    "state": "completed",
+    "reason": "exit code 0",
+    "started_at_epoch": 1796142874.7414527,
+    "ended_at_epoch": 1796176188.883345,
+    "exit_code": 0,
+    "log_path": "/home/wyh/marl_method_lab/runtime/scheduler/logs/734ec63ee518482d84d670a7feccbf6a.log"
+  },
+  {
+    "id": "ts5_aspr_pairwise_gap2_20261201_seed2222_attempt001_independent_final",
+    "state": "completed",
+    "reason": "exit code 0",
+    "started_at_epoch": 1796176190.1409445,
+    "ended_at_epoch": 1796176412.617081,
+    "exit_code": 0,
+    "log_path": "/home/wyh/marl_method_lab/runtime/scheduler/logs/42dad6197827497798e04cec88f2499b.log"
+  },
+  {
+    "id": "ts5_aspr_pairwise_gap2_20261201_seed3535_attempt001",
+    "state": "completed",
+    "reason": "exit code 0",
+    "started_at_epoch": 1796161553.69993,
+    "ended_at_epoch": 1796192432.7568643,
+    "exit_code": 0,
+    "log_path": "/home/wyh/marl_method_lab/runtime/scheduler/logs/e1ddba1f31ed4759a66f679bb61d8d05.log"
+  },
+  {
+    "id": "ts5_aspr_pairwise_gap2_20261201_seed3535_attempt001_independent_final",
+    "state": "completed",
+    "reason": "exit code 0",
+    "started_at_epoch": 1796192435.288957,
+    "ended_at_epoch": 1796192639.454328,
+    "exit_code": 0,
+    "log_path": "/home/wyh/marl_method_lab/runtime/scheduler/logs/3627aba84f6448658b6f212253c6c2c5.log"
+  },
+  {
+    "id": "ts5_aspr_pairwise_gap2_20261201_report",
+    "state": "completed",
+    "reason": "exit code 0",
+    "started_at_epoch": 1796192640.1903813,
+    "ended_at_epoch": 1796192675.0267315,
+    "exit_code": 0,
+    "log_path": "/home/wyh/marl_method_lab/runtime/scheduler/logs/6e72bd92ba7c48639b4bc7e36bb4295c.log"
+  }
+]

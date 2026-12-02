@@ -1193,6 +1193,59 @@
         "全候选违反率在共享 S 上可直接比较，Z 起历史分布随方法变化。",
         "两种子结果限于本批协议。"
       ]
+    },
+    {
+      "id": "ts5-aspr-pairwise-frpr-aspr-gap2",
+      "category": "comparisons",
+      "report": "comparisons/ts5-aspr-pairwise-frpr-aspr-gap2/README.md",
+      "files": {
+        "runs": "comparisons/ts5-aspr-pairwise-frpr-aspr-gap2/runs.csv",
+        "evaluations": "comparisons/ts5-aspr-pairwise-frpr-aspr-gap2/evaluations.csv",
+        "stage_metrics": "comparisons/ts5-aspr-pairwise-frpr-aspr-gap2/stage_metrics.csv",
+        "stage_means": "comparisons/ts5-aspr-pairwise-frpr-aspr-gap2/stage_means.csv",
+        "final_seed": "comparisons/ts5-aspr-pairwise-frpr-aspr-gap2/final_seed.csv",
+        "final_means": "comparisons/ts5-aspr-pairwise-frpr-aspr-gap2/final_means.csv",
+        "paired": "comparisons/ts5-aspr-pairwise-frpr-aspr-gap2/paired.csv",
+        "checkpoint_preference": "comparisons/ts5-aspr-pairwise-frpr-aspr-gap2/checkpoint_preference.csv",
+        "mechanism_seed": "comparisons/ts5-aspr-pairwise-frpr-aspr-gap2/mechanism_seed.csv",
+        "mechanism_means": "comparisons/ts5-aspr-pairwise-frpr-aspr-gap2/mechanism_means.csv",
+        "training_pairs": "comparisons/ts5-aspr-pairwise-frpr-aspr-gap2/training_pairs.csv",
+        "independent_final": "comparisons/ts5-aspr-pairwise-frpr-aspr-gap2/independent_final.csv",
+        "memory_provenance": "comparisons/ts5-aspr-pairwise-frpr-aspr-gap2/memory_provenance.csv"
+      },
+      "task_order": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "training_seeds": [
+        2222,
+        3535
+      ],
+      "final_phase": 4,
+      "comparison": {
+        "kind": "shared_prefix_own_policy_preference",
+        "match_on": [
+          "seed",
+          "parent_run_id"
+        ],
+        "control": "tkpr_k1",
+        "methods": [
+          "tkpr_k1",
+          "aspr_pairwise",
+          "aspr_pairwise_gap",
+          "frpr",
+          "frpr_gap2",
+          "aspr_pairwise_gap2"
+        ]
+      },
+      "interpretation_limits": [
+        "同种子共享 S 的训练状态和轨迹。Z 起由各组自身策略采集。",
+        "全候选违反率在共享 S 上可直接比较，Z 起历史分布随方法变化。",
+        "两种子结果限于本批协议。"
+      ]
     }
   ]
 }
