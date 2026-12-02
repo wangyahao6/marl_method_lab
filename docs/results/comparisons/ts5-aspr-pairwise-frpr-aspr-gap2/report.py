@@ -152,12 +152,13 @@ def plot(ex, final, stages, shared):
              "aspr_pairwise_gap2": "ASPR-Gap 2.0",
              "frpr": "FRPR 1.0", "frpr_gap2": "FRPR 2.0"}
     labels = tuple(short[method] for method in METHODS)
+    bar_labels = tuple(label.replace(" ", "\n") for label in labels)
     fig, axes = plt.subplots(2, 2, figsize=(11, 6), layout="constrained")
     for ax, key, unit in zip(axes.flat, PERFORMANCE, ("ACC (%)", "BWT (pp)", "FWT (pp)", "Mean Z–E AUC (%)")):
-        ax.bar(labels, [mean(row[key] for row in final if row["method"] == method) for method in METHODS],
+        ax.bar(bar_labels, [mean(row[key] for row in final if row["method"] == method) for method in METHODS],
                color="#a8c8df")
         for seed, marker in ((2222, "o"), (3535, "^")):
-            ax.scatter(labels, [next(row[key] for row in final if row["method"] == method and row["seed"] == seed)
+            ax.scatter(bar_labels, [next(row[key] for row in final if row["method"] == method and row["seed"] == seed)
                                  for method in METHODS], label=str(seed), marker=marker, zorder=4)
         ax.set_ylabel(unit)
         ax.legend(frameon=False, fontsize=8)
@@ -175,7 +176,7 @@ def plot(ex, final, stages, shared):
     for ax, key, title in zip(axes.flat, ("keep_rate","effective_coverage","common_pvr","kept_pvr"),
                              ("Retained / method candidates", "Effective state coverage",
                               "Violations on all legal ordered pairs", "Violations on retained pairs")):
-        ax.bar(labels, [100 * shared[m].get(key, 0) if shared[m].get(key) is not None else float("nan")
+        ax.bar(bar_labels, [100 * shared[m].get(key, 0) if shared[m].get(key) is not None else float("nan")
                         for m in METHODS], color="#75a99d")
         ax.set_ylabel(title + " (%)")
     fig.savefig(ex.out / "shared_s_mechanism.png", dpi=180)
