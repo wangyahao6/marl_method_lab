@@ -87,7 +87,8 @@ class Metrics:
         elif self.identity['method'] == 'top1_unfiltered_preference':
             fields += ('mean_constrained_confidence',)
         elif self.identity['method'] in ('topk_preference', 'tkpr_refresh', 'tkpr_cpr', 'tkpr_cpr_simple',
-                                           'tkpr_cpr_simple_hinge', 'topk_preference_weighted',
+                                           'tkpr_cpr_simple_hinge', 'tkpr_cpr_simple_truncated_softplus',
+                                           'topk_preference_weighted',
                                            'topk_preference_high_regret'):
             fields += ('pair_violation_rate', 'mean_effective_k', 'k_clip_rate',
                        'effective_k_histogram', 'mean_state_confidence', 'zero_confidence_states',
@@ -95,7 +96,7 @@ class Metrics:
                        'high_regret_states', 'high_regret_fraction', 'high_regret_loss', 'mean_high_regret',
                        'base_preference_loss', 'weighted_high_regret_loss', 'high_regret_loss_share', 'weight_histogram')
 
-        if self.identity['method'] == 'tkpr_cpr_simple_hinge':
+        if self.identity['method'] in ('tkpr_cpr_simple_hinge', 'tkpr_cpr_simple_truncated_softplus'):
             fields += ('pair_gap_current_mean', 'pair_gap_current_median', 'pair_gap_current_p90',
                        'pair_gap_current_state_mean', 'pair_gap_reference_mean', 'pair_gap_reference_median',
                        'pair_gap_reference_p90', 'margin_reached_pairs', 'margin_reached_rate', 'target_margin')

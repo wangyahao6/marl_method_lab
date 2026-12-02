@@ -3,7 +3,7 @@ from math import isfinite
 
 from common.exploration import epsilon_on_switch
 
-CPR_SIMPLE_METHODS = ("tkpr_cpr_simple", "tkpr_cpr_simple_hinge")
+CPR_SIMPLE_METHODS = ("tkpr_cpr_simple", "tkpr_cpr_simple_hinge", "tkpr_cpr_simple_truncated_softplus")
 TOPK_VARIANTS = (*CPR_SIMPLE_METHODS, "topk_preference_weighted", "topk_preference_high_regret", "tkpr_refresh", "tkpr_k1_gap0", "tkpr_cpr")
 FORK_ROLES = ("prefix", "keep", "release", "shared-prefix", "shared-branch", "pair-reference")
 
@@ -175,6 +175,7 @@ def validate(protocol, algorithm, method):
                 "tkpr_cpr": CPR_DEFAULTS,
                 "tkpr_cpr_simple": TOPK_WEIGHTED_DEFAULTS,
                 "tkpr_cpr_simple_hinge": dict(TOPK_WEIGHTED_DEFAULTS, margin=0.5),
+                "tkpr_cpr_simple_truncated_softplus": dict(TOPK_WEIGHTED_DEFAULTS, margin=0.5),
                 "tkpr_k1_gap0": dict(TOPK_WEIGHTED_DEFAULTS, min_gap=0.0),
                 "topk_preference_weighted": TOPK_WEIGHTED_DEFAULTS,
                 "topk_preference_high_regret": TOPK_HIGH_REGRET_DEFAULTS,

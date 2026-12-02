@@ -51,6 +51,7 @@ METHOD_DEFAULTS = {
     "tkpr_cpr": CPR_DEFAULTS,
     "tkpr_cpr_simple": TOPK_WEIGHTED_DEFAULTS,
     "tkpr_cpr_simple_hinge": dict(TOPK_WEIGHTED_DEFAULTS, margin=.5),
+    "tkpr_cpr_simple_truncated_softplus": dict(TOPK_WEIGHTED_DEFAULTS, margin=.5),
     "tkpr_k1_gap0": dict(TOPK_WEIGHTED_DEFAULTS, min_gap=0.0),
     "topk_preference_high_regret": TOPK_HIGH_REGRET_DEFAULTS,
     "topk_preference_weighted": TOPK_WEIGHTED_DEFAULTS,
@@ -1005,7 +1006,8 @@ class RankingTest(unittest.TestCase):
                     loss.backward()
                 gradient = mac.agent.rnn.weight_hh.grad
                 self.assertTrue(th.isfinite(gradient).all())
-                if method not in ("full_rank_preference_relu", "top1_max_preference", "tkpr_cpr_simple_hinge"):
+                if method not in ("full_rank_preference_relu", "top1_max_preference",
+                                  "tkpr_cpr_simple_hinge", "tkpr_cpr_simple_truncated_softplus"):
                     self.assertGreater(gradient.abs().sum().item(), 0)
 
     def test_keep_branch_matches_uninterrupted_sequence(self):

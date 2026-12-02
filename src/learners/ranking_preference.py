@@ -163,8 +163,23 @@ def topk_preference(current_q, reference_q, legal, decisions, settings):
 
 
 def topk_preference_hinge(current_q, reference_q, legal, decisions, settings):
-    decisions = decisions & (legal.sum(dim=-1) >= 2)
     penalty = lambda inverted: th.relu((settings["margin"] + inverted) / settings["temperature"])
+    return _topk_margin_loss(current_q, reference_q, legal, decisions, settings, penalty)
+
+
+def topk_preference_truncated_softplus(current_q, reference_q, legal, decisions, settings):
+    margin, temperature = settings["margin"], settings["temperature"]
+
+    def penalty(inverted):
+        at_margin = softplus(inverted.new_tensor(-margin / temperature))
+        shifted = softplus(inverted / temperature) - at_margin
+        return th.where(inverted > -margin, shifted, 0.)
+
+    return _topk_margin_loss(current_q, reference_q, legal, decisions, settings, penalty)
+
+
+def _topk_margin_loss(current_q, reference_q, legal, decisions, settings, penalty):
+    decisions = decisions & (legal.sum(dim=-1) >= 2)
     loss, count, summary = _full_rank_loss(current_q, reference_q, legal, decisions, settings,
                                            penalty=penalty, k=settings["k"])
     return loss, count, th.cat((summary, hinge_gap_summary(current_q, reference_q, legal, decisions, settings)))
@@ -644,6 +659,7 @@ class RankingPreference(ActionSetPreference):
             "tkpr_cpr": topk_preference,
             "tkpr_cpr_simple": topk_preference,
             "tkpr_cpr_simple_hinge": topk_preference_hinge,
+            "tkpr_cpr_simple_truncated_softplus": topk_preference_truncated_softplus,
             "tkpr_k1_gap0": topk_preference,
             "topk_preference_weighted": topk_preference_weighted,
             "topk_preference_high_regret": topk_preference_high_regret,
@@ -663,7 +679,7 @@ class RankingPreference(ActionSetPreference):
             self.statistics = top1_max_statistics
         elif method == "top1_unfiltered_preference":
             self.statistics = top1_unfiltered_statistics
-        elif method == "tkpr_cpr_simple_hinge":
+        elif method in ("tkpr_cpr_simple_hinge", "tkpr_cpr_simple_truncated_softplus"):
             self.statistics = topk_hinge_statistics
         elif method in ("topk_preference", "tkpr_refresh", "tkpr_k1_gap0", "tkpr_cpr", "tkpr_cpr_simple"):
             self.statistics = topk_statistics

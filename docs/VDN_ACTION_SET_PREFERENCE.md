@@ -343,3 +343,8 @@ G1-G3 的诊断有效对指可统计的非平局对，`participates_in_loss=fals
 K1 动作对使用参考合法 Q 的总体标准差归一化，尺度下限为 0.1。参考间隔至少为 `min_gap` 的合法对进入损失。当前间隔 `g` 按参考排序定向，并用同一尺度归一化。单对损失为 `ReLU((margin - g) / temperature)`，达到 Margin 后该对的偏好梯度归零。损失按动作对、有效决策和有效历史任务逐层平均，再与 TD 损失加权相加。`tkpr_cpr_simple` 使用同一参考更新机制与 Softplus 损失，可作为损失对照。原生 `topk_preference` 提供固定参考 K1 对照。
 
 [TS5-1M 启动与归档协议](protocols/TS5_CPR_SIMPLE_HINGE.md)。
+
+`tkpr_cpr_simple_truncated_softplus` 对同一批入选对使用
+`max(0, softplus(-g / temperature) - softplus(-margin / temperature))`。
+达标前梯度与普通 Softplus 相同，达到 Margin 后为零；所有入选对仍参与原归约的计数。
+[TS5-1M 截断 Softplus 配对协议](protocols/TS5_CPR_TRUNCATED_SOFTPLUS.md)。
