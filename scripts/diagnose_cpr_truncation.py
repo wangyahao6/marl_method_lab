@@ -109,7 +109,7 @@ def compare(mac, sample, settings, current_path, reference_q, identity):
         yield dict(row, method=name, loss=float(loss.detach()), preference_grad_norm_agent=norm)
 
 
-def analyze_seed(seed, prefix, task, settings, method, rows, missing):
+def analyze_seed(seed, prefix, task, settings, method, rows, missing, compare_batch=compare):
     run = Path(task["run_dir"])
     mac, scheme, groups = make_mac(prefix)
     initial_stage = read_json(prefix / "retention.json")["stages"][0]
@@ -120,7 +120,7 @@ def analyze_seed(seed, prefix, task, settings, method, rows, missing):
     else:
         identity = dict(seed=seed, run_id=prefix.name, phase=0, reference_phase=0,
                         reference_timing="shared_A_start", reference_source="persisted_shared_A_q")
-        rows.extend(compare(mac, initial, settings, initial_path, initial[-1]["old_q_values"][:, :-1], identity))
+        rows.extend(compare_batch(mac, initial, settings, initial_path, initial[-1]["old_q_values"][:, :-1], identity))
 
     retention_path = run / "retention.json"
     if not retention_path.exists():
@@ -159,7 +159,7 @@ def analyze_seed(seed, prefix, task, settings, method, rows, missing):
                     target, source = reference_for(mac, sample, ref, checkpoint)
                     identity = dict(seed=seed, run_id=run.name, phase=phase, reference_phase=ref,
                                     reference_timing=timing, reference_source=source)
-                    rows.extend(compare(mac, sample, settings, agent_path(run, stages[phase]), target, identity))
+                    rows.extend(compare_batch(mac, sample, settings, agent_path(run, stages[phase]), target, identity))
                 except FileNotFoundError as error:
                     missing.append(dict(seed=seed, phase=phase, source=error.filename, reason="missing_agent"))
 

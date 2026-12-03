@@ -163,16 +163,30 @@ def topk_preference(current_q, reference_q, legal, decisions, settings):
 
 
 def topk_preference_hinge(current_q, reference_q, legal, decisions, settings):
-    penalty = lambda inverted: th.relu((settings["margin"] + inverted) / settings["temperature"])
+    def penalty(inverted, reference_gap):
+        return th.relu((settings["margin"] + inverted) / settings["temperature"])
     return _topk_margin_loss(current_q, reference_q, legal, decisions, settings, penalty)
 
 
-def topk_preference_truncated_softplus(current_q, reference_q, legal, decisions, settings):
-    margin, temperature = settings["margin"], settings["temperature"]
+def truncation_margin(reference_gap, settings):
+    margin = settings["margin"]
+    mode = settings.get("margin_mode", "fixed")
+    if mode == "linear":
+        reference_gap = reference_gap.abs()
+        return (margin + 0.5 * (reference_gap - margin).clamp_min(0)).clamp_max(settings["margin_cap"])
+    if mode == "capped":
+        return reference_gap.abs().clamp_max(margin)
+    return reference_gap.new_tensor(margin)
 
-    def penalty(inverted):
-        at_margin = softplus(inverted.new_tensor(-margin / temperature))
-        shifted = softplus(inverted / temperature) - at_margin
+
+def topk_preference_truncated_softplus(current_q, reference_q, legal, decisions, settings):
+    temperature = settings["temperature"]
+
+    def penalty(inverted, reference_gap):
+        margin = truncation_margin(reference_gap, settings)
+        normalized_cutoff = (-margin / temperature if margin.ndim
+                             else inverted.new_tensor(-settings["margin"] / temperature))
+        shifted = softplus(inverted / temperature) - softplus(normalized_cutoff)
         return th.where(inverted > -margin, shifted, 0.)
 
     return _topk_margin_loss(current_q, reference_q, legal, decisions, settings, penalty)
@@ -181,7 +195,7 @@ def topk_preference_truncated_softplus(current_q, reference_q, legal, decisions,
 def _topk_margin_loss(current_q, reference_q, legal, decisions, settings, penalty):
     decisions = decisions & (legal.sum(dim=-1) >= 2)
     loss, count, summary = _full_rank_loss(current_q, reference_q, legal, decisions, settings,
-                                           penalty=penalty, k=settings["k"])
+                                           reference_penalty=penalty, k=settings["k"])
     return loss, count, th.cat((summary, hinge_gap_summary(current_q, reference_q, legal, decisions, settings)))
 
 
@@ -203,14 +217,16 @@ def topk_pair_gap_values(current_q, reference_q, legal, decisions, settings):
 @th.no_grad()
 def hinge_gap_summary(current_q, reference_q, legal, decisions, settings):
     current, reference, state_means = topk_pair_gap_values(current_q, reference_q, legal, decisions, settings)
+    margin = truncation_margin(reference, settings)
     if current.numel():
         quantiles = th.quantile(current, current.new_tensor([.5, .9]))
         ref_quantiles = th.quantile(reference, reference.new_tensor([.5, .9]))
         values = [current.mean(), quantiles[0], quantiles[1], state_means.mean(),
-                  reference.mean(), ref_quantiles[0], ref_quantiles[1], (current >= settings["margin"]).sum()]
+                  reference.mean(), ref_quantiles[0], ref_quantiles[1], (current >= margin).sum()]
     else:
         values = [current_q.new_zeros(()) for _ in range(8)]
-    return th.stack([*values, current_q.new_tensor(settings["margin"])])
+    reported_margin = margin.mean() if margin.numel() else current_q.new_tensor(settings["margin"])
+    return th.stack([*values, reported_margin])
 
 
 def topk_hinge_statistics(summary):
@@ -273,7 +289,7 @@ def full_rank_pairs(old, legal, decisions, settings, *, raw_reference=False, unf
 def _full_rank_loss(current_q, reference_q, legal, decisions, settings, penalty=None, *,
                     k=None, unfiltered=False, pair_audit=False, raw_reference=False, raw_loss=False,
                     confidence_weighted=False, high_regret=False, good=None, group_ids=None,
-                    pair_selection=None, anchor=None):
+                    pair_selection=None, anchor=None, reference_penalty=None):
     current_gap = current_q.unsqueeze(-1) - current_q.unsqueeze(-2)
     if raw_reference:
         old = reference_q.detach()
@@ -299,6 +315,8 @@ def _full_rank_loss(current_q, reference_q, legal, decisions, settings, penalty=
             pairs = pairs & (top.unsqueeze(-1) | top.unsqueeze(-2))
 
     inverted_gap = -old_gap.sign() * current_gap
+    if reference_penalty is not None:
+        penalty = partial(reference_penalty, reference_gap=old_gap)
     state_loss, pair_counts = pair_state_loss(
         inverted_gap, pairs, settings.get("temperature"), (-2, -1), penalty)
     if confidence_weighted:

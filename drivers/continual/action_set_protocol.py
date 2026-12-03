@@ -210,8 +210,15 @@ def validate(protocol, algorithm, method):
                 defaults = {key: value for key, value in anchor_base.items() if key != "k"}
                 if settings_with_defaults(protocol.get(name, {}), defaults) != defaults:
                     raise ValueError(f"{name} must use the same loss settings as TKPR-K1")
-            options = settings_with_defaults(protocol.get(name, {}), defaults)
+            extra = ("margin_mode", "margin_cap") if name == "tkpr_cpr_simple_truncated_softplus" else ()
+            options = settings_with_defaults(protocol.get(name, {}), defaults, extra)
+            if extra:
+                mode = options.get("margin_mode", "fixed")
+                if mode not in ("fixed", "linear", "capped"):
+                    raise ValueError(f"{name}.margin_mode must be fixed, linear, or capped")
             for key, value in options.items():
+                if key == "margin_mode":
+                    continue
                 if key == "k":
                     if not positive_integer(value):
                         raise ValueError(f"{name}.k must be a positive integer")
@@ -226,6 +233,10 @@ def validate(protocol, algorithm, method):
                 if not nonnegative(value) or (positive and value == 0):
                     bound = "positive" if positive else "nonnegative"
                     raise ValueError(f"{name}.{key} must be finite and {bound}")
+            if extra and mode == "linear" and (
+                    "margin_cap" not in options or options["margin"] > options["min_gap"]
+                    or options["margin"] > options["margin_cap"]):
+                raise ValueError(f"{name} requires margin <= min_gap and margin <= margin_cap in linear mode")
             ranking[name] = options
     rank_audit = protocol.get("rank_position_diagnostics", False)
     if type(rank_audit) is not bool or (rank_audit and
