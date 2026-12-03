@@ -1,6 +1,10 @@
-# 可接受动作集合偏好回放（ASPR）
+# 动作偏好回放的实现与协议
 
-Action-Set Preference Replay（ASPR）用每个已完成任务的阶段末 Agent 给成功轨迹标记可接受动作集合。新阶段在当前任务上执行原 VDN TD 更新，同时重新展开旧任务轨迹，约束当前 Agent 对旧任务动作的排序。
+[IGAPR](METHODS.md#组间动作偏好回放igapr)是组间动作偏好回放框架。[论文代表配置](#igapr-的参考-q-更新与截断-softplus)采用 Top-1 两组、胜率门控的参考 Q 更新和截断 Softplus。以下保留历史协议与启动标识，供复现与对照使用。
+
+## 可接受动作集合偏好回放（ASPR）
+
+Action-Set Preference Replay（ASPR）对应 IGAPR 的 Q 差阈值两组形式。下述历史实现用每个已完成任务的阶段末 Agent 给成功轨迹标记可接受动作集合。新阶段在当前任务上执行原 VDN TD 更新，同时重新展开旧任务轨迹，约束当前 Agent 对旧任务动作的排序。
 
 ## 启动与配置
 
@@ -65,7 +69,7 @@ ASPR 先平均状态内保留的动作对。两版均对任务内有效状态求
 
 ### ASPR-3G 与 ASPR-4G
 
-`aspr_3g_preference` 和 `aspr_4g_preference` 是独立多组分支，二组 `aspr_preference` 的 Good/Bad 标签及损失路径保持不变。每个有效决策只取合法动作的旧 Q，用现有 `reference_scale()` 在状态内标准化；按 Q 从高到低排序后，把相同 Q 合成不可拆分的连续单元。确定性动态规划求一维 K-means 的最小组内平方误差，实际组数为 `min(group_count, 合法动作数, 不同 Q 数)`。组中心从高到低编号为 G1 到 G4；非法动作、无效决策和最终 bootstrap 位置标为 `group_ids=-1`。
+IGAPR-3G 和 IGAPR-4G 的历史固定参考实现分别为 `aspr_3g_preference` 和 `aspr_4g_preference`。每个有效决策只取合法动作的旧 Q，用现有 `reference_scale()` 在状态内标准化。按 Q 从高到低排序后，把相同 Q 合成不可拆分的连续单元。确定性动态规划求一维 K-means 的最小组内平方误差，实际组数为 `min(group_count, 合法动作数, 不同 Q 数)`。组中心从高到低编号为 G1 到 G4，非法动作、无效决策和最终 bootstrap 位置标为 `group_ids=-1`。
 
 多组分支只枚举不同组的无序合法动作对，同组不约束。旧 Q 与新 Q 差距仍按同一个旧策略尺度归一化，经 `min_gap=0.5` 过滤后复用 ASPR/FRPR 的 Softplus、温度、状态内平均、历史任务等权聚合和 TD 联合更新。历史 `success.th` 保存与 `old_q_values`、`avail_actions` 同形状的 `group_ids`；从 TKPR-K1 共享 S 前缀分支时，只在新分支目录用父池旧 Q 生成标签，不修改父运行。`aspr_group_summary.csv` 与 `aspr_group_distribution.csv` 记录已存轨迹的组大小及空组分布；`aspr_group_training_sampled.csv` 按训练阶段、历史任务汇总实际抽取轨迹，重复抽取重复计数，并记录跨组候选/有效动作对和违反率。
 
@@ -336,10 +340,22 @@ G1-G3 的诊断有效对指可统计的非平局对，`participates_in_loss=fals
 
 `scripts/plan_aspr_3g_adjacent.py <唯一批次ID>` 只生成包含全部四条分支的预览计划；通过统一调度提交后执行。
 
+## IGAPR 的参考 Q 更新与截断 Softplus
+
+**参考 Q 更新。** 首次完成任务时，用该分支的阶段末策略采集至多 100 条成功轨迹，保存参考 Q，并以该策略的任务胜率初始化历史最佳记录。阶段末复用已见任务的胜率评价。某个旧任务的当前胜率严格超过其池的最佳记录时，用当前在线网络从初始隐状态完整重放该池的固定轨迹，替换生效的参考 Q 并更新胜率记录。原始参考 Q 和生效参考的来源分别保存。新的参考 Q 从下一阶段起用于分组和选对，Top-1 可以变化。
+
+**动作对与偏好损失。** Top-1 与其余合法动作分成两组。设 `a+` 属于较高组、`a-` 属于较低组且参考 Q 严格有序。用合法参考 Q 的总体标准差 `s = max(std(Q_ref[legal]), 0.1)` 同时归一化参考和当前间隔。只有 `g_ref = (Q_ref[a+] - Q_ref[a-]) / s` 达到 `min_gap` 的跨组对才进入偏好损失。截断 Softplus 以当前间隔 `g = (Q_current[a+] - Q_current[a-]) / s` 计算单对损失。
+
+```text
+max(0, softplus(-g / temperature) - softplus(-margin / temperature))
+```
+
+当 `g >= margin`，该对的偏好损失及梯度归零，仍计入该决策的动作对平均分母。每次偏好更新从每个非空历史任务抽 8 条完整轨迹，优先无放回，池不足时有放回。先对每个有效决策的入选对求均值，再对任务内有效决策等权平均，最后对有约束的历史任务等权平均。以 `TD_loss + weight * preference_loss` 联合训练。
+
+已完成的 TS5-1M 代表实验使用了 `tkpr_cpr_simple_truncated_softplus`，训练提交为 `a7e9c704dfb8d76b85b9a79f69753cfb33d96d51`，位于 Ubuntu 的 `experiment/ts5-cpr-truncated-softplus` 实验分支。该实验采用 `k=1`、`min_gap=0.5`、`margin=0.5`、`temperature=1.0`、`weight=1.0`。论文主配置的 `min_gap` 最终取值待定。实验提交中的协议是 `docs/protocols/TS5_CPR_TRUNCATED_SOFTPLUS.md`，两种子分支各自从记录的归档 A 前缀继续训练。
+
 ## CPR-Simple 与 Margin Hinge
 
-`tkpr_cpr_simple_hinge` 是 IGAPR 的 Top-1 两组实现。每个历史任务保存最多 100 条成功轨迹，每次更新独立采样 8 条。阶段末复用已有胜率评价。某历史任务的当前胜率严格超过历史池的最佳记录时，使用当前在线网络完整展开池内轨迹，替换全部参考 Q 并更新胜率记录。轨迹始终使用该任务首次采集的数据。原始参考 Q 和生效参考的阶段、检查点分别保存。
+`tkpr_cpr_simple_hinge` 和 `tkpr_cpr_simple` 是主分支上的 Top-1 两组损失对照，共用上述参考 Q 更新、动作对筛选和逐任务归约。前者的单对损失为 `ReLU((margin - g) / temperature)`，后者使用 `softplus(-g / temperature)`。`topk_preference` 是固定参考的原生 K1 实现，具体采样量和历史来源以实际实验协议为准。
 
-K1 动作对使用参考合法 Q 的总体标准差归一化，尺度下限为 0.1。参考间隔至少为 `min_gap` 的合法对进入损失。当前间隔 `g` 按参考排序定向，并用同一尺度归一化。单对损失为 `ReLU((margin - g) / temperature)`，达到 Margin 后该对的偏好梯度归零。损失按动作对、有效决策和有效历史任务逐层平均，再与 TD 损失加权相加。`tkpr_cpr_simple` 使用同一参考更新机制与 Softplus 损失，可作为损失对照。原生 `topk_preference` 提供固定参考 K1 对照。
-
-[TS5-1M 启动与归档协议](protocols/TS5_CPR_SIMPLE_HINGE.md)。
+[普通 Softplus 与 Margin Hinge 的 TS5-1M 协议](protocols/TS5_CPR_SIMPLE_HINGE.md)。

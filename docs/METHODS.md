@@ -31,15 +31,31 @@
 
 通过 `scripts/run.py --suite smac --method baseline` 使用，`--algorithm` 指定 `vdn_1ff` 或 `vdn_1ff_128`，其余参数沿用同一入口的静态任务用法。TS6 单层基线通过 `scripts/run.py --suite ts6 --method baseline --ts3-role full --protocol configs/continual/task_transfer/ts6.json` 使用。从 A 起训到 J，每阶段 2M，保留连续回放与优化器状态。全程复用 VDN 训练及连续任务独立评估。TS5 单层基线使用 `--suite ts5 --protocol configs/continual/task_transfer/ts5.json`，按 TS7 的 A–E 双边精确阵容从头训练，每阶段 2M，使用逐任务 ε 衰减。按每 100k 步和阶段末取当前任务最近 32 局，用当前模型复算唯一前馈层 A（`agent.net[2]`）的状态加权活动。记录全宽归一化分数、top-3 和严格 >3 名单，不改变训练。
 
-## 可接受动作集合偏好回放（ASPR）
+## 组间动作偏好回放（IGAPR）
 
-[方法与协议](VDN_ACTION_SET_PREFERENCE.md)使用历史成功轨迹约束当前 Agent 的局部 Q 排序，支持任意长度的 5v5 Protoss 任务序列。ASPR 使用 `--suite vdn_action_set --method aspr_preference`，对 Good × Bad 动作对应用 FRPR/TKPR 的归一化 Softplus。ASPR-Max 使用 `--method aspr_max_preference`，通过两组的最大 Q 计算 ReLU hinge，兼容旧标识 `action_set_preference`。同入口的 `--method baseline` 提供对照。[ASPR-Max 的 TS3 首次实验](TS3_ASPR_PROTOCOL.md)记录 seed 3535 的配置与诊断。
+IGAPR（Inter-Group Action Preference Replay）在旧任务的成功轨迹上回放动作偏好，并与当前任务的 TD 损失联合训练。
+
+1. **跨组动作对约束。** 在每个历史智能体决策上，按参考 Q 将合法动作分成有序组。候选动作对来自不同组，按参考 Q 确定偏好方向，并按归一化的参考 Q 差筛选。组内动作对不参与偏好损失，组内排序可以随当前任务训练改变。
+2. **胜率门控的参考 Q 更新。** 每个任务首次完成后，保存其成功轨迹和参考 Q。后续阶段结束时，如果当前策略在该旧任务上的胜率严格高于历史池记录的最佳胜率，就用当前在线网络重放原有轨迹，更新整池参考 Q 和最佳胜率。后续训练按新参考重建分组与动作对。
+
+当前论文配置采用 **IGAPR（Top-1 两组）**，使用截断 Softplus，每次偏好更新从每个有数据的旧任务抽 8 条完整轨迹，任务内有效决策等权。截断点作用于当前 Q 间隔，`min_gap` 筛选参考 Q 间隔。后者的最终取值待定。已完成的 TS5-1M 代表配置与代码版本见[实现说明](VDN_ACTION_SET_PREFERENCE.md#igapr-的参考-q-更新与截断-softplus)。
+
+### 分组形式与历史名称
+
+| 论文用名 | 分组和动作对 | 历史名称与仓库标识 |
+| --- | --- | --- |
+| **IGAPR（Top-1 两组）** | 参考 Q 最高的一个合法动作单独成组，其余合法动作进入另一组。 | 原生 TKPR-K1 使用 `topk_preference`、`k=1`、固定参考与普通 Softplus。动态参考变体按实际损失标注。 |
+| **IGAPR（Q 差阈值两组）** | 按动作与最优动作的参考 Q 差划分 Good／Bad，Good 可以含多个动作。 | ASPR、ASPR-2G、ASPR-Pairwise、ASPR-Pairwise-Gap 均使用 `aspr_preference`。旧实现用绝对 Q 差阈值，后两者用标准化 `good_gap`，`min_gap` 独立筛选跨组对。 |
+| **IGAPR-3G／IGAPR-4G** | 确定性一维 K-means 得到至多三组／四组，相同参考 Q 不拆组。使用通过筛选的跨组对。 | 历史 ASPR-3G／ASPR-4G 对应固定参考版本 `aspr_3g_preference`／`aspr_4g_preference`。 |
+| **IGAPR-3G-Adjacent** | 沿用三组划分，仅约束相邻组之间的入选动作对。 | 历史 ASPR-3G-Adjacent，`aspr_3g_adjacent_preference`。 |
+
+早期 ASPR-Max（`aspr_max_preference`，兼容旧标识 `action_set_preference`）以两组最大 Q 计算 hinge。原生 TKPR 的 K 大于 1 时可以包含 Top-K 内部动作对。上述两种历史实现继续沿用各自名称。详见 [ASPR-Max 的 TS3 协议](TS3_ASPR_PROTOCOL.md)和[偏好回放实现](VDN_ACTION_SET_PREFERENCE.md)。同一 `vdn_action_set` 入口的 `--method baseline` 提供无偏好损失的对照。
 
 同一套 VDN 驱动也支持[完整动作排序与 Top-1 偏好保持](VDN_ACTION_SET_PREFERENCE.md#完整动作排序与-top-1-偏好保持)。全排序可选 `--method full_rank_preference`（Softplus）、`--method full_rank_preference_unfiltered`（无间隔筛选的 Softplus）或 `--method full_rank_preference_relu`（无 margin 的 ReLU）。首选动作偏好可选 `--method top1_preference`（成对 Softplus）、`--method top1_max_preference`（最强竞争动作的平方 hinge）或 `--method top1_unfiltered_preference`（取消置信度硬筛选的加权 Softplus）。[TKPR](VDN_ACTION_SET_PREFERENCE.md#top-k-偏好回放tkpr) 使用 `--method topk_preference` 选择，由 K 限定参与 FRPR Softplus 的动作对；`--method tkpr_refresh` 复用 TKPR-K1 损失，按历史任务分别采样并在阶段末刷新成功轨迹池。[FRPR-Raw 与 FRPR-RawLoss](VDN_ACTION_SET_PREFERENCE.md#frpr-raw-与-frpr-rawloss) 分别移除全部 Q 值标准化和仅移除损失中的当前 Q 缩放。
 
 [TKPR-CPR](VDN_ACTION_SET_PREFERENCE.md#当前策略重评估偏好回放tkpr-cpr) 使用 `--method tkpr_cpr`，保持 K1 总8条历史采样，通过阶段末任务性能门控和状态置信度选择更新保存轨迹的参考 Q；保留原始 Q 与逐状态来源。
 
-[CPR-Simple + Margin Hinge](protocols/TS5_CPR_SIMPLE_HINGE.md) 使用 `--method tkpr_cpr_simple_hinge`，在固定成功轨迹上按阶段末胜率严格提升门控更新整池参考 Q，并用 Margin Hinge 约束入选的跨组动作对。每历史任务采样 8 条，Softplus 对照使用 `tkpr_cpr_simple`。
+[CPR-Simple 的普通 Softplus 与 Margin Hinge](protocols/TS5_CPR_SIMPLE_HINGE.md) 分别使用 `tkpr_cpr_simple` 和 `tkpr_cpr_simple_hinge`，沿用上述动态参考机制和逐旧任务采样，提供损失对照。通用运行默认值见[实验用法](EXPERIMENTS.md#新实验默认设置2026-11-29)。
 
 ### Shapley 与随机筛选 FRPR
 
