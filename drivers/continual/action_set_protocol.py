@@ -3,7 +3,8 @@ from math import isfinite
 
 from common.exploration import epsilon_on_switch
 
-CPR_SIMPLE_METHODS = ("tkpr_cpr_simple", "tkpr_cpr_simple_hinge")
+CPR_MARGIN_METHODS = ("tkpr_cpr_simple_hinge", "tkpr_cpr_simple_truncated_softplus")
+CPR_SIMPLE_METHODS = ("tkpr_cpr_simple", *CPR_MARGIN_METHODS)
 TOPK_VARIANTS = (*CPR_SIMPLE_METHODS, "topk_preference_weighted", "topk_preference_high_regret", "tkpr_refresh", "tkpr_k1_gap0", "tkpr_cpr")
 FORK_ROLES = ("prefix", "keep", "release", "shared-prefix", "shared-branch", "pair-reference")
 
@@ -42,7 +43,8 @@ ASPR_GROUP_DEFAULTS = {"aspr_3g_adjacent_preference": dict(RANK_DEFAULTS, group_
 FRPR_RAW_DEFAULTS = dict(weight=1.0, temperature=1.0, min_gap_raw=0.1)
 FRPR_RAW_LOSS_DEFAULTS = dict(RANK_DEFAULTS)
 TOPK_DEFAULTS = dict(RANK_DEFAULTS, k=1)
-TOPK_WEIGHTED_DEFAULTS = dict(RANK_DEFAULTS, k=1)
+TOPK_WEIGHTED_DEFAULTS = TOPK_DEFAULTS
+CPR_MARGIN_DEFAULTS = dict(TOPK_DEFAULTS, margin=0.5)
 CPR_DEFAULTS = dict(TOPK_WEIGHTED_DEFAULTS, reference_confidence_threshold=0.5,
                     reference_switch_margin=0.1, task_gate_tolerance=0.05)
 TOPK_HIGH_REGRET_DEFAULTS = dict(TOPK_WEIGHTED_DEFAULTS, hr_threshold=0.5,
@@ -50,7 +52,7 @@ TOPK_HIGH_REGRET_DEFAULTS = dict(TOPK_WEIGHTED_DEFAULTS, hr_threshold=0.5,
 RANK_RELU_DEFAULTS = {key: value for key, value in RANK_DEFAULTS.items() if key != "temperature"}
 TOP1_MAX_DEFAULTS = dict(RANK_RELU_DEFAULTS, margin=0.0)
 FRPR_UNFILTERED_DEFAULTS = {key: value for key, value in RANK_DEFAULTS.items() if key != "min_gap"}
-TOP1_UNFILTERED_DEFAULTS = {key: value for key, value in RANK_DEFAULTS.items() if key != "min_gap"}
+TOP1_UNFILTERED_DEFAULTS = FRPR_UNFILTERED_DEFAULTS
 DEFAULTS = dict(weight=1.0, margin=0.0, batch_episodes=8, success_episodes=100,
                 seed_offsets=[301001, 302001, 303001, 304001], attempts_per_seed=125,
                 delta_candidates_by_task={}, second_gap_quantile=None, probe_episodes_per_seed=0)
@@ -174,7 +176,7 @@ def validate(protocol, algorithm, method):
                 "tkpr_refresh": TOPK_WEIGHTED_DEFAULTS,
                 "tkpr_cpr": CPR_DEFAULTS,
                 "tkpr_cpr_simple": TOPK_WEIGHTED_DEFAULTS,
-                "tkpr_cpr_simple_hinge": dict(TOPK_WEIGHTED_DEFAULTS, margin=0.5),
+                **dict.fromkeys(CPR_MARGIN_METHODS, CPR_MARGIN_DEFAULTS),
                 "tkpr_k1_gap0": dict(TOPK_WEIGHTED_DEFAULTS, min_gap=0.0),
                 "topk_preference_weighted": TOPK_WEIGHTED_DEFAULTS,
                 "topk_preference_high_regret": TOPK_HIGH_REGRET_DEFAULTS,

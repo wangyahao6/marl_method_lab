@@ -352,7 +352,7 @@ max(0, softplus(-g / temperature) - softplus(-margin / temperature))
 
 当 `g >= margin`，该对的偏好损失及梯度归零，仍计入该决策的动作对平均分母。每次偏好更新从每个非空历史任务抽 8 条完整轨迹，优先无放回，池不足时有放回。先对每个有效决策的入选对求均值，再对任务内有效决策等权平均，最后对有约束的历史任务等权平均。以 `TD_loss + weight * preference_loss` 联合训练。
 
-已完成的 TS5-1M 代表实验使用了 `tkpr_cpr_simple_truncated_softplus`，训练提交为 `a7e9c704dfb8d76b85b9a79f69753cfb33d96d51`，位于 Ubuntu 的 `experiment/ts5-cpr-truncated-softplus` 实验分支。该实验采用 `k=1`、`min_gap=0.5`、`margin=0.5`、`temperature=1.0`、`weight=1.0`。论文主配置的 `min_gap` 最终取值待定。实验提交中的协议是 `docs/protocols/TS5_CPR_TRUNCATED_SOFTPLUS.md`，两种子分支各自从记录的归档 A 前缀继续训练。
+主分支可用 `--method tkpr_cpr_simple_truncated_softplus` 显式选择截断 Softplus。已完成的 TS5-1M 实验使用训练提交 `a7e9c704dfb8d76b85b9a79f69753cfb33d96d51`，两种子各自从记录的归档 A 前缀继续训练。实验采用 `k=1`、`min_gap=0.5`、`margin=0.5`、`temperature=1.0`、`weight=1.0`。论文主配置的 `min_gap` 最终取值待定。[共享前缀配置与归档复现协议](protocols/TS5_CPR_TRUNCATED_SOFTPLUS.md)
 
 ## CPR-Simple 与 Margin Hinge
 

@@ -1,4 +1,4 @@
-"""Native Pair/reduction equivalence and exact requested Hinge formula."""
+"""Margin loss formulas, pair selection, and reduction."""
 import json
 from pathlib import Path
 import unittest
@@ -6,14 +6,40 @@ import unittest
 import torch as th
 
 from action_set_protocol import validate
-from learners.ranking_preference import (topk_preference,topk_preference_hinge,topk_statistics,
-                                         topk_hinge_statistics,reference_order,full_rank_pairs,_topk_actions)
+from learners.ranking_preference import (
+    reference_order, topk_hinge_statistics, topk_preference, topk_preference_hinge,
+    topk_preference_truncated_softplus, topk_statistics,
+)
 
 ROOT=Path(__file__).resolve().parents[1]
 SETTINGS=dict(k=1,weight=1.,temperature=1.,min_gap=.5,q_scale_floor=.1,margin=.5)
 
 
 class HingeTest(unittest.TestCase):
+    def test_truncated_softplus_matches_active_gradient_and_keeps_pair_denominator(self):
+        reference = th.tensor([[2., 0., 0., 0.]], dtype=th.float64)
+        legal = th.ones_like(reference, dtype=th.bool)
+        decisions = th.tensor([True])
+        _, scale, _, _ = reference_order(reference, legal, .1)
+        for temperature in (1., 2.):
+            settings = dict(SETTINGS, temperature=temperature)
+            q = (th.tensor([[0., -.25, -.5, -1.]], dtype=reference.dtype) * scale).requires_grad_()
+            loss, count, summary = topk_preference_truncated_softplus(q, reference, legal, decisions, settings)
+            gap = q.new_tensor(.25 / temperature)
+            expected_loss = (th.nn.functional.softplus(-gap)
+                             - th.nn.functional.softplus(q.new_tensor(-.5 / temperature))) / 3
+            th.testing.assert_close(loss, expected_loss)
+            soft_loss, _, _ = topk_preference(q, reference, legal, decisions, settings)
+            soft_grad = th.autograd.grad(soft_loss, q)[0]
+            grad = th.autograd.grad(loss, q)[0]
+            th.testing.assert_close(grad[0, 1], soft_grad[0, 1])
+            th.testing.assert_close(grad[0, 0], -soft_grad[0, 1])
+            th.testing.assert_close(grad[0, 2:], th.zeros_like(grad[0, 2:]))
+            self.assertEqual(int(count), 1)
+            stats = topk_hinge_statistics(summary)
+            self.assertEqual(stats["valid_pairs"], 3)
+            self.assertEqual(stats["margin_reached_pairs"], 2)
+
     def test_formula_and_temperature_and_zero_gradient_after_margin(self):
         old=th.tensor([[2.,1.,0.]],dtype=th.float64);legal=th.ones_like(old,dtype=th.bool);decisions=th.tensor([True])
         _,scale,_,_=reference_order(old,legal,.1)

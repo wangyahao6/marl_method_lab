@@ -121,7 +121,7 @@ class FullPrefixTest(unittest.TestCase):
                                for p in parent.rglob('*.th')}
             prefix_pool = th.load(parent/'action_set_memory/phase0000/success.th')
             prefix_input_hash = reference_input_hash(prefix_pool)
-            for method in ('baseline', 'topk_preference', 'tkpr_cpr', 'tkpr_refresh', 'tkpr_cpr_simple_hinge'):
+            for method in ('baseline', 'topk_preference', 'tkpr_cpr', 'tkpr_refresh', *driver.CPR_SIMPLE_METHODS):
                 branch_raw = copy.deepcopy(raw)
                 branch_raw['id'] = 'different_method_id_' + method
                 if method == 'baseline':
@@ -139,7 +139,7 @@ class FullPrefixTest(unittest.TestCase):
                 self.assertEqual(restore['branch_memory_input_hash'], prefix_input_hash)
                 self.assertEqual(restore['restored_replay_episodes'], saved_replay.episodes_in_buffer)
                 self.assertTrue((branch/'action_set_memory/phase0000/success.th').exists())
-                if method == 'tkpr_cpr_simple_hinge':
+                if method in driver.CPR_SIMPLE_METHODS:
                     own_pool = History.load(branch/'action_set_memory/phase0000/success.th')
                     initial_win_rate = json.loads((parent/'retention.json').read_text())['stages'][0]['win_rates'][prefix_pool['task']]
                     self.assertEqual(own_pool['reference_win_rate'], initial_win_rate)

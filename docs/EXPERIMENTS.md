@@ -4,7 +4,7 @@
 
 以下为用户确定的新持续学习偏好回放实验默认值。用户在本次实验中明确指定的设置优先，命名消融方案的明确差异按指定方案执行。任务序列、阶段预算和实验主机按所选任务版本及本次指令确定。
 
-[论文主方法 IGAPR](METHODS.md#组间动作偏好回放igapr)采用胜率门控的参考 Q 更新与跨组动作对约束。[截断 Softplus 代表配置](VDN_ACTION_SET_PREFERENCE.md#igapr-的参考-q-更新与截断-softplus)见实验版本。本节记录启动时省略选项所采用的原生 TKPR-K1 设置。
+[论文主方法 IGAPR](METHODS.md#组间动作偏好回放igapr)采用胜率门控的参考 Q 更新与跨组动作对约束。使用 [IGAPR 的 TS5-1M 协议](protocols/TS5_CPR_TRUNCATED_SOFTPLUS.md)显式选择截断 Softplus 代表配置。本节记录启动时省略选项所采用的原生 TKPR-K1 设置。
 
 | 项目 | 未指定时采用 |
 | --- | --- |

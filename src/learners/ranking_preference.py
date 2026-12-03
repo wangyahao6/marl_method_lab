@@ -138,33 +138,31 @@ def aspr_adjacent_statistics(summary):
     return stats
 
 
-def full_rank_preference_raw(current_q, reference_q, legal, decisions, settings):
-    return _full_rank_loss(current_q, reference_q, legal, decisions, settings,
-                           raw_reference=True, pair_audit=True)
-
-
-def full_rank_preference_raw_loss(current_q, reference_q, legal, decisions, settings):
-    return _full_rank_loss(current_q, reference_q, legal, decisions, settings,
-                           raw_loss=True, pair_audit=True)
-
-
-def full_rank_preference_unfiltered(current_q, reference_q, legal, decisions, settings):
-    return _full_rank_loss(current_q, reference_q, legal, decisions, settings,
-                           unfiltered=True, pair_audit=True)
-
-
-def full_rank_preference_relu(current_q, reference_q, legal, decisions, settings):
-    return _full_rank_loss(current_q, reference_q, legal, decisions, settings, th.relu)
-
-
 def topk_preference(current_q, reference_q, legal, decisions, settings):
     decisions = decisions & (legal.sum(dim=-1) >= 2)
     return _full_rank_loss(current_q, reference_q, legal, decisions, settings, k=settings["k"])
 
 
 def topk_preference_hinge(current_q, reference_q, legal, decisions, settings):
+    def penalty(inverted):
+        return th.relu((settings["margin"] + inverted) / settings["temperature"])
+
+    return _topk_margin_loss(current_q, reference_q, legal, decisions, settings, penalty)
+
+
+def topk_preference_truncated_softplus(current_q, reference_q, legal, decisions, settings):
+    margin, temperature = settings["margin"], settings["temperature"]
+
+    def penalty(inverted):
+        at_margin = softplus(inverted.new_tensor(-margin / temperature))
+        shifted = softplus(inverted / temperature) - at_margin
+        return th.where(inverted > -margin, shifted, 0.)
+
+    return _topk_margin_loss(current_q, reference_q, legal, decisions, settings, penalty)
+
+
+def _topk_margin_loss(current_q, reference_q, legal, decisions, settings, penalty):
     decisions = decisions & (legal.sum(dim=-1) >= 2)
-    penalty = lambda inverted: th.relu((settings["margin"] + inverted) / settings["temperature"])
     loss, count, summary = _full_rank_loss(current_q, reference_q, legal, decisions, settings,
                                            penalty=penalty, k=settings["k"])
     return loss, count, th.cat((summary, hinge_gap_summary(current_q, reference_q, legal, decisions, settings)))
@@ -176,9 +174,7 @@ def topk_pair_gap_values(current_q, reference_q, legal, decisions, settings):
     decisions = decisions & (legal.sum(-1) >= 2)
     old, scale, _, _ = reference_order(reference_q, legal, settings["q_scale_floor"])
     old_gap, _, _, pairs = full_rank_pairs(old, legal, decisions, settings)
-    effective = (legal.sum(-1) - 1).clamp_min(0).clamp_max(settings["k"])
-    top = _topk_actions(reference_q, legal, effective)
-    pairs = pairs & (top.unsqueeze(-1) | top.unsqueeze(-2))
+    pairs, _ = _filter_topk_pairs(reference_q, legal, pairs, settings["k"])
     signed = old_gap.sign() * (current_q.detach().unsqueeze(-1) - current_q.detach().unsqueeze(-2)) / scale.unsqueeze(-1)
     counts = pairs.sum((-2, -1))
     state_means = signed.masked_fill(~pairs, 0).sum((-2, -1)) / counts.clamp_min(1)
@@ -230,6 +226,14 @@ def _topk_actions(reference_q, legal, effective_k):
     return th.zeros_like(legal).scatter(-1, order, selected)
 
 
+def _filter_topk_pairs(reference_q, legal, pairs, k):
+    effective_k = (legal.sum(dim=-1) - 1).clamp(min=0, max=k)
+    if k < legal.size(-1) - 1:
+        top = _topk_actions(reference_q, legal, effective_k)
+        pairs = pairs & (top.unsqueeze(-1) | top.unsqueeze(-2))
+    return pairs, effective_k
+
+
 def pair_state_loss(inverted_gap, pairs, temperature, pair_dims, penalty=None):
     penalties = softplus(inverted_gap / temperature) if penalty is None else penalty(inverted_gap)
     pair_counts = pairs.sum(dim=pair_dims)
@@ -277,11 +281,7 @@ def _full_rank_loss(current_q, reference_q, legal, decisions, settings, penalty=
     if pair_selection is not None:
         pairs = pairs & pair_selection
     if k is not None:
-        max_k = (legal.sum(dim=-1) - 1).clamp_min(0)
-        effective_k = max_k.clamp_max(k)
-        if k < action_count - 1:
-            top = _topk_actions(reference_q, legal, effective_k)
-            pairs = pairs & (top.unsqueeze(-1) | top.unsqueeze(-2))
+        pairs, effective_k = _filter_topk_pairs(reference_q, legal, pairs, k)
 
     inverted_gap = -old_gap.sign() * current_gap
     state_loss, pair_counts = pair_state_loss(
@@ -333,6 +333,12 @@ def _full_rank_loss(current_q, reference_q, legal, decisions, settings, penalty=
         summary = th.cat((summary, anchor_statistics_tensor(
             anchor, current_q, legal, decisions, candidates, eligible, pairs, inverted_gap)))
     return loss, count, summary
+
+
+full_rank_preference_raw = partial(_full_rank_loss, raw_reference=True, pair_audit=True)
+full_rank_preference_raw_loss = partial(_full_rank_loss, raw_loss=True, pair_audit=True)
+full_rank_preference_unfiltered = partial(_full_rank_loss, unfiltered=True, pair_audit=True)
+full_rank_preference_relu = partial(_full_rank_loss, penalty=th.relu)
 
 
 @th.no_grad()
@@ -644,6 +650,7 @@ class RankingPreference(ActionSetPreference):
             "tkpr_cpr": topk_preference,
             "tkpr_cpr_simple": topk_preference,
             "tkpr_cpr_simple_hinge": topk_preference_hinge,
+            "tkpr_cpr_simple_truncated_softplus": topk_preference_truncated_softplus,
             "tkpr_k1_gap0": topk_preference,
             "topk_preference_weighted": topk_preference_weighted,
             "topk_preference_high_regret": topk_preference_high_regret,
@@ -663,7 +670,7 @@ class RankingPreference(ActionSetPreference):
             self.statistics = top1_max_statistics
         elif method == "top1_unfiltered_preference":
             self.statistics = top1_unfiltered_statistics
-        elif method == "tkpr_cpr_simple_hinge":
+        elif method in ("tkpr_cpr_simple_hinge", "tkpr_cpr_simple_truncated_softplus"):
             self.statistics = topk_hinge_statistics
         elif method in ("topk_preference", "tkpr_refresh", "tkpr_k1_gap0", "tkpr_cpr", "tkpr_cpr_simple"):
             self.statistics = topk_statistics
