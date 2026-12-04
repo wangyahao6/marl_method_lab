@@ -16,8 +16,10 @@ from summarize_ts5_cpr_1m import Export
 FIXED = "Truncated Softplus-0.5"
 CAPPED = "Unified target"
 DYNAMIC = "Dynamic margin"
+EXACT = "Exact Reference-Gap Margin"
 BASE = dict(k=1, weight=1., min_gap=0.5, q_scale_floor=0.1, temperature=1., margin=0.5)
 LINEAR = dict(BASE, margin_mode="linear", margin_cap=0.75)
+EXACT_SETTINGS = dict(BASE, margin_mode="exact_reference_gap")
 BASELINE = Path("/home/wyh/marl_method_lab/results/ts5_cpr_truncated_softplus_20261202/plan.json")
 TRAINING_REFERENCE = "stage_end_using_training_reference"
 
@@ -96,8 +98,11 @@ def calibrate(out):
 
 
 def audit_batch(mac, sample, settings, checkpoint, reference, identity, *, rules):
+    if EXACT in rules:
+        settings = EXACT_SETTINGS
     gaps, ref, ident = pair_batch(mac, sample, settings, checkpoint, reference, identity)
     fixed_active = gaps < BASE["margin"]
+    dynamic_active = gaps < truncation_margin(ref, LINEAR)
     for label, rule in rules.items():
         active = gaps < truncation_margin(ref, rule)
         for band, selected in (
@@ -110,13 +115,19 @@ def audit_batch(mac, sample, settings, checkpoint, reference, identity, *, rules
                 yield dict(ident, cutoff_rule=label, reference_gap_band=band, valid_pairs=count,
                            active_pairs=int((active & selected).sum()),
                            newly_active_vs_fixed=int((active & ~fixed_active & selected).sum()),
+                           newly_active_vs_dynamic=int((active & ~dynamic_active & selected).sum()),
+                           newly_active_correct_vs_fixed=int((active & ~fixed_active & selected & (gaps > 0)).sum()),
+                           active_correct_pairs=int((active & selected & (gaps > 0)).sum()),
                            flipped_pairs=int(((gaps <= 0) & selected).sum()))
 
 
 def audit(plan_path):
     plan = read_json(plan_path)
-    rules = {FIXED: BASE, CAPPED: dict(BASE, margin=plan["unified_target"], margin_mode="capped"),
-             DYNAMIC: LINEAR}
+    rules = {FIXED: BASE, DYNAMIC: LINEAR}
+    if "unified_target" in plan:
+        rules[CAPPED] = dict(BASE, margin=plan["unified_target"], margin_mode="capped")
+    if EXACT in plan["report_methods"]:
+        rules[EXACT] = EXACT_SETTINGS
     missing = []
     rows = batches(plan, partial(audit_batch, rules=rules), missing)
     ex = Export(plan_path, plan_path.parent)
@@ -124,6 +135,7 @@ def audit(plan_path):
     ex.json("margin_audit_manifest.json", dict(
         rows=len(rows), missing=missing, sample="First eight archived episodes per historical task.",
         context="Rules compared on the same checkpoint, history and legal decisions within each batch.",
+        exact_arithmetic=EXACT in rules,
     ))
     print(f"Audited {len(rows)} rule-by-gap records")
 

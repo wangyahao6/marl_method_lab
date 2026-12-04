@@ -3,22 +3,35 @@
 import argparse
 from pathlib import Path
 
-from diagnose_igapr_dynamic_margin import CAPPED, DYNAMIC, FIXED
+from diagnose_igapr_dynamic_margin import CAPPED, DYNAMIC, EXACT, FIXED
 from report_cpr_truncated_softplus import (
     DATASETS, Export, add_controls, paired_deltas, plot_curves, summarize_run,
 )
 
 
 def render(ex, summary, tables, pairs, plan):
+    exact = plan["report_methods"][-1] == EXACT
+    if exact:
+        title = "# TS5-1M IGAPR 精确历史差异截断"
+        protocol = (
+            "复用固定 0.5 和有上限动态截断结果。新增两条续训共享各自种子的归档 A 前缀和偏好池。"
+            "精确截断点为入选动作对的归一化参考 Q 差的绝对值，随胜率门控的参考刷新更新。"
+            "各组的 min_gap 均为 0.5，入选动作对等权。"
+        )
+    else:
+        title = "# TS5-1M IGAPR 动态截断"
+        protocol = (
+            "固定基线复用原结果。两组续训复用同种子的完整 A 前缀及偏好记忆，后续建池和参考刷新沿用各自策略。"
+            f"动态组使用 0.5 斜率和 0.75 上限，统一目标组取参考差与 {plan['unified_target']:.3f} 的较小值。"
+            "所有组的 min_gap 均为 0.5，入选动作对等权。"
+        )
     lines = [
-        "# TS5-1M IGAPR 动态截断",
+        title,
         "",
         f"新增训练完成 {summary['training_complete']}/{summary['new_training_total']} 条，"
         f"独立终点评价完成 {summary['independent_new_points']}/{5 * summary['new_training_total']} 个任务点。",
         "",
-        "固定基线复用原结果。两组续训复用同种子的完整 A 前缀及偏好记忆，后续建池和参考刷新沿用各自策略。"
-        f"动态组使用 0.5 斜率和 0.75 上限，统一目标组取参考差与 {plan['unified_target']:.3f} 的较小值。"
-        "所有组的 min_gap 均为 0.5，入选动作对等权。",
+        protocol,
         "",
         "| 方法 | 种子 | 最终 ACC % | BWT pp | FWT pp | E 末 A–D 胜率 % | D AUC % | E AUC % |",
         "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
@@ -47,7 +60,7 @@ def render(ex, summary, tables, pairs, plan):
         "逐种子差值用于描述这两个配对结果。独立评价沿用阶段末 focus 种子与每任务 128 局。",
         "",
         "[逐阶段胜率](stage_metrics.csv) · [配对差值](paired_by_phase.csv) · [独立终点评价](independent_final.csv)"
-        " · [统一目标校准](margin_calibration.json) · [动作对诊断](margin_audit.csv) · [参考更新](q_updates.csv)",
+        " · [动作对诊断](margin_audit.csv) · [参考更新](q_updates.csv)",
         "",
         "![学习曲线](learning_curves.png)",
         "",
@@ -65,9 +78,14 @@ def report(plan_path):
             summarize_run(ex, task, plan["method"], tables, issues)
     runs = list(tables["runs"])
     independent = list(tables["independent_final"])
-    add_controls(ex, Path(plan["existing_results"]), [FIXED], tables)
-    pairs = paired_deltas(tables["stage_metrics"], [FIXED, CAPPED])
-    pairs.extend(paired_deltas(tables["stage_metrics"], [FIXED, CAPPED, DYNAMIC]))
+    methods = plan["report_methods"]
+    if methods[-1] == EXACT:
+        add_controls(ex, Path(plan["existing_results"]), methods[:-1], tables)
+        pairs = paired_deltas(tables["stage_metrics"], methods)
+    else:
+        add_controls(ex, Path(plan["existing_results"]), [FIXED], tables)
+        pairs = paired_deltas(tables["stage_metrics"], [FIXED, CAPPED])
+        pairs.extend(paired_deltas(tables["stage_metrics"], methods))
     for name, rows in tables.items():
         ex.csv(f"{name}.csv", rows, ("run_id", "seed", "method", "parent_run_id"))
     ex.csv("paired_by_phase.csv", pairs, ("run_id", "seed", "method", "control", "phase", "parent_run_id"))
