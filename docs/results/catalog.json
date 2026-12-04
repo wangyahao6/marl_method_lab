@@ -1428,6 +1428,52 @@
         "The fixed 0.5 runs are reused, with identical same-seed A prefixes and evaluation protocol.",
         "Activation-rate calibration uses archived batches; later policy-dependent pools and reference updates may diverge."
       ]
+    },
+    {
+      "id": "ts5-aspr-top1-truncated-gap1",
+      "category": "comparisons",
+      "report": "comparisons/ts5-aspr-top1-truncated-gap1/README.md",
+      "files": {
+        "runs": "comparisons/ts5-aspr-top1-truncated-gap1/runs.csv",
+        "evaluations": "comparisons/ts5-aspr-top1-truncated-gap1/evaluations.csv",
+        "stage_metrics": "comparisons/ts5-aspr-top1-truncated-gap1/stage_metrics.csv",
+        "final_metrics": "comparisons/ts5-aspr-top1-truncated-gap1/final_metrics.csv",
+        "paired_controls": "comparisons/ts5-aspr-top1-truncated-gap1/paired_controls.csv",
+        "paired_aspr_minus_top1": "comparisons/ts5-aspr-top1-truncated-gap1/paired_aspr_minus_top1.csv",
+        "independent_final": "comparisons/ts5-aspr-top1-truncated-gap1/independent_final.csv",
+        "reference_q_updates": "comparisons/ts5-aspr-top1-truncated-gap1/reference_q_updates.csv",
+        "source_manifest": "comparisons/ts5-aspr-top1-truncated-gap1/source_manifest.json"
+      },
+      "task_order": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "training_seeds": [
+        2222,
+        3535
+      ],
+      "final_phase": 4,
+      "comparison": {
+        "kind": "method_comparison_and_own_controls",
+        "match_on": [
+          "seed"
+        ],
+        "own_controls_match_on": [
+          "seed",
+          "prefix_id",
+          "group"
+        ],
+        "requested_min_gap": 1.0,
+        "margin": 0.5
+      },
+      "interpretation_limits": [
+        "两个训练种子与单一 TS5-1M 顺序。方法间比较同时改变配对规则和状态权重。",
+        "两种方法采用不同归档前缀恢复路径。同种子的 A 模型、优化器文件及成功池哈希一致。",
+        "最终独立进程复核复用同一评价种子块。"
+      ]
     }
   ],
   "global_index": {

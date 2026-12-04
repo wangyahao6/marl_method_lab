@@ -1,0 +1,89 @@
+{
+  "batch_id": "ts5_aspr_top1_truncated_gap1_20261203",
+  "runs": [
+    {
+      "run_id": "ts5_aspr_top1_truncated_gap1_20261203_aspr_power2_seed2222_attempt001",
+      "parent_run_id": "ts5_tkpr_cpr_1m_20261124_A_seed2222_attempt001",
+      "commit": "61cfa11c78a273b538446197b0c9a8b9afcbee7a",
+      "model_hash": "a7742b0653445b68cb1014317c6d26185c8b6459f0e5d4f14b57641ae94ddab8",
+      "checkpoint_agent_sha256": "b305acaf6ee25c61826402ca1d0750ecafcdbb19521b02ca15df90cb439d1247",
+      "checkpoint_optimizer_sha256": "d44e120f14ec07e965637fcf3f031c89a012d9ebad40f06db767f3b926a1927c",
+      "parent_success_pool_sha256": "f22c1f4d35446103c930d40f5d4637624e4673416dfe0de1571deaca7d1cefb3",
+      "source_archive_sha256": "e7611116311f2e3ac5b9e509473803fe77aac8db489c4422d2dff8bef7d33083"
+    },
+    {
+      "run_id": "ts5_aspr_power2_hinge_cpr_20261203_seed2222_attempt001",
+      "parent_run_id": "ts5_tkpr_cpr_1m_20261124_A_seed2222_attempt001",
+      "commit": "f36715ae775eca54a10135dfd668e6a6f3e0a608",
+      "model_hash": "a7742b0653445b68cb1014317c6d26185c8b6459f0e5d4f14b57641ae94ddab8",
+      "checkpoint_agent_sha256": "b305acaf6ee25c61826402ca1d0750ecafcdbb19521b02ca15df90cb439d1247",
+      "checkpoint_optimizer_sha256": "d44e120f14ec07e965637fcf3f031c89a012d9ebad40f06db767f3b926a1927c",
+      "parent_success_pool_sha256": "f22c1f4d35446103c930d40f5d4637624e4673416dfe0de1571deaca7d1cefb3",
+      "source_archive_sha256": "c3c0203068d30764ed81a68da97a1366a9108bff0ff9ed8a61e1f64b00afa043"
+    },
+    {
+      "run_id": "ts5_aspr_top1_truncated_gap1_20261203_aspr_power2_seed3535_attempt001",
+      "parent_run_id": "ts5_tkpr_cpr_1m_20261124_A_seed3535_attempt001",
+      "commit": "61cfa11c78a273b538446197b0c9a8b9afcbee7a",
+      "model_hash": "660a79ce1fbb66e069d97e2193aba50b3802c3eab8e025087ef516f2132af6fb",
+      "checkpoint_agent_sha256": "1da19389f502d6d95c61c4b74117c6c3aa82bf28c6db0b5c26707fec07138eb3",
+      "checkpoint_optimizer_sha256": "f9396d677eb0f3ebfd134843611b4cb25af3635dd8666fb815fe68dad7c9bc29",
+      "parent_success_pool_sha256": "66cdb4f02c27885e52453e1ee447c654f7623bd989317c097ff34e31617f8cc7",
+      "source_archive_sha256": "39e25b4fc54cd6f7d001f5cff082b81380f1d6f0940d8bc6daf6242121aeed4f"
+    },
+    {
+      "run_id": "ts5_aspr_power2_hinge_cpr_20261203_seed3535_attempt001",
+      "parent_run_id": "ts5_tkpr_cpr_1m_20261124_A_seed3535_attempt001",
+      "commit": "f36715ae775eca54a10135dfd668e6a6f3e0a608",
+      "model_hash": "660a79ce1fbb66e069d97e2193aba50b3802c3eab8e025087ef516f2132af6fb",
+      "checkpoint_agent_sha256": "1da19389f502d6d95c61c4b74117c6c3aa82bf28c6db0b5c26707fec07138eb3",
+      "checkpoint_optimizer_sha256": "f9396d677eb0f3ebfd134843611b4cb25af3635dd8666fb815fe68dad7c9bc29",
+      "parent_success_pool_sha256": "66cdb4f02c27885e52453e1ee447c654f7623bd989317c097ff34e31617f8cc7",
+      "source_archive_sha256": "c3c0203068d30764ed81a68da97a1366a9108bff0ff9ed8a61e1f64b00afa043"
+    },
+    {
+      "run_id": "ts5_aspr_top1_truncated_gap1_20261203_top1_uniform_seed2222_attempt001",
+      "parent_run_id": "ts5_tc_coverage_20261123_reference_seed2222",
+      "commit": "995efaf867319a1a463bcf2a2c97003e84d4bd69",
+      "model_hash": "a7742b0653445b68cb1014317c6d26185c8b6459f0e5d4f14b57641ae94ddab8",
+      "checkpoint_agent_sha256": "b305acaf6ee25c61826402ca1d0750ecafcdbb19521b02ca15df90cb439d1247",
+      "checkpoint_optimizer_sha256": "d44e120f14ec07e965637fcf3f031c89a012d9ebad40f06db767f3b926a1927c",
+      "parent_success_pool_sha256": "f22c1f4d35446103c930d40f5d4637624e4673416dfe0de1571deaca7d1cefb3",
+      "source_archive_sha256": "f7443e0f2451b740d9308899b54ab208cea26760e568fe9058adaa009a4acfd9"
+    },
+    {
+      "run_id": "ts5_cpr_truncated_softplus_20261202_m05_seed2222_attempt001",
+      "parent_run_id": "ts5_tc_coverage_20261123_reference_seed2222",
+      "commit": "a7e9c704dfb8d76b85b9a79f69753cfb33d96d51",
+      "model_hash": "a7742b0653445b68cb1014317c6d26185c8b6459f0e5d4f14b57641ae94ddab8",
+      "checkpoint_agent_sha256": "b305acaf6ee25c61826402ca1d0750ecafcdbb19521b02ca15df90cb439d1247",
+      "checkpoint_optimizer_sha256": "d44e120f14ec07e965637fcf3f031c89a012d9ebad40f06db767f3b926a1927c",
+      "parent_success_pool_sha256": "f22c1f4d35446103c930d40f5d4637624e4673416dfe0de1571deaca7d1cefb3",
+      "source_archive_sha256": "dd485752408ae6fe2d784d2c9f0d48a2a455a4d41bd485245620ee2176cb61e8"
+    },
+    {
+      "run_id": "ts5_aspr_top1_truncated_gap1_20261203_top1_uniform_seed3535_attempt001",
+      "parent_run_id": "ts5_tc_coverage_20261123_reference_seed3535",
+      "commit": "995efaf867319a1a463bcf2a2c97003e84d4bd69",
+      "model_hash": "660a79ce1fbb66e069d97e2193aba50b3802c3eab8e025087ef516f2132af6fb",
+      "checkpoint_agent_sha256": "1da19389f502d6d95c61c4b74117c6c3aa82bf28c6db0b5c26707fec07138eb3",
+      "checkpoint_optimizer_sha256": "f9396d677eb0f3ebfd134843611b4cb25af3635dd8666fb815fe68dad7c9bc29",
+      "parent_success_pool_sha256": "66cdb4f02c27885e52453e1ee447c654f7623bd989317c097ff34e31617f8cc7",
+      "source_archive_sha256": "2c40a1676510ca9caafb12889eaf5e83682cd0b5fdff49d7853edeb11dfe21a6"
+    },
+    {
+      "run_id": "ts5_cpr_truncated_softplus_20261202_m05_seed3535_attempt001",
+      "parent_run_id": "ts5_tc_coverage_20261123_reference_seed3535",
+      "commit": "a7e9c704dfb8d76b85b9a79f69753cfb33d96d51",
+      "model_hash": "660a79ce1fbb66e069d97e2193aba50b3802c3eab8e025087ef516f2132af6fb",
+      "checkpoint_agent_sha256": "1da19389f502d6d95c61c4b74117c6c3aa82bf28c6db0b5c26707fec07138eb3",
+      "checkpoint_optimizer_sha256": "f9396d677eb0f3ebfd134843611b4cb25af3635dd8666fb815fe68dad7c9bc29",
+      "parent_success_pool_sha256": "66cdb4f02c27885e52453e1ee447c654f7623bd989317c097ff34e31617f8cc7",
+      "source_archive_sha256": "5bab5176bb976d04a11c3d4b7ac56b306d4b609e9125eb5abfeb98a891879b8e"
+    }
+  ],
+  "patch_bases": {
+    "aspr_training.patch.gz": "8ba02fe065e89cce0044abee78999b4ad3b0a971",
+    "top1_training.patch.gz": "f628d76086ce849dbb69be426e8f400527609c70"
+  }
+}
