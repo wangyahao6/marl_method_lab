@@ -7,7 +7,8 @@ import torch as th
 
 from action_set_protocol import validate
 from learners.ranking_preference import (topk_preference,topk_preference_hinge,topk_preference_truncated_softplus,topk_statistics,
-                                         topk_hinge_statistics,reference_order,full_rank_pairs,_topk_actions)
+                                         topk_hinge_statistics,reference_order,full_rank_pairs,_topk_actions,
+                                         topk_pair_gap_values)
 
 ROOT=Path(__file__).resolve().parents[1]
 SETTINGS=dict(k=1,weight=1.,temperature=1.,min_gap=.5,q_scale_floor=.1,margin=.5)
@@ -37,6 +38,42 @@ class HingeTest(unittest.TestCase):
             stats = topk_hinge_statistics(summary)
             self.assertEqual(stats["valid_pairs"], 3)
             self.assertEqual(stats["margin_reached_pairs"], 2)
+
+    def test_exact_reference_gap_uses_each_pair_cutoff_and_all_eligible_pairs(self):
+        reference = th.tensor([[.12, .06, .03, 0., .11]], dtype=th.float64, requires_grad=True)
+        current = th.tensor([[0., -.061, -.089, -.121, -.005]], dtype=th.float64, requires_grad=True)
+        legal = th.ones_like(reference, dtype=th.bool)
+        decisions = th.tensor([True])
+        settings = dict(SETTINGS, margin_mode="exact_reference_gap", margin=0.01)
+        gaps, reference_gaps, _ = topk_pair_gap_values(current, reference, legal, decisions, settings)
+        th.testing.assert_close(reference_gaps, current.new_tensor([.6, .9, 1.2]))
+        loss, count, summary = topk_preference_truncated_softplus(current, reference, legal, decisions, settings)
+        expected = (th.nn.functional.softplus(-gaps[1]) - th.nn.functional.softplus(-reference_gaps[1])) / 3
+        th.testing.assert_close(loss, expected)
+        gradient, reference_gradient = th.autograd.grad(loss, (current, reference), allow_unused=True)
+        softplus_loss, _, _ = topk_preference(current, reference, legal, decisions, settings)
+        softplus_gradient, = th.autograd.grad(softplus_loss, current)
+        th.testing.assert_close(gradient[0, 2], softplus_gradient[0, 2])
+        th.testing.assert_close(gradient[0, [1, 3, 4]], current.new_zeros(3))
+        self.assertIsNone(reference_gradient)
+        self.assertEqual(int(count), 1)
+        stats = topk_hinge_statistics(summary)
+        self.assertEqual(stats["valid_pairs"], 3)
+        self.assertEqual(stats["margin_reached_pairs"], 2)
+        self.assertAlmostEqual(stats["target_margin"].item(), .9)
+
+    def test_exact_reference_gap_reached_on_float32_refresh(self):
+        reference = th.randn(128, 7, generator=th.Generator().manual_seed(2222)) + 2
+        current = reference.clone().requires_grad_()
+        legal = th.ones_like(reference, dtype=th.bool)
+        decisions = th.ones(len(reference), dtype=th.bool)
+        settings = dict(SETTINGS, margin_mode="exact_reference_gap")
+        loss, _, summary = topk_preference_truncated_softplus(current, reference, legal, decisions, settings)
+        self.assertEqual(loss.item(), 0.)
+        self.assertEqual(th.autograd.grad(loss, current)[0].count_nonzero().item(), 0)
+        stats = topk_hinge_statistics(summary)
+        self.assertGreater(stats["valid_pairs"], 0)
+        self.assertEqual(stats["margin_reached_pairs"], stats["valid_pairs"])
 
     def test_formula_and_temperature_and_zero_gradient_after_margin(self):
         old=th.tensor([[2.,1.,0.]],dtype=th.float64);legal=th.ones_like(old,dtype=th.bool);decisions=th.tensor([True])

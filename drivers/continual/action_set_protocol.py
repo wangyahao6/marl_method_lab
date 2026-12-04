@@ -214,8 +214,8 @@ def validate(protocol, algorithm, method):
             options = settings_with_defaults(protocol.get(name, {}), defaults, extra)
             if extra:
                 mode = options.get("margin_mode", "fixed")
-                if mode not in ("fixed", "linear", "capped"):
-                    raise ValueError(f"{name}.margin_mode must be fixed, linear, or capped")
+                if mode not in ("fixed", "linear", "capped", "exact_reference_gap"):
+                    raise ValueError(f"{name}.margin_mode must be fixed, linear, capped, or exact_reference_gap")
             for key, value in options.items():
                 if key == "margin_mode":
                     continue

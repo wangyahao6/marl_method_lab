@@ -1,5 +1,6 @@
 """Decision preference losses for recurrent VDN replay."""
 from functools import partial
+from math import isfinite
 
 import torch as th
 from torch.nn.functional import softplus
@@ -169,8 +170,10 @@ def topk_preference_hinge(current_q, reference_q, legal, decisions, settings):
 
 
 def truncation_margin(reference_gap, settings):
-    margin = settings["margin"]
     mode = settings.get("margin_mode", "fixed")
+    if mode == "exact_reference_gap":
+        return reference_gap.abs()
+    margin = settings["margin"]
     if mode == "linear":
         reference_gap = reference_gap.abs()
         return (margin + 0.5 * (reference_gap - margin).clamp_min(0)).clamp_max(settings["margin_cap"])
@@ -199,6 +202,10 @@ def _topk_margin_loss(current_q, reference_q, legal, decisions, settings, penalt
     return loss, count, th.cat((summary, hinge_gap_summary(current_q, reference_q, legal, decisions, settings)))
 
 
+def _pair_differences(q_values):
+    return q_values.unsqueeze(-1) - q_values.unsqueeze(-2)
+
+
 @th.no_grad()
 def topk_pair_gap_values(current_q, reference_q, legal, decisions, settings):
     """Diagnostic values on exactly the native filtered K1 pairs; no gradient effect."""
@@ -208,7 +215,10 @@ def topk_pair_gap_values(current_q, reference_q, legal, decisions, settings):
     effective = (legal.sum(-1) - 1).clamp_min(0).clamp_max(settings["k"])
     top = _topk_actions(reference_q, legal, effective)
     pairs = pairs & (top.unsqueeze(-1) | top.unsqueeze(-2))
-    signed = old_gap.sign() * (current_q.detach().unsqueeze(-1) - current_q.detach().unsqueeze(-2)) / scale.unsqueeze(-1)
+    current_gap = _pair_differences(current_q.detach()) / scale.unsqueeze(-1)
+    signed = old_gap.sign() * current_gap
+    if settings.get("margin_mode") == "exact_reference_gap":
+        old_gap = _pair_differences(reference_q) / scale.unsqueeze(-1)
     counts = pairs.sum((-2, -1))
     state_means = signed.masked_fill(~pairs, 0).sum((-2, -1)) / counts.clamp_min(1)
     return signed[pairs], old_gap.abs()[pairs], state_means[counts > 0]
@@ -225,7 +235,11 @@ def hinge_gap_summary(current_q, reference_q, legal, decisions, settings):
                   reference.mean(), ref_quantiles[0], ref_quantiles[1], (current >= margin).sum()]
     else:
         values = [current_q.new_zeros(()) for _ in range(8)]
-    reported_margin = margin.mean() if margin.numel() else current_q.new_tensor(settings["margin"])
+    if margin.numel():
+        reported_margin = margin.mean()
+    else:
+        fallback = float("nan") if settings.get("margin_mode") == "exact_reference_gap" else settings["margin"]
+        reported_margin = current_q.new_tensor(fallback)
     return th.stack([*values, reported_margin])
 
 
@@ -235,7 +249,12 @@ def topk_hinge_statistics(summary):
              "pair_gap_current_state_mean", "pair_gap_reference_mean", "pair_gap_reference_median",
              "pair_gap_reference_p90", "margin_reached_pairs", "target_margin")
     for name, value in zip(names, summary[-9:]):
-        stats[name] = (int(value) if name == "margin_reached_pairs" else value) if stats["valid_pairs"] or name == "target_margin" else None
+        if name == "target_margin":
+            stats[name] = value if isfinite(value) else None
+        elif stats["valid_pairs"]:
+            stats[name] = int(value) if name == "margin_reached_pairs" else value
+        else:
+            stats[name] = None
     stats["margin_reached_rate"] = summary[-2] / stats["valid_pairs"] if stats["valid_pairs"] else None
     return stats
 
@@ -290,7 +309,7 @@ def _full_rank_loss(current_q, reference_q, legal, decisions, settings, penalty=
                     k=None, unfiltered=False, pair_audit=False, raw_reference=False, raw_loss=False,
                     confidence_weighted=False, high_regret=False, good=None, group_ids=None,
                     pair_selection=None, anchor=None, reference_penalty=None):
-    current_gap = current_q.unsqueeze(-1) - current_q.unsqueeze(-2)
+    current_gap = _pair_differences(current_q)
     if raw_reference:
         old = reference_q.detach()
         best_two = old.masked_fill(~legal, -th.inf).topk(2, dim=-1).indices
@@ -316,7 +335,12 @@ def _full_rank_loss(current_q, reference_q, legal, decisions, settings, penalty=
 
     inverted_gap = -old_gap.sign() * current_gap
     if reference_penalty is not None:
-        penalty = partial(reference_penalty, reference_gap=old_gap)
+        cutoff_gap = old_gap
+        if settings.get("margin_mode") == "exact_reference_gap":
+            # Use the same arithmetic as current_gap so identical Q hits the cutoff exactly.
+            # Keep the original standardized pair mask and reference direction above.
+            cutoff_gap = _pair_differences(reference_q.detach()) / scale.unsqueeze(-1)
+        penalty = partial(reference_penalty, reference_gap=cutoff_gap)
     state_loss, pair_counts = pair_state_loss(
         inverted_gap, pairs, settings.get("temperature"), (-2, -1), penalty)
     if confidence_weighted:
