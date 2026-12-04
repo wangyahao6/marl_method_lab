@@ -1,0 +1,282 @@
+{
+  "sources": {
+    "repos/repo-efc94568b23ffcf8/results/ts5_igapr_dynamic_margin_20261203/plan.json": {
+      "bytes": 16082,
+      "sha256": "cceb38a3edcd03b750a3dd0baf0175f02c16e671104307c23b9b463226bd8b02"
+    },
+    "repos/repo-e08b457a5197a3b1/runs/ts5_igapr_dynamic_margin_20261203_dynamic_seed2222_attempt001/status.json": {
+      "bytes": 101,
+      "sha256": "a973256923e8af99504666757cff627b40e4bc46d09ee3a7d376eb5048bc3fe9"
+    },
+    "repos/repo-e08b457a5197a3b1/runs/ts5_igapr_dynamic_margin_20261203_dynamic_seed2222_attempt001/launcher_status.json": {
+      "bytes": 174,
+      "sha256": "d5089138b58c428e0a702601f85f33531b5956add410b1dfefbc09b2012a4adc"
+    },
+    "repos/repo-e08b457a5197a3b1/runs/ts5_igapr_dynamic_margin_20261203_dynamic_seed2222_attempt001/branch_restore.json": {
+      "bytes": 622,
+      "sha256": "5fc05a70fa0da5787ea422f524800b87de84121d4009cdfdcff4d0fd76757471"
+    },
+    "repos/repo-e08b457a5197a3b1/runs/ts5_igapr_dynamic_margin_20261203_dynamic_seed2222_attempt001/launch.json": {
+      "bytes": 180865,
+      "sha256": "f81786b340f8426fed12304815703eee3b7c18f1e77501e4171a84626dec3ad4"
+    },
+    "repos/repo-e08b457a5197a3b1/runs/ts5_igapr_dynamic_margin_20261203_dynamic_seed2222_attempt001/retention.json": {
+      "bytes": 1937,
+      "sha256": "9851b5d87c2dffeca1a11a2238bafa7dc9dd0cdbb2649d01368e71f95a30c707"
+    },
+    "repos/repo-e08b457a5197a3b1/runs/ts5_igapr_dynamic_margin_20261203_dynamic_seed2222_attempt001/config.json": {
+      "bytes": 4764,
+      "sha256": "b3583a1314e76218d8fb0f063f26a62c519463aa394603455500779e99747250"
+    },
+    "repos/repo-e08b457a5197a3b1/runs/ts5_igapr_dynamic_margin_20261203_dynamic_seed2222_attempt001/protocol.json": {
+      "bytes": 2295,
+      "sha256": "1082af752f4a8849c8fcd0363c76c583744d914bfe6e431848b2d0cba98302bc"
+    },
+    "repos/repo-efc94568b23ffcf8/runs/tc_coverage/ts5_tc_coverage_20261123_reference_seed2222/evaluations.jsonl": {
+      "bytes": 562663,
+      "sha256": "cdc7969b2d081a01dd1dbd43f32d1610d00fbe190bdeaeb9ced0490d6b862e2d",
+      "lines": 223
+    },
+    "repos/repo-e08b457a5197a3b1/runs/ts5_igapr_dynamic_margin_20261203_dynamic_seed2222_attempt001/evaluations.jsonl": {
+      "bytes": 438869,
+      "sha256": "2c4819391f48128c8c4e01c359293586e3f257a01097e20d32b0b928e08f3dcd",
+      "lines": 177
+    },
+    "repos/repo-e08b457a5197a3b1/runs/ts5_igapr_dynamic_margin_20261203_dynamic_seed2222_attempt001/evaluation/20261204T013529953046/launcher_status.json": {
+      "bytes": 35,
+      "sha256": "bc3eab1d15d1966b73e75e8d531d5ea91c00bdebcb0a39a585e2b9f25e2a2afd"
+    },
+    "repos/repo-e08b457a5197a3b1/runs/ts5_igapr_dynamic_margin_20261203_dynamic_seed2222_attempt001/evaluation/20261204T013529953046/results.json": {
+      "bytes": 74422,
+      "sha256": "1d7e27f6df4c10bb8d1dde042dbdcbc549374dadcdb6682aee72065d9e3c9571"
+    },
+    "repos/repo-e08b457a5197a3b1/runs/ts5_igapr_dynamic_margin_20261203_dynamic_seed2222_attempt001/tkpr_cpr_simple_truncated_softplus_updates.jsonl": {
+      "bytes": 172256892,
+      "sha256": "4ca1d0c23030f5751ae8c34ef8930cf99f17f3fba8d29496a4b94b374b9f400c",
+      "lines": 59192
+    },
+    "repos/repo-e08b457a5197a3b1/runs/ts5_igapr_dynamic_margin_20261203_dynamic_seed2222_attempt001/experiment_metrics.jsonl": {
+      "bytes": 1633778915,
+      "sha256": "23af854f43c3f3e31deff5217e26d891432bcdf05c20b2e86d8d02bc238e65f8",
+      "lines": 3763279
+    },
+    "repos/repo-e08b457a5197a3b1/runs/ts5_igapr_dynamic_margin_20261203_dynamic_seed2222_attempt001/tkpr_cpr_simple_truncated_softplus_q_updates.jsonl": {
+      "bytes": 4629,
+      "sha256": "0c0f45ba1ce114db14568557c57b9b28c08a908f97025b96f4a691e73f1de148",
+      "lines": 10
+    },
+    "repos/repo-e08b457a5197a3b1/runs/ts5_igapr_dynamic_margin_20261203_dynamic_seed3535_attempt001/status.json": {
+      "bytes": 101,
+      "sha256": "c6b71d6a2b81c97e73fb5ca7df8a39a219d12b033a1686ea868f30708e3a514b"
+    },
+    "repos/repo-e08b457a5197a3b1/runs/ts5_igapr_dynamic_margin_20261203_dynamic_seed3535_attempt001/launcher_status.json": {
+      "bytes": 174,
+      "sha256": "f49d21c22d9edcc9b6c462901540718a8608343614c79563b65392720c4a1ed9"
+    },
+    "repos/repo-e08b457a5197a3b1/runs/ts5_igapr_dynamic_margin_20261203_dynamic_seed3535_attempt001/branch_restore.json": {
+      "bytes": 622,
+      "sha256": "ff808911e0b68f9e04b76513d43683a0e5db560f8686d1058018228ee36fe0f0"
+    },
+    "repos/repo-e08b457a5197a3b1/runs/ts5_igapr_dynamic_margin_20261203_dynamic_seed3535_attempt001/launch.json": {
+      "bytes": 180865,
+      "sha256": "107804b596dc27dc400e776cd65e825dc4ebf659f25f8bf827dcb1fec83f920f"
+    },
+    "repos/repo-e08b457a5197a3b1/runs/ts5_igapr_dynamic_margin_20261203_dynamic_seed3535_attempt001/retention.json": {
+      "bytes": 1951,
+      "sha256": "4b722f8f345d82889bbcddad2bda822286945082aff547b5c6801da91cef85b6"
+    },
+    "repos/repo-e08b457a5197a3b1/runs/ts5_igapr_dynamic_margin_20261203_dynamic_seed3535_attempt001/config.json": {
+      "bytes": 4764,
+      "sha256": "cc65619a3b84720bcb363951aee923fd9d1a7ea512289f60b4efbfe4d4e5e9a9"
+    },
+    "repos/repo-e08b457a5197a3b1/runs/ts5_igapr_dynamic_margin_20261203_dynamic_seed3535_attempt001/protocol.json": {
+      "bytes": 2295,
+      "sha256": "1082af752f4a8849c8fcd0363c76c583744d914bfe6e431848b2d0cba98302bc"
+    },
+    "repos/repo-efc94568b23ffcf8/runs/tc_coverage/ts5_tc_coverage_20261123_reference_seed3535/evaluations.jsonl": {
+      "bytes": 562310,
+      "sha256": "05969bd095272f6de8644ba93701dcb7849970213e8a12b2e0c08418eeaa7d95",
+      "lines": 223
+    },
+    "repos/repo-e08b457a5197a3b1/runs/ts5_igapr_dynamic_margin_20261203_dynamic_seed3535_attempt001/evaluations.jsonl": {
+      "bytes": 438821,
+      "sha256": "90832f2fc912ad1d472ba369b18652c4f84a43f8ad298b39ef73fd248fd0822a",
+      "lines": 177
+    },
+    "repos/repo-e08b457a5197a3b1/runs/ts5_igapr_dynamic_margin_20261203_dynamic_seed3535_attempt001/evaluation/20261204T013050699225/launcher_status.json": {
+      "bytes": 35,
+      "sha256": "bc3eab1d15d1966b73e75e8d531d5ea91c00bdebcb0a39a585e2b9f25e2a2afd"
+    },
+    "repos/repo-e08b457a5197a3b1/runs/ts5_igapr_dynamic_margin_20261203_dynamic_seed3535_attempt001/evaluation/20261204T013050699225/results.json": {
+      "bytes": 74430,
+      "sha256": "af376bce8ed44c711523cfdf8bc81a6ec2feaddf0501b8b66e78d2398102be02"
+    },
+    "repos/repo-e08b457a5197a3b1/runs/ts5_igapr_dynamic_margin_20261203_dynamic_seed3535_attempt001/tkpr_cpr_simple_truncated_softplus_updates.jsonl": {
+      "bytes": 166509516,
+      "sha256": "cf9f2a3599a53e05ec3b10e9284e6749e751a855bdad7c87737ef6c8dba3dbc2",
+      "lines": 57281
+    },
+    "repos/repo-e08b457a5197a3b1/runs/ts5_igapr_dynamic_margin_20261203_dynamic_seed3535_attempt001/experiment_metrics.jsonl": {
+      "bytes": 1579045862,
+      "sha256": "e63280de72a7c78a0941a48f317673fbcb847b17697da65ff2025dca10fc55ec",
+      "lines": 3637245
+    },
+    "repos/repo-e08b457a5197a3b1/runs/ts5_igapr_dynamic_margin_20261203_dynamic_seed3535_attempt001/tkpr_cpr_simple_truncated_softplus_q_updates.jsonl": {
+      "bytes": 4551,
+      "sha256": "930f26469189ad90015707de4fe4ead8611133544296db8e7cdd614a4046c000",
+      "lines": 10
+    },
+    "repos/repo-e08b457a5197a3b1/runs/ts5_igapr_dynamic_margin_20261203_unified_seed2222_attempt001/status.json": {
+      "bytes": 101,
+      "sha256": "d2a3eee2ef7e48d8fe4d71835e4fe8f61f6b038514bdee805f85eed2326c993c"
+    },
+    "repos/repo-e08b457a5197a3b1/runs/ts5_igapr_dynamic_margin_20261203_unified_seed2222_attempt001/launcher_status.json": {
+      "bytes": 174,
+      "sha256": "0b8dad9f9c76bb777158872ceddc8a3e5e03d74e2855ca600425e0a76aa8539f"
+    },
+    "repos/repo-e08b457a5197a3b1/runs/ts5_igapr_dynamic_margin_20261203_unified_seed2222_attempt001/branch_restore.json": {
+      "bytes": 622,
+      "sha256": "5fc05a70fa0da5787ea422f524800b87de84121d4009cdfdcff4d0fd76757471"
+    },
+    "repos/repo-e08b457a5197a3b1/runs/ts5_igapr_dynamic_margin_20261203_unified_seed2222_attempt001/launch.json": {
+      "bytes": 180817,
+      "sha256": "b43b647cf39b6ab444fc362e683e00aadb3cdd59cf1dbcffc2bcccff78da7737"
+    },
+    "repos/repo-e08b457a5197a3b1/runs/ts5_igapr_dynamic_margin_20261203_unified_seed2222_attempt001/retention.json": {
+      "bytes": 1944,
+      "sha256": "664d783575b103bcfb43c9ecea4273887984a8867854b40c22863f3bc9241fc2"
+    },
+    "repos/repo-e08b457a5197a3b1/runs/ts5_igapr_dynamic_margin_20261203_unified_seed2222_attempt001/config.json": {
+      "bytes": 4742,
+      "sha256": "6764f08fa1e399715da00286db156e3d0b3b702e6419f48bac4714709fcf91ae"
+    },
+    "repos/repo-e08b457a5197a3b1/runs/ts5_igapr_dynamic_margin_20261203_unified_seed2222_attempt001/protocol.json": {
+      "bytes": 2273,
+      "sha256": "cd6d4a3980227b9475fa537f3ba054bd4a8687699d4c0c15ec3f4943fd50315c"
+    },
+    "repos/repo-e08b457a5197a3b1/runs/ts5_igapr_dynamic_margin_20261203_unified_seed2222_attempt001/evaluations.jsonl": {
+      "bytes": 438891,
+      "sha256": "69767dac4ec023ae537ecb9635ef898e78be8d74441d061f63c6641cc4448776",
+      "lines": 177
+    },
+    "repos/repo-e08b457a5197a3b1/runs/ts5_igapr_dynamic_margin_20261203_unified_seed2222_attempt001/evaluation/20261204T013353536088/launcher_status.json": {
+      "bytes": 35,
+      "sha256": "bc3eab1d15d1966b73e75e8d531d5ea91c00bdebcb0a39a585e2b9f25e2a2afd"
+    },
+    "repos/repo-e08b457a5197a3b1/runs/ts5_igapr_dynamic_margin_20261203_unified_seed2222_attempt001/evaluation/20261204T013353536088/results.json": {
+      "bytes": 74473,
+      "sha256": "3acf9d6e2855387d5576db4af1a050f687f16b49bbca7960dbefac0243e1f235"
+    },
+    "repos/repo-e08b457a5197a3b1/runs/ts5_igapr_dynamic_margin_20261203_unified_seed2222_attempt001/tkpr_cpr_simple_truncated_softplus_updates.jsonl": {
+      "bytes": 169303174,
+      "sha256": "78cc8c1c9147ed4efa63f511d90996b1d66784a1e924fcd05325522fb10b1440",
+      "lines": 58182
+    },
+    "repos/repo-e08b457a5197a3b1/runs/ts5_igapr_dynamic_margin_20261203_unified_seed2222_attempt001/experiment_metrics.jsonl": {
+      "bytes": 1605931093,
+      "sha256": "4c1d31f1ff39d37d7699ab5a81be12fd0e2db7910474ae6026491ed83fb91fd0",
+      "lines": 3699165
+    },
+    "repos/repo-e08b457a5197a3b1/runs/ts5_igapr_dynamic_margin_20261203_unified_seed2222_attempt001/tkpr_cpr_simple_truncated_softplus_q_updates.jsonl": {
+      "bytes": 4523,
+      "sha256": "a52e8ac23a9cf01c08e73150c6edbffc4333e1a244cb355ca1a4137b934528b5",
+      "lines": 10
+    },
+    "repos/repo-e08b457a5197a3b1/runs/ts5_igapr_dynamic_margin_20261203_unified_seed3535_attempt001/status.json": {
+      "bytes": 101,
+      "sha256": "8e4a9a9e389d63c6d43ec20c975a4660539fd8c59b0a758c7c7922eb4a173caf"
+    },
+    "repos/repo-e08b457a5197a3b1/runs/ts5_igapr_dynamic_margin_20261203_unified_seed3535_attempt001/launcher_status.json": {
+      "bytes": 174,
+      "sha256": "df6f4148fa8164b4225027b24ba0516acaa17eac0a6c980647ba5e25c61f9ea5"
+    },
+    "repos/repo-e08b457a5197a3b1/runs/ts5_igapr_dynamic_margin_20261203_unified_seed3535_attempt001/branch_restore.json": {
+      "bytes": 622,
+      "sha256": "ff808911e0b68f9e04b76513d43683a0e5db560f8686d1058018228ee36fe0f0"
+    },
+    "repos/repo-e08b457a5197a3b1/runs/ts5_igapr_dynamic_margin_20261203_unified_seed3535_attempt001/launch.json": {
+      "bytes": 180817,
+      "sha256": "707b758d9610017ceb20ff5f7785a5011246e57d0fb2fb704f8e719c17e557c2"
+    },
+    "repos/repo-e08b457a5197a3b1/runs/ts5_igapr_dynamic_margin_20261203_unified_seed3535_attempt001/retention.json": {
+      "bytes": 1918,
+      "sha256": "7c06c8640b0ea08577057fad34882e8d0ef57065dd68ede9686cbca8ad0e4d2f"
+    },
+    "repos/repo-e08b457a5197a3b1/runs/ts5_igapr_dynamic_margin_20261203_unified_seed3535_attempt001/config.json": {
+      "bytes": 4742,
+      "sha256": "4d39206f22c43d19c117c49fbb1aa58828e6a4634b250da4e213be2fd20a49f6"
+    },
+    "repos/repo-e08b457a5197a3b1/runs/ts5_igapr_dynamic_margin_20261203_unified_seed3535_attempt001/protocol.json": {
+      "bytes": 2273,
+      "sha256": "cd6d4a3980227b9475fa537f3ba054bd4a8687699d4c0c15ec3f4943fd50315c"
+    },
+    "repos/repo-e08b457a5197a3b1/runs/ts5_igapr_dynamic_margin_20261203_unified_seed3535_attempt001/evaluations.jsonl": {
+      "bytes": 438990,
+      "sha256": "8e74ac297dacc7c643530352d49299b83a8c040318549c8174ada76e091525be",
+      "lines": 177
+    },
+    "repos/repo-e08b457a5197a3b1/runs/ts5_igapr_dynamic_margin_20261203_unified_seed3535_attempt001/evaluation/20261204T013227265545/launcher_status.json": {
+      "bytes": 35,
+      "sha256": "bc3eab1d15d1966b73e75e8d531d5ea91c00bdebcb0a39a585e2b9f25e2a2afd"
+    },
+    "repos/repo-e08b457a5197a3b1/runs/ts5_igapr_dynamic_margin_20261203_unified_seed3535_attempt001/evaluation/20261204T013227265545/results.json": {
+      "bytes": 74430,
+      "sha256": "0ae24c1c1dc201180b05b78b9e7287931d8089ffe0716251ca9aefdf5eb07d0c"
+    },
+    "repos/repo-e08b457a5197a3b1/runs/ts5_igapr_dynamic_margin_20261203_unified_seed3535_attempt001/tkpr_cpr_simple_truncated_softplus_updates.jsonl": {
+      "bytes": 164371495,
+      "sha256": "f0a8e4b8cb1b933272b472812ae00caf07f93198b7a01cb75ac37f039736a907",
+      "lines": 56611
+    },
+    "repos/repo-e08b457a5197a3b1/runs/ts5_igapr_dynamic_margin_20261203_unified_seed3535_attempt001/experiment_metrics.jsonl": {
+      "bytes": 1558168368,
+      "sha256": "6edd9326d507fcb443b0f4a3c0332702ee851370c54dcae844e37c657407ba3a",
+      "lines": 3589096
+    },
+    "repos/repo-e08b457a5197a3b1/runs/ts5_igapr_dynamic_margin_20261203_unified_seed3535_attempt001/tkpr_cpr_simple_truncated_softplus_q_updates.jsonl": {
+      "bytes": 4502,
+      "sha256": "9a2ce0b2cd6bacf00ed87c9f22ef86d755605d965a7be1dd06c83d776b4c7e99",
+      "lines": 10
+    },
+    "repos/repo-efc94568b23ffcf8/results/ts5_cpr_truncated_softplus_20261202/configs/ts5_cpr_truncated_softplus_20261202_m05_seed2222_attempt001.json": {
+      "bytes": 191256,
+      "sha256": "cd5a8d55d904910bae085aac2ed29fbd28c559d4724ed89ce0ee3d79afaefee8"
+    },
+    "repos/repo-efc94568b23ffcf8/results/ts5_cpr_truncated_softplus_20261202/configs/ts5_cpr_truncated_softplus_20261202_m05_seed3535_attempt001.json": {
+      "bytes": 191256,
+      "sha256": "13747090ac8c54cf531f54eb1d1a6c0833d3e7f7be3e994bd8308d9f726af07e"
+    },
+    "repos/repo-efc94568b23ffcf8/results/ts5_cpr_truncated_softplus_20261202/runs.csv": {
+      "bytes": 1819,
+      "sha256": "8634240cf9cf81924b8cf6e43a6f95ae0c623b2c674e9cacbebc8f48ca6fe741"
+    },
+    "repos/repo-efc94568b23ffcf8/results/ts5_cpr_truncated_softplus_20261202/stage_metrics.csv": {
+      "bytes": 7263,
+      "sha256": "5b7a715e0e781b278ba43f4ba03bfa55fc989ba23ff24e681e274a51b7bcc74a"
+    },
+    "repos/repo-efc94568b23ffcf8/results/ts5_cpr_truncated_softplus_20261202/learning_curves.csv": {
+      "bytes": 214766,
+      "sha256": "ede66722f67383e6833186e5823bcd33bd2dec06c6292f21aac2a3966399f40d"
+    },
+    "repos/repo-efc94568b23ffcf8/results/ts5_cpr_truncated_softplus_20261202/evaluations.csv": {
+      "bytes": 193068,
+      "sha256": "a0dceaa22e84ed5c132f44766e136d2bf1ff4c92c23aa43213063224ea26c0f1"
+    },
+    "repos/repo-efc94568b23ffcf8/results/ts5_cpr_truncated_softplus_20261202/independent_final.csv": {
+      "bytes": 4678,
+      "sha256": "a429e02d02f76da124841e3dd6a819121d7c3c3e26527179703e227aff8de1bf"
+    },
+    "repos/repo-efc94568b23ffcf8/results/ts5_cpr_truncated_softplus_20261202/preference_diagnostics.csv": {
+      "bytes": 49807,
+      "sha256": "883330a6e58122c99cdec569f61bfcb863546af6be759c17b988ee9bc6ca4ef6"
+    },
+    "repos/repo-efc94568b23ffcf8/results/ts5_cpr_truncated_softplus_20261202/gradient_diagnostics.csv": {
+      "bytes": 22504,
+      "sha256": "a34f449688ffccc7991cd2342e51addaf057118506e0d12b574368fdf768fdf6"
+    },
+    "repos/repo-efc94568b23ffcf8/results/ts5_cpr_truncated_softplus_20261202/q_updates.csv": {
+      "bytes": 15598,
+      "sha256": "7611f5caefd4ac195c5a3a5a3b396c8fe9e680bcf48e5cf0ae940d50fbf951e4"
+    }
+  }
+}

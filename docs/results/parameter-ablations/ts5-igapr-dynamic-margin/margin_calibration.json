@@ -1,0 +1,20 @@
+{
+  "target": 0.692,
+  "matched": true,
+  "source": "repos/repo-efc94568b23ffcf8/results/ts5_cpr_truncated_softplus_20261202/plan.json",
+  "training_reference_batches": 20,
+  "method": "Match active-pair fraction, equal weight per seed and then per historical batch.",
+  "by_seed": {
+    "2222": {
+      "batches": 10,
+      "dynamic_active": 0.06922792289406061,
+      "unified_active": 0.06860620227076944
+    },
+    "3535": {
+      "batches": 10,
+      "dynamic_active": 0.06340133901685477,
+      "unified_active": 0.06400520931869634
+    }
+  },
+  "missing": []
+}

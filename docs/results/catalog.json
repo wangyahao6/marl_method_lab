@@ -1376,6 +1376,58 @@
         "原生 RankingPreference/topk_preference，不是 pair_tc_k1；历史池按任务边界激活。",
         "S前缀每种子共享，两训练种子不足以推断普遍最优阈值。"
       ]
+    },
+    {
+      "id": "ts5-igapr-dynamic-margin",
+      "category": "parameter-ablations",
+      "report": "parameter-ablations/ts5-igapr-dynamic-margin/README.md",
+      "files": {
+        "evaluations": "parameter-ablations/ts5-igapr-dynamic-margin/evaluations.csv",
+        "execution_summary": "parameter-ablations/ts5-igapr-dynamic-margin/execution_summary.json",
+        "gradient_diagnostics": "parameter-ablations/ts5-igapr-dynamic-margin/gradient_diagnostics.csv",
+        "independent_final": "parameter-ablations/ts5-igapr-dynamic-margin/independent_final.csv",
+        "learning_curves": "parameter-ablations/ts5-igapr-dynamic-margin/learning_curves.png",
+        "margin_audit": "parameter-ablations/ts5-igapr-dynamic-margin/margin_audit.csv",
+        "margin_audit_manifest": "parameter-ablations/ts5-igapr-dynamic-margin/margin_audit_manifest.json",
+        "margin_calibration": "parameter-ablations/ts5-igapr-dynamic-margin/margin_calibration.json",
+        "margin_calibration_batches": "parameter-ablations/ts5-igapr-dynamic-margin/margin_calibration_batches.csv",
+        "paired_by_phase": "parameter-ablations/ts5-igapr-dynamic-margin/paired_by_phase.csv",
+        "preference_diagnostics": "parameter-ablations/ts5-igapr-dynamic-margin/preference_diagnostics.csv",
+        "q_updates": "parameter-ablations/ts5-igapr-dynamic-margin/q_updates.csv",
+        "runs": "parameter-ablations/ts5-igapr-dynamic-margin/runs.csv",
+        "source_manifest": "parameter-ablations/ts5-igapr-dynamic-margin/source_manifest.json",
+        "stage_metrics": "parameter-ablations/ts5-igapr-dynamic-margin/stage_metrics.csv"
+      },
+      "task_order": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "training_seeds": [
+        2222,
+        3535
+      ],
+      "final_phase": 4,
+      "comparison": {
+        "kind": "shared_prefix_matched_seed",
+        "match_on": [
+          "seed",
+          "parent_run_id"
+        ],
+        "primary_control": {
+          "method": "Truncated Softplus-0.5"
+        },
+        "secondary_control": {
+          "method": "Unified target"
+        }
+      },
+      "interpretation_limits": [
+        "Two training seeds provide paired descriptive comparisons.",
+        "The fixed 0.5 runs are reused, with identical same-seed A prefixes and evaluation protocol.",
+        "Activation-rate calibration uses archived batches; later policy-dependent pools and reference updates may diverge."
+      ]
     }
   ],
   "global_index": {
