@@ -1,0 +1,22 @@
+[
+  {
+    "run_id": "vdn_igapr_smax_3v3_3agents_mlp_seq2_seed_2222_2026-12-04_11-52-35_993",
+    "backend": "cpu",
+    "stored_success_episodes": {
+      "0": 100,
+      "1": 0
+    },
+    "refreshed_old_tasks": [
+      0
+    ]
+  },
+  {
+    "run_id": "vdn_igapr_smax_3v3_3agents_mlp_seq2_seed_2222_2026-12-04_11-53-55_309",
+    "backend": "gpu",
+    "stored_success_episodes": {
+      "0": 100,
+      "1": 0
+    },
+    "refreshed_old_tasks": []
+  }
+]

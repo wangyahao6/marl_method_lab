@@ -1474,6 +1474,49 @@
         "两种方法采用不同归档前缀恢复路径。同种子的 A 模型、优化器文件及成功池哈希一致。",
         "最终独立进程复核复用同一评价种子块。"
       ]
+    },
+    {
+      "id": "meal-igapr-smax",
+      "category": "comparisons",
+      "report": "comparisons/meal-igapr-smax/README.md",
+      "files": {
+        "runs": "comparisons/meal-igapr-smax/runs.csv",
+        "stages": "comparisons/meal-igapr-smax/stages.csv",
+        "summary": "comparisons/meal-igapr-smax/summary.csv",
+        "learning_curves": "comparisons/meal-igapr-smax/learning_curves.csv",
+        "history": "comparisons/meal-igapr-smax/history.json",
+        "source_patch": "comparisons/meal-igapr-smax/meal-vdn-igapr.patch"
+      },
+      "task_order": [
+        "hMM_vs_Mhm",
+        "msz_vs_hsZ"
+      ],
+      "training_seeds": [
+        2222
+      ],
+      "final_phase": 1,
+      "comparison": {
+        "kind": "independent_runs_within_backend_budget",
+        "match_on": [
+          "backend",
+          "seed",
+          "steps_per_task"
+        ],
+        "primary_control": {
+          "method": "ft",
+          "role": "independent"
+        },
+        "additional_controls": [
+          "agem",
+          "ewc"
+        ]
+      },
+      "interpretation_limits": [
+        "一个训练种子、两个任务，各分支独立训练。每个评估点 32 局。",
+        "CPU 与 GPU 每任务预算不同，应在同一 backend 内比较四种方法。",
+        "stages.csv 的阶段编号 0 是初始评估，1 和 2 是任务 A 和 B 的阶段末。学习曲线的 phase 从 0 开始。",
+        "所有运行在 B 阶段末胜率均为零。IGAPR 偏好损失非零说明约束实际参与优化，效果以评估为准。"
+      ]
     }
   ],
   "global_index": {

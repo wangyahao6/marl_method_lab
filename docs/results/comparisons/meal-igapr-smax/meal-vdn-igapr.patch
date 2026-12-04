@@ -1,0 +1,589 @@
+diff --git a/experiments/algos/vdn.py b/experiments/algos/vdn.py
+index 84fe09d..e3b3d2b 100644
+--- a/experiments/algos/vdn.py
++++ b/experiments/algos/vdn.py
+@@ -16,6 +16,9 @@ from experiments.continual.base import RegCLMethod
+ from experiments.continual.er_ace import ERACE
+ from experiments.continual.ewc import EWC
+ from experiments.continual.ft import FT
++from experiments.continual.igapr import IGAPR, collect_history, empty_history, preference_loss
++from experiments.envs.smax import SMAXAdapter
++from experiments.envs.smax_vdn import SMAXRolloutManager, make_rollout
+ from experiments.continual.l2 import L2
+ from experiments.continual.mas import MAS
+ from experiments.continual.packnet import Packnet
+@@ -32,6 +35,13 @@ from meal.wrappers.jaxmarl import CTRolloutManager
+ @dataclass
+ class VDNConfig(OffPolicyConfig):
+     alg_name: str = "vdn"
++    igapr_capacity: int = 100
++    igapr_attempts: int = 500
++    igapr_sample_size: int = 8
++    igapr_min_gap: float = 0.5
++    igapr_margin: float = 0.5
++    igapr_temperature: float = 1.0
++    igapr_coef: float = 1.0
+ 
+ 
+ def make_vdn_eval_fn(reset_switch, step_switch, network, agents, num_envs: int,
+@@ -86,7 +96,7 @@ def make_vdn_eval_fn(reset_switch, step_switch, network, agents, num_envs: int,
+ 
+ def make_q_importance_fn(reset_switch, step_switch, network, agents, use_cnn: bool,
+                          max_episodes: int, max_steps: int,
+-                         norm_importance: bool, stride: int):
++                         norm_importance: bool, stride: int, available_switch=None):
+     """Importance estimation for Q-networks (used by EWC/MAS). Computes gradient of the
+     squared Q-value norm (MAS-style output sensitivity)."""
+     num_agents = len(agents)
+@@ -122,8 +132,12 @@ def make_q_importance_fn(reset_switch, step_switch, network, agents, use_cnn: bo
+                 q_vals = jax.vmap(
+                     lambda pp, o: network.apply(pp, o, env_idx=env_idx), in_axes=(None, 0)
+                 )(params, obs_b).squeeze(1)
++                if available_switch is not None:
++                    available = available_switch(state, env_idx)
++                    q_vals = jnp.where(jnp.stack([available[a] for a in agents]), q_vals, -jnp.inf)
+                 acts = jnp.argmax(q_vals, axis=-1)
+-                env_act = {a: acts[i:i + 1] for i, a in enumerate(agents)}
++                env_act = {a: acts[i] if available_switch is not None else acts[i:i + 1]
++                           for i, a in enumerate(agents)}
+                 obs2, state2, _, _, _ = step_switch(s2, state, env_act, env_idx)
+ 
+                 return (obs2, state2, acc, rng), None
+@@ -189,6 +203,7 @@ class VDN(OffPolicyAlgo):
+             mas=MAS(mode=cfg.importance_mode, decay=cfg.importance_decay),
+             l2=L2(),
+             ft=FT(),
++            igapr=IGAPR(),
+             agem=AGEM(),
+             er_ace=ERACE(memory_size=cfg.agem_memory_size, sample_size=cfg.agem_sample_size),
+             packnet=Packnet(seq_length=cfg.seq_length, prune_instructions=0.4,
+@@ -200,8 +215,14 @@ class VDN(OffPolicyAlgo):
+         cfg = self.cfg
+         temp_env = self.temp_env
+ 
++        self.is_smax = isinstance(self.env_adapter, SMAXAdapter)
++        if isinstance(self.cl, IGAPR) and not self.is_smax:
++            raise ValueError("IGAPR requires the SMAX win signal.")
++        if isinstance(self.cl, IGAPR) and not 0 < cfg.igapr_sample_size <= cfg.igapr_capacity:
++            raise ValueError("IGAPR sample size must be positive and at most its capacity.")
++        rollout_manager = SMAXRolloutManager if self.is_smax else CTRolloutManager
+         self.train_envs = [
+-            CTRolloutManager(env, batch_size=cfg.num_envs, preprocess_obs=False)
++            rollout_manager(env, batch_size=cfg.num_envs, preprocess_obs=False)
+             for env in self.envs
+         ]
+ 
+@@ -256,17 +277,32 @@ class VDN(OffPolicyAlgo):
+         self.train_state = train_state
+         self.reset_switch, self.step_switch = build_reset_step_switch(self.envs)
+ 
+-        self.evaluate_env = make_vdn_eval_fn(
+-            self.reset_switch, self.step_switch, network, self.agents,
+-            num_envs=cfg.eval_num_episodes, num_steps=self.env_adapter.max_steps, use_cnn=cfg.use_cnn,
+-            eval_deterministic=cfg.eval_deterministic, seed=cfg.seed
+-        )
++        if self.is_smax:
++            self.smax_rollout = make_rollout(network, self.agents, self.env_adapter.max_steps + 1)
++            self.smax_eval_envs = [
++                rollout_manager(env, batch_size=cfg.eval_num_episodes, preprocess_obs=False)
++                for env in self.envs
++            ]
++        else:
++            self.evaluate_env = make_vdn_eval_fn(
++                self.reset_switch, self.step_switch, network, self.agents,
++                num_envs=cfg.eval_num_episodes, num_steps=self.env_adapter.max_steps, use_cnn=cfg.use_cnn,
++                eval_deterministic=cfg.eval_deterministic, seed=cfg.seed
++            )
+ 
+         if cfg.cl_method.lower() in ("ewc", "mas"):
++            def available_switch(state, task):
++                branches = [
++                    lambda state, env=env: env.get_avail_actions(env.unwrap_env_state(state))
++                    for env in self.envs
++                ]
++                return jax.lax.switch(task, branches, state)
++
+             self.importance_fn = make_q_importance_fn(
+                 self.reset_switch, self.step_switch, network, self.agents, cfg.use_cnn,
+                 cfg.importance_episodes, cfg.importance_steps,
+-                cfg.normalize_importance, cfg.importance_stride
++                cfg.normalize_importance, cfg.importance_stride,
++                available_switch if self.is_smax else None,
+             )
+         else:
+             self.importance_fn = self.cl.make_importance_fn(
+@@ -360,10 +396,18 @@ class VDN(OffPolicyAlgo):
+                 q_next = jax.vmap(
+                     lambda p, o: network.apply(p, o, env_idx=env_idx), in_axes=(None, 0)
+                 )(train_state.target_network_params, nxt_b)
++                if self.is_smax:
++                    last_available = train_env.get_valid_actions(new_env_state)
++                    next_available = jnp.stack([
++                        jnp.concatenate((timesteps.avail_actions[a][1:], last_available[a][None]))
++                        for a in agents
++                    ]).reshape(q_next.shape)
++                    q_next = jnp.where(next_available, q_next, -jnp.inf)
+                 q_next_max = jnp.max(q_next, axis=-1)
+                 vdn_target = rew_flat + (1 - don_flat) * cfg.gamma * jnp.sum(q_next_max, axis=0)
+ 
+-                def _learn_minibatch(train_state, mb_indices):
++                def _learn_minibatch(train_state, batch):
++                    mb_indices, pref_rng = batch
+                     mb_obs = {a: obs_flat[a][mb_indices] for a in agents}
+                     mb_acts = {a: act_flat[a][mb_indices] for a in agents}
+                     mb_tgt = vdn_target[mb_indices]
+@@ -380,7 +424,17 @@ class VDN(OffPolicyAlgo):
+ 
+                         chosen_q_sum = jnp.sum(chosen_q, axis=0)
+                         td_loss = jnp.mean((chosen_q_sum - mb_tgt) ** 2)
+-                        cl_penalty = cl.penalty(params, cl_state, cfg.reg_coef) if isinstance(cl, RegCLMethod) else 0.0
++                        if isinstance(cl, IGAPR):
++                            cl_penalty = cfg.igapr_coef * jax.lax.cond(
++                                jnp.any(cl_state.sizes > 0),
++                                lambda: preference_loss(
++                                    network, params, cl_state, pref_rng, cfg.igapr_sample_size,
++                                    cfg.igapr_min_gap, cfg.igapr_margin, cfg.igapr_temperature,
++                                ),
++                                lambda: jnp.asarray(0.0),
++                            )
++                        else:
++                            cl_penalty = cl.penalty(params, cl_state, cfg.reg_coef) if isinstance(cl, RegCLMethod) else 0.0
+                         total_loss = td_loss + cl_penalty
+                         return total_loss, (td_loss, chosen_q_sum.mean(), cl_penalty)
+ 
+@@ -395,12 +449,13 @@ class VDN(OffPolicyAlgo):
+                         g_mem = jax.tree.map(jnp.zeros_like, grads)
+                         for _t in range(_max_tasks):
+                             _t_rng = jax.random.fold_in(rng, _t)
+-                            _t_obs, _t_acts, _t_rews, _t_nobs, _t_dones = sample_vdn_task_slot(
++                            _t_obs, _t_acts, _t_rews, _t_nobs, _t_dones, _t_masks = sample_vdn_task_slot(
+                                 cl_state, _t, samples_per_task, _t_rng
+                             )
+                             _t_grads = compute_vdn_memory_gradient(
+                                 network, train_state.params, train_state.target_network_params,
+-                                cfg.gamma, _t_obs, _t_acts, _t_rews, _t_nobs, _t_dones, env_idx=_t,
++                                cfg.gamma, _t_obs, _t_acts, _t_rews, _t_nobs, _t_dones,
++                                env_idx=_t, next_available=_t_masks,
+                             )
+                             _mask = (past_sizes[_t] > 0).astype(jnp.float32)
+                             _t_grads = jax.tree.map(lambda g, m=_mask: g * m, _t_grads)
+@@ -419,12 +474,13 @@ class VDN(OffPolicyAlgo):
+                         g_mem = jax.tree.map(jnp.zeros_like, grads)
+                         for _t in range(_max_tasks):
+                             _t_rng = jax.random.fold_in(rng, _t)
+-                            _t_obs, _t_acts, _t_rews, _t_nobs, _t_dones = sample_vdn_task_slot(
++                            _t_obs, _t_acts, _t_rews, _t_nobs, _t_dones, _t_masks = sample_vdn_task_slot(
+                                 cl_state, _t, samples_per_task, _t_rng
+                             )
+                             _t_grads = compute_vdn_memory_gradient(
+                                 network, train_state.params, train_state.target_network_params,
+-                                cfg.gamma, _t_obs, _t_acts, _t_rews, _t_nobs, _t_dones, env_idx=_t,
++                                cfg.gamma, _t_obs, _t_acts, _t_rews, _t_nobs, _t_dones,
++                                env_idx=_t, next_available=_t_masks,
+                             )
+                             _mask = (past_sizes[_t] > 0).astype(jnp.float32)
+                             _t_grads = jax.tree.map(lambda g, m=_mask: g * m, _t_grads)
+@@ -439,7 +495,8 @@ class VDN(OffPolicyAlgo):
+                     train_state, rng = carry
+                     rng, perm_rng = jax.random.split(rng)
+                     perm = jax.random.permutation(perm_rng, N).reshape(cfg.num_minibatches, minibatch_size)
+-                    train_state, losses = jax.lax.scan(_learn_minibatch, train_state, perm)
++                    pref_keys = jax.random.split(jax.random.fold_in(perm_rng, 1), cfg.num_minibatches)
++                    train_state, losses = jax.lax.scan(_learn_minibatch, train_state, (perm, pref_keys))
+                     return (train_state, rng), losses
+ 
+                 rng, _rng = jax.random.split(rng)
+@@ -510,7 +567,7 @@ class VDN(OffPolicyAlgo):
+                     rng, eval_rng = jax.random.split(rng)
+ 
+                     def log_metrics(metrics, update_step):
+-                        if cfg.evaluation:
++                        if cfg.evaluation and not self.is_smax:
+                             avg_rewards, avg_soups = evaluate_all_envs(
+                                 cl_state, eval_rng, train_state.params, cfg.seq_length, self.evaluate_env
+                             )
+@@ -591,7 +648,7 @@ class VDN(OffPolicyAlgo):
+                     )
+                     return (new_obs, new_env_state, rng), timestep
+ 
+-                (new_obs_mem, _, _), mem_ts = jax.lax.scan(
++                (new_obs_mem, final_env_state, _), mem_ts = jax.lax.scan(
+                     _mem_step, (*final_expl_state, mem_rng), xs=None, length=cfg.num_steps
+                 )
+ 
+@@ -616,7 +673,16 @@ class VDN(OffPolicyAlgo):
+                 _rew = rew_m[samp_idx]
+                 _don = don_m[samp_idx]
+ 
+-                cl_state = update_vdn_agem_memory(cl_state, env_idx, _obs_b, _act_b, _rew, _nxt_b, _don)
++                next_masks = None
++                if self.is_smax:
++                    last_available = train_env.get_valid_actions(final_env_state)
++                    next_masks = jnp.stack([
++                        jnp.concatenate((mem_ts.avail_actions[a][1:], last_available[a][None]))
++                        .reshape(N_mem, -1)[samp_idx] for a in agents
++                    ], axis=1).astype(bool)
++                cl_state = update_vdn_agem_memory(
++                    cl_state, env_idx, _obs_b, _act_b, _rew, _nxt_b, _don, next_masks
++                )
+ 
+             return rng, final_train_state, cl_state
+ 
+@@ -625,11 +691,34 @@ class VDN(OffPolicyAlgo):
+     def add_eval_metrics(self, avg_rewards, avg_soups, metrics):
+         return add_eval_metrics(avg_rewards, avg_soups, self.env_names, self.env_adapter.max_soup_vals, metrics)
+ 
++    def evaluate_smax_stage(self, params, stage, step):
++        cfg = self.cfg
++        # Reuse the same deterministic reset block for each task at every stage.
++        scores = []
++        for task, (manager, name) in enumerate(zip(self.smax_eval_envs, self.env_names)):
++            key = jax.random.fold_in(jax.random.PRNGKey(cfg.seed), task)
++            result, _ = self.smax_rollout(params, manager, task, key)
++            wins, episodes, kills, returns = np.asarray(result)
++            rate = float(wins / episodes) if episodes else None
++            for metric, value in (
++                ("Wins", wins), ("Episodes", episodes), ("WinRate", rate),
++                ("KillFraction", kills / episodes if episodes else None),
++                ("Returns", returns / episodes if episodes else None),
++            ):
++                if value is not None:
++                    self.writer.add_scalar(f"Evaluation/{metric}/{task}_{name}", float(value), step)
++            scores.append(rate)
++        print(f"SMAX stage {stage}: win rates {scores}", flush=True)
++        return scores
++
+     def loop_over_envs(self, rng, train_state, cl_state, train_on_environment):
+         cfg = self.cfg
+         rng, *env_rngs = jax.random.split(rng, cfg.seq_length + 1)
+ 
+         visualizer = None
++        best_rates = [None] * cfg.seq_length
++        if self.is_smax and cfg.evaluation:
++            self.evaluate_smax_stage(train_state.params, 0, 0)
+         for task_idx, (env_rng, train_env, env) in enumerate(
+                 zip(env_rngs, self.train_envs, self.envs)
+         ):
+@@ -638,8 +727,30 @@ class VDN(OffPolicyAlgo):
+ 
+             rng, train_state, cl_state = train_on_environment(env_rng, train_state, train_env, cl_state, task_idx)
+ 
+-            importance = self.importance_fn(train_state.params, task_idx, rng)
+-            cl_state = self.cl.update_state(cl_state, train_state.params, importance)
++            if self.is_smax and (cfg.evaluation or isinstance(self.cl, IGAPR)):
++                scores = self.evaluate_smax_stage(
++                    train_state.params, task_idx + 1, (task_idx + 1) * cfg.num_updates
++                )
++            if isinstance(self.cl, IGAPR):
++                for old_task, rate in enumerate(scores[:task_idx]):
++                    if (rate is not None and best_rates[old_task] is not None
++                            and rate > best_rates[old_task] and int(cl_state.sizes[old_task]) > 0):
++                        obs = cl_state.observations[old_task]
++                        q = self.network.apply(
++                            train_state.params, obs.reshape(-1, obs.shape[-1]), env_idx=old_task
++                        ).reshape(cl_state.reference_q[old_task].shape)
++                        cl_state = cl_state.replace(reference_q=cl_state.reference_q.at[old_task].set(q))
++                        best_rates[old_task] = rate
++                        print(f"IGAPR refreshed task {old_task}: win rate {rate:.3f}", flush=True)
++                cl_state = collect_history(
++                    cl_state, task_idx, self.smax_rollout, train_state.params,
++                    self.smax_eval_envs[task_idx], jax.random.fold_in(rng, 1), cfg.igapr_attempts,
++                )
++                best_rates[task_idx] = scores[task_idx]
++                print(f"IGAPR task {task_idx}: {int(cl_state.sizes[task_idx])} stored wins", flush=True)
++            else:
++                importance = self.importance_fn(train_state.params, task_idx, rng)
++                cl_state = self.cl.update_state(cl_state, train_state.params, importance)
+ 
+             if cfg.record_video:
+                 if visualizer is None:
+@@ -657,11 +768,18 @@ class VDN(OffPolicyAlgo):
+         self.init_network()
+         self.setup_logging()
+ 
+-        if self.cfg.cl_method.lower() in ("agem", "er_ace"):
++        if isinstance(self.cl, IGAPR):
++            obs_dim = int(np.prod(self.env_adapter.observation_shape(self.temp_env, self.agents)))
++            cl_state = empty_history(
++                self.cfg.seq_length, self.cfg.igapr_capacity, self.env_adapter.max_steps + 1,
++                self.num_agents, obs_dim, self.network.action_dim,
++            )
++        elif self.cfg.cl_method.lower() in ("agem", "er_ace"):
+             obs_dim = int(np.prod(self.env_adapter.observation_shape(self.temp_env, self.agents)))
+             cl_state = init_vdn_agem_memory(
+                 max_size=self.cfg.agem_memory_size, num_agents=self.num_agents,
+                 obs_dim=obs_dim, max_tasks=self.cfg.seq_length,
++                num_actions=self.network.action_dim if self.is_smax else 0,
+             )
+         else:
+             cl_state = init_cl_state(self.train_state.params, False, not self.cfg.use_multihead, self.cl, self.cfg)
+diff --git a/experiments/continual/agem.py b/experiments/continual/agem.py
+index d7d0153..52ecf54 100644
+--- a/experiments/continual/agem.py
++++ b/experiments/continual/agem.py
+@@ -128,6 +128,7 @@ class VDNAGEMMemory:
+     actions: jnp.ndarray   # [max_tasks, max_size_per_task, num_agents]
+     rewards: jnp.ndarray   # [max_tasks, max_size_per_task]  (joint __all__ reward)
+     next_obs: jnp.ndarray  # [max_tasks, max_size_per_task, num_agents, obs_dim]
++    next_available: jnp.ndarray | None
+     dones: jnp.ndarray     # [max_tasks, max_size_per_task]  (__all__ done)
+     ptrs: jnp.ndarray      # [max_tasks]
+     sizes: jnp.ndarray     # [max_tasks]
+@@ -135,7 +136,7 @@ class VDNAGEMMemory:
+     max_size_per_task: int
+ 
+ 
+-def init_vdn_agem_memory(max_size: int, num_agents: int, obs_dim: int, max_tasks: int = 20):
++def init_vdn_agem_memory(max_size: int, num_agents: int, obs_dim: int, max_tasks: int = 20, num_actions: int = 0):
+     """Create an empty per-task VDN AGEM memory buffer."""
+     max_size_per_task = max_size // max_tasks
+     zeros = lambda *shape: jnp.zeros(shape, dtype=jnp.float32)
+@@ -145,6 +146,8 @@ def init_vdn_agem_memory(max_size: int, num_agents: int, obs_dim: int, max_tasks
+         actions=zeros_int(max_tasks, max_size_per_task, num_agents),
+         rewards=zeros(max_tasks, max_size_per_task),
+         next_obs=zeros(max_tasks, max_size_per_task, num_agents, obs_dim),
++        next_available=(jnp.zeros((max_tasks, max_size_per_task, num_agents, num_actions), dtype=bool)
++                        if num_actions else None),
+         dones=zeros(max_tasks, max_size_per_task),
+         ptrs=zeros_int(max_tasks),
+         sizes=zeros_int(max_tasks),
+@@ -164,12 +167,13 @@ def sample_vdn_task_slot(mem: VDNAGEMMemory, task_idx: int, sample_size: int, rn
+         mem.rewards[task_idx, idx],   # (sample_size,)
+         mem.next_obs[task_idx, idx],  # (sample_size, num_agents, obs_dim)
+         mem.dones[task_idx, idx],     # (sample_size,)
++        None if mem.next_available is None else mem.next_available[task_idx, idx],
+     )
+ 
+ 
+ def compute_vdn_memory_gradient(network, params, target_params, gamma,
+                                 mem_obs, mem_actions, mem_rewards, mem_next_obs, mem_dones,
+-                                env_idx=0):
++                                env_idx=0, next_available=None):
+     """Compute the VDN TD-loss gradient on memory data using the current target network."""
+     mem_obs = jax.lax.stop_gradient(mem_obs)           # (B, A, D)
+     mem_actions = jax.lax.stop_gradient(mem_actions)   # (B, A)
+@@ -189,6 +193,8 @@ def compute_vdn_memory_gradient(network, params, target_params, gamma,
+     q_next_target = jax.vmap(
+         lambda o: network.apply(target_params, o, env_idx=env_idx), in_axes=0
+     )(mem_next_obs_T)  # (A, B, action_dim)
++    if next_available is not None:
++        q_next_online = jnp.where(next_available.transpose(1, 0, 2), q_next_online, -jnp.inf)
+     best_actions = jnp.argmax(q_next_online, axis=-1, keepdims=True)  # (A, B, 1)
+     q_next_sel = jnp.take_along_axis(q_next_target, best_actions, axis=-1).squeeze(-1)  # (A, B)
+     q_next_max_sum = q_next_sel.sum(0)  # (B,) — sum over agents
+@@ -210,7 +216,7 @@ def compute_vdn_memory_gradient(network, params, target_params, gamma,
+ 
+ 
+ def update_vdn_agem_memory(mem: VDNAGEMMemory, env_idx: int,
+-                           obs_b, actions_b, rewards_all, next_obs_b, dones_all):
++                           obs_b, actions_b, rewards_all, next_obs_b, dones_all, next_available=None):
+     """Store experience into the VDN AGEM circular buffer for the given task slot."""
+     task_idx = jnp.clip(env_idx, 0, mem.max_tasks - 1)
+     b = obs_b.shape[0]
+@@ -223,6 +229,8 @@ def update_vdn_agem_memory(mem: VDNAGEMMemory, env_idx: int,
+         actions=mem.actions.at[task_idx, indices].set(actions_b),
+         rewards=mem.rewards.at[task_idx, indices].set(rewards_all),
+         next_obs=mem.next_obs.at[task_idx, indices].set(next_obs_b),
++        next_available=(mem.next_available.at[task_idx, indices].set(next_available)
++                        if next_available is not None else None),
+         dones=mem.dones.at[task_idx, indices].set(dones_all),
+         ptrs=mem.ptrs.at[task_idx].set((current_ptr + b) % mem.max_size_per_task),
+         sizes=mem.sizes.at[task_idx].set(jnp.minimum(current_size + b, mem.max_size_per_task)),
+diff --git a/experiments/continual/igapr.py b/experiments/continual/igapr.py
+new file mode 100644
+index 0000000..b09825d
+--- /dev/null
++++ b/experiments/continual/igapr.py
+@@ -0,0 +1,96 @@
++"""Top-1 Inter-Group Action Preference Replay for MEAL VDN."""
++
++from flax import struct
++import jax
++import jax.numpy as jnp
++import numpy as np
++
++from experiments.continual.ft import FT
++
++
++class IGAPR(FT):
++    name = "igapr"
++
++
++@struct.dataclass
++class History:
++    observations: jax.Array
++    available: jax.Array
++    valid_steps: jax.Array
++    reference_q: jax.Array
++    sizes: jax.Array
++
++
++def empty_history(tasks, capacity, steps, agents, obs_dim, actions):
++    decisions = (tasks, capacity, steps, agents)
++    return History(
++        observations=jnp.zeros((*decisions, obs_dim)),
++        available=jnp.zeros((*decisions, actions), dtype=bool),
++        valid_steps=jnp.zeros((tasks, capacity, steps), dtype=bool),
++        reference_q=jnp.zeros((*decisions, actions)),
++        sizes=jnp.zeros(tasks, dtype=jnp.int32),
++    )
++
++
++def preference_loss(network, params, history, key, sample_size, min_gap, margin, temperature):
++    capacity = history.observations.shape[1]
++
++    def per_task(task, rng, observations, available, valid_steps, reference, size):
++        perm_key, replacement_key = jax.random.split(rng)
++        # Randomly order populated entries before the unused slots.
++        scores = jax.random.uniform(perm_key, (capacity,))
++        unique = jnp.argsort(scores + (jnp.arange(capacity) >= size))[:sample_size]
++        replacement = jax.random.randint(replacement_key, (sample_size,), 0, jnp.maximum(size, 1))
++        indices = jnp.where(size >= sample_size, unique, replacement)
++        observations = observations[indices]
++        available = available[indices]
++        ref = reference[indices]
++        count = jnp.maximum(available.sum(axis=-1, keepdims=True), 1)
++        avg = jnp.where(available, ref, 0).sum(axis=-1, keepdims=True) / count
++        variance = jnp.where(available, (ref - avg) ** 2, 0).sum(axis=-1, keepdims=True) / count
++        scale = jnp.sqrt(jnp.maximum(variance, 0.1 ** 2))
++
++        best = jnp.argmax(jnp.where(available, ref, -jnp.inf), axis=-1, keepdims=True)
++        ref_gap = jnp.take_along_axis(ref, best, axis=-1) - ref
++        pairs = available & (ref_gap > 0) & (ref_gap / scale >= min_gap)
++        pairs &= valid_steps[indices, :, None, None] & (size > 0)
++
++        current = network.apply(params, observations.reshape(-1, observations.shape[-1]), env_idx=task)
++        current = current.reshape(ref.shape)
++        gap = (jnp.take_along_axis(current, best, axis=-1) - current) / scale
++        loss = jnp.maximum(
++            0, jax.nn.softplus(-gap / temperature) - jax.nn.softplus(-margin / temperature)
++        )
++        pair_count = pairs.sum(axis=-1)
++        decision_loss = jnp.where(pairs, loss, 0).sum(axis=-1) / jnp.maximum(pair_count, 1)
++        decisions = (pair_count > 0).sum()
++        return decision_loss.sum() / jnp.maximum(decisions, 1), decisions
++
++    tasks = jnp.arange(history.sizes.shape[0])
++    losses, decisions = jax.vmap(per_task)(
++        tasks, jax.random.split(key, tasks.size), history.observations, history.available,
++        history.valid_steps, history.reference_q, history.sizes,
++    )
++    return losses.sum() / jnp.maximum((decisions > 0).sum(), 1)
++
++
++def collect_history(history, task, rollout, params, manager, rng, attempts):
++    capacity = history.observations.shape[1]
++    size = 0
++    for offset in range(0, attempts, manager.batch_size):
++        _, trajectory = rollout(params, manager, task, jax.random.fold_in(rng, offset), True)
++        obs, available, valid, q, wins = trajectory
++        allowed = min(attempts - offset, manager.batch_size)
++        indices = np.flatnonzero(np.asarray(wins)[:allowed])[:capacity - size]
++        if indices.size:
++            slots = slice(size, size + indices.size)
++            history = history.replace(
++                observations=history.observations.at[task, slots].set(obs[indices]),
++                available=history.available.at[task, slots].set(available[indices]),
++                valid_steps=history.valid_steps.at[task, slots].set(valid[indices]),
++                reference_q=history.reference_q.at[task, slots].set(q[indices]),
++            )
++            size += indices.size
++        if size == capacity:
++            break
++    return history.replace(sizes=history.sizes.at[task].set(size))
+diff --git a/experiments/envs/smax_vdn.py b/experiments/envs/smax_vdn.py
+new file mode 100644
+index 0000000..cc27039
+--- /dev/null
++++ b/experiments/envs/smax_vdn.py
+@@ -0,0 +1,52 @@
++"""Shared greedy SMAX evaluation and trajectory collection for VDN."""
++
++from functools import partial
++
++import jax
++import jax.numpy as jnp
++
++from meal.wrappers.jaxmarl import CTRolloutManager
++
++
++class SMAXRolloutManager(CTRolloutManager):
++    @partial(jax.jit, static_argnums=0)
++    def get_valid_actions(self, state):
++        return jax.vmap(self._env.get_avail_actions)(self.unwrap_env_state(state))
++
++
++def make_rollout(network, agents, steps):
++    @partial(jax.jit, static_argnums=(1, 2, 4))
++    def rollout(params, manager, task, key, record=False):
++        rng, reset_key = jax.random.split(key)
++        obs, state = manager.batch_reset(reset_key)
++        batch = manager.batch_size
++
++        def one_step(carry, _):
++            obs, state, live, wins, kills, returns, rng = carry
++            rng, step_key = jax.random.split(rng)
++            inputs = jnp.stack([obs[a] for a in agents], axis=1)
++            q = network.apply(params, inputs.reshape(-1, inputs.shape[-1]), env_idx=task)
++            q = q.reshape(batch, len(agents), -1)
++            available_actions = manager.get_valid_actions(state)
++            available = jnp.stack([available_actions[a] for a in agents], axis=1).astype(bool)
++            greedy = jnp.argmax(jnp.where(available, q, -jnp.inf), axis=-1)
++            actions = {a: greedy[:, i] for i, a in enumerate(agents)}
++            next_obs, next_state, rewards, dones, info = manager.batch_step(step_key, state, actions)
++            ended = live & dones["__all__"]
++            wins |= ended & info["battle_won"]
++            kills += jnp.where(ended, info["kill_fraction"], 0)
++            returns += jnp.where(live, sum(rewards[a] for a in agents), 0)
++            output = (inputs, available, live, q) if record else None
++            return (next_obs, next_state, live & ~ended, wins, kills, returns, rng), output
++
++        init = (obs, state, jnp.ones(batch, dtype=bool), jnp.zeros(batch, dtype=bool),
++                jnp.zeros(batch), jnp.zeros(batch), rng)
++        (_, _, live, wins, kills, returns, _), trajectory = jax.lax.scan(
++            one_step, init, None, length=steps
++        )
++        metrics = jnp.stack([wins.sum(), (~live).sum(), kills.sum(), returns.sum()])
++        if record:
++            trajectory = (*jax.tree_util.tree_map(lambda x: x.swapaxes(0, 1), trajectory), wins)
++        return metrics, trajectory
++
++    return rollout
+diff --git a/meal/env/smax/smax_env.py b/meal/env/smax/smax_env.py
+index 07ea73c..7893754 100644
+--- a/meal/env/smax/smax_env.py
++++ b/meal/env/smax/smax_env.py
+@@ -376,6 +376,7 @@ class SMAX(MultiAgentEnv):
+         kill_fraction = (self.num_enemies - alive_enemies) / self.num_enemies
+         infos = {
+             "kill_fraction": kill_fraction,
++            "battle_won": (alive_enemies == 0) & jnp.any(state.unit_alive[:self.num_allies]),
+         }
+         obs["world_state"] = jax.lax.stop_gradient(world_state)
+         if not get_state_sequence:
+diff --git a/scripts/igapr_smax_pilot.sh b/scripts/igapr_smax_pilot.sh
+new file mode 100644
+index 0000000..5dc3da1
+--- /dev/null
++++ b/scripts/igapr_smax_pilot.sh
+@@ -0,0 +1,20 @@
++#!/usr/bin/env bash
++set -u
++cd "$(dirname "$0")/.."
++
++seed="${1:-2222}"
++budget="${2:-32768}"
++for method in ft agem ewc igapr; do
++    printf '\nRunning %s with seed %s\n' "$method" "$seed"
++    status=0
++    python -u -m experiments.train vdn \
++        --seq-length 2 --num-agents 3 --seed "$seed" \
++        --num-envs 16 --num-steps 64 --steps-per-task "$budget" \
++        --update-epochs 4 --num-minibatches 8 \
++        --eval-num-episodes 32 --log-interval 4 \
++        --no-use-multihead --no-use-task-id --no-record-video --no-use-wandb \
++        --agem-memory-size 2048 --agem-sample-size 256 \
++        --importance-mode online --importance-steps 101 \
++        --cl-method "$method" env:smax --env.num-enemies 3 || status=$?
++    printf 'Finished %s with exit %s\n' "$method" "$status"
++done
