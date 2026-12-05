@@ -104,9 +104,19 @@ def summarize_run(ex, task, method, tables, issues):
         break
 
     preference = defaultdict(lambda: defaultdict(list))
+    pair_counts = defaultdict(lambda: defaultdict(int))
     for event in events(run / f"{method}_updates.jsonl"):
         for row in event["historical_tasks"]:
             bucket = preference[event["phase"], row["task"]]
+            if "margin_activity" in tables:
+                count = row["valid_pairs"]
+                for historical_task in (row["task"], "all"):
+                    totals = pair_counts[event["phase"], historical_task]
+                    totals["valid_pairs"] += count
+                    totals["active_pairs"] += count - (row["margin_reached_pairs"] or 0)
+                    totals["pair_violations"] += round(count * (row["pair_violation_rate"] or 0))
+                    totals["top1_flips"] += row["top1_flips"]
+                    totals["top1_states"] += row["top1_states"]
             for field in ("sampled_episodes", "valid_pairs", "pair_violation_rate", "margin_reached_pairs",
                           "margin_reached_rate", "pair_gap_current_mean"):
                 if finite(row.get(field)):
@@ -116,6 +126,15 @@ def summarize_run(ex, task, method, tables, issues):
         for field, values in bucket.items():
             row.update({f"{field}_{stat}": value for stat, value in statistics(values).items()})
         tables["preference_diagnostics"].append(row)
+
+    for (phase, historical_task), counts in pair_counts.items():
+        pairs, states = counts["valid_pairs"], counts["top1_states"]
+        tables["margin_activity"].append(dict(
+            ident, phase=phase, historical_task=historical_task, **counts,
+            active_pair_ratio=counts["active_pairs"] / pairs if pairs else None,
+            pair_violation_rate=counts["pair_violations"] / pairs if pairs else None,
+            top1_flip_rate=counts["top1_flips"] / states if states else None,
+        ))
 
     gradients = defaultdict(list)
     for row in events(run / "experiment_metrics.jsonl"):
@@ -171,14 +190,15 @@ def paired_deltas(stages, methods):
     return pairs
 
 
-def plot_curves(path, curves, methods, seeds):
+def plot_curves(path, curves, methods, seeds, phases=range(1, 5)):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    figure, axes = plt.subplots(1, 4, figsize=(13, 3.4), sharey=True, constrained_layout=True)
-    for phase, axis in enumerate(axes, 1):
-        for method, color in zip(methods, ("black", "tab:blue", "tab:orange")):
+    figure, axes = plt.subplots(1, len(phases), figsize=(3.25 * len(phases), 3.4),
+                               sharey=True, constrained_layout=True)
+    for phase, axis in zip(phases, axes):
+        for method, color in zip(methods, ("black", "tab:blue", "tab:orange", "tab:green")):
             for seed, style in zip(seeds, ("-", "--")):
                 points = sorted((row for row in curves if (row["phase"], row["method"], row["seed"]) ==
                                  (phase, method, seed)), key=lambda row: int(row["stage_steps"]))

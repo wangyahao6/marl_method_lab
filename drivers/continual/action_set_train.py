@@ -442,6 +442,8 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
         fixed_reference = protocol.get("fixed_reference_history", False)
         legacy_own_policy = protocol.get("own_policy_history", False)
         cpr_simple = method in CPR_SIMPLE_METHODS
+        schedule_path = protocol.get("shared_reference_schedule")
+        schedule = json.loads(Path(schedule_path).read_text()) if schedule_path else None
         shared_history = PreferenceHistory()
         anchor_rank = RANK_POSITION_METHODS.get(method)
         if method == "topk_preference" and protocol.get("rank_position_diagnostics"):
@@ -784,6 +786,13 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
         training_preference = None if role in ("shared-prefix", "pair-reference") else preference
         monitor_interval = args.gradient_monitor_interval
         for phase in range(first_phase, stop_phase):
+            if schedule is not None:
+                phase_inputs = schedule["phases"][str(phase)]
+                preference.history.clear()
+                for item in phase_inputs:
+                    preference.history[item["pool_phase"]] = History.load(item["pool"])
+                base.append(out / "shared_reference_memory.jsonl", dict(
+                    phase=phase, manifest=schedule_path, historical_pools=phase_inputs))
             stage = stages[phase]
             task = stage["task"]
             if selected_frpr and training_preference is not None:
@@ -872,6 +881,9 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
             elif fixed_reference:
                 if phase + 1 < stop_phase:
                     attach_fixed_reference_pool(phase)
+            elif schedule is not None:
+                # The next phase loads the shared archive, including its reference refreshes.
+                pass
             elif preference is not None and method == "tkpr_cpr":
                 status("updating_references")
                 if not any(pool["task"] == task for pool in preference.history.values()):

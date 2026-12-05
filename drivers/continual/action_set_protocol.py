@@ -271,6 +271,9 @@ def validate(protocol, algorithm, method):
             method not in CPR_SIMPLE_METHODS or fixed
             or protocol.get("pair_ablation_experiment") or protocol.get("full_shared_prefix"))):
         raise ValueError("own_policy_history requires a CPR-Simple branch from an archived pair-reference prefix")
+    schedule = protocol.get("shared_reference_schedule")
+    if schedule is not None and (not own_policy or not isinstance(schedule, str) or not schedule):
+        raise ValueError("shared_reference_schedule requires an archived CPR-Simple branch and a manifest path")
     uses_sets = ((method in ASPR_MAX_METHODS and settings["weight"])
                  or (method == "aspr_preference" and ranking[method]["weight"]))
     if uses_sets and quantile is None:
@@ -362,7 +365,7 @@ def matching_fixed_reference_protocol(parent, branch):
     """Keep original FT training/environment settings; only the native K1 intervention differs."""
     ignored = {"id", "method", "pair_ablation_experiment", "fixed_reference_history", "topk_preference"}
     if branch.get("own_policy_history"):
-        ignored |= {"own_policy_history", *CPR_SIMPLE_METHODS}
+        ignored |= {"own_policy_history", "shared_reference_schedule", *CPR_SIMPLE_METHODS}
         branch = dict(branch, gradient_monitor_interval=parent.get("gradient_monitor_interval", 0),
                       action_set={key: value for key, value in branch["action_set"].items()
                                   if key != "batch_episodes_per_task"})
