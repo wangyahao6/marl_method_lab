@@ -211,8 +211,13 @@ def validate(protocol, algorithm, method):
                 defaults = {key: value for key, value in anchor_base.items() if key != "k"}
                 if settings_with_defaults(protocol.get(name, {}), defaults) != defaults:
                     raise ValueError(f"{name} must use the same loss settings as TKPR-K1")
-            options = settings_with_defaults(protocol.get(name, {}), defaults)
+            optional = ("pair_reduction",) if name == "tkpr_cpr_simple_truncated_softplus" else ()
+            options = settings_with_defaults(protocol.get(name, {}), defaults, optional)
             for key, value in options.items():
+                if key == "pair_reduction":
+                    if value not in ("mean", "max"):
+                        raise ValueError(f"{name}.pair_reduction must be mean or max")
+                    continue
                 if key == "k":
                     if not positive_integer(value):
                         raise ValueError(f"{name}.k must be a positive integer")

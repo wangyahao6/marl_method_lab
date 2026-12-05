@@ -176,6 +176,8 @@ def topk_pair_gap_values(current_q, reference_q, legal, decisions, settings):
     old_gap, _, _, pairs = full_rank_pairs(old, legal, decisions, settings)
     pairs, _ = _filter_topk_pairs(reference_q, legal, pairs, settings["k"])
     signed = old_gap.sign() * (current_q.detach().unsqueeze(-1) - current_q.detach().unsqueeze(-2)) / scale.unsqueeze(-1)
+    if settings.get("pair_reduction") == "max":
+        pairs = _strongest_pair_mask(-signed, pairs)
     counts = pairs.sum((-2, -1))
     state_means = signed.masked_fill(~pairs, 0).sum((-2, -1)) / counts.clamp_min(1)
     return signed[pairs], old_gap.abs()[pairs], state_means[counts > 0]
@@ -234,6 +236,15 @@ def _filter_topk_pairs(reference_q, legal, pairs, k):
     return pairs, effective_k
 
 
+@th.no_grad()
+def _strongest_pair_mask(inverted_gap, pairs):
+    eligible = pairs.flatten(-2)
+    gaps = inverted_gap.flatten(-2).masked_fill(~eligible, -th.inf)
+    strongest = gaps.argmax(dim=-1, keepdim=True)
+    selected = th.zeros_like(eligible).scatter(-1, strongest, True)
+    return (selected & eligible).reshape_as(pairs)
+
+
 def pair_state_loss(inverted_gap, pairs, temperature, pair_dims, penalty=None):
     penalties = softplus(inverted_gap / temperature) if penalty is None else penalty(inverted_gap)
     pair_counts = pairs.sum(dim=pair_dims)
@@ -284,6 +295,8 @@ def _full_rank_loss(current_q, reference_q, legal, decisions, settings, penalty=
         pairs, effective_k = _filter_topk_pairs(reference_q, legal, pairs, k)
 
     inverted_gap = -old_gap.sign() * current_gap
+    if settings.get("pair_reduction") == "max":
+        pairs = _strongest_pair_mask(inverted_gap, pairs)
     state_loss, pair_counts = pair_state_loss(
         inverted_gap, pairs, settings.get("temperature"), (-2, -1), penalty)
     if confidence_weighted:

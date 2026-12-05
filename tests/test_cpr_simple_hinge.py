@@ -16,6 +16,25 @@ SETTINGS=dict(k=1,weight=1.,temperature=1.,min_gap=.5,q_scale_floor=.1,margin=.5
 
 
 class HingeTest(unittest.TestCase):
+    def test_single_pair_uses_strongest_eligible_competitor(self):
+        old = th.tensor([[3., 2.9, 0., 1., 0.], [1., 1., 1., 1., 1.]])
+        current = th.tensor([[0., 10., .4, .4, 20.], [0., 0., 0., 0., 0.]], requires_grad=True)
+        legal = th.tensor([[True, True, True, True, False]] * 2)
+        decisions = th.tensor([True, True])
+        settings = dict(SETTINGS, pair_reduction="max")
+        loss, count, summary = topk_preference_truncated_softplus(current, old, legal, decisions, settings)
+        _, scale, _, _ = reference_order(old, legal, settings["q_scale_floor"])
+        expected = th.nn.functional.softplus(current[0, 2] / scale[0, 0])
+        expected -= th.nn.functional.softplus(current.new_tensor(-settings["margin"]))
+        th.testing.assert_close(loss, expected)
+        grad, = th.autograd.grad(loss, current)
+        self.assertEqual(grad.ne(0).nonzero().tolist(), [[0, 0], [0, 2]])
+        self.assertEqual(int(count), 1)
+        stats = topk_hinge_statistics(summary)
+        self.assertEqual(stats["valid_pairs"], 1)
+        self.assertEqual(stats["margin_reached_pairs"], 0)
+        self.assertEqual(stats["nonzero_loss_states"], 1)
+
     def test_truncated_softplus_matches_active_gradient_and_keeps_pair_denominator(self):
         reference = th.tensor([[2., 0., 0., 0.]], dtype=th.float64)
         legal = th.ones_like(reference, dtype=th.bool)
