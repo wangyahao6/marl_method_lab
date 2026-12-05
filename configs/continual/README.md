@@ -52,3 +52,27 @@
 `action_preference/ts5/` 下的 `vdn_ft_1m.json`、`vdn_er_1m.json`、`tkpr_k1_1m.json`、`tkpr_refresh_1m.json` 分别从同名 2M 母版派生，沿用各自的方法、回放、模型、探索和评价设置。使用 `scripts/run.py --protocol` 显式选择所需预算和方法版本。此次配置实现的训练方法、种子及运行编号由后续实验指令指定。
 
 TS5-1M CPR四组共同前缀协议见[执行与数据审计说明](../../docs/TS5_CPR_1M_PROTOCOL.md)，入口配置为 `action_preference/ts5/cpr_shared_1m/`。CPR独立1M配置为 `action_preference/ts5/tkpr_cpr_1m.json`。
+
+## 两任务交替 SZ-ALT-1M
+
+2026-12-05 新增 `action_preference/alternating/sz_alt_1m.json`，序列 S→Z→S→Z→S→Z，双方镜像 5v5，每阶段 1M、全程名义 6M。S 是追猎者，Z 是狂热者。它是 TS1-ALT 的 1M 六阶段变体。
+
+协议采用单前馈 VDN64，逐任务 ε、FT 及完整共享前缀；原生 TKPR-K1 的 K=1、min-gap=0.5。同协议可通过 `--method baseline` 运行基线。阶段末逐任务去重评价并输出 ACC/BWT/FWT。FWT 只统计 Z 的首次进入。周期评价的 phase_start 记录用于比较回访时更新前的表现，阶段内曲线用于分析恢复。偏好方法按原生实现保存各已完成阶段的记忆，包含回访阶段。
+
+统一入口的配置预览如下。seed 是入口核对示例。
+
+```sh
+.venv/bin/python scripts/run.py --suite vdn_action_set --algorithm vdn_1ff \
+  --method topk_preference --seed 2222 --run-id preview_sz_alt_1m \
+  --protocol configs/continual/action_preference/alternating/sz_alt_1m.json --dry-run
+```
+
+生成其他两个任务、轮数或阶段预算时使用独立输出路径。`--cycles` 表示 A-B 对数，例如三轮为六阶段。
+
+```sh
+python3 scripts/make_alternating_protocol.py --tasks stalker colossus \
+  --cycles 4 --stage-steps 2000000 \
+  --output configs/continual/action_preference/alternating/sc_alt_2m_4cycles.json
+```
+
+可选任务为 stalker、zealot、colossus，需选择两个不同任务。生成工具沿用现有 RMSprop SZC 协议的环境及评价设置。阶段末评价中的任务按身份去重，回访 BWT 对照最近一次学完该任务的表现。
