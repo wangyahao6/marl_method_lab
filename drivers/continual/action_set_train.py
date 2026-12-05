@@ -77,6 +77,8 @@ def config(protocol, seed, out):
         cfg["full_shared_prefix"] = True
     if protocol.get("own_policy_history"):
         cfg["own_policy_history"] = True
+    if "reference_q_updates" in protocol:
+        cfg["reference_q_updates"] = protocol["reference_q_updates"]
     if protocol.get("rank_position_diagnostics"):
         cfg["rank_position_diagnostics"] = True
     if protocol["method"] in PREFERENCE_RANK_METHODS:
@@ -902,15 +904,16 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
                                 collection_phase=phase, successful=len(pool["episodes"]),
                                 reference_win_rate=row[task], reference_checkpoint=pool["reference_checkpoint"],
                                 reused_own_A_prefix=False))
-                for pool_phase, pool in preference.history.items():
-                    if pool_phase == phase:
-                        continue  # The new task already has its initial current-policy Q.
-                    update = update_simple_pool(mac, pool, augmented, groups, phase, row[pool["task"]],
-                                                str(checkpoint.relative_to(out) / "agent.th"),
-                                                chunk_size=settings["batch_episodes"])
-                    if update["gate_passed"]:
-                        History.save(PreferenceHistory.phase_path(out, pool_phase) / "success.th", pool)
-                    base.append(out / f"{method}_q_updates.jsonl", update)
+                if protocol.get("reference_q_updates", True):
+                    for pool_phase, pool in preference.history.items():
+                        if pool_phase == phase:
+                            continue  # The new task already has its initial current-policy Q.
+                        update = update_simple_pool(mac, pool, augmented, groups, phase, row[pool["task"]],
+                                                    str(checkpoint.relative_to(out) / "agent.th"),
+                                                    chunk_size=settings["batch_episodes"])
+                        if update["gate_passed"]:
+                            History.save(PreferenceHistory.phase_path(out, pool_phase) / "success.th", pool)
+                        base.append(out / f"{method}_q_updates.jsonl", update)
             elif preference is not None and method == "tkpr_refresh":
                 status("collecting_memory")
                 seen_tasks = dict.fromkeys(stage["task"] for stage in stages[:phase + 1])
