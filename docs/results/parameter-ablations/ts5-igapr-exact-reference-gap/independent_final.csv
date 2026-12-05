@@ -1,0 +1,11 @@
+run_id,seed,method,parent_run_id,min_gap,baseline_reused,task,wins,episodes,win_rate,matches_stage_end,matches_stage_end_outcomes
+ts5_igapr_exact_reference_gap_20261204_seed2222_attempt001,2222,Exact Reference-Gap Margin,ts5_tc_coverage_20261123_reference_seed2222,0.5,False,A,34,128,0.265625,True,True
+ts5_igapr_exact_reference_gap_20261204_seed2222_attempt001,2222,Exact Reference-Gap Margin,ts5_tc_coverage_20261123_reference_seed2222,0.5,False,B,94,128,0.734375,True,True
+ts5_igapr_exact_reference_gap_20261204_seed2222_attempt001,2222,Exact Reference-Gap Margin,ts5_tc_coverage_20261123_reference_seed2222,0.5,False,C,71,128,0.5546875,True,True
+ts5_igapr_exact_reference_gap_20261204_seed2222_attempt001,2222,Exact Reference-Gap Margin,ts5_tc_coverage_20261123_reference_seed2222,0.5,False,D,45,128,0.3515625,True,True
+ts5_igapr_exact_reference_gap_20261204_seed2222_attempt001,2222,Exact Reference-Gap Margin,ts5_tc_coverage_20261123_reference_seed2222,0.5,False,E,73,128,0.5703125,True,True
+ts5_igapr_exact_reference_gap_20261204_seed3535_attempt001,3535,Exact Reference-Gap Margin,ts5_tc_coverage_20261123_reference_seed3535,0.5,False,A,41,128,0.3203125,True,True
+ts5_igapr_exact_reference_gap_20261204_seed3535_attempt001,3535,Exact Reference-Gap Margin,ts5_tc_coverage_20261123_reference_seed3535,0.5,False,B,98,128,0.765625,True,True
+ts5_igapr_exact_reference_gap_20261204_seed3535_attempt001,3535,Exact Reference-Gap Margin,ts5_tc_coverage_20261123_reference_seed3535,0.5,False,C,62,128,0.484375,True,True
+ts5_igapr_exact_reference_gap_20261204_seed3535_attempt001,3535,Exact Reference-Gap Margin,ts5_tc_coverage_20261123_reference_seed3535,0.5,False,D,60,128,0.46875,True,True
+ts5_igapr_exact_reference_gap_20261204_seed3535_attempt001,3535,Exact Reference-Gap Margin,ts5_tc_coverage_20261123_reference_seed3535,0.5,False,E,85,128,0.6640625,True,True

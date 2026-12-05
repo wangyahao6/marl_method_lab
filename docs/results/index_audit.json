@@ -1,31 +1,32 @@
 {
-  "run_count": 353,
+  "run_count": 363,
   "analysis_count": 416,
   "architecture_counts": {
-    "unknown": 42,
+    "unknown": 50,
     "vdn_2ff_h64": 212,
-    "vdn_1ff_h64": 67,
+    "vdn_1ff_h64": 69,
     "vdn_1ff_h128": 32
   },
   "environment_counts": {
-    "smacv2": 342,
+    "smacv2": 344,
     "minatar": 2,
     "gym-classic-control": 4,
-    "smac": 5
+    "smac": 5,
+    "unknown": 8
   },
   "status_counts": {
-    "completed": 343,
+    "completed": 353,
     "failed": 10
   },
   "result_counts": {
     "runtime_only": 164,
-    "reported_complete_result": 174,
-    "published_partial_or_unverified": 6,
+    "reported_complete_result": 176,
+    "published_partial_or_unverified": 14,
     "reported_prefix_result": 9
   },
   "issue_counts": {
     "scheduler_without_runtime_evidence": 21,
-    "unresolved_run_fields": 170,
+    "unresolved_run_fields": 178,
     "unresolved_analysis_inputs": 294
   },
   "issues": [
@@ -1049,6 +1050,78 @@
       "run_id": "ts8_vdn_1ff_softprotect_3535_20261111_Aprefix_attempt001",
       "fields": [
         "experiment_id"
+      ]
+    },
+    {
+      "kind": "unresolved_run_fields",
+      "run_id": "vdn_agem_smax_3v3_3agents_mlp_seq2_seed_2222_2026-12-04_11-50-48_877",
+      "fields": [
+        "environment_id",
+        "benchmark_id",
+        "protocol_id"
+      ]
+    },
+    {
+      "kind": "unresolved_run_fields",
+      "run_id": "vdn_agem_smax_3v3_3agents_mlp_seq2_seed_2222_2026-12-04_11-52-30_171",
+      "fields": [
+        "environment_id",
+        "benchmark_id",
+        "protocol_id"
+      ]
+    },
+    {
+      "kind": "unresolved_run_fields",
+      "run_id": "vdn_ewc_smax_3v3_3agents_mlp_seq2_seed_2222_2026-12-04_11-51-53_980",
+      "fields": [
+        "environment_id",
+        "benchmark_id",
+        "protocol_id"
+      ]
+    },
+    {
+      "kind": "unresolved_run_fields",
+      "run_id": "vdn_ewc_smax_3v3_3agents_mlp_seq2_seed_2222_2026-12-04_11-53-17_175",
+      "fields": [
+        "environment_id",
+        "benchmark_id",
+        "protocol_id"
+      ]
+    },
+    {
+      "kind": "unresolved_run_fields",
+      "run_id": "vdn_ft_smax_3v3_3agents_mlp_seq2_seed_2222_2026-12-04_11-50-16_577",
+      "fields": [
+        "environment_id",
+        "benchmark_id",
+        "protocol_id"
+      ]
+    },
+    {
+      "kind": "unresolved_run_fields",
+      "run_id": "vdn_ft_smax_3v3_3agents_mlp_seq2_seed_2222_2026-12-04_11-52-00_763",
+      "fields": [
+        "environment_id",
+        "benchmark_id",
+        "protocol_id"
+      ]
+    },
+    {
+      "kind": "unresolved_run_fields",
+      "run_id": "vdn_igapr_smax_3v3_3agents_mlp_seq2_seed_2222_2026-12-04_11-52-35_993",
+      "fields": [
+        "environment_id",
+        "benchmark_id",
+        "protocol_id"
+      ]
+    },
+    {
+      "kind": "unresolved_run_fields",
+      "run_id": "vdn_igapr_smax_3v3_3agents_mlp_seq2_seed_2222_2026-12-04_11-53-55_309",
+      "fields": [
+        "environment_id",
+        "benchmark_id",
+        "protocol_id"
       ]
     },
     {

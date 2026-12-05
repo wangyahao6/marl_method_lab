@@ -1517,6 +1517,57 @@
         "stages.csv 的阶段编号 0 是初始评估，1 和 2 是任务 A 和 B 的阶段末。学习曲线的 phase 从 0 开始。",
         "所有运行在 B 阶段末胜率均为零。IGAPR 偏好损失非零说明约束实际参与优化，效果以评估为准。"
       ]
+    },
+    {
+      "id": "ts5-igapr-exact-reference-gap",
+      "category": "parameter-ablations",
+      "report": "parameter-ablations/ts5-igapr-exact-reference-gap/README.md",
+      "files": {
+        "evaluations": "parameter-ablations/ts5-igapr-exact-reference-gap/evaluations.csv",
+        "execution_summary": "parameter-ablations/ts5-igapr-exact-reference-gap/execution_summary.json",
+        "gradient_diagnostics": "parameter-ablations/ts5-igapr-exact-reference-gap/gradient_diagnostics.csv",
+        "independent_final": "parameter-ablations/ts5-igapr-exact-reference-gap/independent_final.csv",
+        "learning_curves": "parameter-ablations/ts5-igapr-exact-reference-gap/learning_curves.png",
+        "margin_audit": "parameter-ablations/ts5-igapr-exact-reference-gap/margin_audit.csv",
+        "margin_audit_manifest": "parameter-ablations/ts5-igapr-exact-reference-gap/margin_audit_manifest.json",
+        "paired_by_phase": "parameter-ablations/ts5-igapr-exact-reference-gap/paired_by_phase.csv",
+        "preference_diagnostics": "parameter-ablations/ts5-igapr-exact-reference-gap/preference_diagnostics.csv",
+        "q_updates": "parameter-ablations/ts5-igapr-exact-reference-gap/q_updates.csv",
+        "runs": "parameter-ablations/ts5-igapr-exact-reference-gap/runs.csv",
+        "source_manifest": "parameter-ablations/ts5-igapr-exact-reference-gap/source_manifest.json",
+        "stage_metrics": "parameter-ablations/ts5-igapr-exact-reference-gap/stage_metrics.csv"
+      },
+      "task_order": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "training_seeds": [
+        2222,
+        3535
+      ],
+      "final_phase": 4,
+      "comparison": {
+        "kind": "shared_prefix_matched_seed",
+        "match_on": [
+          "seed",
+          "parent_run_id"
+        ],
+        "primary_control": {
+          "method": "Truncated Softplus-0.5"
+        },
+        "secondary_control": {
+          "method": "Dynamic margin"
+        },
+        "control_experiment": "ts5-igapr-dynamic-margin"
+      },
+      "interpretation_limits": [
+        "Two paired training seeds. Exact runs only; join control_run_id to the previous TS5 dynamic-margin experiment.",
+        "Counterfactual activation diagnostics share exact-trained stage-end checkpoints and history within each batch.",
+        "Later rollouts and reference refreshes are policy-dependent."
+      ]
     }
   ],
   "global_index": {
