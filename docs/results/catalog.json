@@ -1662,6 +1662,56 @@
         "Archived reference refresh events are replayed at phase boundaries. Some intermediate reference Q values are CPU reconstructions.",
         "Activity metrics are count-weighted online replay diagnostics, with repeated sampled decisions counted."
       ]
+    },
+    {
+      "id": "ts5-igapr-single-pair-gac",
+      "category": "comparisons",
+      "report": "comparisons/ts5-igapr-single-pair-gac/README.md",
+      "files": {
+        "evaluations": "comparisons/ts5-igapr-single-pair-gac/evaluations.csv",
+        "execution_summary_gac": "comparisons/ts5-igapr-single-pair-gac/execution_summary_gac.json",
+        "execution_summary_single": "comparisons/ts5-igapr-single-pair-gac/execution_summary_single.json",
+        "gac_memory_updates": "comparisons/ts5-igapr-single-pair-gac/gac_memory_updates.csv",
+        "gradient_diagnostics": "comparisons/ts5-igapr-single-pair-gac/gradient_diagnostics.csv",
+        "independent_final": "comparisons/ts5-igapr-single-pair-gac/independent_final.csv",
+        "learning_curves": "comparisons/ts5-igapr-single-pair-gac/learning_curves.csv",
+        "learning_curves_gac": "comparisons/ts5-igapr-single-pair-gac/learning_curves_gac.png",
+        "learning_curves_single": "comparisons/ts5-igapr-single-pair-gac/learning_curves_single_pair.png",
+        "paired_by_phase": "comparisons/ts5-igapr-single-pair-gac/paired_by_phase.csv",
+        "preference_diagnostics": "comparisons/ts5-igapr-single-pair-gac/preference_diagnostics.csv",
+        "runs": "comparisons/ts5-igapr-single-pair-gac/runs.csv",
+        "single_pair_reference_updates": "comparisons/ts5-igapr-single-pair-gac/single_pair_reference_updates.csv",
+        "source_manifest": "comparisons/ts5-igapr-single-pair-gac/source_manifest.json",
+        "stage_metrics": "comparisons/ts5-igapr-single-pair-gac/stage_metrics.csv"
+      },
+      "task_order": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "training_seeds": [
+        2222,
+        3535
+      ],
+      "final_phase": 4,
+      "comparison": {
+        "kind": "matched_seed_and_A_checkpoint",
+        "match_on": [
+          "seed"
+        ],
+        "primary_control": {
+          "method": "Truncated Softplus-0.5"
+        },
+        "pairing_file": "paired_by_phase.csv"
+      },
+      "interpretation_limits": [
+        "Two training seeds. Reused baseline rows are the original runs, and A evaluations may be repeated across children.",
+        "Single-pair IGAPR and the baseline have identical parent run IDs. GAC uses a different archived A run with matching online weights, target weights, optimizer and counters for each seed.",
+        "GAC and IGAPR differ jointly in memory, reference updates, competitor eligibility and penalty. GAC results apply to the recurrent VDN port in TS5-1M.",
+        "Diagnostic pair rates use method-specific denominators. Compare policy outcomes using the same evaluation protocol."
+      ]
     }
   ],
   "global_index": {
