@@ -11,7 +11,10 @@ from report_cpr_truncated_softplus import (
 
 def render(ex, summary, tables, pairs, plan):
     exact = plan["report_methods"][-1] == EXACT
-    if exact:
+    if "report_title" in plan:
+        title = plan["report_title"]
+        protocol = plan["protocol_summary"]
+    elif exact:
         title = "# TS5-1M IGAPR 精确历史差异截断"
         protocol = (
             "复用固定 0.5 和有上限动态截断结果。新增两条续训共享各自种子的归档 A 前缀和偏好池。"
@@ -60,11 +63,13 @@ def render(ex, summary, tables, pairs, plan):
         "逐种子差值用于描述这两个配对结果。独立评价沿用阶段末 focus 种子与每任务 128 局。",
         "",
         "[逐阶段胜率](stage_metrics.csv) · [配对差值](paired_by_phase.csv) · [独立终点评价](independent_final.csv)"
-        " · [动作对诊断](margin_audit.csv) · [参考更新](q_updates.csv)",
+        " · [在线偏好诊断](preference_diagnostics.csv) · [参考更新](q_updates.csv)",
         "",
         "![学习曲线](learning_curves.png)",
         "",
     ]
+    if (ex.out / "margin_audit.csv").is_file():
+        lines += ["[同批动作对诊断](margin_audit.csv)", ""]
     (ex.out / "README.md").write_text("\n".join(lines), encoding="utf-8")
 
 
@@ -79,7 +84,11 @@ def report(plan_path):
     runs = list(tables["runs"])
     independent = list(tables["independent_final"])
     methods = plan["report_methods"]
-    if methods[-1] == EXACT:
+    if "report_title" in plan:
+        add_controls(ex, Path(plan["existing_results"]), [methods[0]], tables)
+        pairs = paired_deltas(tables["stage_metrics"], [methods[0], methods[1]])
+        pairs.extend(paired_deltas(tables["stage_metrics"], methods))
+    elif methods[-1] == EXACT:
         add_controls(ex, Path(plan["existing_results"]), methods[:-1], tables)
         pairs = paired_deltas(tables["stage_metrics"], methods)
     else:

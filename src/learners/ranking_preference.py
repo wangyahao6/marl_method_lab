@@ -173,6 +173,11 @@ def truncation_margin(reference_gap, settings):
     mode = settings.get("margin_mode", "fixed")
     if mode == "exact_reference_gap":
         return reference_gap.abs()
+    if mode == "proportional":
+        retained_gap = settings["margin_ratio"] * reference_gap.abs()
+        if "margin_cap" in settings:
+            retained_gap = retained_gap.clamp_max(settings["margin_cap"])
+        return retained_gap
     margin = settings["margin"]
     if mode == "linear":
         reference_gap = reference_gap.abs()
@@ -238,7 +243,7 @@ def hinge_gap_summary(current_q, reference_q, legal, decisions, settings):
     if margin.numel():
         reported_margin = margin.mean()
     else:
-        fallback = float("nan") if settings.get("margin_mode") == "exact_reference_gap" else settings["margin"]
+        fallback = float("nan") if settings.get("margin_mode") in ("exact_reference_gap", "proportional") else settings["margin"]
         reported_margin = current_q.new_tensor(fallback)
     return th.stack([*values, reported_margin])
 

@@ -39,6 +39,31 @@ class HingeTest(unittest.TestCase):
             self.assertEqual(stats["valid_pairs"], 3)
             self.assertEqual(stats["margin_reached_pairs"], 2)
 
+    def test_proportional_margin_with_and_without_cap(self):
+        reference = th.tensor([[.12, .06, .03, 0.]], dtype=th.float64)
+        legal = th.ones_like(reference, dtype=th.bool)
+        decisions = th.tensor([True])
+        settings = dict(SETTINGS, margin_mode="proportional", margin_ratio=0.5)
+        for rule, targets, active in (
+            (settings, [.3, .45, .6], [0., 1., 1.]),
+            (dict(settings, margin_cap=.5), [.3, .45, .5], [0., 1., 0.]),
+        ):
+            current = reference.new_tensor([[0., -.031, -.043, -.055]]).requires_grad_()
+            loss, _, summary = topk_preference_truncated_softplus(current, reference, legal, decisions, rule)
+            gaps = reference.new_tensor([.31, .43, .55])
+            softplus = th.nn.functional.softplus
+            per_pair = (softplus(-gaps) - softplus(-reference.new_tensor(targets))).clamp_min(0)
+            th.testing.assert_close(loss, per_pair.mean())
+            gradient, = th.autograd.grad(loss, current)
+            th.testing.assert_close((gradient[0, 1:] != 0).double(), reference.new_tensor(active))
+            stats = topk_hinge_statistics(summary)
+            self.assertEqual(stats["valid_pairs"], 3)
+            self.assertEqual(stats["margin_reached_pairs"], 3 - sum(active))
+            fresh = reference.clone().requires_grad_()
+            fresh_loss, _, _ = topk_preference_truncated_softplus(fresh, reference, legal, decisions, rule)
+            self.assertEqual(fresh_loss.item(), 0.)
+            self.assertEqual(th.autograd.grad(fresh_loss, fresh)[0].count_nonzero().item(), 0)
+
     def test_exact_reference_gap_uses_each_pair_cutoff_and_all_eligible_pairs(self):
         reference = th.tensor([[.12, .06, .03, 0., .11]], dtype=th.float64, requires_grad=True)
         current = th.tensor([[0., -.061, -.089, -.121, -.005]], dtype=th.float64, requires_grad=True)
