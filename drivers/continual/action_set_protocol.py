@@ -329,7 +329,8 @@ def matching_shared_protocol(parent, branch):
         if not (parent.get("full_shared_prefix") and branch.get("full_shared_prefix")):
             return False
         def common(values):
-            ignored = {"id", "method", "rank_position_diagnostics", "replay_on_switch", *HISTORY_RANK_METHODS}
+            ignored = {"id", "method", "rank_position_diagnostics", "replay_on_switch",
+                       "gradient_monitor_interval", "reference_q_updates", *HISTORY_RANK_METHODS}
             result = {key: value for key, value in values.items() if key not in ignored}
             result["action_set"] = {key: value for key, value in result["action_set"].items()
                                     if key not in ("batch_episodes_per_task", "refresh_success_episodes")}
