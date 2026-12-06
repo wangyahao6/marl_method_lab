@@ -30,6 +30,7 @@
 
 | 实验 | 设置 | 从哪里读起 |
 | --- | --- | --- |
+| [TS5-1M · IGAPR 固定截断点消融](parameter-ablations/ts5-igapr-fixed-margin-sweep/README.md) | 固定 0/0.25/0.375/0.5，同种子同逐阶段历史 | [系列分析入口](ts5-truncation-analysis.md)、逐阶段配对、激活比例、排序违反率和 Top-1 Flip。 |
 | [TS5-1M · IGAPR 精确历史差异截断](parameter-ablations/ts5-igapr-exact-reference-gap/README.md) | Top-1 两组，精确参考差，种子 2222/3535 | [四种截断规则的分析入口](ts5-truncation-analysis.md)、配对差和同批激活诊断。 |
 | [TS5-1M · IGAPR 动态截断](parameter-ablations/ts5-igapr-dynamic-margin/README.md) | Top-1 两组，固定 0.5、统一目标、逐对动态，种子 2222/3535 | E 末旧任务胜率、D/E 学习 AUC、逐对激活与独立终点评价。 |
 | [TS5-1M · 原生 TKPR-K1 Gap 消融](parameter-ablations/ts5-native-tkpr-k1-gap/README.md) | 原生 topk_preference(k=1)，gap0/0.5 × 2222/3535 | 完整共同历史池、无状态筛选、实际动作对计数与配对性能。 |

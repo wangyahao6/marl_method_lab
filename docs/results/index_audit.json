@@ -1,26 +1,26 @@
 {
-  "run_count": 363,
+  "run_count": 371,
   "analysis_count": 416,
   "architecture_counts": {
     "unknown": 50,
     "vdn_2ff_h64": 212,
-    "vdn_1ff_h64": 69,
+    "vdn_1ff_h64": 77,
     "vdn_1ff_h128": 32
   },
   "environment_counts": {
-    "smacv2": 344,
+    "smacv2": 352,
     "minatar": 2,
     "gym-classic-control": 4,
     "smac": 5,
     "unknown": 8
   },
   "status_counts": {
-    "completed": 353,
+    "completed": 361,
     "failed": 10
   },
   "result_counts": {
     "runtime_only": 164,
-    "reported_complete_result": 176,
+    "reported_complete_result": 184,
     "published_partial_or_unverified": 14,
     "reported_prefix_result": 9
   },
