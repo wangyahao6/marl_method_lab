@@ -84,6 +84,8 @@ class Metrics:
                        'average_good_set_size', 'singleton_ratio', 'all_action_ratio')
         if record_top1_max:
             fields += ('constrained_top1_flip_rate', 'margin_violation_rate')
+        elif self.identity['method'] == 'gac':
+            fields += ('sampled_records', 'margin_violation_rate', 'historical_gap_mean', 'current_gap_mean')
         elif self.identity['method'] == 'top1_unfiltered_preference':
             fields += ('mean_constrained_confidence',)
         elif self.identity['method'] in ('topk_preference', 'tkpr_refresh', 'tkpr_cpr', 'tkpr_cpr_simple',
@@ -105,7 +107,7 @@ class Metrics:
             context['learner_update'] = row['learner_update']
 
         def measurements():
-            if record_top1_max:
+            if record_top1_max or self.identity['method'] == 'gac':
                 yield 'preference_loss', row['preference_loss'], context
             for name in ('preference_loss_nonzero', 'historical_episode_count', 'decision_states',
                          'constrained_states', 'nonzero_loss_states', 'preference_participated_update',

@@ -9,6 +9,8 @@ TOPK_VARIANTS = (*CPR_SIMPLE_METHODS, "topk_preference_weighted", "topk_preferen
 FORK_ROLES = ("prefix", "keep", "release", "shared-prefix", "shared-branch", "pair-reference")
 
 ALGORITHMS = ("vdn", "vdn_1ff", "vdn_1ff_128")
+GAC_METHOD = "gac"
+GAC_DEFAULTS = dict(weight=1.0, rho=0.5, capacity=10000, batch_size=64)
 ASPR_MAX_METHODS = ("aspr_max_preference", "action_set_preference")
 SELECTED_METHODS = ("shapley_selected_frpr", "random_selected_frpr")
 RANK_METHODS = ("full_rank_preference", "full_rank_preference_relu", "full_rank_preference_unfiltered",
@@ -75,7 +77,7 @@ def settings_with_defaults(values, defaults, required=()):
 
 
 def validate(protocol, algorithm, method):
-    if algorithm not in ALGORITHMS or method not in ("baseline", *ASPR_MAX_METHODS, *PREFERENCE_RANK_METHODS):
+    if algorithm not in ALGORITHMS or method not in ("baseline", GAC_METHOD, *ASPR_MAX_METHODS, *PREFERENCE_RANK_METHODS):
         raise ValueError("vdn_action_set requires shared recurrent VDN and a supported preference method or baseline")
     if not isinstance(protocol, dict):
         raise ValueError("protocol must be a JSON object")
@@ -286,6 +288,12 @@ def validate(protocol, algorithm, method):
         missing = {stage["task"] for stage in stages} - deltas.keys()
         if missing:
             raise ValueError(f"action_set.delta_by_task is missing {sorted(missing)}")
+    if method == GAC_METHOD:
+        gac = settings_with_defaults(protocol.get(GAC_METHOD, {}), GAC_DEFAULTS)
+        if (not nonnegative(gac["weight"]) or not nonnegative(gac["rho"])
+                or not positive_integer(gac["capacity"]) or not positive_integer(gac["batch_size"])):
+            raise ValueError("GAC requires nonnegative weight/rho and positive integer capacity/batch_size")
+        ranking[GAC_METHOD] = gac
     return dict(protocol, algorithm=algorithm, method=method, evaluation=evaluation,
                 action_set=settings, epsilon_on_switch=exploration, **ranking)
 
@@ -294,6 +302,8 @@ def validate_fork(protocol, role, parent):
     if bool(parent) != (role in ("keep", "release", "shared-branch")):
         raise ValueError("keep, release and shared-branch require --parent; other roles take no parent")
     method = protocol["method"]
+    if method == GAC_METHOD and role and (role != "shared-branch" or not protocol.get("full_shared_prefix")):
+        raise ValueError("GAC branches require a shared prefix containing the TD replay snapshot")
     if protocol.get("fixed_reference_history") and role != "shared-branch":
         raise ValueError("fixed native K1 history requires a shared branch with its reference parent")
     if protocol.get("own_policy_history") and role != "shared-branch":
@@ -314,12 +324,12 @@ def validate_fork(protocol, role, parent):
         if ((protocol.get("replay_on_switch", "ft") != "ft" and not er_branch)
                 or len(protocol["stages"]) < 2):
             raise ValueError("a shared S prefix requires FT and at least two stages")
-        if full and method not in ("baseline", "topk_preference", "tkpr_refresh", "tkpr_cpr", *CPR_SIMPLE_METHODS):
-            raise ValueError("full shared prefix supports baseline, TKPR-K1, Refresh, CPR and CPR-Simple")
+        if full and method not in ("baseline", GAC_METHOD, "topk_preference", "tkpr_refresh", "tkpr_cpr", *CPR_SIMPLE_METHODS):
+            raise ValueError("method does not support a full shared prefix")
         if role == "shared-prefix" and (method not in RANK_METHODS or not protocol[method]["weight"]):
             raise ValueError("a shared prefix needs an enabled ranking method to collect old Q")
-        if role == "shared-branch" and method not in ("baseline", *HISTORY_RANK_METHODS):
-            raise ValueError("a shared branch supports the baseline and ranking methods")
+        if role == "shared-branch" and method not in ("baseline", GAC_METHOD, *HISTORY_RANK_METHODS):
+            raise ValueError("method does not support a shared branch")
         return
     if role:
         if method not in RANK_METHODS or not protocol[method]["weight"]:
@@ -334,7 +344,7 @@ def matching_shared_protocol(parent, branch):
         if not (parent.get("full_shared_prefix") and branch.get("full_shared_prefix")):
             return False
         def common(values):
-            ignored = {"id", "method", "rank_position_diagnostics", "replay_on_switch",
+            ignored = {"id", "method", "rank_position_diagnostics", "replay_on_switch", GAC_METHOD,
                        "gradient_monitor_interval", "reference_q_updates", *HISTORY_RANK_METHODS}
             result = {key: value for key, value in values.items() if key not in ignored}
             result["action_set"] = {key: value for key, value in result["action_set"].items()

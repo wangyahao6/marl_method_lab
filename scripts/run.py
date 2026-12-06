@@ -39,10 +39,10 @@ def launch_run(plan, env, out):
 
 def main():
     sys.path.insert(0, str(ROOT / 'drivers/continual'))
-    from action_set_protocol import ASPR_MAX_METHODS, FORK_ROLES, PREFERENCE_RANK_METHODS, validate
+    from action_set_protocol import ASPR_MAX_METHODS, FORK_ROLES, GAC_METHOD, PREFERENCE_RANK_METHODS, validate
     from common.exploration import epsilon_on_switch
     from launchers import shared_prefix
-    preference_methods = (*ASPR_MAX_METHODS, *PREFERENCE_RANK_METHODS)
+    preference_methods = (GAC_METHOD, *ASPR_MAX_METHODS, *PREFERENCE_RANK_METHODS)
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--suite',choices=['smac','continual','hetero','ts3','ts4','ts5','ts6','ts7','ts8','history','network_similarity','vdn_action_set'],required=True)
     p.add_argument('--algorithm',choices=['qmix','qplex','dmix','rmix','vdn','vdn_1ff','vdn_1ff_128'],

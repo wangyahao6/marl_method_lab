@@ -28,9 +28,10 @@ from learners.pair_ablation import PairAblationPreference, aggregate_ablation_st
 from learners.pair_tc import TCPPreference
 from learners.pair_distance import PairDistancePreference
 from learners.pair_gap_matched import PairGapMatchedPreference
+from learners.gac import GreedyActionConsolidation
 from drivers.continual.aspr_group_export import export_group_results
 from action_set_protocol import (
-    ASPR_MAX_METHODS, FORK_ROLES, PAIR_METHODS, PAIR_DISTANCE, PAIR_GAP_FAR_MID,
+    ASPR_MAX_METHODS, FORK_ROLES, GAC_METHOD, PAIR_METHODS, PAIR_DISTANCE, PAIR_GAP_FAR_MID,
     PREFERENCE_RANK_METHODS, HISTORY_RANK_METHODS, SELECTED_METHODS, TOPK_VARIANTS,
     CPR_SIMPLE_METHODS, RANK_POSITION_METHODS, matching_pair_reference, matching_shared_protocol,
     matching_fixed_reference_protocol, validate, validate_fork,
@@ -81,7 +82,7 @@ def config(protocol, seed, out):
         cfg["reference_q_updates"] = protocol["reference_q_updates"]
     if protocol.get("rank_position_diagnostics"):
         cfg["rank_position_diagnostics"] = True
-    if protocol["method"] in PREFERENCE_RANK_METHODS:
+    if protocol["method"] in (GAC_METHOD, *PREFERENCE_RANK_METHODS):
         cfg[protocol["method"]] = protocol[protocol["method"]]
     cfg["env_args"].update(seed=seed, game_version=protocol.get("sc2_game_version", "4.10"),
                            rosters=protocol["tasks"])
@@ -397,7 +398,7 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
         args.parent = str(parent) if parent else None
         args.preference_weight = (protocol[protocol["method"]]["weight"]
                                   if role not in ("release", "pair-reference")
-                                  and protocol["method"] in PREFERENCE_RANK_METHODS else 0.0)
+                                  and protocol["method"] in (GAC_METHOD, *PREFERENCE_RANK_METHODS) else 0.0)
     if capture_timing:
         args.capture_timing = True
     logger = base.Logger(logging.getLogger(out.name))
@@ -444,6 +445,7 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
         fixed_reference = protocol.get("fixed_reference_history", False)
         legacy_own_policy = protocol.get("own_policy_history", False)
         cpr_simple = method in CPR_SIMPLE_METHODS
+        gac = method == GAC_METHOD
         shared_history = PreferenceHistory()
         anchor_rank = RANK_POSITION_METHODS.get(method)
         if method == "topk_preference" and protocol.get("rank_position_diagnostics"):
@@ -490,7 +492,11 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
 
         preference = None
         refresh_rng = np.random.default_rng(seed + 170071) if method == "tkpr_refresh" else None
-        if method in ASPR_MAX_METHODS and settings["weight"]:
+        if gac and protocol[method]["weight"]:
+            update_log = method
+            preference = GreedyActionConsolidation(protocol[method], np.random.default_rng(seed),
+                                                   augmented, groups, record_preference)
+        elif method in ASPR_MAX_METHODS and settings["weight"]:
             update_log = "aspr_max_preference"
             preference = ActionSetPreference(settings, np.random.default_rng(seed), augmented, groups,
                                              record_preference)
@@ -517,6 +523,14 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
             else:
                 preference = RankingPreference(method, ranking, np.random.default_rng(seed), augmented, groups,
                                                 record_preference)
+
+        def consolidate_gac(replay, source_phase, source_task):
+            status("consolidating_gac")
+            row = preference.consolidate(mac, learner.target_mac, replay, source_phase, source_task)
+            snapshot = out / "gac_memory" / f"phase{source_phase:04d}.th"
+            History.save(snapshot, preference.snapshot())
+            base.append(out / "gac_memory_updates.jsonl",
+                        dict(row, t_env=runner.t_env, snapshot=str(snapshot.relative_to(out))))
 
         stages = protocol["stages"]
         evaluation = protocol["evaluation"]
@@ -689,7 +703,7 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
             if managed_parent:
                 # Preserve distribution RNG while using the child's complete task table.
                 runner.env.wrapped.env_key_to_distribution_map["team_gen"].rosters = args.env_args["rosters"]
-            if preference is not None:
+            if preference is not None and not gac:
                 preference.rng.bit_generator.state = state["preference_rng"]
                 if full_shared:
                     full_restore.update(copy_prefix_memory(
@@ -776,7 +790,9 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
                                            scheme, groups, info["episode_limit"] + 1, preprocess)
             if prefix_buffer is not None:
                 er_buffer = restore_replay_buffer(er_buffer, prefix_buffer, [stages[0]["task"]])
-        # FT has restored the A buffer; the existing B switch discards it and starts empty.
+        if gac and preference is not None and prefix_buffer is not None:
+            consolidate_gac(prefix_buffer, first_phase - 1, stages[first_phase - 1]["task"])
+        # FT discards the restored A buffer after GAC has read it.
         prefix_buffer = None
 
         stop_phase = {"prefix": len(stages) - 1, "shared-prefix": 1,
@@ -843,6 +859,8 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
             if full_shared:
                 replay_counts = (buffer.counts() if hasattr(buffer, "counts")
                                  else {task: buffer.episodes_in_buffer})
+            if gac and training_preference is not None and phase + 1 < stop_phase:
+                consolidate_gac(buffer, phase, task)
             del buffer
             base.log_task_epsilon(runner, out, phase, task, "end")
             checkpoint = out / "models" / f"phase{phase:04d}_{runner.t_env}"
@@ -937,7 +955,8 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
                                          preference.history[update["phase"]])
                     base.append(out / "tkpr_refresh_memory_updates.jsonl",
                                 dict(task=memory_task, update_phase=phase, **update))
-            elif preference is not None and (protocol.get("pair_ablation_experiment") != "tc_coverage" or phase + 1 < stop_phase):
+            elif (preference is not None and not gac
+                  and (protocol.get("pair_ablation_experiment") != "tc_coverage" or phase + 1 < stop_phase)):
                 status("collecting_memory")
                 pool = collect_memory(args, spec, expected_layout, reference, checkpoint,
                                       task, phase, settings, out, protocol[method] if aspr_group else None)
