@@ -1570,6 +1570,54 @@
       ]
     },
     {
+      "id": "ts5-igapr-reference-q-truncation",
+      "category": "parameter-ablations",
+      "report": "parameter-ablations/ts5-igapr-reference-q-truncation/README.md",
+      "files": {
+        "runs": "parameter-ablations/ts5-igapr-reference-q-truncation/runs.csv",
+        "stage_metrics": "parameter-ablations/ts5-igapr-reference-q-truncation/stage_metrics.csv",
+        "evaluations": "parameter-ablations/ts5-igapr-reference-q-truncation/evaluations.csv",
+        "independent_final": "parameter-ablations/ts5-igapr-reference-q-truncation/independent_final.csv",
+        "factorial_contrasts": "parameter-ablations/ts5-igapr-reference-q-truncation/factorial_contrasts.csv",
+        "fixed_reference_memory": "parameter-ablations/ts5-igapr-reference-q-truncation/fixed_reference_memory.csv",
+        "preference_diagnostics": "parameter-ablations/ts5-igapr-reference-q-truncation/preference_diagnostics.csv",
+        "gradient_diagnostics": "parameter-ablations/ts5-igapr-reference-q-truncation/gradient_diagnostics.csv",
+        "q_updates": "parameter-ablations/ts5-igapr-reference-q-truncation/q_updates.csv",
+        "learning_curves": "parameter-ablations/ts5-igapr-reference-q-truncation/learning_curves.png",
+        "execution_summary": "parameter-ablations/ts5-igapr-reference-q-truncation/execution_summary.json",
+        "source_manifest": "parameter-ablations/ts5-igapr-reference-q-truncation/source_manifest.json",
+        "comparison_inputs": "parameter-ablations/ts5-igapr-reference-q-truncation/comparison_inputs.json"
+      },
+      "task_order": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "training_seeds": [
+        2222,
+        3535
+      ],
+      "final_phase": 4,
+      "comparison": {
+        "kind": "two_factor_paired_seed_shared_prefix",
+        "match_on": [
+          "seed",
+          "parent_run_id"
+        ],
+        "primary_control": {
+          "method": "fixed_softplus"
+        }
+      },
+      "interpretation_limits": [
+        "Two paired training seeds and one TS5 task order.",
+        "Each branch collects its own successful episodes after the common A prefix.",
+        "Reference updates recompute Q on existing successful trajectories.",
+        "The independent-process final evaluation reuses the stage-end seeds."
+      ]
+    },
+    {
       "id": "ts5-igapr-fixed-margin-sweep",
       "category": "parameter-ablations",
       "report": "parameter-ablations/ts5-igapr-fixed-margin-sweep/README.md",

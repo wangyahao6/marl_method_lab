@@ -1,5 +1,9 @@
 # TS5-1M IGAPR 截断点消融
 
+## 参考 Q 更新与损失截断
+
+使用[四组配对报告](parameter-ablations/ts5-igapr-reference-q-truncation/README.md)和[逐种子因子差值](parameter-ablations/ts5-igapr-reference-q-truncation/factorial_contrasts.csv)，比较固定与更新参考 Q 条件下的截断收益。该批次同种子共享 A 前缀，后续由各分支自行采集成功轨迹。
+
 ## 固定截断点消融，共享逐阶段历史
 
 [固定截断点实验报告](parameter-ablations/ts5-igapr-fixed-margin-sweep/README.md)包含固定 0、0.25、0.375、0.5 各两个种子，共八条续训。同种子四档共用 A 前缀，并读取相同的逐阶段历史轨迹和参考 Q。分析固定截断点时，使用本批重跑的 0.5 作为配对对照。该组与下文的自生历史 0.5 分属不同运行。
