@@ -272,6 +272,9 @@ def validate(protocol, algorithm, method):
             method not in CPR_SIMPLE_METHODS or fixed
             or protocol.get("pair_ablation_experiment") or protocol.get("full_shared_prefix"))):
         raise ValueError("own_policy_history requires a CPR-Simple branch from an archived pair-reference prefix")
+    if "reference_q_updates" in protocol and (method not in CPR_SIMPLE_METHODS
+            or type(protocol["reference_q_updates"]) is not bool):
+        raise ValueError("reference_q_updates is a boolean CPR-Simple option")
     uses_sets = ((method in ASPR_MAX_METHODS and settings["weight"])
                  or (method == "aspr_preference" and ranking[method]["weight"]))
     if uses_sets and quantile is None:
