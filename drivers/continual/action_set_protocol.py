@@ -282,6 +282,8 @@ def validate(protocol, algorithm, method):
     if "reference_q_updates" in protocol and (method not in CPR_SIMPLE_METHODS
             or type(protocol["reference_q_updates"]) is not bool):
         raise ValueError("reference_q_updates is a boolean CPR-Simple option")
+    if type(protocol.get("save_final_replay", True)) is not bool:
+        raise ValueError("save_final_replay must be boolean")
     uses_sets = ((method in ASPR_MAX_METHODS and settings["weight"])
                  or (method == "aspr_preference" and ranking[method]["weight"]))
     if uses_sets and quantile is None:
@@ -345,7 +347,8 @@ def matching_shared_protocol(parent, branch):
             return False
         def common(values):
             ignored = {"id", "method", "rank_position_diagnostics", "replay_on_switch", GAC_METHOD,
-                       "gradient_monitor_interval", "reference_q_updates", *HISTORY_RANK_METHODS}
+                       "gradient_monitor_interval", "reference_q_updates", "save_final_replay",
+                       *HISTORY_RANK_METHODS}
             result = {key: value for key, value in values.items() if key not in ignored}
             result["action_set"] = {key: value for key, value in result["action_set"].items()
                                     if key not in ("batch_episodes_per_task", "refresh_success_episodes")}

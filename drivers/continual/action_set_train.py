@@ -383,6 +383,7 @@ def evaluate_task(args, spec, expected_layout, reference, task, evaluation, epis
 def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=False):
     validate_fork(protocol, role, parent)
     full_shared = bool(protocol.get("full_shared_prefix"))
+    save_final_replay = protocol.get("save_final_replay", True)
     if full_shared and role not in ("shared-prefix", "shared-branch"):
         raise ValueError("full_shared_prefix requires shared-prefix or shared-branch")
     started_at = perf_counter()
@@ -854,7 +855,7 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
                 if interval and next_eval <= runner.t_env < end:
                     evaluate(agent_snapshot(), task, "periodic")
                     next_eval = begin + ((runner.t_env - begin) // interval + 1) * interval
-            if full_shared and ((role == "shared-prefix" and phase == 0) or phase + 1 == stop_phase):
+            if full_shared and (role == "shared-prefix" or (save_final_replay and phase + 1 == stop_phase)):
                 History.save(out / ("prefix_replay.th" if role == "shared-prefix" else "final_replay.th"), buffer)
             if full_shared:
                 replay_counts = (buffer.counts() if hasattr(buffer, "counts")
@@ -1011,7 +1012,7 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
                     elapsed_seconds=perf_counter() - phase_started))
         if role in ("prefix", "shared-prefix"):
             save_fork_state()
-        elif full_shared and role == "shared-branch":
+        elif full_shared and role == "shared-branch" and save_final_replay:
             save_fork_state()
         if aspr_group and preference is not None:
             export_group_results(out, preference.history, augmented, groups,
