@@ -1712,6 +1712,52 @@
         "GAC and IGAPR differ jointly in memory, reference updates, competitor eligibility and penalty. GAC results apply to the recurrent VDN port in TS5-1M.",
         "Diagnostic pair rates use method-specific denominators. Compare policy outcomes using the same evaluation protocol."
       ]
+    },
+    {
+      "id": "ts5-igapr-adaptive-gap-retention",
+      "category": "parameter-ablations",
+      "report": "parameter-ablations/ts5-igapr-adaptive-gap-retention/README.md",
+      "files": {
+        "evaluations": "parameter-ablations/ts5-igapr-adaptive-gap-retention/evaluations.csv",
+        "execution_summary": "parameter-ablations/ts5-igapr-adaptive-gap-retention/execution_summary.json",
+        "gradient_diagnostics": "parameter-ablations/ts5-igapr-adaptive-gap-retention/gradient_diagnostics.csv",
+        "independent_final": "parameter-ablations/ts5-igapr-adaptive-gap-retention/independent_final.csv",
+        "learning_curves": "parameter-ablations/ts5-igapr-adaptive-gap-retention/learning_curves.png",
+        "paired_by_phase": "parameter-ablations/ts5-igapr-adaptive-gap-retention/paired_by_phase.csv",
+        "preference_diagnostics": "parameter-ablations/ts5-igapr-adaptive-gap-retention/preference_diagnostics.csv",
+        "q_updates": "parameter-ablations/ts5-igapr-adaptive-gap-retention/q_updates.csv",
+        "runs": "parameter-ablations/ts5-igapr-adaptive-gap-retention/runs.csv",
+        "source_manifest": "parameter-ablations/ts5-igapr-adaptive-gap-retention/source_manifest.json",
+        "stage_metrics": "parameter-ablations/ts5-igapr-adaptive-gap-retention/stage_metrics.csv"
+      },
+      "task_order": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "training_seeds": [
+        2222,
+        3535
+      ],
+      "final_phase": 4,
+      "comparison": {
+        "kind": "shared_prefix_matched_seed",
+        "match_on": [
+          "seed",
+          "parent_run_id"
+        ],
+        "primary_control": {
+          "method": "Truncated Softplus-0.5"
+        },
+        "control_experiment": "ts5-igapr-dynamic-margin"
+      },
+      "interpretation_limits": [
+        "Two paired training seeds. Only four new runs are listed here. Fixed 0.5 control_run_id refers to the archived dynamic-margin dataset.",
+        "Own-policy history after the common A prefix may diverge across branches.",
+        "The shared-history fixed-margin sweep has a distinct 0.5 run and a different memory protocol."
+      ]
     }
   ],
   "global_index": {

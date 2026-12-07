@@ -356,7 +356,7 @@
         "smacv2-task-71997f2f072c0682",
         "smacv2-task-71166defd8d9d685"
       ],
-      "actual_run_count": 74
+      "actual_run_count": 78
     },
     {
       "id": "smacv2-sequence-a214b9c0c6baef85",
@@ -2179,6 +2179,10 @@
         "docs/results/comparisons/ts5-igapr-single-pair-gac/runs.csv#row=5",
         "docs/results/comparisons/ts5-igapr-single-pair-gac/runs.csv#row=6",
         "docs/results/comparisons/ts5-igapr-single-pair-gac/runs.csv#row=7",
+        "docs/results/parameter-ablations/ts5-igapr-adaptive-gap-retention/runs.csv#row=2",
+        "docs/results/parameter-ablations/ts5-igapr-adaptive-gap-retention/runs.csv#row=3",
+        "docs/results/parameter-ablations/ts5-igapr-adaptive-gap-retention/runs.csv#row=4",
+        "docs/results/parameter-ablations/ts5-igapr-adaptive-gap-retention/runs.csv#row=5",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:docs/results/comparisons/szc-vdn64/runs.csv#row=2",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:docs/results/comparisons/szc-vdn64/runs.csv#row=3",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:docs/results/comparisons/szc-vdn64/runs.csv#row=4",
@@ -2517,7 +2521,7 @@
         "docs/results/runtime_records.jsonl#line=1015",
         "docs/results/runtime_records.jsonl#line=1016"
       ],
-      "associated_run_count": 204
+      "associated_run_count": 208
     },
     {
       "id": "smacv2-task-0e5ae4de90d8fd77",
@@ -3184,6 +3188,10 @@
         "docs/results/comparisons/ts5-igapr-single-pair-gac/runs.csv#row=5",
         "docs/results/comparisons/ts5-igapr-single-pair-gac/runs.csv#row=6",
         "docs/results/comparisons/ts5-igapr-single-pair-gac/runs.csv#row=7",
+        "docs/results/parameter-ablations/ts5-igapr-adaptive-gap-retention/runs.csv#row=2",
+        "docs/results/parameter-ablations/ts5-igapr-adaptive-gap-retention/runs.csv#row=3",
+        "docs/results/parameter-ablations/ts5-igapr-adaptive-gap-retention/runs.csv#row=4",
+        "docs/results/parameter-ablations/ts5-igapr-adaptive-gap-retention/runs.csv#row=5",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:docs/results/comparisons/szc-vdn64/runs.csv#row=2",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:docs/results/comparisons/szc-vdn64/runs.csv#row=3",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:docs/results/comparisons/szc-vdn64/runs.csv#row=4",
@@ -3522,7 +3530,7 @@
         "docs/results/runtime_records.jsonl#line=1015",
         "docs/results/runtime_records.jsonl#line=1016"
       ],
-      "associated_run_count": 204
+      "associated_run_count": 208
     },
     {
       "id": "smacv2-task-1d52a74b344b2a18",
@@ -6139,6 +6147,10 @@
         "docs/results/comparisons/ts5-igapr-single-pair-gac/runs.csv#row=5",
         "docs/results/comparisons/ts5-igapr-single-pair-gac/runs.csv#row=6",
         "docs/results/comparisons/ts5-igapr-single-pair-gac/runs.csv#row=7",
+        "docs/results/parameter-ablations/ts5-igapr-adaptive-gap-retention/runs.csv#row=2",
+        "docs/results/parameter-ablations/ts5-igapr-adaptive-gap-retention/runs.csv#row=3",
+        "docs/results/parameter-ablations/ts5-igapr-adaptive-gap-retention/runs.csv#row=4",
+        "docs/results/parameter-ablations/ts5-igapr-adaptive-gap-retention/runs.csv#row=5",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:docs/results/comparisons/szc-vdn64/runs.csv#row=2",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:docs/results/comparisons/szc-vdn64/runs.csv#row=3",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:docs/results/comparisons/szc-vdn64/runs.csv#row=4",
@@ -6477,7 +6489,7 @@
         "docs/results/runtime_records.jsonl#line=1015",
         "docs/results/runtime_records.jsonl#line=1016"
       ],
-      "associated_run_count": 204
+      "associated_run_count": 208
     },
     {
       "id": "smacv2-task-6fa5123d809928da",
@@ -6659,6 +6671,10 @@
         "docs/results/comparisons/ts5-igapr-single-pair-gac/runs.csv#row=5",
         "docs/results/comparisons/ts5-igapr-single-pair-gac/runs.csv#row=6",
         "docs/results/comparisons/ts5-igapr-single-pair-gac/runs.csv#row=7",
+        "docs/results/parameter-ablations/ts5-igapr-adaptive-gap-retention/runs.csv#row=2",
+        "docs/results/parameter-ablations/ts5-igapr-adaptive-gap-retention/runs.csv#row=3",
+        "docs/results/parameter-ablations/ts5-igapr-adaptive-gap-retention/runs.csv#row=4",
+        "docs/results/parameter-ablations/ts5-igapr-adaptive-gap-retention/runs.csv#row=5",
         "git:3726b2264615fcdfb136ca37f9490d7bd6508438:docs/results/comparisons/ts5-tkpr-refresh/runs.csv#row=2",
         "git:3726b2264615fcdfb136ca37f9490d7bd6508438:docs/results/comparisons/ts5-tkpr-refresh/runs.csv#row=3",
         "git:3726b2264615fcdfb136ca37f9490d7bd6508438:docs/results/comparisons/ts5-tkpr-refresh/runs.csv#row=4",
@@ -6760,7 +6776,7 @@
         "docs/results/runtime_records.jsonl#line=1015",
         "docs/results/runtime_records.jsonl#line=1016"
       ],
-      "associated_run_count": 74
+      "associated_run_count": 78
     },
     {
       "id": "smacv2-task-71997f2f072c0682",
@@ -6883,6 +6899,10 @@
         "docs/results/comparisons/ts5-igapr-single-pair-gac/runs.csv#row=5",
         "docs/results/comparisons/ts5-igapr-single-pair-gac/runs.csv#row=6",
         "docs/results/comparisons/ts5-igapr-single-pair-gac/runs.csv#row=7",
+        "docs/results/parameter-ablations/ts5-igapr-adaptive-gap-retention/runs.csv#row=2",
+        "docs/results/parameter-ablations/ts5-igapr-adaptive-gap-retention/runs.csv#row=3",
+        "docs/results/parameter-ablations/ts5-igapr-adaptive-gap-retention/runs.csv#row=4",
+        "docs/results/parameter-ablations/ts5-igapr-adaptive-gap-retention/runs.csv#row=5",
         "git:3726b2264615fcdfb136ca37f9490d7bd6508438:docs/results/comparisons/ts5-tkpr-refresh/runs.csv#row=2",
         "git:3726b2264615fcdfb136ca37f9490d7bd6508438:docs/results/comparisons/ts5-tkpr-refresh/runs.csv#row=3",
         "git:3726b2264615fcdfb136ca37f9490d7bd6508438:docs/results/comparisons/ts5-tkpr-refresh/runs.csv#row=4",
@@ -6986,7 +7006,7 @@
         "docs/results/runtime_records.jsonl#line=1015",
         "docs/results/runtime_records.jsonl#line=1016"
       ],
-      "associated_run_count": 76
+      "associated_run_count": 80
     },
     {
       "id": "smacv2-task-7305eacc9b49ca97",
@@ -12160,6 +12180,8 @@
         "ts5_igapr_fixed_m500_shared_history",
         "ts5_gac_1m",
         "ts5_cpr_simple_truncated_softplus_m05_single_pair_archived_prefix",
+        "ts5_igapr_adaptive_gap_retention_capped",
+        "ts5_igapr_adaptive_gap_retention_uncapped",
         "ts5_cpr_shared_1m_tkpr_cpr_anchor"
       ],
       "sources": [
@@ -12251,6 +12273,10 @@
         "docs/results/comparisons/ts5-igapr-single-pair-gac/runs.csv#row=5",
         "docs/results/comparisons/ts5-igapr-single-pair-gac/runs.csv#row=6",
         "docs/results/comparisons/ts5-igapr-single-pair-gac/runs.csv#row=7",
+        "docs/results/parameter-ablations/ts5-igapr-adaptive-gap-retention/runs.csv#row=2",
+        "docs/results/parameter-ablations/ts5-igapr-adaptive-gap-retention/runs.csv#row=3",
+        "docs/results/parameter-ablations/ts5-igapr-adaptive-gap-retention/runs.csv#row=4",
+        "docs/results/parameter-ablations/ts5-igapr-adaptive-gap-retention/runs.csv#row=5",
         "git:3726b2264615fcdfb136ca37f9490d7bd6508438:docs/results/comparisons/ts5-tkpr-refresh/runs.csv#row=2",
         "git:3726b2264615fcdfb136ca37f9490d7bd6508438:docs/results/comparisons/ts5-tkpr-refresh/runs.csv#row=3",
         "git:3726b2264615fcdfb136ca37f9490d7bd6508438:docs/results/comparisons/ts5-tkpr-refresh/runs.csv#row=4",
@@ -12353,8 +12379,8 @@
         "docs/results/runtime_records.jsonl#line=1016"
       ],
       "task_sequence_id": "smacv2-sequence-95640c4b6fd20148",
-      "actual_run_count": 74,
-      "reported_complete_result_count": 72,
+      "actual_run_count": 78,
+      "reported_complete_result_count": 76,
       "evidence_level": "complete_results"
     },
     {

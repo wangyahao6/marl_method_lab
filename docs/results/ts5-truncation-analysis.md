@@ -12,6 +12,10 @@
 - [配对差值](parameter-ablations/ts5-igapr-fixed-margin-sweep/paired_by_phase.csv)按种子、A 前缀和阶段匹配，差值为所列截断点减 0.5。[历史输入清单](parameter-ablations/ts5-igapr-fixed-margin-sweep/shared_reference_memory.csv)记录阶段实际读取的参考版本与 SHA-256。
 - [评价原始计数](parameter-ablations/ts5-igapr-fixed-margin-sweep/evaluations.csv)、[学习曲线](parameter-ablations/ts5-igapr-fixed-margin-sweep/learning_curves.csv)和[独立终点评价](parameter-ablations/ts5-igapr-fixed-margin-sweep/independent_final.csv)支持复算训练进程和终点表现。
 
+## 自适应 Q-gap 保持
+
+[Adaptive Gap Retention 报告](parameter-ablations/ts5-igapr-adaptive-gap-retention/README.md)对照 `m=0.5*r` 和 `m=min(0.5*r, 0.5)`，各运行两个种子。用[阶段指标](parameter-ablations/ts5-igapr-adaptive-gap-retention/stage_metrics.csv)及[配对差值](parameter-ablations/ts5-igapr-adaptive-gap-retention/paired_by_phase.csv)比较 E 末旧任务胜率与 D/E 学习 AUC。固定 0.5 对照的 `control_run_id` 指向[自生历史组的运行清单](parameter-ablations/ts5-igapr-dynamic-margin/runs.csv)。上节共享历史组的 0.5 是另一批训练。各分支的胜率门控刷新记录见[参考 Q 更新](parameter-ablations/ts5-igapr-adaptive-gap-retention/q_updates.csv)。
+
 ## 动态截断与精确参考差对照
 
 早期对照汇集四种截断规则、两个训练种子和八条不同的续训分支。四种规则使用同种子的归档 A 前缀与初始偏好池，从 B 到 E 各训练约 1M 环境步。各组均为单前馈 VDN64、Top-1 两组、`min_gap=0.5`、动作对等权，采用 FT、逐任务探索和胜率门控参考刷新，温度和偏好系数均为 1。令 `r` 为筛选后动作对的归一化参考 Q 差的绝对值。
