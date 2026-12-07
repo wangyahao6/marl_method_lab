@@ -55,6 +55,7 @@
 
 | 实验 | 设置 | 分析内容 |
 | --- | --- | --- |
+| [TS5-1M · 三方法历史 Top-1 翻转率](behavioral-analysis/ts5-historical-top1-flip/README.md) | 两个种子、30 个阶段检查点，共享 A–D 固定历史 | 逐种子 Agent 与 Joint 翻转率、阶段矩阵和轨迹一致性核验。 |
 | [SZC · VDN64 贪婪动作一致率](behavioral-analysis/szc-vdn64-greedy-action-agreement/README.md) | 冻结检查点与固定旧策略轨迹 | K1/K2/K3/K5/FRPR 的阶段间动作一致率、置信度和旧任务胜率。 |
 | [SZC · VDN64 旧策略估计的动作价值损失](behavioral-analysis/szc-vdn64-action-regret/README.md) | 复用 AGR 的 1,408 局归档轨迹 | 比较动作变化的归一化损失、置信度和 VDN 团队损失。 |
 | [SZC · VDN64 高损失动作的环境干预](behavioral-analysis/szc-vdn64-action-intervention/README.md) | 冻结 VDN64，新策略、高损失纠正、全纠正、旧策略各 128 局 | 比较实测胜率、回报和干预量。 |

@@ -1758,6 +1758,52 @@
         "Own-policy history after the common A prefix may diverge across branches.",
         "The shared-history fixed-margin sweep has a distinct 0.5 run and a different memory protocol."
       ]
+    },
+    {
+      "id": "ts5-historical-top1-flip",
+      "category": "behavioral-analysis",
+      "report": "behavioral-analysis/ts5-historical-top1-flip/README.md",
+      "files": {
+        "flip_rates_by_seed": "behavioral-analysis/ts5-historical-top1-flip/flip_rates_by_seed.csv",
+        "flip_rates_comparison": "behavioral-analysis/ts5-historical-top1-flip/flip_rates_comparison.csv",
+        "igapr_all_pairs_flip_matrix": "behavioral-analysis/ts5-historical-top1-flip/igapr_all_pairs_flip_matrix.png",
+        "igapr_single_pair_flip_matrix": "behavioral-analysis/ts5-historical-top1-flip/igapr_single_pair_flip_matrix.png",
+        "gac_vdn_flip_matrix": "behavioral-analysis/ts5-historical-top1-flip/gac_vdn_flip_matrix.png",
+        "audit": "behavioral-analysis/ts5-historical-top1-flip/audit.json",
+        "evaluate_flips": "behavioral-analysis/ts5-historical-top1-flip/evaluate_flips.py"
+      },
+      "training_seeds": [
+        2222,
+        3535
+      ],
+      "task_order": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "final_phase": 4,
+      "comparison": {
+        "kind": "fixed_history_checkpoint_replay",
+        "source_experiment": "ts5-igapr-single-pair-gac",
+        "key": [
+          "method",
+          "seed",
+          "historical_task",
+          "later_stage"
+        ],
+        "match_on": [
+          "historical_task",
+          "later_stage",
+          "dataset_sha256"
+        ]
+      },
+      "interpretation_limits": [
+        "同一历史任务的固定轨迹由独立 VDN-FT 模型采集，两个种子和三种方法共享。翻转率对应这一观测分布。",
+        "每条运行使用自身历史任务的阶段末策略作为参考。Agent 与 Joint 使用各自的有效决策分母。",
+        "汇总先汇总各训练种子的计数，再等权平均两个种子的比率。"
+      ]
     }
   ],
   "global_index": {
