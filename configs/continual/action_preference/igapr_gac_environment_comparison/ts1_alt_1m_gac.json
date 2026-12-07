@@ -87,8 +87,7 @@
     "delta_candidates_by_task": {},
     "second_gap_quantile": 0.5,
     "probe_episodes_per_seed": 0,
-    "delta_by_task": {},
-    "batch_episodes_per_task": 8
+    "delta_by_task": {}
   },
   "gradient_monitor_interval": 100,
   "topk_preference": {
