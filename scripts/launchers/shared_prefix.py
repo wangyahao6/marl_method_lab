@@ -80,16 +80,6 @@ def legacy_parent(parent, requested, protocol):
 
         if not matching_shared_protocol({'epsilon_on_switch': 'per_task', **previous}, protocol):
             raise ValueError('Legacy Action Preference parent requires its compatible original protocol')
-        # Old configs were written after SMACv2 injected these distribution defaults in place.
-        actual_capabilities = actual['environment']['capability_config']
-        requested_capabilities = requested['environment']['capability_config']
-        for name, values in actual_capabilities.items():
-            if isinstance(values, dict):
-                derived = dict(env_key=name, n_units=actual_capabilities['n_units'],
-                               n_enemies=actual_capabilities['n_enemies'])
-                for key, value in derived.items():
-                    if key not in requested_capabilities.get(name, {}) and values.get(key) == value:
-                        values.pop(key)
     else:
         # A legacy selection override may be intentional. The branch still checks its
         # own selection/probe requirements and uses the original replay schema checks.
