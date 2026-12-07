@@ -76,3 +76,11 @@ python3 scripts/make_alternating_protocol.py --tasks stalker colossus \
 ```
 
 可选任务为 stalker、zealot、colossus，需选择两个不同任务。生成工具沿用现有 RMSprop SZC 协议的环境及评价设置。阶段末评价中的任务按身份去重，回访 BWT 对照最近一次学完该任务的表现。
+
+## TS5-0.5M
+
+2026-12-07 新增 TS5 每阶段 500,000 训练环境步版本。双方镜像阵容按 5S→5Z→5C→2S3Z→2Z3C 切换，累计阈值为 0.5/1/1.5/2/2.5M，完整路径名义 2.5M。到达累计阈值后结束当前完整回合。
+
+基础协议使用 `task_transfer/ts5_0p5m.json`，suite 校验 ID 为 `ts5`。现有四方法预算变体位于 `action_preference/ts5/`，分别为 `vdn_ft_0p5m.json`、`vdn_er_0p5m.json`、`tkpr_k1_0p5m.json` 和 `tkpr_refresh_0p5m.json`。这些配置从各自 1M 协议派生，修改阶段预算及偏好协议 ID，沿用各母版的其余参数。
+
+基础配置通过 `scripts/run.py --suite ts5 --algorithm vdn_1ff --method baseline --ts3-role full --protocol configs/continual/task_transfer/ts5_0p5m.json` 使用。偏好及回放配置通过 `--suite vdn_action_set` 选择相应方法。启动预览使用 `--seed`、唯一 `--run-id` 和 `--dry-run`，训练按明确运行指令提交。
