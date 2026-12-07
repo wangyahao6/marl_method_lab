@@ -1,0 +1,9 @@
+{
+  "shared_prefixes": 2,
+  "branches": 4,
+  "actual_training_steps": 22000035,
+  "independent_evaluation_points": 8,
+  "independent_evaluation_episodes": 1024,
+  "independent_episodes_matching_stage_end": 1024,
+  "reference_gate_passes": 10
+}

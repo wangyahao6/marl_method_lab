@@ -25,6 +25,7 @@
 
 | 实验 | 设置 | 从哪里读起 |
 | --- | --- | --- |
+| [TS1-ALT-1M · IGAPR 更新与固定参考 Q](return-ablations/ts1-alt-igapr-reference-q/README.md) | S/Z 往返三轮，种子 2222/3535，同种子共享首段 S，Top-1 截断 Softplus | 逐阶段胜率、学习 AUC、配对差值、参考更新及独立终评。 |
 | [TS4 · 回访时继续或取消偏好约束](return-ablations/ts4-vdn64-ranking/README.md) | 追猎者 → 狂热者 → 巨像 → 追猎者，种子 3535 | 先看 A₂ 回训曲线及配对差值，再看各任务终点。独立 VDN-FT 单列。 |
 
 ## 超参数与组件消融

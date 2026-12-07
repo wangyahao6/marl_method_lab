@@ -1570,6 +1570,52 @@
       ]
     },
     {
+      "id": "ts1-alt-igapr-reference-q",
+      "category": "return-ablations",
+      "report": "return-ablations/ts1-alt-igapr-reference-q/README.md",
+      "files": {
+        "runs": "return-ablations/ts1-alt-igapr-reference-q/runs.csv",
+        "evaluations": "return-ablations/ts1-alt-igapr-reference-q/evaluations.csv",
+        "stage_metrics": "return-ablations/ts1-alt-igapr-reference-q/stage_metrics.csv",
+        "paired_by_phase": "return-ablations/ts1-alt-igapr-reference-q/paired_by_phase.csv",
+        "independent_final": "return-ablations/ts1-alt-igapr-reference-q/independent_final.csv",
+        "independent_final_outcomes": "return-ablations/ts1-alt-igapr-reference-q/independent_final_outcomes.csv",
+        "q_updates": "return-ablations/ts1-alt-igapr-reference-q/q_updates.csv",
+        "final_reference_memory": "return-ablations/ts1-alt-igapr-reference-q/final_reference_memory.csv",
+        "execution_summary": "return-ablations/ts1-alt-igapr-reference-q/execution_summary.json",
+        "source_manifest": "return-ablations/ts1-alt-igapr-reference-q/source_manifest.json"
+      },
+      "task_order": [
+        "stalker",
+        "zealot",
+        "stalker",
+        "zealot",
+        "stalker",
+        "zealot"
+      ],
+      "training_seeds": [
+        2222,
+        3535
+      ],
+      "final_phase": 5,
+      "comparison": {
+        "kind": "shared_prefix_matched_seed",
+        "match_on": [
+          "seed",
+          "parent_run_id"
+        ],
+        "primary_control": {
+          "method": "fixed"
+        }
+      },
+      "interpretation_limits": [
+        "Two paired training seeds and one S–Z alternating task order.",
+        "Reference Q is recomputed on existing successful trajectories after strict task win-rate improvement.",
+        "After the common S prefix, each branch collects its own successful episodes for Z.",
+        "The independent-process final evaluation reuses the stage-end seeds."
+      ]
+    },
+    {
       "id": "ts5-igapr-reference-q-truncation",
       "category": "parameter-ablations",
       "report": "parameter-ablations/ts5-igapr-reference-q-truncation/README.md",

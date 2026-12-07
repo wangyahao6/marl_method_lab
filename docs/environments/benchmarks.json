@@ -460,6 +460,19 @@
       "actual_run_count": 41
     },
     {
+      "id": "smacv2-sequence-d32c7408503545e4",
+      "environment_id": "smacv2",
+      "task_ids": [
+        "smacv2-task-0d642a431b4ab941",
+        "smacv2-task-6d2dd4cb5bd5d958",
+        "smacv2-task-0d642a431b4ab941",
+        "smacv2-task-6d2dd4cb5bd5d958",
+        "smacv2-task-0d642a431b4ab941",
+        "smacv2-task-6d2dd4cb5bd5d958"
+      ],
+      "actual_run_count": 6
+    },
+    {
       "id": "smacv2-sequence-ddd0e1e632123bd2",
       "environment_id": "smacv2",
       "task_ids": [
@@ -2157,6 +2170,12 @@
         "docs/results/comparisons/ts5-aspr-top1-truncated-gap1/runs.csv#row=9",
         "docs/results/parameter-ablations/ts5-igapr-exact-reference-gap/runs.csv#row=2",
         "docs/results/parameter-ablations/ts5-igapr-exact-reference-gap/runs.csv#row=3",
+        "docs/results/return-ablations/ts1-alt-igapr-reference-q/runs.csv#row=2",
+        "docs/results/return-ablations/ts1-alt-igapr-reference-q/runs.csv#row=3",
+        "docs/results/return-ablations/ts1-alt-igapr-reference-q/runs.csv#row=4",
+        "docs/results/return-ablations/ts1-alt-igapr-reference-q/runs.csv#row=5",
+        "docs/results/return-ablations/ts1-alt-igapr-reference-q/runs.csv#row=6",
+        "docs/results/return-ablations/ts1-alt-igapr-reference-q/runs.csv#row=7",
         "docs/results/parameter-ablations/ts5-igapr-reference-q-truncation/runs.csv#row=2",
         "docs/results/parameter-ablations/ts5-igapr-reference-q-truncation/runs.csv#row=3",
         "docs/results/parameter-ablations/ts5-igapr-reference-q-truncation/runs.csv#row=4",
@@ -2521,7 +2540,7 @@
         "docs/results/runtime_records.jsonl#line=1015",
         "docs/results/runtime_records.jsonl#line=1016"
       ],
-      "associated_run_count": 208
+      "associated_run_count": 214
     },
     {
       "id": "smacv2-task-0e5ae4de90d8fd77",
@@ -6125,6 +6144,12 @@
         "docs/results/comparisons/ts5-aspr-top1-truncated-gap1/runs.csv#row=9",
         "docs/results/parameter-ablations/ts5-igapr-exact-reference-gap/runs.csv#row=2",
         "docs/results/parameter-ablations/ts5-igapr-exact-reference-gap/runs.csv#row=3",
+        "docs/results/return-ablations/ts1-alt-igapr-reference-q/runs.csv#row=2",
+        "docs/results/return-ablations/ts1-alt-igapr-reference-q/runs.csv#row=3",
+        "docs/results/return-ablations/ts1-alt-igapr-reference-q/runs.csv#row=4",
+        "docs/results/return-ablations/ts1-alt-igapr-reference-q/runs.csv#row=5",
+        "docs/results/return-ablations/ts1-alt-igapr-reference-q/runs.csv#row=6",
+        "docs/results/return-ablations/ts1-alt-igapr-reference-q/runs.csv#row=7",
         "docs/results/parameter-ablations/ts5-igapr-reference-q-truncation/runs.csv#row=2",
         "docs/results/parameter-ablations/ts5-igapr-reference-q-truncation/runs.csv#row=3",
         "docs/results/parameter-ablations/ts5-igapr-reference-q-truncation/runs.csv#row=4",
@@ -6489,7 +6514,7 @@
         "docs/results/runtime_records.jsonl#line=1015",
         "docs/results/runtime_records.jsonl#line=1016"
       ],
-      "associated_run_count": 208
+      "associated_run_count": 214
     },
     {
       "id": "smacv2-task-6fa5123d809928da",
@@ -13098,6 +13123,35 @@
       "actual_run_count": 41,
       "reported_complete_result_count": 0,
       "evidence_level": "actual_runs"
+    },
+    {
+      "id": "smacv2-task_sequence-d32c7408503545e4",
+      "environment_id": "smacv2",
+      "kind": "task_sequence",
+      "task_ids": [
+        "smacv2-task-0d642a431b4ab941",
+        "smacv2-task-6d2dd4cb5bd5d958",
+        "smacv2-task-0d642a431b4ab941",
+        "smacv2-task-6d2dd4cb5bd5d958",
+        "smacv2-task-0d642a431b4ab941",
+        "smacv2-task-6d2dd4cb5bd5d958"
+      ],
+      "name": "stalker → zealot → stalker → zealot → stalker → zealot",
+      "protocol_ids": [
+        "sz_alt_1m_igapr_truncated_m05"
+      ],
+      "sources": [
+        "docs/results/return-ablations/ts1-alt-igapr-reference-q/runs.csv#row=2",
+        "docs/results/return-ablations/ts1-alt-igapr-reference-q/runs.csv#row=3",
+        "docs/results/return-ablations/ts1-alt-igapr-reference-q/runs.csv#row=4",
+        "docs/results/return-ablations/ts1-alt-igapr-reference-q/runs.csv#row=5",
+        "docs/results/return-ablations/ts1-alt-igapr-reference-q/runs.csv#row=6",
+        "docs/results/return-ablations/ts1-alt-igapr-reference-q/runs.csv#row=7"
+      ],
+      "task_sequence_id": "smacv2-sequence-d32c7408503545e4",
+      "actual_run_count": 6,
+      "reported_complete_result_count": 4,
+      "evidence_level": "complete_results"
     },
     {
       "id": "smacv2-task_sequence-ddd0e1e632123bd2",
