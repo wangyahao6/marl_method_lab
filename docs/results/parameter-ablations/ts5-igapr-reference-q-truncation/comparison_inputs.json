@@ -1,0 +1,47 @@
+{
+  "implementation_commit": "c3933179ea2a2c7d5ac29cc22b58e35c97489dc6",
+  "inputs": [
+    {
+      "seed": 2222,
+      "parent": "repos/repo-efc94568b23ffcf8/runs/tc_coverage/ts5_tc_coverage_20261123_reference_seed2222",
+      "parent_return_state_sha256": "8c053200a5c9a3e8ac736eda676f278ad59cb105c9a3e696b836de932480f7e6",
+      "baseline_prefix_restore": {
+        "parent": "repos/repo-efc94568b23ffcf8/runs/tc_coverage/ts5_tc_coverage_20261123_reference_seed2222",
+        "checkpoint": "repos/repo-efc94568b23ffcf8/runs/tc_coverage/ts5_tc_coverage_20261123_reference_seed2222/models/phase0000_1000038",
+        "role": "shared-branch",
+        "preference_weight": 1.0,
+        "t_env": 1000038,
+        "episode": 19281,
+        "updates": 19250,
+        "last_target_update_episode": 19200,
+        "model_hash": "a7742b0653445b68cb1014317c6d26185c8b6459f0e5d4f14b57641ae94ddab8",
+        "parent_model_hash": "a7742b0653445b68cb1014317c6d26185c8b6459f0e5d4f14b57641ae94ddab8",
+        "engine": "new SC2 process, distribution RNG restored"
+      },
+      "fixed_softplus": "repos/repo-9de5bf11e39dbb10/runs/ts5_tkpr_own_policy_20261127_tkpr_k1_per_task8_seed2222_attempt001",
+      "dynamic_softplus": "repos/repo-8e7853bc1908a36f/runs/ts5_tkpr_cpr_simple_20261129_seed2222_attempt001",
+      "dynamic_truncated_softplus": "repos/repo-74c5d91c45a30888/runs/ts5_cpr_truncated_softplus_20261202_m05_seed2222_attempt001"
+    },
+    {
+      "seed": 3535,
+      "parent": "repos/repo-efc94568b23ffcf8/runs/tc_coverage/ts5_tc_coverage_20261123_reference_seed3535",
+      "parent_return_state_sha256": "6abdda42d1fd20fc375dfcefa041f39d5d1153dabcfaf6c161b6d1075db556dd",
+      "baseline_prefix_restore": {
+        "parent": "repos/repo-efc94568b23ffcf8/runs/tc_coverage/ts5_tc_coverage_20261123_reference_seed3535",
+        "checkpoint": "repos/repo-efc94568b23ffcf8/runs/tc_coverage/ts5_tc_coverage_20261123_reference_seed3535/models/phase0000_1000025",
+        "role": "shared-branch",
+        "preference_weight": 1.0,
+        "t_env": 1000025,
+        "episode": 19195,
+        "updates": 19164,
+        "last_target_update_episode": 19000,
+        "model_hash": "660a79ce1fbb66e069d97e2193aba50b3802c3eab8e025087ef516f2132af6fb",
+        "parent_model_hash": "660a79ce1fbb66e069d97e2193aba50b3802c3eab8e025087ef516f2132af6fb",
+        "engine": "new SC2 process, distribution RNG restored"
+      },
+      "fixed_softplus": "repos/repo-9de5bf11e39dbb10/runs/ts5_tkpr_own_policy_20261127_tkpr_k1_per_task8_seed3535_attempt001",
+      "dynamic_softplus": "repos/repo-8e7853bc1908a36f/runs/ts5_tkpr_cpr_simple_20261129_seed3535_attempt001",
+      "dynamic_truncated_softplus": "repos/repo-74c5d91c45a30888/runs/ts5_cpr_truncated_softplus_20261202_m05_seed3535_attempt001"
+    }
+  ]
+}

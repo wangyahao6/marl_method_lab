@@ -1,0 +1,8 @@
+{
+  "new_training_complete": 2,
+  "new_eval_points": 10,
+  "matching_stage_end_outcomes": 10,
+  "new_training_steps": 7999997,
+  "archive_model_restores_match": true,
+  "fixed_pools_verified": 10
+}

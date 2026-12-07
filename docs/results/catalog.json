@@ -1570,6 +1570,54 @@
       ]
     },
     {
+      "id": "ts5-igapr-reference-q-truncation",
+      "category": "parameter-ablations",
+      "report": "parameter-ablations/ts5-igapr-reference-q-truncation/README.md",
+      "files": {
+        "runs": "parameter-ablations/ts5-igapr-reference-q-truncation/runs.csv",
+        "stage_metrics": "parameter-ablations/ts5-igapr-reference-q-truncation/stage_metrics.csv",
+        "evaluations": "parameter-ablations/ts5-igapr-reference-q-truncation/evaluations.csv",
+        "independent_final": "parameter-ablations/ts5-igapr-reference-q-truncation/independent_final.csv",
+        "factorial_contrasts": "parameter-ablations/ts5-igapr-reference-q-truncation/factorial_contrasts.csv",
+        "fixed_reference_memory": "parameter-ablations/ts5-igapr-reference-q-truncation/fixed_reference_memory.csv",
+        "preference_diagnostics": "parameter-ablations/ts5-igapr-reference-q-truncation/preference_diagnostics.csv",
+        "gradient_diagnostics": "parameter-ablations/ts5-igapr-reference-q-truncation/gradient_diagnostics.csv",
+        "q_updates": "parameter-ablations/ts5-igapr-reference-q-truncation/q_updates.csv",
+        "learning_curves": "parameter-ablations/ts5-igapr-reference-q-truncation/learning_curves.png",
+        "execution_summary": "parameter-ablations/ts5-igapr-reference-q-truncation/execution_summary.json",
+        "source_manifest": "parameter-ablations/ts5-igapr-reference-q-truncation/source_manifest.json",
+        "comparison_inputs": "parameter-ablations/ts5-igapr-reference-q-truncation/comparison_inputs.json"
+      },
+      "task_order": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "training_seeds": [
+        2222,
+        3535
+      ],
+      "final_phase": 4,
+      "comparison": {
+        "kind": "two_factor_paired_seed_shared_prefix",
+        "match_on": [
+          "seed",
+          "parent_run_id"
+        ],
+        "primary_control": {
+          "method": "fixed_softplus"
+        }
+      },
+      "interpretation_limits": [
+        "Two paired training seeds and one TS5 task order.",
+        "Each branch collects its own successful episodes after the common A prefix.",
+        "Reference updates recompute Q on existing successful trajectories.",
+        "The independent-process final evaluation reuses the stage-end seeds."
+      ]
+    },
+    {
       "id": "ts5-igapr-fixed-margin-sweep",
       "category": "parameter-ablations",
       "report": "parameter-ablations/ts5-igapr-fixed-margin-sweep/README.md",
@@ -1613,6 +1661,102 @@
         "Two paired seeds. Fresh margin-0.5 controls read the same stage-wise historical inputs as the three lower margins.",
         "Archived reference refresh events are replayed at phase boundaries. Some intermediate reference Q values are CPU reconstructions.",
         "Activity metrics are count-weighted online replay diagnostics, with repeated sampled decisions counted."
+      ]
+    },
+    {
+      "id": "ts5-igapr-single-pair-gac",
+      "category": "comparisons",
+      "report": "comparisons/ts5-igapr-single-pair-gac/README.md",
+      "files": {
+        "evaluations": "comparisons/ts5-igapr-single-pair-gac/evaluations.csv",
+        "execution_summary_gac": "comparisons/ts5-igapr-single-pair-gac/execution_summary_gac.json",
+        "execution_summary_single": "comparisons/ts5-igapr-single-pair-gac/execution_summary_single.json",
+        "gac_memory_updates": "comparisons/ts5-igapr-single-pair-gac/gac_memory_updates.csv",
+        "gradient_diagnostics": "comparisons/ts5-igapr-single-pair-gac/gradient_diagnostics.csv",
+        "independent_final": "comparisons/ts5-igapr-single-pair-gac/independent_final.csv",
+        "learning_curves": "comparisons/ts5-igapr-single-pair-gac/learning_curves.csv",
+        "learning_curves_gac": "comparisons/ts5-igapr-single-pair-gac/learning_curves_gac.png",
+        "learning_curves_single": "comparisons/ts5-igapr-single-pair-gac/learning_curves_single_pair.png",
+        "paired_by_phase": "comparisons/ts5-igapr-single-pair-gac/paired_by_phase.csv",
+        "preference_diagnostics": "comparisons/ts5-igapr-single-pair-gac/preference_diagnostics.csv",
+        "runs": "comparisons/ts5-igapr-single-pair-gac/runs.csv",
+        "single_pair_reference_updates": "comparisons/ts5-igapr-single-pair-gac/single_pair_reference_updates.csv",
+        "source_manifest": "comparisons/ts5-igapr-single-pair-gac/source_manifest.json",
+        "stage_metrics": "comparisons/ts5-igapr-single-pair-gac/stage_metrics.csv"
+      },
+      "task_order": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "training_seeds": [
+        2222,
+        3535
+      ],
+      "final_phase": 4,
+      "comparison": {
+        "kind": "matched_seed_and_A_checkpoint",
+        "match_on": [
+          "seed"
+        ],
+        "primary_control": {
+          "method": "Truncated Softplus-0.5"
+        },
+        "pairing_file": "paired_by_phase.csv"
+      },
+      "interpretation_limits": [
+        "Two training seeds. Reused baseline rows are the original runs, and A evaluations may be repeated across children.",
+        "Single-pair IGAPR and the baseline have identical parent run IDs. GAC uses a different archived A run with matching online weights, target weights, optimizer and counters for each seed.",
+        "GAC and IGAPR differ jointly in memory, reference updates, competitor eligibility and penalty. GAC results apply to the recurrent VDN port in TS5-1M.",
+        "Diagnostic pair rates use method-specific denominators. Compare policy outcomes using the same evaluation protocol."
+      ]
+    },
+    {
+      "id": "ts5-igapr-adaptive-gap-retention",
+      "category": "parameter-ablations",
+      "report": "parameter-ablations/ts5-igapr-adaptive-gap-retention/README.md",
+      "files": {
+        "evaluations": "parameter-ablations/ts5-igapr-adaptive-gap-retention/evaluations.csv",
+        "execution_summary": "parameter-ablations/ts5-igapr-adaptive-gap-retention/execution_summary.json",
+        "gradient_diagnostics": "parameter-ablations/ts5-igapr-adaptive-gap-retention/gradient_diagnostics.csv",
+        "independent_final": "parameter-ablations/ts5-igapr-adaptive-gap-retention/independent_final.csv",
+        "learning_curves": "parameter-ablations/ts5-igapr-adaptive-gap-retention/learning_curves.png",
+        "paired_by_phase": "parameter-ablations/ts5-igapr-adaptive-gap-retention/paired_by_phase.csv",
+        "preference_diagnostics": "parameter-ablations/ts5-igapr-adaptive-gap-retention/preference_diagnostics.csv",
+        "q_updates": "parameter-ablations/ts5-igapr-adaptive-gap-retention/q_updates.csv",
+        "runs": "parameter-ablations/ts5-igapr-adaptive-gap-retention/runs.csv",
+        "source_manifest": "parameter-ablations/ts5-igapr-adaptive-gap-retention/source_manifest.json",
+        "stage_metrics": "parameter-ablations/ts5-igapr-adaptive-gap-retention/stage_metrics.csv"
+      },
+      "task_order": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "training_seeds": [
+        2222,
+        3535
+      ],
+      "final_phase": 4,
+      "comparison": {
+        "kind": "shared_prefix_matched_seed",
+        "match_on": [
+          "seed",
+          "parent_run_id"
+        ],
+        "primary_control": {
+          "method": "Truncated Softplus-0.5"
+        },
+        "control_experiment": "ts5-igapr-dynamic-margin"
+      },
+      "interpretation_limits": [
+        "Two paired training seeds. Only four new runs are listed here. Fixed 0.5 control_run_id refers to the archived dynamic-margin dataset.",
+        "Own-policy history after the common A prefix may diverge across branches.",
+        "The shared-history fixed-margin sweep has a distinct 0.5 run and a different memory protocol."
       ]
     }
   ],

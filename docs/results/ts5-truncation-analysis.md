@@ -1,5 +1,9 @@
 # TS5-1M IGAPR 截断点消融
 
+## 参考 Q 更新与损失截断
+
+使用[四组配对报告](parameter-ablations/ts5-igapr-reference-q-truncation/README.md)和[逐种子因子差值](parameter-ablations/ts5-igapr-reference-q-truncation/factorial_contrasts.csv)，比较固定与更新参考 Q 条件下的截断收益。该批次同种子共享 A 前缀，后续由各分支自行采集成功轨迹。
+
 ## 固定截断点消融，共享逐阶段历史
 
 [固定截断点实验报告](parameter-ablations/ts5-igapr-fixed-margin-sweep/README.md)包含固定 0、0.25、0.375、0.5 各两个种子，共八条续训。同种子四档共用 A 前缀，并读取相同的逐阶段历史轨迹和参考 Q。分析固定截断点时，使用本批重跑的 0.5 作为配对对照。该组与下文的自生历史 0.5 分属不同运行。
@@ -7,6 +11,10 @@
 - 将[运行清单](parameter-ablations/ts5-igapr-fixed-margin-sweep/runs.csv)、[阶段指标](parameter-ablations/ts5-igapr-fixed-margin-sweep/stage_metrics.csv)和[在线动作诊断](parameter-ablations/ts5-igapr-fixed-margin-sweep/margin_activity.csv)按 `run_id` 连接。在线诊断的 `historical_task=all` 行为阶段总计，可比较激活比例、排序违反率和 Top-1 Flip Rate。
 - [配对差值](parameter-ablations/ts5-igapr-fixed-margin-sweep/paired_by_phase.csv)按种子、A 前缀和阶段匹配，差值为所列截断点减 0.5。[历史输入清单](parameter-ablations/ts5-igapr-fixed-margin-sweep/shared_reference_memory.csv)记录阶段实际读取的参考版本与 SHA-256。
 - [评价原始计数](parameter-ablations/ts5-igapr-fixed-margin-sweep/evaluations.csv)、[学习曲线](parameter-ablations/ts5-igapr-fixed-margin-sweep/learning_curves.csv)和[独立终点评价](parameter-ablations/ts5-igapr-fixed-margin-sweep/independent_final.csv)支持复算训练进程和终点表现。
+
+## 自适应 Q-gap 保持
+
+[Adaptive Gap Retention 报告](parameter-ablations/ts5-igapr-adaptive-gap-retention/README.md)对照 `m=0.5*r` 和 `m=min(0.5*r, 0.5)`，各运行两个种子。用[阶段指标](parameter-ablations/ts5-igapr-adaptive-gap-retention/stage_metrics.csv)及[配对差值](parameter-ablations/ts5-igapr-adaptive-gap-retention/paired_by_phase.csv)比较 E 末旧任务胜率与 D/E 学习 AUC。固定 0.5 对照的 `control_run_id` 指向[自生历史组的运行清单](parameter-ablations/ts5-igapr-dynamic-margin/runs.csv)。上节共享历史组的 0.5 是另一批训练。各分支的胜率门控刷新记录见[参考 Q 更新](parameter-ablations/ts5-igapr-adaptive-gap-retention/q_updates.csv)。
 
 ## 动态截断与精确参考差对照
 

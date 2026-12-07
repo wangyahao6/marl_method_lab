@@ -1,0 +1,35 @@
+{
+  "sources_sha256": {
+    "gac/runs.csv": "03b81de004aea2d573a1ab533eda3178ca0a5c086516d346f1a07eb2d09a38f3",
+    "single/runs.csv": "a99f91b84945a58f01d8b01f00034bda71639edabcde4ef6e10883077101fe88",
+    "gac/stage_metrics.csv": "51f857e50d4b407d4a0f307551822ce6e3acff1751294abf1f32978cdfa9c3dd",
+    "single/stage_metrics.csv": "f0b146922a25f2b046a66ad97f86c6d9aac8767beea512e3f48836da9646b7f7",
+    "gac/independent_final.csv": "ae35b5585f39aa52834dd82542837d3f5b5252e442f56c44cd4061f22982d12d",
+    "single/independent_final.csv": "3c2ebb9bac7aaba5c2c48f87a217466d25c12291d293c25a15ed5ea6f61d7ca0",
+    "gac/evaluations.csv": "60453f269eefafdf3bb39f06a737f9a17ae9c32c2edba7282e42a6e2569fae2b",
+    "single/evaluations.csv": "2e309a7e0f1ddc05db3c0342b4ddb8ef31ea3aa452fa80e1c302f374a2f8d142",
+    "gac/learning_curves.csv": "c4e4fd9628e75e0e81e639d4e5e6dfb86b49712a0be55915bfcf72f0263e53b3",
+    "single/learning_curves.csv": "d5df6914699deafc1fe4b68c573ae2322a6737f5d4b29d71f8b58bce19513747",
+    "gac/preference_diagnostics.csv": "b0632050adf1be1df5c3a025ba15b2b75f9d763f24f1f2141285832c818a0cdc",
+    "single/preference_diagnostics.csv": "cf56160128c2fd4d01e6d7734cec0c904fbfff72ae56c272069cb05648c74690",
+    "gac/gradient_diagnostics.csv": "8e2da9cdaf4046d22d4b4ea4664c7053f702b716adbee70f1b16433322ba3e53",
+    "single/gradient_diagnostics.csv": "ebfbe071152d8e3e21c1fbf9ac554dc25ea2ab4f4844e8a113db148e13290f15",
+    "gac/configs/ts5_gac_20261206_seed2222_attempt002.json": "c5296f5b47f4eb7f3df05e58a48e3b1d13dced92ddd0c71de0a24fab4416dc7e",
+    "gac/configs/ts5_gac_20261206_seed3535_attempt002.json": "0e0c5135706095a5796dab05d47af5c0862a9969b8d6c11abfabb7079a6c90fb",
+    "gac/configs/ts5_cpr_truncated_softplus_20261202_m05_seed2222_attempt001.json": "cd5a8d55d904910bae085aac2ed29fbd28c559d4724ed89ce0ee3d79afaefee8",
+    "gac/configs/ts5_cpr_truncated_softplus_20261202_m05_seed3535_attempt001.json": "13747090ac8c54cf531f54eb1d1a6c0833d3e7f7be3e994bd8308d9f726af07e",
+    "single/configs/ts5_igapr_single_pair_20261205_seed2222_attempt001.json": "c94fb7bf441bfd8cef665bc0bb25f6c653df7ea88c7bb680d542890d462de6d9",
+    "single/configs/ts5_igapr_single_pair_20261205_seed3535_attempt001.json": "566a9cc38d80c2793dddd268ef0b92857cfa59ae2489da049eb28e588ca2fd07",
+    "gac/learning_curves.png": "20de90914a03203fd7ca8ddc7978bc6afc30a890561ae39b99e642989f939e6d",
+    "single/learning_curves.png": "5692a1eee0ee20453353383e572e51ea3af6dc725a14e0c9a2d4d09fc882e453",
+    "gac/gac_memory_updates.csv": "a537657f21fa4a7a54aafa6022932d03faa78b27538aea7bf2c016d9653ed28a",
+    "single/q_updates.csv": "029fd001c2756118828d5715a5e6c2cd99df6d037b81bb8c50fc83d02bcc62b7",
+    "gac/execution_summary.json": "1b50c2624244425d350b566bf44b876d676f596c4616242d250bf6718177af76",
+    "single/execution_summary.json": "1b50c2624244425d350b566bf44b876d676f596c4616242d250bf6718177af76"
+  },
+  "source_batches": {
+    "gac": "ts5_gac_20261206/attempt002",
+    "single": "ts5_igapr_single_pair_20261205"
+  },
+  "reused_control_batch": "ts5_cpr_truncated_softplus_20261202"
+}

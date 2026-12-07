@@ -8,6 +8,7 @@
 
 | 实验 | 设置 | 从哪里读起 |
 | --- | --- | --- |
+| [TS5-1M · IGAPR 全合格对、单对与 GAC-VDN](comparisons/ts5-igapr-single-pair-gac/README.md) | 单前馈 VDN64，种子 2222/3535，A–E 各 1M | 六条运行的生效配置、逐种子配对、阶段胜率、学习 AUC 和独立终点评价。 |
 | [TS5-1M · ASPR Power-2 与 IGAPR Top-1 截断 Softplus](comparisons/ts5-aspr-top1-truncated-gap1/README.md) | 截断点 0.5、参考 min-gap 1.0，seed 2222/3535 | 四条新分支的直接配对、各自旧对照及参考 Q 更新。 |
 | [TS5-1M · TKPR-CPR共同前缀对照](comparisons/ts5-tkpr-cpr-1m/README.md) | 单前馈VDN64，seed3535/2222，A共用1M、B–E各1M | ER、K1、CPR、Refresh的保持矩阵、学习AUC、参考更新及梯度诊断。 |
 | [TS5 · TKPR-Refresh 四方法对照](comparisons/ts5-tkpr-refresh/README.md) | 单前馈层 VDN64，seed 3535，五阶段各 2M | TKPR-K1、TKPR-Refresh、VDN-FT/ER 的评价矩阵、学习曲线数据、实际配置与记忆更新记录。 |
@@ -30,6 +31,8 @@
 
 | 实验 | 设置 | 从哪里读起 |
 | --- | --- | --- |
+| [TS5-1M · 参考 Q 更新 × 截断 Softplus](parameter-ablations/ts5-igapr-reference-q-truncation/README.md) | 固定／更新参考 Q × 普通／截断 Softplus，同种子共享 A 前缀 | 四组逐阶段指标、因子差值与终点评价。 |
+| [TS5-1M · IGAPR Adaptive Gap Retention](parameter-ablations/ts5-igapr-adaptive-gap-retention/README.md) | 比例保持 0.5，有／无 0.5 上限，同种子共享 A 前缀 | 逐种子配对、学习曲线、偏好诊断和参考更新记录。 |
 | [TS5-1M · IGAPR 固定截断点消融](parameter-ablations/ts5-igapr-fixed-margin-sweep/README.md) | 固定 0/0.25/0.375/0.5，同种子同逐阶段历史 | [系列分析入口](ts5-truncation-analysis.md)、逐阶段配对、激活比例、排序违反率和 Top-1 Flip。 |
 | [TS5-1M · IGAPR 精确历史差异截断](parameter-ablations/ts5-igapr-exact-reference-gap/README.md) | Top-1 两组，精确参考差，种子 2222/3535 | [四种截断规则的分析入口](ts5-truncation-analysis.md)、配对差和同批激活诊断。 |
 | [TS5-1M · IGAPR 动态截断](parameter-ablations/ts5-igapr-dynamic-margin/README.md) | Top-1 两组，固定 0.5、统一目标、逐对动态，种子 2222/3535 | E 末旧任务胜率、D/E 学习 AUC、逐对激活与独立终点评价。 |

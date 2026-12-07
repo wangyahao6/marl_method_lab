@@ -1,0 +1,31 @@
+run_id,seed,method,parent_run_id,baseline_reused,task,wins,episodes,win_rate,matches_stage_end,matches_stage_end_outcomes,min_gap
+ts5_gac_20261206_seed2222_attempt002,2222,GAC,ts5_tkpr_cpr_1m_20261124_A_seed2222_attempt001,False,A,28,128,0.21875,True,True,
+ts5_gac_20261206_seed2222_attempt002,2222,GAC,ts5_tkpr_cpr_1m_20261124_A_seed2222_attempt001,False,B,90,128,0.703125,True,True,
+ts5_gac_20261206_seed2222_attempt002,2222,GAC,ts5_tkpr_cpr_1m_20261124_A_seed2222_attempt001,False,C,80,128,0.625,True,True,
+ts5_gac_20261206_seed2222_attempt002,2222,GAC,ts5_tkpr_cpr_1m_20261124_A_seed2222_attempt001,False,D,55,128,0.4296875,True,True,
+ts5_gac_20261206_seed2222_attempt002,2222,GAC,ts5_tkpr_cpr_1m_20261124_A_seed2222_attempt001,False,E,99,128,0.7734375,True,True,
+ts5_gac_20261206_seed3535_attempt002,3535,GAC,ts5_tkpr_cpr_1m_20261124_A_seed3535_attempt001,False,A,37,128,0.2890625,True,True,
+ts5_gac_20261206_seed3535_attempt002,3535,GAC,ts5_tkpr_cpr_1m_20261124_A_seed3535_attempt001,False,B,99,128,0.7734375,True,True,
+ts5_gac_20261206_seed3535_attempt002,3535,GAC,ts5_tkpr_cpr_1m_20261124_A_seed3535_attempt001,False,C,69,128,0.5390625,True,True,
+ts5_gac_20261206_seed3535_attempt002,3535,GAC,ts5_tkpr_cpr_1m_20261124_A_seed3535_attempt001,False,D,46,128,0.359375,True,True,
+ts5_gac_20261206_seed3535_attempt002,3535,GAC,ts5_tkpr_cpr_1m_20261124_A_seed3535_attempt001,False,E,96,128,0.75,True,True,
+ts5_cpr_truncated_softplus_20261202_m05_seed2222_attempt001,2222,Truncated Softplus-0.5,ts5_tc_coverage_20261123_reference_seed2222,True,A,37,128,0.2890625,True,True,0.5
+ts5_cpr_truncated_softplus_20261202_m05_seed2222_attempt001,2222,Truncated Softplus-0.5,ts5_tc_coverage_20261123_reference_seed2222,True,B,100,128,0.78125,True,True,0.5
+ts5_cpr_truncated_softplus_20261202_m05_seed2222_attempt001,2222,Truncated Softplus-0.5,ts5_tc_coverage_20261123_reference_seed2222,True,C,90,128,0.703125,True,True,0.5
+ts5_cpr_truncated_softplus_20261202_m05_seed2222_attempt001,2222,Truncated Softplus-0.5,ts5_tc_coverage_20261123_reference_seed2222,True,D,47,128,0.3671875,True,True,0.5
+ts5_cpr_truncated_softplus_20261202_m05_seed2222_attempt001,2222,Truncated Softplus-0.5,ts5_tc_coverage_20261123_reference_seed2222,True,E,106,128,0.828125,True,True,0.5
+ts5_cpr_truncated_softplus_20261202_m05_seed3535_attempt001,3535,Truncated Softplus-0.5,ts5_tc_coverage_20261123_reference_seed3535,True,A,41,128,0.3203125,True,True,0.5
+ts5_cpr_truncated_softplus_20261202_m05_seed3535_attempt001,3535,Truncated Softplus-0.5,ts5_tc_coverage_20261123_reference_seed3535,True,B,94,128,0.734375,True,True,0.5
+ts5_cpr_truncated_softplus_20261202_m05_seed3535_attempt001,3535,Truncated Softplus-0.5,ts5_tc_coverage_20261123_reference_seed3535,True,C,78,128,0.609375,True,True,0.5
+ts5_cpr_truncated_softplus_20261202_m05_seed3535_attempt001,3535,Truncated Softplus-0.5,ts5_tc_coverage_20261123_reference_seed3535,True,D,65,128,0.5078125,True,True,0.5
+ts5_cpr_truncated_softplus_20261202_m05_seed3535_attempt001,3535,Truncated Softplus-0.5,ts5_tc_coverage_20261123_reference_seed3535,True,E,95,128,0.7421875,True,True,0.5
+ts5_igapr_single_pair_20261205_seed2222_attempt001,2222,IGAPR single pair,ts5_tc_coverage_20261123_reference_seed2222,False,A,37,128,0.2890625,True,True,0.5
+ts5_igapr_single_pair_20261205_seed2222_attempt001,2222,IGAPR single pair,ts5_tc_coverage_20261123_reference_seed2222,False,B,104,128,0.8125,True,True,0.5
+ts5_igapr_single_pair_20261205_seed2222_attempt001,2222,IGAPR single pair,ts5_tc_coverage_20261123_reference_seed2222,False,C,78,128,0.609375,True,True,0.5
+ts5_igapr_single_pair_20261205_seed2222_attempt001,2222,IGAPR single pair,ts5_tc_coverage_20261123_reference_seed2222,False,D,56,128,0.4375,True,True,0.5
+ts5_igapr_single_pair_20261205_seed2222_attempt001,2222,IGAPR single pair,ts5_tc_coverage_20261123_reference_seed2222,False,E,88,128,0.6875,True,True,0.5
+ts5_igapr_single_pair_20261205_seed3535_attempt001,3535,IGAPR single pair,ts5_tc_coverage_20261123_reference_seed3535,False,A,43,128,0.3359375,True,True,0.5
+ts5_igapr_single_pair_20261205_seed3535_attempt001,3535,IGAPR single pair,ts5_tc_coverage_20261123_reference_seed3535,False,B,103,128,0.8046875,True,True,0.5
+ts5_igapr_single_pair_20261205_seed3535_attempt001,3535,IGAPR single pair,ts5_tc_coverage_20261123_reference_seed3535,False,C,80,128,0.625,True,True,0.5
+ts5_igapr_single_pair_20261205_seed3535_attempt001,3535,IGAPR single pair,ts5_tc_coverage_20261123_reference_seed3535,False,D,65,128,0.5078125,True,True,0.5
+ts5_igapr_single_pair_20261205_seed3535_attempt001,3535,IGAPR single pair,ts5_tc_coverage_20261123_reference_seed3535,False,E,89,128,0.6953125,True,True,0.5
