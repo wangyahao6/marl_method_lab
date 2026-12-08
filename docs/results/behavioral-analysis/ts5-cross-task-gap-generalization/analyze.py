@@ -1,4 +1,4 @@
-"""Compare TS5 single-task Q rankings on fixed target-task histories."""
+"""Compare TS5 single-task Q rankings on fixed source- or target-task histories."""
 import argparse
 import csv
 import hashlib
@@ -49,7 +49,7 @@ def historical_module(plan):
 
 
 def load_panel(plan, history, base, task, th):
-    directory = base if task == "E" else Path(plan["historical_dir"])
+    directory = Path(plan.get("history_e_dir", base)) if task == "E" else Path(plan["historical_dir"])
     metadata = history.read(directory / f"history_{task}.json")
     archive = directory / f"history_{task}.th"
     if history.sha(archive) != metadata["sha256"]:
@@ -147,7 +147,18 @@ def pair_counts(source, target, legal, scale_s, scale_t, attack_offset):
     return cube
 
 
+def directed_tasks(panel, other, state_distribution):
+    """Map the trajectory task and other task to source and target in that order."""
+    if state_distribution == "source":
+        return panel, other
+    if state_distribution == "target":
+        return other, panel
+    raise ValueError(f"Unknown state distribution: {state_distribution}")
+
+
 def collect_scores(base, plan, history, smoke=False):
+    state_distribution = plan.get("state_distribution", "target")
+    source_panel = state_distribution == "source"
     collector = Path(plan["collector"])
     th, driver, pref = history.initialize(Path(plan["repo"]), collector)
     from learners.ranking_preference import reference_scale
@@ -158,14 +169,14 @@ def collect_scores(base, plan, history, smoke=False):
     signature.pop("evaluation")
     models, manifests = {}, []
     for item in plan["experts"]:
-        if not smoke or item["reused"]:
+        if not smoke or source_panel or item["reused"]:
             key = item["seed"], item["task"]
             models[key], settings = expert(item, history, th, spec, driver, signature, protocol)
             manifests.append(settings)
-    if len(models) != (2 if smoke else 10) or len({doc["sha256"] for doc in manifests}) != len(models):
+    if len(models) != (2 if smoke and not source_panel else 10) or len({doc["sha256"] for doc in manifests}) != len(models):
         raise ValueError("Missing or duplicate expert weights")
 
-    targets = "ABE" if smoke else TASKS
+    panels = "ABE" if smoke else TASKS
     count_table = np.zeros((5, 128, 2, 5, 5, 4, 6), dtype=np.int64)
     top1 = np.zeros((5, 128, 2, 5, 2), dtype=np.int64)
     datasets = []
@@ -181,9 +192,11 @@ def collect_scores(base, plan, history, smoke=False):
         return q.numpy(), scale.squeeze(-1).numpy(), greedy.numpy()
 
     with th.inference_mode():
-        for target in targets:
-            t = TASKS.index(target)
-            episodes, meta = load_panel(plan, history, base, target, th)
+        for panel in panels:
+            t = TASKS.index(panel)
+            episodes, meta = load_panel(plan, history, base, panel, th)
+            others = ([("B" if panel == "A" else "A") if source_panel else "A"] if smoke
+                      else [task for task in TASKS if task != panel])
             checkpoint = Path(meta["collector_checkpoint"])
             if history.sha(checkpoint) != meta["collector_checkpoint_sha256"]:
                 raise ValueError(f"Collector weight SHA-256 mismatch: {checkpoint}")
@@ -209,24 +222,23 @@ def collect_scores(base, plan, history, smoke=False):
                     one_hot = episode["data"]["actions_onehot"][:length].argmax(-1).numpy()
                     if not np.array_equal(one_hot, actual) or not legal_np[i, :length][mask][
                             np.arange(n), actual[mask]].all():
-                        raise ValueError(f"Invalid recorded action or previous action encoding: {target}/{index}")
+                        raise ValueError(f"Invalid recorded action or previous action encoding: {panel}/{index}")
                     collector_matches += int((recorded_greedy[i, :length][mask] == actual[mask]).sum())
                     legal_ep = legal_np[i, :length][mask]
                     for s, seed in enumerate(SEEDS):
-                        target_key = (SEEDS[1 - s], "A") if smoke else (seed, target)
-                        tq, ts, tg = (arr[i, :length][mask] for arr in values[target_key])
-                        for source in ("A" if smoke else TASKS):
-                            if not smoke and source == target:
-                                continue
-                            j = TASKS.index(source)
+                        for other in others:
+                            source, target = directed_tasks(panel, other, state_distribution)
+                            target_key = (SEEDS[1 - s], "A") if smoke and not source_panel else (seed, target)
+                            tq, ts, tg = (arr[i, :length][mask] for arr in values[target_key])
                             sq, ss, sg = (arr[i, :length][mask] for arr in values[seed, source])
+                            j = TASKS.index(other)
                             counts = pair_counts(sq, tq, legal_ep, ss, ts, info["action_layout"]["attack_offset"])
                             count_table[t, index, s, j] = counts
                             top1[t, index, s, j] = (int((sg == tg).sum()), n)
             if collector_matches != valid_total or not valid_total:
-                raise ValueError(f"Collector/RNN replay mismatch for {target}: {collector_matches}/{valid_total}")
-            if not smoke and target in expected_counts and valid_total != expected_counts[target]:
-                raise ValueError(f"Historical decision count mismatch for {target}")
+                raise ValueError(f"Collector/RNN replay mismatch for {panel}: {collector_matches}/{valid_total}")
+            if not smoke and panel in expected_counts and valid_total != expected_counts[panel]:
+                raise ValueError(f"Historical decision count mismatch for {panel}")
             datasets.append(dict(meta, analyzed_episodes=len(episodes), effective_agent_decisions=valid_total,
                                  effective_joint_decisions=joint_total, collector_top1_matches=collector_matches))
     return count_table, top1, datasets, manifests, signature
@@ -247,7 +259,7 @@ def run_mode(base, mode):
         test = pair_counts(source, target, np.ones_like(source, dtype=bool), np.ones(1), np.ones(1), 2)
         np.testing.assert_array_equal(test[:, 0].sum(axis=0), [6, 1, 1, 0, 0, 4])
         json_write(base / "smoke.json", dict(
-            verified=True, fixed_histories=[dict(task=row["task"], episodes=row["analyzed_episodes"],
+            verified=True, state_distribution=plan.get("state_distribution", "target"), fixed_histories=[dict(task=row["task"], episodes=row["analyzed_episodes"],
                 decisions=row["effective_agent_decisions"]) for row in datasets],
             models=experts, legal_pairs=int(counts[..., 0, 0].sum())))
         return

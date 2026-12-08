@@ -5,7 +5,7 @@ import subprocess
 import numpy as np
 
 from analyze import BINS, BOOTSTRAPS, BOOTSTRAP_SEED, COUNTS, FAMILIES, NEAR_TIE, SEEDS, TASKS
-from analyze import json_write, read, write_csv
+from analyze import directed_tasks, json_write, read, write_csv
 
 
 def divide(num, den):
@@ -53,7 +53,7 @@ def boot(counts, datasets):
             idx = np.flatnonzero(blocks == block)
             episode_weights[:, idx] = rng.multinomial(len(idx), np.full(len(idx), 1 / len(idx)),
                                                       size=BOOTSTRAPS)
-        # The same episode draw applies to all sources and both training seeds for this target.
+        # The same episode draw applies to all sources and both training seeds for this trajectory task.
         rep = episode_weights @ counts[t].reshape(128, -1)
         raw_rates = rates(rep.reshape(BOOTSTRAPS, *counts[t].shape[1:]))
         by_bin[:, t] = mean_finite(raw_rates, axis=1, weights=weights)
@@ -75,6 +75,7 @@ def summarize(base, plan, history, counts, top1, datasets, experts, signature):
     smoke = read(base / "smoke.json")
     if not smoke["verified"]:
         raise ValueError("Fixed-history smoke check is required")
+    state_distribution = plan.get("state_distribution", "target")
     masks = group_masks(signature["task_rosters"])
     totals = counts.sum(axis=1)
     top_totals = top1.sum(axis=1)
@@ -85,13 +86,14 @@ def summarize(base, plan, history, counts, top1, datasets, experts, signature):
     complete_bins = bool(np.isfinite(point[..., 0][masks["all"][:, None, :].repeat(2, axis=1)]).all())
     boot_rates, boot_diffs = boot(counts, datasets)
     pair_rows, episode_rows, matrices = [], [], []
-    matrices_by_seed = rates(totals.sum(axis=3))[..., 0]  # target, seed, source
+    matrices_by_seed = rates(totals.sum(axis=3))[..., 0]  # trajectory task, seed, other task
     seed_top1 = divide(top_totals[..., 0], top_totals[..., 1])
 
-    for t, target in enumerate(TASKS):
-        for j, source in enumerate(TASKS):
-            if source == target:
+    for t, panel in enumerate(TASKS):
+        for j, other in enumerate(TASKS):
+            if panel == other:
                 continue
+            source, target = directed_tasks(panel, other, state_distribution)
             overlap = bool(masks["overlap"][t, j])
             for s, seed in enumerate(SEEDS):
                 for b, label in enumerate(BINS):
@@ -105,7 +107,7 @@ def summarize(base, plan, history, counts, top1, datasets, experts, signature):
                         item = counts[t, e, s, j, b]
                         row = dict(source=source, target=target, unit_overlap=overlap, training_seed=seed,
                             rollout_seed=episode["seed"], episode=episode["index"], length=episode["length"],
-                            won=episode["won"], episode_agent_decisions=int(top1[t, e, s, j, 1]),
+                            won=episode["won"], state_task=panel, episode_agent_decisions=int(top1[t, e, s, j, 1]),
                             episode_top1_agreements=int(top1[t, e, s, j, 0]), gap_bin=label)
                         for family, numbers in zip(FAMILIES, item):
                             prefix = "" if family == "all" else family + "_"
@@ -119,8 +121,10 @@ def summarize(base, plan, history, counts, top1, datasets, experts, signature):
                     agreement_pct=percentage(point_combined[t, j, b, 0]), ci_low_pct=low, ci_high_pct=high,
                     overall_top1_agreement_pct=percentage(mean_finite(seed_top1[t, :, j], axis=0))))
 
-    for j, source in enumerate(TASKS):
-        matrices.append(dict(source=source, **{target: percentage(mean_finite(matrices_by_seed[t, :, j], axis=0))
+    matrix = mean_finite(matrices_by_seed, axis=1)
+    source_target_matrix = matrix if state_distribution == "source" else matrix.T
+    for s, source in enumerate(TASKS):
+        matrices.append(dict(source=source, **{target: percentage(source_target_matrix[s, t])
                                               for t, target in enumerate(TASKS)}))
     summaries = []
     variants = ("primary", "exclude_target_near", "exclude_source_ties")
@@ -159,10 +163,10 @@ def summarize(base, plan, history, counts, top1, datasets, experts, signature):
         analysis_sources={name: history.sha(Path(__file__).with_name(name))
                           for name in ("analyze.py", "summarize.py")},
         historical_helper_sha256=plan["historical_helper_sha256"], compatible_input=signature,
-        episodes_per_task=128, directed_pairs={group: int(mask.sum()) for group, mask in masks.items()},
+        state_distribution=state_distribution, episodes_per_task=128, directed_pairs={group: int(mask.sum()) for group, mask in masks.items()},
         training_seeds=SEEDS, models=experts, datasets=datasets, smoke=smoke,
         bootstrap=dict(replicates=BOOTSTRAPS, seed=BOOTSTRAP_SEED, interval_type="percentile_95",
-            resampling="shared training seed draw across all tasks; shared complete episode draws within target and collection seed block"),
+            resampling="shared training seed draw across all tasks; shared complete episode draws within trajectory task and collection seed block"),
         tie_counts=dict(zip(COUNTS, map(int, totals[..., 0, :].sum(axis=(0, 1, 2, 3))))),
         near_tie_threshold_normalized=NEAR_TIE,
         mean_top1_agreement_pct={group: percentage(mean_finite(mean_finite(seed_top1, 1)[mask], 0))
@@ -285,7 +289,12 @@ def report(base, rows, audit):
     def block(lines):
         return "\n".join(lines)
 
-    (base / "README.md").write_text(f"""# TS5 跨任务 Gap 与动作偏好一致性
+    source_panel = audit["state_distribution"] == "source"
+    heading = "TS5 源任务状态下的跨任务动作偏好一致性" if source_panel else "TS5 跨任务 Gap 与动作偏好一致性"
+    panel = "源" if source_panel else "目标"
+    protocol = ("同一有向任务对中，两策略在源任务的固定轨迹上评价，并以源策略的 Q 差分箱。"
+                if source_panel else "同一有向任务对中，两策略在目标任务的固定轨迹上评价，并以源策略的 Q 差分箱。")
+    (base / "README.md").write_text(f"""# {heading}
 
 {block(conclusions)}
 
@@ -293,13 +302,15 @@ def report(base, rows, audit):
 
 ## 实验设计
 
+{protocol}
+
 A=5S、B=5Z、C=5C、D=2S3Z、E=2Z3C，双方镜像阵容。每个任务两条训练种子（2222、3535），各以 VDN64 单前馈层 RNN 在单个任务上训练 1M 环境步，保留整局越过预算的实际终点。A 复用两个共享前缀，归档源码的共享前缀训练明确禁用偏好损失，执行记录只包含 A。B–E 使用 `vdn_action_set` 的 VDN-FT baseline，各从初始模型开始。自身胜率使用各自阶段末贪婪评估的 128 局。
 
 A–D 沿用[历史 Top-1 翻转](https://github.com/wangyahao6/marl_method_lab/blob/59bcfaf/docs/results/behavioral-analysis/ts5-historical-top1-flip/README.md)的归档轨迹。E 使用同一 2M/阶段 VDN-FT 采集运行的 E 末检查点和同一协议补采。每任务四个评估种子块，每块 32 局，保留胜败。轨迹分布由 VDN-FT 采集策略决定。网络独立从零隐藏状态展开，同步输入完整观测、实际上一动作和 Agent ID。核对 92 维观测、5 个智能体和 11 个动作的布局。排除 bootstrap、填充、终止后的时间步及少于两个合法动作的智能体决策。
 
 枚举每个有效决策的合法无序动作对。每对的源 Gap 为源 Q 差绝对值除以源策略合法 Q 的总体标准差，分母下限为 0.1，复用 SZC 的 [归一化尺度与分箱](../szc-vdn64-greedy-action-agreement/README.md)。SZC 的 Gap 针对 Top-1 与 Top-2，本次分子覆盖所有合法动作对。目标精确 Q 并列排除，目标非零归一化差不超过 0.001 的近并列保留并单列敏感性。源精确并列在主口径按方向不一致计数。Top-1 取合法最大 Q，同分取最小动作索引。
 
-每个有向任务对在每个训练种子内用一致数除以有效对数，先等权平均两个训练种子，再等权平均有向任务对。配对 Bootstrap 使用 4,000 次重复，全矩阵共用每次训练种子抽样，同一目标任务内的所有比较共用完整 episode 抽样，每个采集种子块单独重采。最高减最低档始终使用同一次抽样。无可用动作对的种子或任务对保留为空；差值使用高低档共有的观察。区间仅描述两条训练种子与这些轨迹下的变动。不同任务对共用策略和轨迹，正差任务对数用于描述异质性。两种子不足以稳定估计训练随机性。
+每个有向任务对在每个训练种子内用一致数除以有效对数，先等权平均两个训练种子，再等权平均有向任务对。配对 Bootstrap 使用 4,000 次重复，全矩阵共用每次训练种子抽样，同一{panel}任务内的所有比较共用完整 episode 抽样，每个采集种子块单独重采。最高减最低档始终使用同一次抽样。无可用动作对的种子或任务对保留为空；差值使用高低档共有的观察。区间仅描述两条训练种子与这些轨迹下的变动。不同任务对共用策略和轨迹，正差任务对数用于描述异质性。两种子不足以稳定估计训练随机性。
 
 ## 主要结果
 

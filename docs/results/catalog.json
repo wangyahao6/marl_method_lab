@@ -1899,6 +1899,53 @@
         "The two seed blocks and shared policies limit inference across training runs and tasks.",
         "Action-pair agreement does not identify online transfer or a causal mechanism."
       ]
+    },
+    {
+      "id": "ts5-cross-task-gap-source-state",
+      "category": "behavioral-analysis",
+      "status": "completed",
+      "report": "behavioral-analysis/ts5-cross-task-gap-source-state/README.md",
+      "files": {
+        "audit": "behavioral-analysis/ts5-cross-task-gap-source-state/audit.json",
+        "compare_states": "behavioral-analysis/ts5-cross-task-gap-source-state/compare_states.py",
+        "cross_task_agreement": "behavioral-analysis/ts5-cross-task-gap-source-state/cross_task_agreement.csv",
+        "gap_agreement_plot": "behavioral-analysis/ts5-cross-task-gap-source-state/gap_agreement.png",
+        "gap_agreement_by_bin": "behavioral-analysis/ts5-cross-task-gap-source-state/gap_agreement_by_bin.csv",
+        "pair_state_comparison": "behavioral-analysis/ts5-cross-task-gap-source-state/pair_state_comparison.csv",
+        "per_episode": "behavioral-analysis/ts5-cross-task-gap-source-state/per_episode.csv",
+        "source_vs_target_state_plot": "behavioral-analysis/ts5-cross-task-gap-source-state/source_vs_target_state.png",
+        "state_distribution_comparison": "behavioral-analysis/ts5-cross-task-gap-source-state/state_distribution_comparison.csv",
+        "task_agreement_matrix": "behavioral-analysis/ts5-cross-task-gap-source-state/task_agreement_matrix.csv",
+        "task_agreement_matrix_plot": "behavioral-analysis/ts5-cross-task-gap-source-state/task_agreement_matrix.png",
+        "unit_overlap_comparison_plot": "behavioral-analysis/ts5-cross-task-gap-source-state/unit_overlap_comparison.png"
+      },
+      "training_seeds": [
+        2222,
+        3535
+      ],
+      "task_order": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "comparison": {
+        "kind": "fixed_history_cross_task_q_ranking",
+        "state_distribution": "source",
+        "reference_experiment": "ts5-cross-task-gap-generalization",
+        "episodes_per_task": 128,
+        "keys": [
+          "source",
+          "target",
+          "seed",
+          "gap_bin"
+        ]
+      },
+      "interpretation_limits": [
+        "Offline ranking agreement conditional on the archived source-task trajectories.",
+        "Two training seeds. Performance transfer was not evaluated."
+      ]
     }
   ],
   "global_index": {
