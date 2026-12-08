@@ -1,0 +1,423 @@
+{
+  "config": {
+    "runner": "episode",
+    "mac": "basic_mac",
+    "env": "action_set_protoss",
+    "env_args": {
+      "continuing_episode": false,
+      "difficulty": "7",
+      "game_version": "4.10",
+      "map_name": "10gen_protoss",
+      "move_amount": 2,
+      "obs_all_health": true,
+      "obs_instead_of_state": false,
+      "obs_last_action": false,
+      "obs_own_health": true,
+      "obs_pathing_grid": false,
+      "obs_terrain_height": false,
+      "obs_timestep_number": false,
+      "reward_death_value": 10,
+      "reward_defeat": 0,
+      "reward_negative_scale": 0.5,
+      "reward_only_positive": true,
+      "reward_scale": true,
+      "reward_scale_rate": 20,
+      "reward_sparse": false,
+      "reward_win": 200,
+      "replay_dir": "",
+      "replay_prefix": "",
+      "conic_fov": false,
+      "use_unit_ranges": true,
+      "min_attack_range": 2,
+      "obs_own_pos": true,
+      "num_fov_actions": 12,
+      "capability_config": {
+        "n_units": 5,
+        "n_enemies": 5,
+        "team_gen": {
+          "dist_type": "weighted_teams",
+          "unit_types": [
+            "stalker",
+            "zealot",
+            "colossus"
+          ],
+          "weights": [
+            0.45,
+            0.45,
+            0.1
+          ],
+          "observe": true,
+          "env_key": "team_gen",
+          "n_units": 5,
+          "n_enemies": 5
+        },
+        "start_positions": {
+          "dist_type": "surrounded_and_reflect",
+          "p": 0.5,
+          "map_x": 32,
+          "map_y": 32,
+          "env_key": "start_positions",
+          "n_units": 5,
+          "n_enemies": 5
+        }
+      },
+      "state_last_action": true,
+      "state_timestep_number": false,
+      "step_mul": 8,
+      "heuristic_ai": false,
+      "debug": false,
+      "prob_obs_enemy": 1.0,
+      "action_mask": true,
+      "seed": 2222,
+      "rosters": {
+        "A": {
+          "ally": [
+            5,
+            0,
+            0
+          ],
+          "enemy": [
+            5,
+            0,
+            0
+          ]
+        },
+        "B": {
+          "ally": [
+            0,
+            5,
+            0
+          ],
+          "enemy": [
+            0,
+            5,
+            0
+          ]
+        },
+        "C": {
+          "ally": [
+            0,
+            0,
+            5
+          ],
+          "enemy": [
+            0,
+            0,
+            5
+          ]
+        },
+        "D": {
+          "ally": [
+            2,
+            3,
+            0
+          ],
+          "enemy": [
+            2,
+            3,
+            0
+          ]
+        },
+        "E": {
+          "ally": [
+            0,
+            2,
+            3
+          ],
+          "enemy": [
+            0,
+            2,
+            3
+          ]
+        }
+      }
+    },
+    "batch_size_run": 1,
+    "test_nepisode": 32,
+    "test_interval": 10000,
+    "test_greedy": true,
+    "log_interval": 2000,
+    "runner_log_interval": 2000,
+    "learner_log_interval": 2000,
+    "t_max": 1000000,
+    "use_cuda": true,
+    "buffer_cpu_only": true,
+    "use_tensorboard": false,
+    "save_model": false,
+    "save_model_interval": 2000000,
+    "checkpoint_path": "",
+    "evaluate": false,
+    "load_step": 0,
+    "save_replay": false,
+    "local_results_path": "runs/ts5_cross_task_gap_B_seed2222_20261208_attempt001",
+    "gamma": 0.99,
+    "batch_size": 32,
+    "buffer_size": 5000,
+    "lr": 0.0005,
+    "critic_lr": 0.0005,
+    "optim_alpha": 0.99,
+    "optim_eps": 1e-05,
+    "grad_norm_clip": 10,
+    "agent": "single_ff_rnn",
+    "rnn_hidden_dim": 64,
+    "obs_agent_id": true,
+    "obs_last_action": true,
+    "repeat_id": 1,
+    "label": "default_label",
+    "action_selector": "epsilon_greedy",
+    "epsilon_start": 1.0,
+    "epsilon_finish": 0.05,
+    "epsilon_anneal_time": 50000,
+    "target_update_interval": 200,
+    "agent_output_type": "q",
+    "learner": "q_learner",
+    "double_q": true,
+    "mixer": "vdn",
+    "name": "vdn_1ff",
+    "seed": 2222,
+    "device": "cuda:0",
+    "algorithm": "vdn_1ff",
+    "method": "baseline",
+    "epsilon_on_switch": "per_task",
+    "replay_on_switch": "ft",
+    "gradient_monitor_interval": 100,
+    "optimizer": "rmsprop",
+    "action_set": {
+      "weight": 1.0,
+      "margin": 0.0,
+      "batch_episodes": 8,
+      "success_episodes": 100,
+      "seed_offsets": [
+        301001,
+        302001,
+        303001,
+        304001
+      ],
+      "attempts_per_seed": 125,
+      "delta_candidates_by_task": {},
+      "second_gap_quantile": 0.5,
+      "probe_episodes_per_seed": 4,
+      "delta_by_task": {}
+    },
+    "n_agents": 5,
+    "n_actions": 11,
+    "state_shape": 130
+  },
+  "protocol": {
+    "id": "ts5_cross_task_gap_b_vdn_ft_1m",
+    "tasks": {
+      "A": {
+        "ally": [
+          5,
+          0,
+          0
+        ],
+        "enemy": [
+          5,
+          0,
+          0
+        ]
+      },
+      "B": {
+        "ally": [
+          0,
+          5,
+          0
+        ],
+        "enemy": [
+          0,
+          5,
+          0
+        ]
+      },
+      "C": {
+        "ally": [
+          0,
+          0,
+          5
+        ],
+        "enemy": [
+          0,
+          0,
+          5
+        ]
+      },
+      "D": {
+        "ally": [
+          2,
+          3,
+          0
+        ],
+        "enemy": [
+          2,
+          3,
+          0
+        ]
+      },
+      "E": {
+        "ally": [
+          0,
+          2,
+          3
+        ],
+        "enemy": [
+          0,
+          2,
+          3
+        ]
+      }
+    },
+    "stages": [
+      {
+        "task": "B",
+        "steps": 1000000
+      }
+    ],
+    "phase_boundary": "cumulative",
+    "epsilon_on_switch": "per_task",
+    "evaluation": {
+      "seeds": [
+        91101,
+        91102
+      ],
+      "episodes_per_seed": 16,
+      "interval": 25000,
+      "focus_seeds": [
+        91201,
+        91202,
+        91203,
+        91204
+      ],
+      "focus_episodes_per_seed": 32,
+      "task_seed_stride": 100
+    },
+    "replay_on_switch": "ft",
+    "sc2_game_version": "4.10",
+    "action_set": {
+      "weight": 1.0,
+      "margin": 0.0,
+      "batch_episodes": 8,
+      "success_episodes": 100,
+      "seed_offsets": [
+        301001,
+        302001,
+        303001,
+        304001
+      ],
+      "attempts_per_seed": 125,
+      "delta_candidates_by_task": {},
+      "second_gap_quantile": 0.5,
+      "probe_episodes_per_seed": 4,
+      "delta_by_task": {}
+    },
+    "gradient_monitor_interval": 100,
+    "algorithm": "vdn_1ff",
+    "method": "baseline"
+  },
+  "env_info": {
+    "state_shape": 130,
+    "obs_shape": 92,
+    "cap_shape": 3,
+    "n_actions": 11,
+    "n_agents": 5,
+    "episode_limit": 200,
+    "agent_features": [
+      "health",
+      "energy/cooldown",
+      "rel_x",
+      "rel_y",
+      "shield",
+      "type_0",
+      "type_1",
+      "type_2"
+    ],
+    "enemy_features": [
+      "health",
+      "rel_x",
+      "rel_y",
+      "shield",
+      "type_0",
+      "type_1",
+      "type_2"
+    ],
+    "action_layout": {
+      "obs_shape": 92,
+      "state_shape": 130,
+      "n_agents": 5,
+      "n_actions": 11,
+      "n_enemies": 5,
+      "map_type": "protoss_gen",
+      "attack_offset": 6,
+      "unit_type_bits": 3
+    }
+  },
+  "launch_git_commit": "5de539b81463b3dbba2d772bc530b2ffd2af2298",
+  "source_sha256": {
+    "drivers/continual/a2_local_gem.py": "36e2af7b8a14a51dc040befced87375a198e56b2a24ed27132078cbd0c0bc22b",
+    "drivers/continual/action_set_protocol.py": "93634662a3b2d86ca200a772da326476c2d041bb1ce7f287573b610c7f18de33",
+    "drivers/continual/action_set_train.py": "ad22ffc3e3026411a030e06acdb862fa7ce5f79e0a49afe0d003cacbff911886",
+    "drivers/continual/analysis/shapley_frpr.py": "c4a126a90f0d5366b2996f940a54594e0fe3e9b44fd7804cdc83e5400467b114",
+    "drivers/continual/analysis/shapley_mc.py": "23381048e0be6ead07f64657df334ae636fee60e480db71f201baafa96c275c2",
+    "drivers/continual/aspr_group_export.py": "fa9b0e5c31c4951482fa59314eb47d8a2116c977c7351a70382a2c3ac0f2af5e",
+    "drivers/continual/common/__init__.py": "f1b662639b4bfe046405b070f8ec67d4f8bdba98b3ef5aebdf4593d285397565",
+    "drivers/continual/common/checkpoints.py": "9ace2752af6e0bf645ccaf85a1a68ac1fc0f4e3968bb10388a1766840725d24b",
+    "drivers/continual/common/evaluation.py": "e59f8a9d7e8cd46a85b81be870be12217c6d1112853c26f7bf7c35254f197bbe",
+    "drivers/continual/common/exploration.py": "d899d6ef22811d154132cb479f80950a2790bc59f7a42a0f3c9c3cbeea46aabf",
+    "drivers/continual/common/metrics.py": "393f551b6807a028d625f5cb943a8a9f1a6a0c86c678f6b3ba06d058870ef0ea",
+    "drivers/continual/common/preference_prefix.py": "1099337f47fd4011145d190acf86fda996ed6e26a99ca0f18335f439c257cdf4",
+    "drivers/continual/common/preference_timing.py": "722d537f8a34c72953ef716c34c6323979377309536ac4abb43ba42b073f73ce",
+    "drivers/continual/common/prefix_registry.py": "f64a73ad29bef54f933d0e09a011d2f50d5d0bee12190ccca469763c559d74a0",
+    "drivers/continual/common/prefix_spec.py": "de92ed23ea48d8b1c6d5d4622486136550a8bfa243f1e964cf64be2912b7cf54",
+    "drivers/continual/common/records.py": "141873a1366c330f8fb45ae0d53b0f79987fe8ee77c558e9150ed3c9955f3e1c",
+    "drivers/continual/common/runtime.py": "968b452a703210c587e2c030bea0e27ca1dc0e630b8c31725a9ce5cbfea8040f",
+    "drivers/continual/detection_common.py": "91d63baa569016f97f57c09f73eebc19480359fa399cbd16d7e0d0c72262488f",
+    "drivers/continual/environment.py": "6e99c5c70ecc0dcf9329739921010bf1ebe74a63a64971c28fb7bdf34939ff90",
+    "drivers/continual/evaluate.py": "737b0eeba645b19ea3e278efd28c781222c2e27b280f09503bdc4dd1187cc6ce",
+    "drivers/continual/hetero_environment.py": "aa95e68b2b0b8f0d6cd86bdf33b5b0d3896202a9b6a573266cc330745248cc76",
+    "drivers/continual/hetero_protection.py": "fd644b4b3b27ec672aefeee306e9ddc719433cf70994817501f091dca8193c36",
+    "drivers/continual/hetero_train.py": "6ab69e9ecea13c4b3cf022768095e575f713098875a33530870d53f15a90f14a",
+    "drivers/continual/history_train.py": "c56cbca60768c8ce6e7e1eebe709bb1b6ff91f2f202d7dac8d4a1d4c85e2eb79",
+    "drivers/continual/memory/__init__.py": "fe6d702331862e5eeeda5900360dad44bdb0b71f322ae57826a96fd1af9e0632",
+    "drivers/continual/memory/cpr.py": "093b808a6a8aaac318a26aaf8c7c085dc7063938fbbec649cd5e73777862ec97",
+    "drivers/continual/memory/cpr_simple.py": "75f7a145c744eefc5aca78266ca0057da861394dc24536861b75abb41739eee1",
+    "drivers/continual/memory/episodes.py": "454159602d2ddc1da6db487135bdb5deb827c17e7fca57b0e7c926ceb05b323c",
+    "drivers/continual/memory/fixed_reference.py": "a792f1094fe1ac62cd811aa678d759deeb0d9a0fcce0f54293935b8e09e964ac",
+    "drivers/continual/neuron_records.py": "dec61cad707edec3ca559075cb4feed0fd3f3abba8acccf20d503c855d31aee1",
+    "drivers/continual/protection.py": "c91f30aa5d7fafb5a57c259393b6f03ae2d51bbad67b3cbe656a97d64f8860f9",
+    "drivers/continual/release_schedule.py": "a91aa89b69debd8f66894a8a5f34e03b477f86e5a53ad280e5ef2f78e686cfad",
+    "drivers/continual/static_detection.py": "106f777b243f125442f0380edb17bacfd852c86c059ad08a7ff1255a3ccd1160",
+    "drivers/continual/train.py": "021b19d495640f25f0e0c04d3bd12dbe2d62eff0fa6c4f066b4851c702ea5bdc",
+    "drivers/continual/ts3_protection.py": "a0aebfba1c785aa01500ca507f30b015aeeea1cb0520c6b233b595cb3b0e6450",
+    "drivers/continual/ts3_train.py": "3a6e52f5a39f63a5e08f444e8cf5820e1e07780a7a841a1236596a65dfa75537",
+    "drivers/continual/ts3_vdn_detection.py": "d51a76b43d5f3a705269bcc16fee8febb1d27f233802f3a371a068e36ba3a531",
+    "drivers/continual/ts3_vdn_type_detection.py": "92e9529f168e23180f87ec592017992c228fd67f2992bcb948730cde7bd32364",
+    "drivers/continual/ts4_diagnostics.py": "fce46801dc9011118056ee2037b59f97ee9c3598480478dd6665a1dd893d45a4",
+    "drivers/continual/ts4_train.py": "2c08d718c84ae513d8ee63b9335a14db96418833160c037bbb06c06cb474e364",
+    "drivers/continual/vdn_chi.py": "dac6c1d70db092a19599c260248f46a61c8f8f4e8b4a568e88263fa0e722467a",
+    "src/controllers/__init__.py": "7d69d8f3dad0bad0a604813b82470763dbf60af9c2f4cbfc3f4e2d55eef17ec6",
+    "src/controllers/basic_central_controller.py": "35e3091dfb7492f9b2d771160b7488b55278d7d14671a4b3d92382792b324855",
+    "src/controllers/basic_controller.py": "eba594599c996ac1693012b2268cf4121a87367612752132d79abff107c7d01a",
+    "src/controllers/dmix_controller.py": "a1a66784e09c10ba7e7898b8e05eda8cbc41910bf8a9e8ef579f5e01a8dd9a07",
+    "src/controllers/multi_controller.py": "cf2f1546b531f079a103e2ea461ea3ac3354623fb909e181a7f9b631cfc464a2",
+    "src/controllers/risk_controller.py": "6fa352d6f0b7832e148623851fd790d61f7f45260afab4ca98c9c5d575c6833a",
+    "src/controllers/rmix_controller.py": "cd46127db75ad5db781bc66afb82b35d0b108a539fd34de29df91851268f0a67",
+    "src/modules/agents/__init__.py": "78fd014a3b99669b146b32cd6dba0e5f25397a8d1f5d3d2db37e8c5706d93238",
+    "src/modules/agents/central_rnn_agent.py": "7cbcb8ed8eb9828fe25a31efd86499e13457fb20195b9d7f35a86bb9908eef56",
+    "src/modules/agents/iqn_rnn_agent.py": "a6f880c2d1492b54dd170806401004a7e85a4cd85519001033cab6dd13bb11a9",
+    "src/modules/agents/rnn_agent.py": "671a2f4b95cc0dcc91df36689cf729e1af392c2818bdfe19d24010866dc832ab",
+    "src/modules/agents/rnn_agent_rmix.py": "5a822a3598f57eaca7fca8baaf1110dae136f11209e15711a96904adb327b825",
+    "src/modules/agents/single_ff_rnn_agent.py": "e7863d6f47f1b210f07ca66633f05253862e3e74dd1817a37fd75c404a7d3022",
+    "src/modules/layers/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/modules/layers/act_layer.py": "93d870d076290c830d8181c46c85ad5283be16fc4f10528c24cf064e1c9de21d",
+    "src/modules/layers/trhr.py": "c6732366aa15910fa6d49bec4b756a1648f852ddba9d2e1364002da634f61a8a",
+    "src/modules/mixers/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/modules/mixers/dmaq_general.py": "0f00398badaec67dda5a5e0d79a663f035ca3a51b132d97e280aa90ca66cad13",
+    "src/modules/mixers/dmaq_si_weight.py": "9a3d3968b696d7966865299a0a20073f3cb2662e4b8d53e09469f4f58f3810e2",
+    "src/modules/mixers/dmix.py": "2003e90378f0acf39d9f29fddad65ab29e558e7ccb9dc4aa6764e472541dc6d1",
+    "src/modules/mixers/qmix.py": "2ce568958152215afd71434983dccc22f87baf829d8c0570fa8ce48f9d50971f",
+    "src/modules/mixers/qmix_central_no_hyper.py": "428e744cb13ba06ef7c783cd93593a12436d8c690e7d4160494356e82f24b5e0",
+    "src/modules/mixers/qtran.py": "948766dd956a65afee38711293be07ad473aaae8e7155097c27838f7bcf3a5d1",
+    "src/modules/mixers/rmix.py": "12337ff11ea24a2f76c7f228e82d455f5558141df999a3361848ad37a663382b",
+    "src/modules/mixers/vdn.py": "1681c32585cda8065fc82e66cb0670282334067eeb4f2162f28f39d7876b813a"
+  }
+}

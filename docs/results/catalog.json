@@ -1850,6 +1850,55 @@
         "每条运行使用自身历史任务的阶段末策略作为参考。Agent 与 Joint 使用各自的有效决策分母。",
         "汇总先汇总各训练种子的计数，再等权平均两个种子的比率。"
       ]
+    },
+    {
+      "id": "ts5-cross-task-gap-generalization",
+      "category": "behavioral-analysis",
+      "status": "completed",
+      "report": "behavioral-analysis/ts5-cross-task-gap-generalization/README.md",
+      "files": {
+        "analyze": "behavioral-analysis/ts5-cross-task-gap-generalization/analyze.py",
+        "summarize": "behavioral-analysis/ts5-cross-task-gap-generalization/summarize.py",
+        "archive": "behavioral-analysis/ts5-cross-task-gap-generalization/archive.py",
+        "cross_task_agreement": "behavioral-analysis/ts5-cross-task-gap-generalization/cross_task_agreement.csv",
+        "gap_agreement_by_bin": "behavioral-analysis/ts5-cross-task-gap-generalization/gap_agreement_by_bin.csv",
+        "task_agreement_matrix": "behavioral-analysis/ts5-cross-task-gap-generalization/task_agreement_matrix.csv",
+        "per_episode": "behavioral-analysis/ts5-cross-task-gap-generalization/per_episode.csv",
+        "audit": "behavioral-analysis/ts5-cross-task-gap-generalization/audit.json",
+        "task_agreement_matrix_plot": "behavioral-analysis/ts5-cross-task-gap-generalization/task_agreement_matrix.png",
+        "gap_agreement_plot": "behavioral-analysis/ts5-cross-task-gap-generalization/gap_agreement.png",
+        "unit_overlap_comparison_plot": "behavioral-analysis/ts5-cross-task-gap-generalization/unit_overlap_comparison.png",
+        "expert_runs": "behavioral-analysis/ts5-cross-task-gap-generalization/expert_runs.csv",
+        "stage_metrics": "behavioral-analysis/ts5-cross-task-gap-generalization/expert_stage_metrics.csv"
+      },
+      "training_seeds": [
+        2222,
+        3535
+      ],
+      "task_order": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "comparison": {
+        "kind": "fixed_history_cross_task_q_ranking",
+        "key": [
+          "source",
+          "target",
+          "seed",
+          "gap_bin"
+        ],
+        "episodes_per_target": 128,
+        "primary_contrast": "gap >= 1.5 minus gap < 0.25",
+        "unit_overlap": "set intersection of ally unit types"
+      },
+      "interpretation_limits": [
+        "Agreement is conditional on fixed target-task behavior trajectories.",
+        "The two seed blocks and shared policies limit inference across training runs and tasks.",
+        "Action-pair agreement does not identify online transfer or a causal mechanism."
+      ]
     }
   ],
   "global_index": {

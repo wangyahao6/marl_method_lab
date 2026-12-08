@@ -821,6 +821,7 @@
         "configs/continual/action_preference/ts5/cpr_simple_hinge/m1_seed3535.json",
         "configs/continual/action_preference/ts5/cpr_simple_truncated_softplus/m05_archived_prefix.json",
         "configs/continual/action_preference/ts5/cpr_simple_truncated_softplus/m05_shared_prefix.json",
+        "configs/continual/action_preference/ts5/cross_task_gap/B.json",
         "configs/continual/action_preference/ts5/native_k1_gap/gap05_seed2222.json",
         "configs/continual/action_preference/ts5/native_k1_gap/gap05_seed3535.json",
         "configs/continual/action_preference/ts5/native_k1_gap/gap0_seed2222.json",
@@ -1276,6 +1277,7 @@
         "configs/continual/action_preference/ts5/cpr_simple_hinge/m1_seed3535.json",
         "configs/continual/action_preference/ts5/cpr_simple_truncated_softplus/m05_archived_prefix.json",
         "configs/continual/action_preference/ts5/cpr_simple_truncated_softplus/m05_shared_prefix.json",
+        "configs/continual/action_preference/ts5/cross_task_gap/C.json",
         "configs/continual/action_preference/ts5/native_k1_gap/gap05_seed2222.json",
         "configs/continual/action_preference/ts5/native_k1_gap/gap05_seed3535.json",
         "configs/continual/action_preference/ts5/native_k1_gap/gap0_seed2222.json",
@@ -3211,6 +3213,8 @@
         "docs/results/parameter-ablations/ts5-igapr-adaptive-gap-retention/runs.csv#row=3",
         "docs/results/parameter-ablations/ts5-igapr-adaptive-gap-retention/runs.csv#row=4",
         "docs/results/parameter-ablations/ts5-igapr-adaptive-gap-retention/runs.csv#row=5",
+        "docs/results/behavioral-analysis/ts5-cross-task-gap-generalization/expert_runs.csv#row=4",
+        "docs/results/behavioral-analysis/ts5-cross-task-gap-generalization/expert_runs.csv#row=5",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:docs/results/comparisons/szc-vdn64/runs.csv#row=2",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:docs/results/comparisons/szc-vdn64/runs.csv#row=3",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:docs/results/comparisons/szc-vdn64/runs.csv#row=4",
@@ -3549,7 +3553,7 @@
         "docs/results/runtime_records.jsonl#line=1015",
         "docs/results/runtime_records.jsonl#line=1016"
       ],
-      "associated_run_count": 208
+      "associated_run_count": 210
     },
     {
       "id": "smacv2-task-1d52a74b344b2a18",
@@ -3798,6 +3802,7 @@
         "configs/continual/action_preference/ts5/cpr_simple_hinge/m1_seed3535.json",
         "configs/continual/action_preference/ts5/cpr_simple_truncated_softplus/m05_archived_prefix.json",
         "configs/continual/action_preference/ts5/cpr_simple_truncated_softplus/m05_shared_prefix.json",
+        "configs/continual/action_preference/ts5/cross_task_gap/E.json",
         "configs/continual/action_preference/ts5/native_k1_gap/gap05_seed2222.json",
         "configs/continual/action_preference/ts5/native_k1_gap/gap05_seed3535.json",
         "configs/continual/action_preference/ts5/native_k1_gap/gap0_seed2222.json",
@@ -4950,6 +4955,7 @@
         "configs/continual/action_preference/ts5/cpr_simple_hinge/m1_seed3535.json",
         "configs/continual/action_preference/ts5/cpr_simple_truncated_softplus/m05_archived_prefix.json",
         "configs/continual/action_preference/ts5/cpr_simple_truncated_softplus/m05_shared_prefix.json",
+        "configs/continual/action_preference/ts5/cross_task_gap/D.json",
         "configs/continual/action_preference/ts5/native_k1_gap/gap05_seed2222.json",
         "configs/continual/action_preference/ts5/native_k1_gap/gap05_seed3535.json",
         "configs/continual/action_preference/ts5/native_k1_gap/gap0_seed2222.json",
@@ -6176,6 +6182,8 @@
         "docs/results/parameter-ablations/ts5-igapr-adaptive-gap-retention/runs.csv#row=3",
         "docs/results/parameter-ablations/ts5-igapr-adaptive-gap-retention/runs.csv#row=4",
         "docs/results/parameter-ablations/ts5-igapr-adaptive-gap-retention/runs.csv#row=5",
+        "docs/results/behavioral-analysis/ts5-cross-task-gap-generalization/expert_runs.csv#row=2",
+        "docs/results/behavioral-analysis/ts5-cross-task-gap-generalization/expert_runs.csv#row=3",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:docs/results/comparisons/szc-vdn64/runs.csv#row=2",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:docs/results/comparisons/szc-vdn64/runs.csv#row=3",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:docs/results/comparisons/szc-vdn64/runs.csv#row=4",
@@ -6514,7 +6522,7 @@
         "docs/results/runtime_records.jsonl#line=1015",
         "docs/results/runtime_records.jsonl#line=1016"
       ],
-      "associated_run_count": 214
+      "associated_run_count": 216
     },
     {
       "id": "smacv2-task-6fa5123d809928da",
@@ -6700,6 +6708,8 @@
         "docs/results/parameter-ablations/ts5-igapr-adaptive-gap-retention/runs.csv#row=3",
         "docs/results/parameter-ablations/ts5-igapr-adaptive-gap-retention/runs.csv#row=4",
         "docs/results/parameter-ablations/ts5-igapr-adaptive-gap-retention/runs.csv#row=5",
+        "docs/results/behavioral-analysis/ts5-cross-task-gap-generalization/expert_runs.csv#row=8",
+        "docs/results/behavioral-analysis/ts5-cross-task-gap-generalization/expert_runs.csv#row=9",
         "git:3726b2264615fcdfb136ca37f9490d7bd6508438:docs/results/comparisons/ts5-tkpr-refresh/runs.csv#row=2",
         "git:3726b2264615fcdfb136ca37f9490d7bd6508438:docs/results/comparisons/ts5-tkpr-refresh/runs.csv#row=3",
         "git:3726b2264615fcdfb136ca37f9490d7bd6508438:docs/results/comparisons/ts5-tkpr-refresh/runs.csv#row=4",
@@ -6801,7 +6811,7 @@
         "docs/results/runtime_records.jsonl#line=1015",
         "docs/results/runtime_records.jsonl#line=1016"
       ],
-      "associated_run_count": 78
+      "associated_run_count": 80
     },
     {
       "id": "smacv2-task-71997f2f072c0682",
@@ -6928,6 +6938,8 @@
         "docs/results/parameter-ablations/ts5-igapr-adaptive-gap-retention/runs.csv#row=3",
         "docs/results/parameter-ablations/ts5-igapr-adaptive-gap-retention/runs.csv#row=4",
         "docs/results/parameter-ablations/ts5-igapr-adaptive-gap-retention/runs.csv#row=5",
+        "docs/results/behavioral-analysis/ts5-cross-task-gap-generalization/expert_runs.csv#row=6",
+        "docs/results/behavioral-analysis/ts5-cross-task-gap-generalization/expert_runs.csv#row=7",
         "git:3726b2264615fcdfb136ca37f9490d7bd6508438:docs/results/comparisons/ts5-tkpr-refresh/runs.csv#row=2",
         "git:3726b2264615fcdfb136ca37f9490d7bd6508438:docs/results/comparisons/ts5-tkpr-refresh/runs.csv#row=3",
         "git:3726b2264615fcdfb136ca37f9490d7bd6508438:docs/results/comparisons/ts5-tkpr-refresh/runs.csv#row=4",
@@ -7031,7 +7043,7 @@
         "docs/results/runtime_records.jsonl#line=1015",
         "docs/results/runtime_records.jsonl#line=1016"
       ],
-      "associated_run_count": 80
+      "associated_run_count": 82
     },
     {
       "id": "smacv2-task-7305eacc9b49ca97",
@@ -10261,6 +10273,25 @@
       "evidence_level": "code_only"
     },
     {
+      "id": "smacv2-task-147383c96682039c",
+      "environment_id": "smacv2",
+      "kind": "task",
+      "task_ids": [
+        "smacv2-task-71997f2f072c0682"
+      ],
+      "name": "D",
+      "protocol_ids": [
+        "ts5_cross_task_gap_d_vdn_ft_1m"
+      ],
+      "sources": [
+        "docs/results/behavioral-analysis/ts5-cross-task-gap-generalization/expert_runs.csv#row=6",
+        "docs/results/behavioral-analysis/ts5-cross-task-gap-generalization/expert_runs.csv#row=7"
+      ],
+      "actual_run_count": 2,
+      "reported_complete_result_count": 2,
+      "evidence_level": "complete_results"
+    },
+    {
       "id": "smacv2-task-188a2e208ebce32d",
       "environment_id": "smacv2",
       "kind": "task",
@@ -10333,6 +10364,24 @@
       "evidence_level": "actual_runs"
     },
     {
+      "id": "smacv2-task-4a2bebdbe11158a6",
+      "environment_id": "smacv2",
+      "kind": "task",
+      "task_ids": [
+        "smacv2-task-03fbf4ba0bfbac7a"
+      ],
+      "name": "B",
+      "protocol_ids": [
+        "ts5_cross_task_gap_b_vdn_ft_1m"
+      ],
+      "sources": [
+        "configs/continual/action_preference/ts5/cross_task_gap/B.json"
+      ],
+      "actual_run_count": 0,
+      "reported_complete_result_count": 0,
+      "evidence_level": "code_only"
+    },
+    {
       "id": "smacv2-task-522f2e3c8a0afcdf",
       "environment_id": "smacv2",
       "kind": "task",
@@ -10391,6 +10440,24 @@
       "protocol_ids": [],
       "sources": [
         "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
+      ],
+      "actual_run_count": 0,
+      "reported_complete_result_count": 0,
+      "evidence_level": "code_only"
+    },
+    {
+      "id": "smacv2-task-5b851ab6349f07e3",
+      "environment_id": "smacv2",
+      "kind": "task",
+      "task_ids": [
+        "smacv2-task-0415451ede38e1d2"
+      ],
+      "name": "C",
+      "protocol_ids": [
+        "ts5_cross_task_gap_c_vdn_ft_1m"
+      ],
+      "sources": [
+        "configs/continual/action_preference/ts5/cross_task_gap/C.json"
       ],
       "actual_run_count": 0,
       "reported_complete_result_count": 0,
@@ -10461,6 +10528,43 @@
       "evidence_level": "code_only"
     },
     {
+      "id": "smacv2-task-6b9c42a065fde1ad",
+      "environment_id": "smacv2",
+      "kind": "task",
+      "task_ids": [
+        "smacv2-task-1ffac3280d670e54"
+      ],
+      "name": "E",
+      "protocol_ids": [
+        "ts5_cross_task_gap_e_vdn_ft_1m"
+      ],
+      "sources": [
+        "configs/continual/action_preference/ts5/cross_task_gap/E.json"
+      ],
+      "actual_run_count": 0,
+      "reported_complete_result_count": 0,
+      "evidence_level": "code_only"
+    },
+    {
+      "id": "smacv2-task-6ba173d82f729c28",
+      "environment_id": "smacv2",
+      "kind": "task",
+      "task_ids": [
+        "smacv2-task-1ce8d94c54d9c106"
+      ],
+      "name": "C",
+      "protocol_ids": [
+        "ts5_cross_task_gap_c_vdn_ft_1m"
+      ],
+      "sources": [
+        "docs/results/behavioral-analysis/ts5-cross-task-gap-generalization/expert_runs.csv#row=4",
+        "docs/results/behavioral-analysis/ts5-cross-task-gap-generalization/expert_runs.csv#row=5"
+      ],
+      "actual_run_count": 2,
+      "reported_complete_result_count": 2,
+      "evidence_level": "complete_results"
+    },
+    {
       "id": "smacv2-task-7900a59353d9ba05",
       "environment_id": "smacv2",
       "kind": "task",
@@ -10495,6 +10599,25 @@
       "actual_run_count": 3,
       "reported_complete_result_count": 0,
       "evidence_level": "actual_runs"
+    },
+    {
+      "id": "smacv2-task-82bc6d9f485c9f22",
+      "environment_id": "smacv2",
+      "kind": "task",
+      "task_ids": [
+        "smacv2-task-71166defd8d9d685"
+      ],
+      "name": "E",
+      "protocol_ids": [
+        "ts5_cross_task_gap_e_vdn_ft_1m"
+      ],
+      "sources": [
+        "docs/results/behavioral-analysis/ts5-cross-task-gap-generalization/expert_runs.csv#row=8",
+        "docs/results/behavioral-analysis/ts5-cross-task-gap-generalization/expert_runs.csv#row=9"
+      ],
+      "actual_run_count": 2,
+      "reported_complete_result_count": 2,
+      "evidence_level": "complete_results"
     },
     {
       "id": "smacv2-task-87ca99491a10881e",
@@ -10625,6 +10748,25 @@
       "evidence_level": "code_only"
     },
     {
+      "id": "smacv2-task-c7695cd8347580bb",
+      "environment_id": "smacv2",
+      "kind": "task",
+      "task_ids": [
+        "smacv2-task-6d2dd4cb5bd5d958"
+      ],
+      "name": "B",
+      "protocol_ids": [
+        "ts5_cross_task_gap_b_vdn_ft_1m"
+      ],
+      "sources": [
+        "docs/results/behavioral-analysis/ts5-cross-task-gap-generalization/expert_runs.csv#row=2",
+        "docs/results/behavioral-analysis/ts5-cross-task-gap-generalization/expert_runs.csv#row=3"
+      ],
+      "actual_run_count": 2,
+      "reported_complete_result_count": 2,
+      "evidence_level": "complete_results"
+    },
+    {
       "id": "smacv2-task-c8d1f2d392e16007",
       "environment_id": "smacv2",
       "kind": "task",
@@ -10667,6 +10809,24 @@
       "protocol_ids": [],
       "sources": [
         "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
+      ],
+      "actual_run_count": 0,
+      "reported_complete_result_count": 0,
+      "evidence_level": "code_only"
+    },
+    {
+      "id": "smacv2-task-dc69790070ff7910",
+      "environment_id": "smacv2",
+      "kind": "task",
+      "task_ids": [
+        "smacv2-task-4f9b3924fee8b5e0"
+      ],
+      "name": "D",
+      "protocol_ids": [
+        "ts5_cross_task_gap_d_vdn_ft_1m"
+      ],
+      "sources": [
+        "configs/continual/action_preference/ts5/cross_task_gap/D.json"
       ],
       "actual_run_count": 0,
       "reported_complete_result_count": 0,
@@ -13747,6 +13907,30 @@
       "protocol_id": "ts5_cpr_simple_truncated_softplus_m05_1m",
       "environment_id": "smacv2",
       "benchmark_id": "smacv2-task_sequence-0a75ceaa72fc5ec6"
+    },
+    {
+      "path": "configs/continual/action_preference/ts5/cross_task_gap/B.json",
+      "protocol_id": "ts5_cross_task_gap_b_vdn_ft_1m",
+      "environment_id": "smacv2",
+      "benchmark_id": "smacv2-task-4a2bebdbe11158a6"
+    },
+    {
+      "path": "configs/continual/action_preference/ts5/cross_task_gap/C.json",
+      "protocol_id": "ts5_cross_task_gap_c_vdn_ft_1m",
+      "environment_id": "smacv2",
+      "benchmark_id": "smacv2-task-5b851ab6349f07e3"
+    },
+    {
+      "path": "configs/continual/action_preference/ts5/cross_task_gap/D.json",
+      "protocol_id": "ts5_cross_task_gap_d_vdn_ft_1m",
+      "environment_id": "smacv2",
+      "benchmark_id": "smacv2-task-dc69790070ff7910"
+    },
+    {
+      "path": "configs/continual/action_preference/ts5/cross_task_gap/E.json",
+      "protocol_id": "ts5_cross_task_gap_e_vdn_ft_1m",
+      "environment_id": "smacv2",
+      "benchmark_id": "smacv2-task-6b9c42a065fde1ad"
     },
     {
       "path": "configs/continual/action_preference/ts5/native_k1_gap/gap05_seed2222.json",
