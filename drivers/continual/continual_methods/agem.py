@@ -155,9 +155,12 @@ class AGEM(ContinualMethod):
     # -- persistence -------------------------------------------------------
     def state_dict(self):
         # Packed episodes already live on CPU; torch.save keeps their tensors.
+        # The sampling RNG is part of the method state: without it a resumed
+        # branch would draw a different memory-sample sequence.
         return dict(name=self.name, version=1, config=dict(self.config),
                     memory={task: list(episodes) for task, episodes in self.memory.items()},
                     tasks_seen=self.tasks_seen,
+                    memory_rng_state=self.memory_rng.bit_generator.state,
                     counters=dict(updates=self.updates, conflicts=self.conflicts,
                                   projections=self.projections))
 
@@ -176,3 +179,6 @@ class AGEM(ContinualMethod):
         self.conflicts = int(counters.get("conflicts", 0))
         self.projections = int(counters.get("projections", 0))
         self.tasks_seen = int(state.get("tasks_seen", len(self.memory)))
+        rng_state = state.get("memory_rng_state")
+        if rng_state is not None:
+            self.memory_rng.bit_generator.state = rng_state
