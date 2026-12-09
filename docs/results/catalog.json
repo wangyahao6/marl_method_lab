@@ -1946,6 +1946,52 @@
         "Offline ranking agreement conditional on the archived source-task trajectories.",
         "Two training seeds. Performance transfer was not evaluated."
       ]
+    },
+    {
+      "id": "ts5-igapr-afg",
+      "category": "comparisons",
+      "status": "completed",
+      "report": "comparisons/ts5-igapr-afg/README.md",
+      "files": {
+        "evaluations": "comparisons/ts5-igapr-afg/evaluations.csv",
+        "execution_summary": "comparisons/ts5-igapr-afg/execution_summary.json",
+        "final_retention_plot": "comparisons/ts5-igapr-afg/final_retention.png",
+        "independent_final": "comparisons/ts5-igapr-afg/independent_final.csv",
+        "learning_curves": "comparisons/ts5-igapr-afg/learning_curves.csv",
+        "learning_curves_plot": "comparisons/ts5-igapr-afg/learning_curves.png",
+        "pair_families_plot": "comparisons/ts5-igapr-afg/pair_families.png",
+        "pair_selection": "comparisons/ts5-igapr-afg/pair_selection.csv",
+        "paired_by_phase": "comparisons/ts5-igapr-afg/paired_by_phase.csv",
+        "q_updates": "comparisons/ts5-igapr-afg/q_updates.csv",
+        "runs": "comparisons/ts5-igapr-afg/runs.csv",
+        "source_manifest": "comparisons/ts5-igapr-afg/source_manifest.json",
+        "stage_metrics": "comparisons/ts5-igapr-afg/stage_metrics.csv"
+      },
+      "training_seeds": [
+        2222,
+        3535
+      ],
+      "task_order": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "final_phase": 4,
+      "comparison": {
+        "kind": "matched_shared_prefix",
+        "match_on": [
+          "seed",
+          "parent_run_id"
+        ],
+        "control_method": "IGAPR-Top1",
+        "treatment_method": "IGAPR-AFG"
+      },
+      "interpretation_limits": [
+        "Two paired seeds under one TS5 1M-stage schedule.",
+        "Random-Matched counts match AFG on each Random-Matched decision, with divergent histories allowed."
+      ]
     }
   ],
   "global_index": {

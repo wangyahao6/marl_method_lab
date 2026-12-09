@@ -9,6 +9,7 @@
 | 实验 | 设置 | 从哪里读起 |
 | --- | --- | --- |
 | [TS5-1M · IGAPR 全合格对、单对与 GAC-VDN](comparisons/ts5-igapr-single-pair-gac/README.md) | 单前馈 VDN64，种子 2222/3535，A–E 各 1M | 六条运行的生效配置、逐种子配对、阶段胜率、学习 AUC 和独立终点评价。 |
+| [TS5-1M · IGAPR 动作语义分组](comparisons/ts5-igapr-afg/README.md) | 同种子共享 A，四种动作对选择规则 | 逐阶段胜率、学习 AUC、遗忘及动作对类型。 |
 | [TS5-1M · ASPR Power-2 与 IGAPR Top-1 截断 Softplus](comparisons/ts5-aspr-top1-truncated-gap1/README.md) | 截断点 0.5、参考 min-gap 1.0，seed 2222/3535 | 四条新分支的直接配对、各自旧对照及参考 Q 更新。 |
 | [TS5-1M · TKPR-CPR共同前缀对照](comparisons/ts5-tkpr-cpr-1m/README.md) | 单前馈VDN64，seed3535/2222，A共用1M、B–E各1M | ER、K1、CPR、Refresh的保持矩阵、学习AUC、参考更新及梯度诊断。 |
 | [TS5 · TKPR-Refresh 四方法对照](comparisons/ts5-tkpr-refresh/README.md) | 单前馈层 VDN64，seed 3535，五阶段各 2M | TKPR-K1、TKPR-Refresh、VDN-FT/ER 的评价矩阵、学习曲线数据、实际配置与记忆更新记录。 |
