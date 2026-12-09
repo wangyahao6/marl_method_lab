@@ -6,6 +6,7 @@ tests.  They are verification runs only and must never be used as results.
 """
 import copy
 import json
+import logging
 import os
 from pathlib import Path
 import sys
@@ -25,6 +26,8 @@ with patch.dict(os.environ, {"MARL_PROTOCOL": str(PROTOCOL_PATH)}):
     import action_set_train as driver
 from action_set_protocol import validate
 from continual_methods import build
+from continual_methods.episodes import batch_from_episodes, decision_length
+from memory.episodes import pack_episode
 from test_action_set_preference import ScriptedProtoss, jsonlines
 
 
@@ -88,6 +91,8 @@ class ContinualSmokeTest(unittest.TestCase):
                                         for row in later_phases),
                                     "the regularizer must be active after the first task")
                     self.assertTrue(all("cl_anchor_offset" in row for row in later_phases))
+                    self.assertTrue(all("cl_td_loss" in row and "cl_reg_td_ratio" in row
+                                        for row in later_phases))
                 else:
                     self.assertTrue(all(row.get("agem_memory_tasks", 0) == 0 for row in first_phase))
                     self.assertTrue(any(row.get("agem_reference_grad_norm", 0.0) > 0.0
@@ -146,6 +151,59 @@ class ContinualConfigTest(unittest.TestCase):
             (ROOT / "configs/continual/action_preference/ts5/vdn_ewc_1m.json").read_text())
         with self.assertRaises(ValueError):
             validate(protocol, "vdn_1ff", "topk_preference")
+
+
+class RealEpisodeRunnerSemanticsTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        th.set_num_threads(1)
+
+    def test_runner_filled_bootstrap_and_cl_packing(self):
+        protocol = tiny_protocol(None)
+        effective = validate(protocol, "vdn", "baseline")
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(
+                driver.base.environments, {"action_set_protoss": ScriptedProtoss}), patch.object(
+                th.cuda, "is_available", return_value=False):
+            out = Path(tmp)
+            args = SimpleNamespace(**driver.config(effective, 8, out))
+            logger = driver.base.Logger(logging.getLogger("real_runner"))
+            runner = driver.base.EpisodeRunner(args, logger)
+            try:
+                info = runner.get_env_info()
+                args.n_agents, args.n_actions, args.state_shape = (
+                    info["n_agents"], info["n_actions"], info["state_shape"])
+                scheme, groups, preprocess = driver.episode_spec(info)
+                augmented = driver.augmented_scheme((scheme, groups, preprocess))
+                mac = driver.base.controllers[args.mac](augmented, groups, args)
+                runner.setup(scheme, groups, preprocess, mac)
+                runner.env.set_task("stalker")
+                episodes = []
+                for _ in range(2):
+                    batch = runner.run()
+                    transitions = runner.t
+                    # td_sample-style truncation to the filled horizon.
+                    batch = batch[:, :int(batch.max_t_filled())]
+                    self.assertEqual(int(batch["filled"].sum().item()), transitions + 1)
+                    self.assertEqual(int(batch["filled"][:, :-1].sum().item()), transitions)
+                    episode = pack_episode(batch, decision_length(batch["filled"][0]))
+                    self.assertEqual(episode["length"], transitions)
+                    self.assertEqual(len(episode["data"]["obs"]), transitions + 1)
+                    self.assertTrue(th.equal(episode["data"]["obs"][transitions],
+                                             batch["obs"][0, transitions]))
+                    self.assertTrue(th.equal(episode["data"]["avail_actions"][transitions],
+                                             batch["avail_actions"][0, transitions]))
+                    episodes.append(episode)
+                # ScriptedProtoss alternates a truncated loss (T=episode_limit)
+                # and a natural win (T=2); both keep the bootstrap state.
+                self.assertEqual(sorted(episode["length"] for episode in episodes), [2, 4])
+                rebuilt = batch_from_episodes(episodes, augmented, groups, "cpu")
+                lengths = [episode["length"] for episode in episodes]
+                self.assertEqual(rebuilt.episode_decision_lengths, lengths)
+                self.assertEqual([int(rebuilt["filled"][index].sum().item())
+                                  for index in range(len(episodes))], lengths)
+                self.assertEqual(int(rebuilt["filled"][:, :-1].sum().item()), sum(lengths))
+            finally:
+                runner.close_env()
 
 
 if __name__ == "__main__":

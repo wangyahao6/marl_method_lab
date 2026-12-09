@@ -225,6 +225,11 @@ class QLearner:
             continual_stats = continual.after_backward(self) or {}
             if continual_loss is not None:
                 continual_stats["cl_regularization_loss"] = float(continual_loss.detach().item())
+                td_value = float(td_loss.detach().item())
+                continual_stats["cl_td_loss"] = td_value
+                if td_value > 0.0:
+                    continual_stats["cl_reg_td_ratio"] = float(
+                        continual_loss.detach().item()) / td_value
             continual_stats.update(continual.diagnostics(self))
             continual.latest_update_stats = dict(continual_stats)
             self.continual_last_stats = dict(continual_stats)
