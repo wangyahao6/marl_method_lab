@@ -2,6 +2,7 @@
 from math import isfinite
 
 from common.exploration import epsilon_on_switch
+from continual_methods import validate_continual_method
 
 CPR_MARGIN_METHODS = ("tkpr_cpr_simple_hinge", "tkpr_cpr_simple_truncated_softplus")
 CPR_SIMPLE_METHODS = ("tkpr_cpr_simple", *CPR_MARGIN_METHODS)
@@ -82,6 +83,17 @@ def validate(protocol, algorithm, method):
     replay = protocol.get("replay_on_switch", "ft")
     if replay != "ft" and (replay != "er" or method != "baseline"):
         raise ValueError("vdn_action_set uses FT replay, with ER supported for the baseline")
+    continual = protocol.get("continual_method")
+    if continual is not None:
+        continual = validate_continual_method(continual)
+        if replay != "ft":
+            raise ValueError("continual_method baselines require replay_on_switch=ft")
+        if method != "baseline" and not protocol.get("full_shared_prefix"):
+            raise ValueError("continual_method is an independent baseline and requires "
+                             "--method baseline; action-preference methods cannot be combined with it")
+        if any(protocol.get(key) for key in
+               ("pair_ablation_experiment", "fixed_reference_history", "own_policy_history")):
+            raise ValueError("continual_method cannot be combined with pair/fixed-reference protocols")
     if protocol.get("optimizer", "rmsprop") not in ("rmsprop", "adam"):
         raise ValueError("optimizer must be rmsprop or adam")
     interval = protocol.get("gradient_monitor_interval", 0)
@@ -283,13 +295,21 @@ def validate(protocol, algorithm, method):
         missing = {stage["task"] for stage in stages} - deltas.keys()
         if missing:
             raise ValueError(f"action_set.delta_by_task is missing {sorted(missing)}")
+    extra = {"continual_method": continual} if continual is not None else {}
     return dict(protocol, algorithm=algorithm, method=method, evaluation=evaluation,
-                action_set=settings, epsilon_on_switch=exploration, **ranking)
+                action_set=settings, epsilon_on_switch=exploration, **ranking, **extra)
 
 
 def validate_fork(protocol, role, parent):
     if bool(parent) != (role in ("keep", "release", "shared-branch")):
         raise ValueError("keep, release and shared-branch require --parent; other roles take no parent")
+    if protocol.get("continual_method") is not None:
+        if role in ("keep", "release", "pair-reference"):
+            raise ValueError("continual_method baselines use full shared-prefix branches only")
+        if role in ("shared-prefix", "shared-branch") and not protocol.get("full_shared_prefix"):
+            raise ValueError("continual_method shared prefixes require full_shared_prefix")
+        if role == "shared-branch" and protocol["method"] != "baseline":
+            raise ValueError("continual_method branches require --method baseline")
     method = protocol["method"]
     if protocol.get("fixed_reference_history") and role != "shared-branch":
         raise ValueError("fixed native K1 history requires a shared branch with its reference parent")
