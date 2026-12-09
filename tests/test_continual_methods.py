@@ -431,6 +431,70 @@ class ImportanceTest(unittest.TestCase):
                             "denominator must use the actual decision-step count")
 
 
+
+    def test_default_configuration_uses_105_autograd_calls(self):
+        learner = ToyLearner()
+        episodes = [packed_episode(101, seed=100 + index) for index in range(5)]
+        with patch.object(th.autograd, "grad", wraps=th.autograd.grad) as counted:
+            q_output_sensitivity(learner, episodes, SCHEME, GROUPS, device="cpu")
+        # 5 episodes x ceil(101 / 5) strided decision steps (0,5,...,100) = 105.
+        self.assertEqual(counted.call_count, 105)
+
+    def test_gradient_call_count_respects_stride_and_episode_lengths(self):
+        learner = ToyLearner()
+        episodes = [packed_episode(3, seed=1), packed_episode(7, seed=2),
+                    packed_episode(12, seed=3)]
+        with patch.object(th.autograd, "grad", wraps=th.autograd.grad) as counted:
+            q_output_sensitivity(learner, episodes, SCHEME, GROUPS, device="cpu",
+                                 episodes_limit=3, steps_limit=101, stride=3)
+        # T=3 -> t=0; T=7 -> 0,3,6; T=12 -> 0,3,6,9 => 8 calls.
+        self.assertEqual(counted.call_count, 8)
+        with patch.object(th.autograd, "grad", wraps=th.autograd.grad) as counted:
+            q_output_sensitivity(learner, episodes, SCHEME, GROUPS, device="cpu",
+                                 episodes_limit=3, steps_limit=10, stride=5)
+        # Capped at decisions 0..9; t=0,5 only: T=3 -> 1, T=7 -> 2, T=12 -> 2.
+        self.assertEqual(counted.call_count, 5)
+
+    def test_single_step_q_squared_loss_matches_manual_importance(self):
+        learner = ToyLearner()
+        episode = packed_episode(1, seed=21)
+        batch = batch_from_episodes([episode], SCHEME, GROUPS, "cpu")
+        learner.mac.init_hidden(1)
+        q = learner.mac.forward(batch, t=0)
+        loss = 0.5 * (q * q).sum() / q.shape[1]
+        parameters = [parameter for _, parameter in
+                      [(name, parameter) for name, parameter in
+                       learner.mac.agent.named_parameters() if parameter.requires_grad]]
+        gradients = th.autograd.grad(loss, parameters)
+        expected = {name: gradient.detach() ** 2
+                    for (name, _), gradient in zip(
+                        [(name, parameter) for name, parameter in
+                         learner.mac.agent.named_parameters()
+                         if parameter.requires_grad], gradients)}
+        got = q_output_sensitivity(learner, [episode], SCHEME, GROUPS, device="cpu",
+                                   episodes_limit=1, steps_limit=1, stride=1)
+        for name in expected:
+            self.assertTrue(th.allclose(expected[name], got[name], atol=1e-10), name)
+
+    def test_denominator_equals_episodes_times_steps_when_all_cover_horizon(self):
+        learner = ToyLearner()
+        episodes = [packed_episode(6, seed=31), packed_episode(8, seed=32)]
+        got = q_output_sensitivity(learner, episodes, SCHEME, GROUPS, device="cpu",
+                                   episodes_limit=2, steps_limit=5, stride=1)
+        reference, denominator = None, 0
+        for episode in episodes:
+            single = q_output_sensitivity(learner, [episode], SCHEME, GROUPS,
+                                          device="cpu", episodes_limit=1,
+                                          steps_limit=5, stride=1)
+            weight = min(int(episode["length"]), 5)
+            denominator += weight
+            scaled = {key: value * weight for key, value in single.items()}
+            reference = scaled if reference is None else {
+                key: reference[key] + scaled[key] for key in reference}
+        self.assertEqual(denominator, 10)  # equals episodes_limit * steps_limit here
+        for name in got:
+            self.assertTrue(th.allclose(got[name], reference[name] / denominator, atol=1e-9))
+
 class RegularizationTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -500,6 +564,17 @@ class RegularizationTest(unittest.TestCase):
         self.assertAlmostEqual(ewc_mean, 0.2, places=5)
         self.assertAlmostEqual(mas_mean, 0.1, places=5)
 
+    def test_parameter_set_mismatch_is_rejected(self):
+        learner = ToyLearner()
+        method = build_method("ewc", learner, importance_episodes=2)
+        raw = {name: th.ones_like(parameter)
+               for name, parameter in method.agent_parameters(learner)}
+        method.update_state(learner, raw)
+        victim = next(iter(method.importance))
+        method.importance.pop(victim)
+        with self.assertRaises(ValueError):
+            method.update_state(learner, raw)
+
     def test_regularized_state_roundtrip(self):
         for name in ("ewc", "mas"):
             learner = ToyLearner()
@@ -556,8 +631,8 @@ class AGEMStateTest(unittest.TestCase):
                          "B": [packed_episode(1, seed=3)]}
         method.tasks_seen = 2
         sampled, counts = method._sample()
-        self.assertEqual(counts, {"A": 2, "B": 1})
-        self.assertEqual(len(sampled), 3)
+        self.assertEqual(counts, {"A": 2, "B": 2})
+        self.assertEqual(len(sampled), 4)
         state = method.state_dict()
         restored = build_method("agem", learner, memory_episodes_per_task=3,
                                 sample_episodes_per_task=2)
@@ -569,6 +644,18 @@ class AGEMStateTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             build_method("agem", learner, memory_episodes_per_task=4,
                          sample_episodes_per_task=2).load_state_dict(state)
+
+    def test_corrupt_memory_length_is_rejected_on_load(self):
+        learner = ToyLearner()
+        method = build_method("agem", learner, memory_episodes_per_task=2,
+                              sample_episodes_per_task=1)
+        method.memory = {"A": [packed_episode(2, seed=1)]}
+        state = method.state_dict()
+        state["memory"]["A"][0]["length"] = 99
+        restored = build_method("agem", learner, memory_episodes_per_task=2,
+                                sample_episodes_per_task=1)
+        with self.assertRaises(ValueError):
+            restored.load_state_dict(state)
 
     def test_memory_rng_state_roundtrip_keeps_sample_sequence(self):
         learner = ToyLearner()
@@ -635,6 +722,283 @@ class AGEMStateTest(unittest.TestCase):
         for parameter, original in zip(parameters, before):
             self.assertTrue(th.equal(parameter.grad, original))
 
+
+
+class AGEMNumericsTest(unittest.TestCase):
+    def test_normal_conflict_is_projected_and_satisfies_constraint(self):
+        current = [th.tensor([-3.0, 1.0]), th.tensor([2.0, -2.0])]
+        reference = [th.tensor([1.0, 1.0]), th.tensor([0.5, 0.0])]
+        projected, stats = agem_project(current, reference)
+        self.assertEqual(stats["agem_conflict"], 1.0)
+        self.assertEqual(stats["agem_projected"], 1.0)
+        self.assertEqual(stats["agem_fallback"], 0.0)
+        self.assertGreaterEqual(stats["agem_projection_residual"], -1e-5)
+
+    def test_no_conflict_leaves_gradient_unchanged(self):
+        current = [th.tensor([1.0, 2.0]), th.tensor([-1.0, 0.5])]
+        reference = [th.tensor([2.0, 0.0]), th.tensor([0.0, 1.0])]
+        projected, stats = agem_project(current, reference)
+        self.assertEqual(stats["agem_conflict"], 0.0)
+        self.assertEqual(stats["agem_projected"], 0.0)
+        for before, after in zip(current, projected):
+            self.assertTrue(th.equal(before, after))
+
+    def test_zero_reference_is_reported_without_fake_projection(self):
+        current = [th.tensor([1.0, -1.0])]
+        reference = [th.zeros(2)]
+        projected, stats = agem_project(current, reference)
+        self.assertEqual(stats["agem_zero_reference"], 1.0)
+        self.assertEqual(stats["agem_conflict"], 0.0)  # dot is zero, not negative
+        self.assertEqual(stats["agem_projected"], 0.0)
+        self.assertTrue(th.isfinite(projected[0]).all())
+
+    def test_tiny_but_nonzero_reference_is_still_projected(self):
+        current = [th.tensor([1.0, 0.0])]
+        reference = [th.tensor([-1e-25, 0.0])]
+        projected, stats = agem_project(current, reference)
+        self.assertEqual(stats["agem_conflict"], 1.0)
+        self.assertEqual(stats["agem_zero_reference"], 0.0)
+        self.assertEqual(stats["agem_projected"], 1.0)
+        self.assertTrue(th.isfinite(projected[0]).all())
+        self.assertGreaterEqual(stats["agem_projection_residual"], -1e-5)
+
+    def test_extreme_finite_gradients_stay_finite(self):
+        current = [th.tensor([1e20, -1e20])]
+        reference = [th.tensor([-1e20, 1e20])]
+        projected, stats = agem_project(current, reference)
+        self.assertTrue(th.isfinite(projected[0]).all())
+        self.assertEqual(stats["agem_conflict"], 1.0)
+        self.assertIn(stats["agem_projected"], (0.0, 1.0))
+
+    def test_structure_mismatch_raises(self):
+        with self.assertRaises(ValueError):
+            agem_project([th.zeros(2)], [th.zeros(2), th.zeros(2)])
+        with self.assertRaises(ValueError):
+            agem_project([th.zeros(2)], [th.zeros(3)])
+        with self.assertRaises(ValueError):
+            agem_project([], [])
+        with self.assertRaises(ValueError):
+            agem_project([th.zeros(2)], ["not-a-tensor"])
+        with self.assertRaises(ValueError):
+            agem_project(["not-a-tensor"], [th.zeros(2)])
+
+    def test_non_finite_inputs_raise(self):
+        with self.assertRaises(ValueError):
+            agem_project([th.tensor([float("nan")])], [th.ones(1)])
+        with self.assertRaises(ValueError):
+            agem_project([th.ones(1)], [th.tensor([float("inf")])])
+
+
+class AGEMStatisticsTest(unittest.TestCase):
+    def test_first_phase_updates_do_not_dilute_conflict_rate(self):
+        th.manual_seed(3)
+        learner = ToyLearner()
+        method = build_method("agem", learner, memory_episodes_per_task=4,
+                              sample_episodes_per_task=1)
+        for _ in range(100):
+            stats = method.after_backward(learner)  # no memory in task A
+            self.assertIsNone(stats["agem_conflict_rate"])
+            self.assertIsNone(stats["agem_projection_rate"])
+        self.assertEqual(method.total_updates, 100)
+        self.assertEqual(method.reference_updates, 0)
+        method.memory = {"A": [packed_episode(2, seed=1)]}
+        reference, _, _ = method.reference_gradient(learner)
+        parameters = [parameter for _, parameter in method.agent_parameters(learner)]
+        for parameter, gradient in zip(parameters, reference):
+            parameter.grad = -gradient.clone()
+        stats = method.after_backward(learner)
+        self.assertEqual(stats["agem_total_updates"], 101)
+        self.assertEqual(stats["agem_reference_updates"], 1)
+        self.assertEqual(stats["agem_valid_reference_updates"], 1)
+        self.assertEqual(stats["agem_conflicts"], 1)
+        self.assertEqual(stats["agem_projections"], 1)
+        self.assertEqual(stats["agem_conflict_rate"], 1.0)
+        self.assertEqual(stats["agem_projection_rate"], 1.0)
+        self.assertAlmostEqual(stats["agem_reference_available_rate"], 1 / 101, places=6)
+
+    def test_sampling_is_balanced_per_task_with_replacement_fill(self):
+        learner = ToyLearner()
+        method = build_method("agem", learner, memory_episodes_per_task=50,
+                              sample_episodes_per_task=3)
+        method.memory = {"A": [packed_episode(2, seed=1)],
+                         "B": [packed_episode(2, seed=100 + index) for index in range(50)]}
+        sampled, counts = method._sample()
+        self.assertEqual(counts, {"A": 3, "B": 3})
+        self.assertEqual(len(sampled), 6)
+
+    def test_counters_and_window_roundtrip(self):
+        learner = ToyLearner()
+        method = build_method("agem", learner, memory_episodes_per_task=2,
+                              sample_episodes_per_task=1)
+        method.total_updates = 17
+        method.reference_updates = 5
+        method.valid_reference_updates = 4
+        method.zero_reference_updates = 1
+        method.conflicts = 3
+        method.projections = 2
+        method.fallbacks = 1
+        method.stats_window_started_after_update = 7
+        state = method.state_dict()
+        restored = build_method("agem", learner, memory_episodes_per_task=2,
+                                sample_episodes_per_task=1)
+        restored.load_state_dict(state)
+        for name in ("total_updates", "reference_updates", "valid_reference_updates",
+                     "zero_reference_updates", "conflicts", "projections", "fallbacks",
+                     "stats_window_started_after_update"):
+            self.assertEqual(getattr(restored, name), getattr(method, name), name)
+
+    def test_version_one_state_migration_does_not_fabricate_denominator(self):
+        learner = ToyLearner()
+        method = build_method("agem", learner, memory_episodes_per_task=2,
+                              sample_episodes_per_task=1)
+        state = method.state_dict()
+        state["version"] = 1
+        state["counters"] = dict(updates=100, conflicts=9, projections=7)
+        state["migrated_legacy_counters"] = None
+        restored = build_method("agem", learner, memory_episodes_per_task=2,
+                                sample_episodes_per_task=1)
+        restored.load_state_dict(state)
+        self.assertEqual(restored.total_updates, 100)
+        self.assertEqual(restored.stats_window_started_after_update, 100)
+        self.assertEqual(restored.reference_updates, 0)
+        self.assertEqual(restored.valid_reference_updates, 0)
+        self.assertEqual(restored.conflicts, 0)
+        self.assertEqual(restored.projections, 0)
+        self.assertEqual(restored.migrated_legacy_counters,
+                         {"updates": 100, "conflicts": 9, "projections": 7})
+        stats = restored._base_stats({}, 0)
+        self.assertIsNone(stats["agem_conflict_rate"])
+        self.assertIsNone(stats["agem_projection_rate"])
+
+    def test_agem_reference_loss_matches_q_learner_target_math(self):
+        th.manual_seed(6)
+        learner = ToyLearner()
+        episodes = [packed_episode(3, seed=11), packed_episode(2, seed=12)]
+        batch = batch_from_episodes(episodes, SCHEME, GROUPS, "cpu")
+        loss = agem_td_loss(learner.mac, learner.target_mac, batch, learner.args)
+
+        rewards = batch["reward"][:, :-1]
+        actions = batch["actions"][:, :-1]
+        terminated = batch["terminated"][:, :-1].float()
+        mask = batch["filled"][:, :-1].float().clone()
+        mask[:, 1:] *= 1 - terminated[:, :-1]
+        avail = batch["avail_actions"]
+        learner.mac.init_hidden(batch.batch_size)
+        q = th.stack([learner.mac.forward(batch, t=t)
+                      for t in range(batch.max_seq_length)], 1)
+        chosen = th.gather(q[:, :-1], 3, actions).squeeze(3).sum(2, keepdim=True)
+        with th.no_grad():
+            learner.target_mac.init_hidden(batch.batch_size)
+            target_q = th.stack([learner.target_mac.forward(batch, t=t)
+                                 for t in range(batch.max_seq_length)], 1)[:, 1:]
+            target_q[avail[:, 1:] == 0] = -9999999
+            live = q.detach().clone()
+            live[avail == 0] = -9999999
+            next_actions = live[:, 1:].max(3, keepdim=True)[1]
+            next_values = th.gather(target_q, 3, next_actions).squeeze(3)
+            targets = rewards + learner.args.gamma * (1 - terminated) * next_values.sum(2, keepdim=True)
+        expected = (((chosen - targets) * mask) ** 2).sum() / mask.sum()
+        self.assertTrue(th.allclose(loss, expected, atol=1e-6))
+        target_gradients = th.autograd.grad(loss, list(learner.target_mac.agent.parameters()),
+                                            allow_unused=True)
+        self.assertTrue(all(gradient is None for gradient in target_gradients))
+        method = build_method("agem", learner, memory_episodes_per_task=4,
+                              sample_episodes_per_task=1)
+        method.memory = {"A": [packed_episode(3, seed=11)]}
+        reference, _, _ = method.reference_gradient(learner)
+        current_parameters = [parameter for _, parameter in method.agent_parameters(learner)]
+        self.assertEqual(len(reference), len(current_parameters))
+        for gradient, parameter in zip(reference, current_parameters):
+            self.assertEqual(tuple(gradient.shape), tuple(parameter.shape))
+
+    def test_fallback_is_reported_and_not_counted_as_projection(self):
+        th.manual_seed(4)
+        learner = ToyLearner()
+        method = build_method("agem", learner, memory_episodes_per_task=4,
+                              sample_episodes_per_task=1)
+        method.memory = {"A": [packed_episode(2, seed=1)]}
+        parameters = [parameter for _, parameter in method.agent_parameters(learner)]
+        for parameter in parameters:
+            parameter.grad = th.ones_like(parameter)
+        before = [parameter.grad.clone() for parameter in parameters]
+
+        def fallback_project(current, reference):
+            stats = dict(agem_dot=-1.0, agem_reference_grad_norm=1.0,
+                         agem_grad_norm_before=1.0, agem_conflict=1.0,
+                         agem_projected=0.0, agem_fallback=1.0,
+                         agem_zero_reference=0.0, agem_projection_scale=0.0,
+                         agem_projection_residual=-1.0, agem_grad_norm_after=1.0)
+            return [gradient.clone() for gradient in current], stats
+
+        with patch("continual_methods.agem.agem_project", side_effect=fallback_project):
+            stats = method.after_backward(learner)
+        self.assertEqual(stats["agem_fallbacks"], 1)
+        self.assertEqual(stats["agem_projections"], 0)
+        self.assertEqual(method.fallbacks, 1)
+        self.assertEqual(method.projections, 0)
+        for parameter, original in zip(parameters, before):
+            self.assertTrue(th.equal(parameter.grad, original))
+
+    def test_task_start_phase_appears_in_agem_stats(self):
+        learner = ToyLearner()
+        method = build_method("agem", learner, memory_episodes_per_task=2,
+                              sample_episodes_per_task=1)
+        method.on_task_start(learner, "B", 1)
+        stats = method.after_backward(learner)
+        self.assertEqual(stats["agem_phase"], 1)
+        self.assertEqual(stats["agem_task"], "B")
+
+
+class RegularizedDiagnosticsTest(unittest.TestCase):
+    def test_ewc_and_mas_multi_task_updates_and_phase_diagnostics(self):
+        decay = 0.9
+        for name in ("ewc", "mas"):
+            learner = ToyLearner()
+            method = build_method(name, learner, importance_episodes=2)
+            method.on_task_start(learner, "A", 0)
+            first = method.regularization_loss(learner)
+            self.assertIsNone(first)
+            values = []
+            for task_index, value in enumerate((1.0, 2.0, 4.0)):
+                raw = {parameter_name: th.full_like(parameter, value)
+                       for parameter_name, parameter in method.agent_parameters(learner)}
+                before = method.anchor_offset(learner)
+                method.update_state(learner, raw)
+                values.append(float(next(iter(method.importance.values())).flatten()[0].item()))
+                if task_index == 1:
+                    with th.no_grad():
+                        for parameter in learner.mac.agent.parameters():
+                            parameter.add_(0.01)
+            if name == "ewc":
+                expected = []
+                history = 0.0
+                for value in (1.0, 2.0, 4.0):
+                    history = decay * history + (1 - decay) * value
+                    expected.append(history)
+            else:
+                expected = []
+                history = 0.0
+                for _ in (1.0, 2.0, 4.0):
+                    history = decay * history + (1 - decay) * 1.0
+                    expected.append(history)
+            for got, want in zip(values, expected):
+                self.assertAlmostEqual(got, want, places=6, msg=name)
+            self.assertEqual(method.tasks_seen, 3)
+            loss = method.regularization_loss(learner)
+            self.assertIsNotNone(loss)
+            diagnostics = method.diagnostics(learner)
+            self.assertEqual(diagnostics["cl_tasks_seen"], 3)
+            self.assertIn("cl_phase", diagnostics)
+            self.assertIn("cl_anchor_offset", diagnostics)
+
+    def test_diagnostics_expose_phase_and_anchor(self):
+        learner = ToyLearner()
+        method = build_method("ewc", learner, importance_episodes=2)
+        method.on_task_start(learner, "B", 1)
+        stats = method.diagnostics(learner)
+        self.assertEqual(stats["cl_phase"], 1)
+        self.assertEqual(stats["cl_task"], "B")
+        self.assertNotIn("cl_anchor_offset", stats)
 
 class QLearnerCheckpointTest(unittest.TestCase):
     def test_checkpoint_saves_and_strictly_restores_continual_state(self):

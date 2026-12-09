@@ -19,6 +19,7 @@ class OnlineEWC(RegularizedMethod):
 
     def update_state(self, learner, importance, *, raw_statistics=None):
         parameters = dict(self.agent_parameters(learner))
+        self._check_parameter_sets(parameters)
         previous = {name: self.importance.get(name) for name in importance}
         if self.mode == "last":
             combined = {name: value.detach().clone() for name, value in importance.items()}

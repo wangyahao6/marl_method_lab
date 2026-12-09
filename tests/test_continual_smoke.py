@@ -24,7 +24,7 @@ sys.path.insert(0, str(ROOT / "tests"))
 PROTOCOL_PATH = ROOT / "configs/continual/action_preference/examples/vdn_action_set_example.json"
 with patch.dict(os.environ, {"MARL_PROTOCOL": str(PROTOCOL_PATH)}):
     import action_set_train as driver
-from action_set_protocol import validate
+from action_set_protocol import TOPK_DEFAULTS, validate
 from continual_methods import build
 from continual_methods.episodes import batch_from_episodes, decision_length
 from memory.episodes import pack_episode
@@ -91,10 +91,14 @@ class ContinualSmokeTest(unittest.TestCase):
                                         for row in later_phases),
                                     "the regularizer must be active after the first task")
                     self.assertTrue(all("cl_anchor_offset" in row for row in later_phases))
-                    self.assertTrue(all("cl_td_loss" in row and "cl_reg_td_ratio" in row
+                    self.assertTrue(all("cl_td_loss" in row and "cl_reg_td_loss_ratio" in row
                                         for row in later_phases))
                 else:
                     self.assertTrue(all(row.get("agem_memory_tasks", 0) == 0 for row in first_phase))
+                    self.assertTrue(all(row.get("agem_conflict_rate") is None
+                                        for row in first_phase))
+                    self.assertTrue(all(row.get("agem_projection_rate") is None
+                                        for row in first_phase))
                     self.assertTrue(any(row.get("agem_reference_grad_norm", 0.0) > 0.0
                                         for row in later_phases))
                     self.assertTrue(all("agem_dot" in row and "agem_grad_norm_after" in row
@@ -112,7 +116,7 @@ class ContinualSmokeTest(unittest.TestCase):
 
                 checkpoints = sorted((out / "models").glob("*/continual_method.th"))
                 self.assertEqual(len(checkpoints), 3, name)
-                final_state = th.load(checkpoints[-1], map_location="cpu")
+                final_state = load_trusted_checkpoint(checkpoints[-1])
                 restored = build(tiny_protocol(name)["continual_method"],
                                  SimpleNamespace(device="cpu"))
                 restored.load_state_dict(final_state)
@@ -145,6 +149,12 @@ class ContinualConfigTest(unittest.TestCase):
             (ROOT / "configs/continual/action_preference/ts5/vdn_ft_1m.json").read_text()),
             "vdn_1ff", "baseline")
         self.assertNotIn("continual_method", base)
+
+    def test_non_vdn_algorithm_cannot_enable_a_continual_baseline(self):
+        protocol = json.loads(
+            (ROOT / "configs/continual/action_preference/ts5/vdn_ewc_1m.json").read_text())
+        with self.assertRaises(ValueError):
+            validate(protocol, "qmix", "baseline")
 
     def test_preference_method_cannot_enable_a_continual_baseline(self):
         protocol = json.loads(
@@ -205,6 +215,110 @@ class RealEpisodeRunnerSemanticsTest(unittest.TestCase):
             finally:
                 runner.close_env()
 
+
+
+def load_trusted_checkpoint(path):
+    """torch.load compatibility for both torch 1.x and the local torch 2.x."""
+    try:
+        return th.load(path, map_location="cpu", weights_only=False)
+    except TypeError:
+        return th.load(path, map_location="cpu")
+
+
+class ForkableScriptedProtoss(ScriptedProtoss):
+    """Scripted env with the distribution snapshot API used by full prefixes."""
+
+    def distribution_state(self):
+        return {"episodes": self.episodes}
+
+    def restore_distribution(self, state):
+        self.episodes = state["episodes"]
+
+
+class SharedPrefixContinualStateTest(unittest.TestCase):
+    """Scripted end-to-end prefix/branch check for the CL state handover."""
+
+    @classmethod
+    def setUpClass(cls):
+        th.set_num_threads(1)
+
+    def producer_protocol(self, branch_protocol):
+        producer = copy.deepcopy(branch_protocol)
+        producer["method"] = "topk_preference"
+        producer["topk_preference"] = dict(TOPK_DEFAULTS)
+        producer["replay_on_switch"] = "ft"
+        producer["gradient_monitor_interval"] = 0
+        producer.pop("rank_position_diagnostics", None)
+        producer["action_set"] = dict(producer["action_set"])
+        producer["action_set"].pop("batch_episodes_per_task", None)
+        producer["action_set"].pop("refresh_success_episodes", None)
+        return validate(producer, "vdn", "topk_preference")
+
+    def test_prefix_branch_transfers_ewc_and_agem_state(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for name in ("ewc", "agem"):
+                protocol = tiny_protocol(name)
+                protocol["full_shared_prefix"] = True
+                # The producer protocol resets gradient monitoring; keep the
+                # branch protocol equal so the driver's direct-parent protocol
+                # check (the launcher uses a managed-prefix fingerprint instead)
+                # can validate the handover path here.
+                protocol["gradient_monitor_interval"] = 0
+                protocol["action_set"].update(success_episodes=2, attempts_per_seed=2,
+                                              seed_offsets=[101, 102], batch_episodes=2)
+                branch_protocol = validate(protocol, "vdn", "baseline")
+                producer_protocol = self.producer_protocol(protocol)
+                original_config = driver.config
+
+                def tiny_config(*args):
+                    return dict(original_config(*args), buffer_size=8, batch_size=2)
+
+                root = Path(tmp) / name
+                prefix, branch = root / "prefix", root / "branch"
+                prefix.mkdir(parents=True)
+                branch.mkdir()
+                original_load = th.load
+
+                def compat_load(*args, **kwargs):
+                    kwargs.setdefault("map_location", "cpu")
+                    try:
+                        return original_load(*args, **kwargs, weights_only=False)
+                    except TypeError:
+                        return original_load(*args, **kwargs)
+
+                with patch.dict(driver.base.environments,
+                                {"action_set_protoss": ForkableScriptedProtoss}), \
+                        patch.object(driver, "config", tiny_config), \
+                        patch.object(th.cuda, "is_available", return_value=False), \
+                        patch.object(th, "load", new=compat_load):
+                    with np.testing.suppress_warnings() as quiet:
+                        quiet.filter(UserWarning)
+                        driver.train_sequence(producer_protocol, 8, prefix,
+                                              role="shared-prefix")
+                        state = load_trusted_checkpoint(prefix / "return_state.th")
+                        self.assertIn("continual_state", state)
+                        self.assertEqual(state["fork_role"], "shared-prefix")
+                        driver.train_sequence(branch_protocol, 8, branch,
+                                              role="shared-branch", parent=prefix)
+                self.assertEqual(json.loads((branch / "status.json").read_text())["status"],
+                                 "completed")
+                restore = json.loads((branch / "branch_restore.json").read_text())
+                self.assertEqual(restore["continual_state_tasks"], 1)
+                checkpoints = sorted((branch / "models").glob("*/continual_method.th"))
+                # The prefix checkpoint stays in the prefix run; the branch
+                # saves its own B and C checkpoints with the inherited state.
+                self.assertEqual(len(checkpoints), 2)
+                final_state = load_trusted_checkpoint(checkpoints[-1])
+                restored = build(protocol["continual_method"], SimpleNamespace(device="cpu"))
+                restored.load_state_dict(final_state)
+                if name == "ewc":
+                    self.assertEqual(restored.tasks_seen, 3)
+                    self.assertTrue(restored.anchor)
+                else:
+                    self.assertEqual(sorted(restored.memory), ["colossus", "stalker", "zealot"])
+                    self.assertGreaterEqual(restored.total_updates, 1)
+                    self.assertEqual(restored.memory_rng.bit_generator.state,
+                                     final_state["memory_rng_state"])
 
 if __name__ == "__main__":
     unittest.main()
