@@ -2,6 +2,7 @@ from components.optimizer_checkpoint import load_optimizer_state
 import copy
 from contextlib import nullcontext
 from math import isfinite
+import os
 
 import torch
 from components.episode_buffer import EpisodeBatch
@@ -112,6 +113,11 @@ class QLearner:
         self.target_mac = copy.deepcopy(mac)
 
         self.log_stats_t = -self.args.learner_log_interval - 1
+        # Optional independent continual-learning baseline.  The driver attaches
+        # the method object before training; None keeps the original FT/ER and
+        # action-preference behaviour untouched.
+        self.continual_method = None
+        self.continual_last_stats = None
         self.a2_trace = None
         if getattr(args, "a2_trace", False) and not getattr(args, "evaluate", False):
             window = args.trhr["window_updates"] if self.trhr is not None else 100
@@ -202,12 +208,26 @@ class QLearner:
         if pref_loss is not None:
             weighted_pref_loss = preference.settings["weight"] * pref_loss
             loss = td_loss + weighted_pref_loss
+        continual = getattr(self, "continual_method", None)
+        continual_loss = None
+        if continual is not None:
+            continual_loss = continual.regularization_loss(self)
+            if continual_loss is not None:
+                loss = loss + continual_loss
         if gradient_monitor is not None:
             gradient_metrics = agent_gradient_metrics(self.mac.agent, td_loss, weighted_pref_loss)
 
         # Optimise
         self.optimiser.zero_grad()
         loss.backward()
+        continual_stats = {}
+        if continual is not None:
+            continual_stats = continual.after_backward(self) or {}
+            if continual_loss is not None:
+                continual_stats["cl_regularization_loss"] = float(continual_loss.detach().item())
+            continual_stats.update(continual.diagnostics(self))
+            continual.latest_update_stats = dict(continual_stats)
+            self.continual_last_stats = dict(continual_stats)
         grad_norm = th.nn.utils.clip_grad_norm_(self.params, self.args.grad_norm_clip)
         snapshot = self.a2_trace.before_step() if self.a2_trace is not None else None
         self.optimiser.step()
@@ -231,6 +251,9 @@ class QLearner:
             self.logger.log_stat("td_error_abs", (masked_td_error.abs().sum().item()/mask_elems), t_env)
             self.logger.log_stat("q_taken_mean", (chosen_action_qvals * mask).sum().item()/(mask_elems * self.args.n_agents), t_env)
             self.logger.log_stat("target_mean", (targets * mask).sum().item()/(mask_elems * self.args.n_agents), t_env)
+            for name, value in (self.continual_last_stats or {}).items():
+                if isinstance(value, (int, float)) and isfinite(float(value)):
+                    self.logger.log_stat(name, float(value), t_env)
             self.log_stats_t = t_env
 
     def find(self, t_env):
@@ -384,8 +407,11 @@ class QLearner:
         if self.mixer is not None:
             th.save(self.mixer.state_dict(), "{}/mixer.th".format(path))
         th.save(self.optimiser.state_dict(), "{}/opt.th".format(path))
+        continual = getattr(self, "continual_method", None)
+        if continual is not None:
+            th.save(continual.state_dict(), "{}/continual_method.th".format(path))
 
-    def load_models(self, path):
+    def load_models(self, path, *, require_continual=True):
         self.mac.load_models(path)
         # Not quite right but I don't want to save target networks
         self.target_mac.load_models(path)
@@ -393,3 +419,12 @@ class QLearner:
             self.mixer.load_state_dict(th.load("{}/mixer.th".format(path), map_location=lambda storage, loc: storage))
         state = th.load("{}/opt.th".format(path), map_location="cpu")
         load_optimizer_state(self.optimiser, state, self.mac.agent)
+        continual = getattr(self, "continual_method", None)
+        if continual is not None:
+            saved = "{}/continual_method.th".format(path)
+            if os.path.isfile(saved):
+                continual.load_state_dict(th.load(saved, map_location="cpu"))
+            elif require_continual:
+                raise FileNotFoundError(
+                    "checkpoint has no continual method state but the run selects "
+                    f"{continual.name}; refusing to restore only the network parameters")

@@ -10,6 +10,11 @@
 | `drivers/continual/common/records.py` 与 `metrics.py` | 原有 JSON、JSONL 和 learner 日志，以及统一的实验指标 |
 | `src/components/episode_buffer.py` 与 `task_replay.py` | TD 训练经验、任务切换时的 FT / ER / retain 策略及其回放恢复 |
 | `drivers/continual/memory/` | 方法历史数据及其持久化，与 TD 池独立 |
+| `drivers/continual/continual_methods/` | Online EWC／MAS／标准 A-GEM 状态、完整 episode 记忆、参考梯度投影；接口见[持续学习基线](CONTINUAL_BASELINES.md) |
+
+## 持续学习方法状态
+
+`continual_method` 是独立的协议字段，和 action-preference 的 `method` 分开。训练驱动在任务结束时调用 `on_task_end`（EWC/MAS 更新重要性与锚点，A-GEM 保存完整 episode 记忆），在每次 TD 更新中调用正则项或梯度投影，并通过 `continual_method.th` 随阶段检查点保存、通过 `return_state.th` 的 `continual_state` 随共享前缀保存。恢复时若运行选择了持续学习方法而检查点缺少该状态，`QLearner.load_models` 显式报错，不会只恢复网络参数。实现文件同时纳入 action-preference 前缀身份（`common/prefix_spec.py`）。
 
 ## 方法历史
 

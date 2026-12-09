@@ -107,9 +107,11 @@ The standalone TRHR intervention uses the existing two-layer VDN Agent on static
 --suite ts4 --algorithm vdn supports baseline and A1/A2 single-layer soft protection; additive-VDN sensitivity replaces QMIX hypernetwork calculation. Other continual suite restrictions remain unchanged. See [protocol](TS4_VDN_PROTOCOL.md).
 
 
-## 方法设计参考
+## 持续学习基线
 
-[MEAL 机制参考](MEAL_DESIGN_REFERENCE.md)及[固定版本源码](../references/meal/README.md)用于自己的神经元机制和持续学习设计。EWC/MAS/A-GEM/CBP 在这里是参考材料，不是新增的可运行方法或待执行对照。方法确定并取得初步结果后再考虑对照实验。
+2026-12-09 新增 Online EWC、MAS 与标准全网络 A-GEM 三个持续学习基线，作为独立 `continual_method` 协议字段接入现有 VDN64 训练框架；默认配置为 TS5-1M 的 `vdn_ewc_1m.json`／`vdn_mas_1m.json`／`vdn_agem_1m.json` 同名路径（见[持续学习基线](CONTINUAL_BASELINES.md)）。它们与既有 IGAPR、GAC-VDN、VDN-FT、VDN-ER 的实现和结果各自独立，不改变已有方法语义。重要性按 MEAL VDN 的 Q 输出敏感度平方估计，不是策略 Fisher；A-GEM 为全部共享参数的约束，不是现有的 A2 Local GEM。
+
+[MEAL 机制参考](MEAL_DESIGN_REFERENCE.md)及[固定版本源码](../references/meal/README.md)用于自己的神经元机制和持续学习设计；三个新增基线只参考这些静态材料，不复制上游代码，也不声称完成 MEAL 复现。其余 EWC/MAS/A-GEM/CBP 材料仍作为设计参考，不自动组织对照实验。
 
 `configs/continual/neuron_protection/chi/ts3_vdn_1ff_chi.json` 与 `ts5_vdn_1ff_chi.json` 为种子 3535 的 64 宽度配对实验。每套序列共享无干预 A 前缀，前缀保存固定探测集与原版阈值选择，B–E 分别运行 CHI 与原版历史并集软保护。两组严格使用层内分数 >3，各任务 2M 环境步，评价含初始未见任务、阶段末全部已见任务和下一未见任务。Windows 使用其已安装的 SC2 版本，两组在同一主机运行。
 

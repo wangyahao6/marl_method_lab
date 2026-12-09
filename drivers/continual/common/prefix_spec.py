@@ -41,7 +41,16 @@ TS3_CODE = (
     'scripts/launchers/vdn_transfer.py',
 )
 AP_CODE = ('drivers/continual/action_set_train.py', 'drivers/continual/action_set_protocol.py',
-           'drivers/continual/common/preference_prefix.py', 'scripts/launchers/vdn_action_set.py')
+           'drivers/continual/common/preference_prefix.py', 'scripts/launchers/vdn_action_set.py',
+           'drivers/continual/continual_methods/__init__.py',
+           'drivers/continual/continual_methods/config.py',
+           'drivers/continual/continual_methods/base.py',
+           'drivers/continual/continual_methods/episodes.py',
+           'drivers/continual/continual_methods/importance.py',
+           'drivers/continual/continual_methods/reg_base.py',
+           'drivers/continual/continual_methods/online_ewc.py',
+           'drivers/continual/continual_methods/mas.py',
+           'drivers/continual/continual_methods/agem.py')
 MEMORY_CODE = ('drivers/continual/memory/__init__.py', 'drivers/continual/memory/episodes.py')
 TRANSIENT = {'local_results_path', 'unique_token', 't_max', 'name', 'device', 'method',
              'algorithm', 'role', 'preference_role', 'parent', 'group', 'protocol_id',
@@ -103,6 +112,8 @@ def first_stage(root, kind, protocol, seed, use_cuda, effective=None):
         cfg = baseline_config(root, algorithm)
         cfg.update(env='action_set_protoss', seed=seed, use_cuda=use_cuda,
                    optimizer=protocol.get('optimizer', 'rmsprop'), epsilon_on_switch=epsilon_on_switch(protocol))
+        if protocol.get('continual_method') is not None:
+            cfg['continual_method'] = protocol['continual_method']
         stage = protocol['stages'][0]
         task, steps = stage['task'], stage['steps']
         roster = protocol['tasks'][task]

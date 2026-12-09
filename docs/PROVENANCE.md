@@ -22,7 +22,7 @@ Continuous SMACv2 runs use runtime/SMACv2StarCraftII -> /home/wyh/stagnant_figur
 
 ## MEAL 设计参考材料（2026-11-09）
 
-`references/meal/` 收录 TTomilin/MEAL 固定提交 `8e7857c76eedc44623a7bfe987235f2a9aadb626` 的五个重点源码文件，仅作静态参考，不被训练导入。原作者 MIT 许可保存在该目录 LICENSE；来源及 SHA-256 见 SOURCE.json。不改变本仓库既有来源和许可记录，不声称完成 MEAL 复现或实现这些方法。设计用途及当前模块对应关系见 [MEAL 设计参考](MEAL_DESIGN_REFERENCE.md)。
+`references/meal/` 收录 TTomilin/MEAL 固定提交 `8e7857c76eedc44623a7bfe987235f2a9aadb626` 的五个重点源码文件，仅作静态参考，不被训练导入。原作者 MIT 许可保存在该目录 LICENSE；来源及 SHA-256 见 SOURCE.json。不改变本仓库既有来源和许可记录，不声称完成 MEAL 复现。设计用途及当前模块对应关系见 [MEAL 设计参考](MEAL_DESIGN_REFERENCE.md)。2026-12-09 起，[持续学习基线](CONTINUAL_BASELINES.md)中的 Online EWC／MAS／标准 A-GEM 是按这些材料重新实现的 PyTorch 版本，没有复制上游源码；该页面记录对应关系与必要调整。
 
 ## RNNAgent 结构整理
 

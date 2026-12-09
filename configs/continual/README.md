@@ -53,6 +53,8 @@
 
 TS5-1M CPR四组共同前缀协议见[执行与数据审计说明](../../docs/TS5_CPR_1M_PROTOCOL.md)，入口配置为 `action_preference/ts5/cpr_shared_1m/`。CPR独立1M配置为 `action_preference/ts5/tkpr_cpr_1m.json`。
 
+2026-12-09 新增三份持续学习基线配置，均由 `vdn_ft_1m.json` 派生且除 `id` 与 `continual_method` 外逐字段一致：`vdn_ewc_1m.json`（Online EWC）、`vdn_mas_1m.json`（MAS）、`vdn_agem_1m.json`（标准全网络 A-GEM）。三者均为 `--method baseline` + `replay_on_switch: ft`，历史约束来自各自方法状态而非 ER 回放；说明与启动命令见[持续学习基线](../../docs/CONTINUAL_BASELINES.md)。
+
 ## 两任务交替 SZ-ALT-1M
 
 2026-12-05 新增 `action_preference/alternating/sz_alt_1m.json`，序列 S→Z→S→Z→S→Z，双方镜像 5v5，每阶段 1M、全程名义 6M。S 是追猎者，Z 是狂热者。它是 TS1-ALT 的 1M 六阶段变体。
