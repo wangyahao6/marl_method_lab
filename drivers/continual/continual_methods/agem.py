@@ -15,6 +15,11 @@ Differences from MEAL and from the repository's existing Local GEM
   with the same ``filled``/``terminated`` masks as training.
 * The memory is used only for the reference gradient; it is never mixed into
   the ordinary TD training batch (that would make it experience replay).
+* The reference gradient is aggregated per historical task: each task gets its
+  own sampled episode group, its own ``EpisodeBatch`` and its own masked TD
+  loss/gradient, and the task gradients are summed with equal weight.  Merging
+  tasks into one batch would weight longer tasks more heavily because the TD
+  loss is normalised by valid transitions.
 * Projection happens on ``parameter.grad`` immediately after backward and
   before the existing RMSprop/Adam step and the existing global grad-norm clip.
 
@@ -28,8 +33,12 @@ reference gradients with a non-zero direction.  Conflict/projection rates use
 zero, so early task updates without memory can never dilute them.  Checkpoints
 before the counter rewrite (state version 1) are migrated explicitly: their
 legacy counters are preserved but the new statistics window starts after the
-loaded update, so unrecoverable denominators are never invented.
+loaded update, so unrecoverable denominators are never invented.  Version 2
+states are required to carry the sampling RNG; version-1 states that predate
+the RNG field load with an explicit ``rng_continuity=False`` marker instead of
+silently pretending the sampling sequence can be reproduced.
 """
+import logging
 import torch as th
 
 from a2_local_gem import td_loss
@@ -37,6 +46,7 @@ from a2_local_gem import td_loss
 from .base import ContinualMethod
 from .episodes import batch_from_episodes, pack_buffer_episodes
 
+logger = logging.getLogger(__name__)
 STATE_VERSION = 2
 
 
@@ -183,6 +193,12 @@ class AGEM(ContinualMethod):
         self.stats_window_started_after_update = 0
         self.migrated_legacy_counters = None
         self.tasks_seen = 0
+        # Provenance of the history-sampling RNG.  A fresh run and any state
+        # that carries memory_rng_state can reproduce the sample sequence; a
+        # legacy v1 state without the field is loaded explicitly with
+        # continuity=False rather than silently continuing from a fresh RNG.
+        self.rng_continuity = True
+        self.rng_note = None
 
     # -- memory ------------------------------------------------------------
     def on_task_start(self, learner, task, phase):
@@ -214,40 +230,62 @@ class AGEM(ContinualMethod):
     def _sample(self):
         """Sample an equal number of episodes from every non-empty memory task.
 
-        A task with fewer stored episodes than ``sample_episodes_per_task`` is
-        sampled with replacement so a young task is not under-weighted relative
-        to older tasks.  This mirrors the MEAL per-task slot sampling, which
-        also draws a fixed number of indices per task.
+        Returns ``(sampled_by_task, counts)`` where ``sampled_by_task`` maps
+        each task to its own list of complete episodes.  Keeping the task
+        grouping is required for task-level equal-weight gradient aggregation;
+        a flat list would lose which task each episode belongs to.  A task with
+        fewer stored episodes than ``sample_episodes_per_task`` is sampled with
+        replacement so a young task is not under-weighted relative to older
+        tasks.
         """
-        sampled, counts = [], {}
+        sampled_by_task, counts = {}, {}
         for task, episodes in self.memory.items():
             if not episodes:
                 continue
             replace = len(episodes) < self.sample_per_task
             indices = self.memory_rng.choice(len(episodes), size=self.sample_per_task,
                                              replace=replace)
-            sampled.extend(episodes[int(index)] for index in indices)
+            sampled_by_task[task] = [episodes[int(index)] for index in indices]
             counts[task] = self.sample_per_task
-        return sampled, counts
+        return sampled_by_task, counts
 
     def reference_gradient(self, learner):
-        sampled, counts = self._sample()
+        """Return the equal-weight sum of per-task historical TD gradients.
+
+        Each historical task is evaluated on its own ``EpisodeBatch`` with the
+        same online/target parameters, the same full-episode GRU BPTT and the
+        same TD objective as QLearner.  A task's gradient is computed from that
+        task's own mean TD loss, so tasks with longer episodes do not dominate
+        merely because they contain more transitions.  The final reference is
+        the unweighted sum of the task gradients; A-GEM projection is invariant
+        to a common positive scale, while the relative task weights are kept
+        exactly equal as in MEAL VDN.
+        """
+        sampled_by_task, counts = self._sample()
+        sampled = sum(len(episodes) for episodes in sampled_by_task.values())
         if not sampled:
             return None, counts, 0
-        batch = batch_from_episodes(sampled, self.scheme, self.groups, self.device)
         parameters = [parameter for _, parameter in self.agent_parameters(learner)]
         previous_online = learner.mac.hidden_states
         previous_target = learner.target_mac.hidden_states
+        reference = None
         try:
-            loss = td_loss(learner.mac, learner.target_mac, batch, learner.args)
-            gradients = th.autograd.grad(loss, parameters, allow_unused=True)
+            for episodes in sampled_by_task.values():
+                batch = batch_from_episodes(episodes, self.scheme, self.groups, self.device)
+                loss = td_loss(learner.mac, learner.target_mac, batch, learner.args)
+                gradients = th.autograd.grad(loss, parameters, allow_unused=True)
+                task_gradient = [gradient.detach() if gradient is not None
+                                 else th.zeros_like(parameter)
+                                 for gradient, parameter in zip(gradients, parameters)]
+                if reference is None:
+                    reference = task_gradient
+                else:
+                    reference = [total + gradient
+                                 for total, gradient in zip(reference, task_gradient)]
         finally:
             learner.mac.hidden_states = previous_online
             learner.target_mac.hidden_states = previous_target
-        reference = [gradient.detach() if gradient is not None
-                     else th.zeros_like(parameter)
-                     for gradient, parameter in zip(gradients, parameters)]
-        return reference, counts, len(sampled)
+        return reference, counts, sampled
 
     # -- statistics --------------------------------------------------------
     def _base_stats(self, counts, sampled):
@@ -271,7 +309,9 @@ class AGEM(ContinualMethod):
                 self.reference_updates / window_updates if window_updates > 0 else None),
             agem_stats_window_started_after_update=self.stats_window_started_after_update,
             agem_phase=self.phase if self.phase is not None else None,
-            agem_task=self.task if self.task is not None else None)
+            agem_task=self.task if self.task is not None else None,
+            agem_rng_continuity=1.0 if self.rng_continuity else 0.0,
+            agem_rng_note=self.rng_note)
 
     # -- training hook -----------------------------------------------------
     def after_backward(self, learner):
@@ -326,6 +366,8 @@ class AGEM(ContinualMethod):
                     memory={task: list(episodes) for task, episodes in self.memory.items()},
                     tasks_seen=self.tasks_seen,
                     memory_rng_state=self.memory_rng.bit_generator.state,
+                    rng_continuity=self.rng_continuity,
+                    rng_note=self.rng_note,
                     counters=dict(total_updates=self.total_updates,
                                   reference_updates=self.reference_updates,
                                   valid_reference_updates=self.valid_reference_updates,
@@ -379,5 +421,23 @@ class AGEM(ContinualMethod):
                 counters.get("stats_window_started_after_update", 0))
             self.migrated_legacy_counters = state.get("migrated_legacy_counters")
         rng_state = state.get("memory_rng_state")
+        if version == STATE_VERSION and rng_state is None:
+            raise ValueError("A-GEM v2 checkpoint is missing memory_rng_state; "
+                             "history sampling sequence cannot be restored")
         if rng_state is not None:
             self.memory_rng.bit_generator.state = rng_state
+            if version == 1:
+                self.rng_continuity = True
+                self.rng_note = ("legacy A-GEM v1 state included memory_rng_state; "
+                                 "history sampling sequence restored")
+            else:
+                self.rng_continuity = bool(state.get("rng_continuity", True))
+                self.rng_note = state.get("rng_note")
+        else:
+            # Only reachable for a v1 state that predates the RNG field.  Keep
+            # compatibility (memory/counters still load), but record explicitly
+            # that the exact history sampling sequence cannot be guaranteed.
+            self.rng_continuity = False
+            self.rng_note = ("legacy A-GEM v1 state has no memory_rng_state; "
+                             "history sampling sequence continuity cannot be guaranteed")
+            logger.warning("A-GEM legacy checkpoint has no memory_rng_state: %s", self.rng_note)

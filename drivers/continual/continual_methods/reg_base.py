@@ -27,10 +27,44 @@ class RegularizedMethod(ContinualMethod):
         self.phase = None
         self.task = None
 
+    # -- state validation --------------------------------------------------
+    def _check_parameter_sets(self, parameters):
+        """Strictly require anchor/importance keys and shapes to match the agent."""
+        if not self.tasks_seen:
+            return
+        names = set(parameters)
+        if set(self.anchor) != names:
+            missing = sorted(names - set(self.anchor))
+            extra = sorted(set(self.anchor) - names)
+            raise ValueError(f"{self.name} anchor parameter names do not match the "
+                             f"current agent (missing={missing}, extra={extra})")
+        if set(self.importance) != names:
+            missing = sorted(names - set(self.importance))
+            extra = sorted(set(self.importance) - names)
+            raise ValueError(f"{self.name} importance parameter names do not match the "
+                             f"current agent (missing={missing}, extra={extra})")
+        for name, parameter in parameters.items():
+            if self.anchor[name].shape != parameter.shape:
+                raise ValueError(f"{self.name} anchor shape for {name!r} does not match "
+                                 f"the current agent: {tuple(self.anchor[name].shape)} vs "
+                                 f"{tuple(parameter.shape)}")
+            if self.importance[name].shape != parameter.shape:
+                raise ValueError(f"{self.name} importance shape for {name!r} does not "
+                                 f"match the current agent: "
+                                 f"{tuple(self.importance[name].shape)} vs "
+                                 f"{tuple(parameter.shape)}")
+
+    def _validate_state(self, learner):
+        self._check_parameter_sets(dict(self.agent_parameters(learner)))
+
     # -- penalty -----------------------------------------------------------
     def regularization_loss(self, learner):
-        if self.tasks_seen == 0 or not self.anchor:
+        if self.tasks_seen == 0:
             return None
+        if not self.anchor or not self.importance:
+            raise ValueError(f"{self.name} state has tasks_seen={self.tasks_seen} but "
+                             "is missing its anchor or importance")
+        self._validate_state(learner)
         total = None
         count = 0
         for name, parameter in self.agent_parameters(learner):
@@ -103,11 +137,6 @@ class RegularizedMethod(ContinualMethod):
             raw_importance_max_abs=raw_statistics["max_abs"],
             **{key: value for key, value in update.items()})
         return dict(self.last_task_summary)
-
-    def _check_parameter_sets(self, parameters):
-        if self.tasks_seen and (
-                set(self.importance) != set(parameters) or set(self.anchor) != set(parameters)):
-            raise ValueError(f"{self.name} state parameter names do not match the current agent")
 
     def update_state(self, learner, importance, *, raw_statistics=None):
         raise NotImplementedError
