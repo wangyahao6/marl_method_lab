@@ -29,7 +29,7 @@
 
 单层配置的 Agent 路径为 Linear → ReLU → A 诊断门 → GRUCell → 线性 Q 输出头。A 门为原仓库的冻结全一门，用于采集活动值。两套配置沿用 VDN 的共享控制器、求和 Mixer、QLearner 与其他训练参数。宽度同时作用于前馈层和 GRU，因此 64 与 128 的对比涉及两处容量变化。每种结构使用各自的 checkpoint。
 
-通过 `scripts/run.py --suite smac --method baseline` 使用，`--algorithm` 指定 `vdn_1ff` 或 `vdn_1ff_128`，其余参数沿用同一入口的静态任务用法。TS6 单层基线通过 `scripts/run.py --suite ts6 --method baseline --ts3-role full --protocol configs/continual/task_transfer/ts6.json` 使用。从 A 起训到 J，每阶段 2M，保留连续回放与优化器状态。全程复用 VDN 训练及连续任务独立评估。TS5 单层基线使用 `--suite ts5 --protocol configs/continual/task_transfer/ts5.json`，按 TS7 的 A–E 双边精确阵容从头训练，每阶段 2M，使用逐任务 ε 衰减。按每 100k 步和阶段末取当前任务最近 32 局，用当前模型复算唯一前馈层 A（`agent.net[2]`）的状态加权活动。记录全宽归一化分数、top-3 和严格 >3 名单，不改变训练。
+通过 `scripts/run.py --suite smac --method baseline` 使用，`--algorithm` 指定 `vdn_1ff` 或 `vdn_1ff_128`，其余参数沿用同一入口的静态任务用法。TS5 单层基线使用 `--suite ts5 --protocol configs/continual/task_transfer/ts5.json`，按 TS7 的 A–E 双边精确阵容从头训练，每阶段 2M，使用逐任务 ε 衰减。按每 100k 步和阶段末取当前任务最近 32 局，用当前模型复算唯一前馈层 A（`agent.net[2]`）的状态加权活动。记录全宽归一化分数、top-3 和严格 >3 名单，不改变训练。
 
 ## 组间动作偏好回放（IGAPR）
 
@@ -49,7 +49,6 @@ IGAPR（Inter-Group Action Preference Replay）在旧任务的成功轨迹上回
 | **IGAPR-3G／IGAPR-4G** | 确定性一维 K-means 得到至多三组／四组，相同参考 Q 不拆组。使用通过筛选的跨组对。 | 历史 ASPR-3G／ASPR-4G 对应固定参考版本 `aspr_3g_preference`／`aspr_4g_preference`。 |
 | **IGAPR-3G-Adjacent** | 沿用三组划分，仅约束相邻组之间的入选动作对。 | 历史 ASPR-3G-Adjacent，`aspr_3g_adjacent_preference`。 |
 
-早期 ASPR-Max（`aspr_max_preference`，兼容旧标识 `action_set_preference`）以两组最大 Q 计算 hinge。原生 TKPR 的 K 大于 1 时可以包含 Top-K 内部动作对。上述两种历史实现继续沿用各自名称。详见 [ASPR-Max 的 TS3 协议](TS3_ASPR_PROTOCOL.md)和[偏好回放实现](VDN_ACTION_SET_PREFERENCE.md)。同一 `vdn_action_set` 入口的 `--method baseline` 提供无偏好损失的对照。
 
 同一套 VDN 驱动也支持[完整动作排序与 Top-1 偏好保持](VDN_ACTION_SET_PREFERENCE.md#完整动作排序与-top-1-偏好保持)。全排序可选 `--method full_rank_preference`（Softplus）、`--method full_rank_preference_unfiltered`（无间隔筛选的 Softplus）或 `--method full_rank_preference_relu`（无 margin 的 ReLU）。首选动作偏好可选 `--method top1_preference`（成对 Softplus）、`--method top1_max_preference`（最强竞争动作的平方 hinge）或 `--method top1_unfiltered_preference`（取消置信度硬筛选的加权 Softplus）。[TKPR](VDN_ACTION_SET_PREFERENCE.md#top-k-偏好回放tkpr) 使用 `--method topk_preference` 选择，由 K 限定参与 FRPR Softplus 的动作对；`--method tkpr_refresh` 复用 TKPR-K1 损失，按历史任务分别采样并在阶段末刷新成功轨迹池。[FRPR-Raw 与 FRPR-RawLoss](VDN_ACTION_SET_PREFERENCE.md#frpr-raw-与-frpr-rawloss) 分别移除全部 Q 值标准化和仅移除损失中的当前 Q 缩放。
 
@@ -91,10 +90,6 @@ Continual soft protection accepts zero-based `method.active_phases` and `method.
 
 The standalone TRHR intervention uses the existing two-layer VDN Agent on static SMAC and TS3 VDN branches. It adds bounded per-unit bias compensation at the second ReLU based on sustained low activation in training replay. See [TRHR A2](TRHR.md) for the update rule, conditional screening, checkpoint behavior and launcher options.
 
-## TS3 Agent schedules (2026-11-02)
-
-`ts3_protection.py` adds single-layer A1/A2 actual RMSprop scaling with either existing ReleaseSchedule linear recovery or permanent history union. Shared protection parameters and overall state-weighted screening, no per-type selector in this experiment. See [TS3 protocol](TS3_AGENT_PROTOCOL.md). This does not change old heterogeneous ABA semantics.
-
 ## VDN 历史探测集重评估（CHI）
 
 项目默认采用原版 CHI。用当前网络重评估历史探测集，按层内归一化分数严格大于 3 选出本轮名单，再用它替换保护名单。后续实验以单层 VDN 为主，使用 `--algorithm vdn_1ff`（64 单元）或按实验指定宽度，保护唯一前馈层 A。两层 VDN 对应 A2。
@@ -112,10 +107,6 @@ The standalone TRHR intervention uses the existing two-layer VDN Agent on static
 --suite ts4 --algorithm vdn supports baseline and A1/A2 single-layer soft protection; additive-VDN sensitivity replaces QMIX hypernetwork calculation. Other continual suite restrictions remain unchanged. See [protocol](TS4_VDN_PROTOCOL.md).
 
 
-## TS3 VDN A2 local GEM (2026-11-04)
-
-Authorized existing-baseline seeds1234/4567/3535, only high/middle/low method branches,21A2units each, local actual RMSprop increment projection. Reuse original2M A prefixes, B-E8M each, nine branches72M new nominal steps. Latest-boundary groups, no neuronal history union or 0.1 scaling. Three baseline FWT jobs are evaluation-only. Resource-aware max5new workers; no interference with existing queues. See [protocol](TS3_VDN_A2_LOCAL_GEM_PROTOCOL.md). Queue `scripts/run_ts3_vdn_local_gem.py`, results `results/ts3_vdn_A2_local_gem_20261104/`. Launch/queuing is not completion.
-
 ## 方法设计参考
 
 [MEAL 机制参考](MEAL_DESIGN_REFERENCE.md)及[固定版本源码](../references/meal/README.md)用于自己的神经元机制和持续学习设计。EWC/MAS/A-GEM/CBP 在这里是参考材料，不是新增的可运行方法或待执行对照。方法确定并取得初步结果后再考虑对照实验。
@@ -132,8 +123,7 @@ TS4 的 `ts4_vdn_1ff_128_chi.json` 使用同一个种子 3535 的 A₁ 前缀比
 
 TS4 等数量筛选对照在 `results/ts4_chi_selection_matched_3535_20261111/plan.json`。从已有 A₁ 前缀按普通软保护复跑一次 B 并保存完整续训状态，三组从同一 B 末状态训练 C。保护名单在 C 内固定，分别使用普通 5 单元、CHI 7 单元及普通排序补足的 7 单元。主要比较 C 末 stalker 和 zealot 相对 B 末的胜率变化，同时记录 C 的胜率。
 
-TS4 和 TS8 的 64 单元配对实验使用 `ts4_vdn_1ff_chi_comparison.json` 和 `ts8_vdn_1ff_chi_comparison.json`。各序列共享一个无保护的 A₁ 前缀，普通软保护和 CHI 都使用阈值严格大于 3、历史入选并集及全参数范围保护。TS8 用精确镜像阵容运行 S、Z、C、2S3Z、2Z3C、3S2C、S，累计阈值为 1M、1.5M、2M、2.5M、3M、3.5M、4.5M。A₂ 按同一任务回访统计。
+TS4 的64单元配对实验使用 `ts4_vdn_1ff_chi_comparison.json`。共享无保护A₁前缀，普通软保护与CHI采用严格大于3阈值、历史并集及全参数范围保护。TS4证据见 `results/ts4_vdn_1ff_softprotect_3535_20261111/`。
 
-TS8 单前馈基线通过 `--suite ts8 --method baseline --ts3-role full --protocol configs/continual/neuron_protection/chi/ts8_vdn_1ff_chi_comparison.json` 启动，`--algorithm` 支持 `vdn_1ff` 和 `vdn_1ff_128`。两种宽度均从 A₁ 随机初始化，沿用七阶段任务表及逐任务 ε 衰减，每 100k 步和阶段末记录唯一前馈层的状态加权活动、top-3 与严格大于 3 的名单。
 
 双层 64 单元 VDN 的 TS4 A2 CHI 对照使用 `ts4_vdn64_a2_chi_3535.json`。种子 3535，从 A₁ 开始，累计阶段阈值与现有双层无保护基线相同。每阶段固定最近 32 局，按层内归一化分数严格大于 3 更新历史保护并集。保护 A2 的输入权重行、偏置和通往 GRU 的输入权重列。

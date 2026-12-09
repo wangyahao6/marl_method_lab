@@ -27,21 +27,7 @@ For cross-experiment discovery, use the [environment/task index](environments/RE
 
 A plan has an `id` and a `tasks` list. Each task includes a stable `id`, string-list `argv`, absolute `cwd`, `type`, `dependencies`, `resources`, and optional absolute `run_dir`. Other supported fields are `queue`, `queue_limit`, `cooldown_seconds`, `priority`, `mutex` and `metadata`. Dependencies name tasks in the same submission or tasks already registered. Cycles and unknown dependencies are rejected atomically. Repeated identical submission is idempotent. Changing a submitted specification requires a new task ID. The output directory defaults to a mutex key. Commands execute without a shell.
 
-```json
-{
-  "id": "authorized-batch",
-  "tasks": [{
-    "id": "unique-run-id",
-    "argv": ["/home/wyh/marl_method_lab/.venv/bin/python", "scripts/run.py", "--suite", "ts3", "--algorithm", "vdn", "--method", "baseline", "--seed", "1234", "--run-id", "unique-run-id", "--protocol", "configs/continual/neuron_protection/softprotect/ts3_vdn_A2_top3_1234_4567.json", "--ts3-role", "prefix"],
-    "cwd": "/home/wyh/marl_method_lab",
-    "run_dir": "/home/wyh/marl_method_lab/runs/unique-run-id",
-    "type": "training",
-    "dependencies": [],
-    "resources": {"gpu": 0, "gpu_mib": 1300, "ram_mib": 2000},
-    "metadata": {"results": "/home/wyh/marl_method_lab/results/authorized-batch"}
-  }]
-}
-```
+
 
 The values above illustrate the manifest structure. A real plan must use the user's authorized settings and measured resource requirements. This release targets one server and GPU index 0. It shares available CPU/RAM and records conservative memory reservations. Exact CPU affinity allocation is outside this release.
 

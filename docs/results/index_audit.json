@@ -1,328 +1,475 @@
 {
-  "run_count": 385,
+  "run_count": 300,
   "analysis_count": 416,
   "architecture_counts": {
-    "unknown": 50,
-    "vdn_2ff_h64": 212,
-    "vdn_1ff_h64": 91,
-    "vdn_1ff_h128": 32
+    "unknown": 17,
+    "vdn_2ff_h64": 186,
+    "vdn_1ff_h128": 14,
+    "vdn_1ff_h64": 83
   },
   "environment_counts": {
-    "smacv2": 366,
     "minatar": 2,
     "gym-classic-control": 4,
     "smac": 5,
+    "smacv2": 281,
     "unknown": 8
   },
   "status_counts": {
-    "completed": 375,
-    "failed": 10
+    "completed": 296,
+    "failed": 4
   },
   "result_counts": {
-    "runtime_only": 164,
     "reported_complete_result": 198,
+    "runtime_only": 79,
     "published_partial_or_unverified": 14,
     "reported_prefix_result": 9
   },
   "issue_counts": {
-    "scheduler_without_runtime_evidence": 21,
-    "unresolved_run_fields": 178,
-    "unresolved_analysis_inputs": 294
+    "scheduler_without_runtime_evidence": 63,
+    "unresolved_run_fields": 93,
+    "unresolved_analysis_inputs": 310
   },
   "issues": [
+    {
+      "kind": "scheduler_without_runtime_evidence",
+      "task_id": "ts3_vdn_localgem_high_seed1234_20261104_attempt001",
+      "run_id": "ts3_vdn_localgem_high_seed1234_20261104_attempt001",
+      "state": "completed",
+      "source": "docs/results/runtime_records.jsonl#line=257"
+    },
+    {
+      "kind": "scheduler_without_runtime_evidence",
+      "task_id": "ts3_vdn_localgem_high_seed4567_20261104_attempt001",
+      "run_id": "ts3_vdn_localgem_high_seed4567_20261104_attempt001",
+      "state": "completed",
+      "source": "docs/results/runtime_records.jsonl#line=258"
+    },
+    {
+      "kind": "scheduler_without_runtime_evidence",
+      "task_id": "ts3_vdn_localgem_high_seed3535_20261104_attempt001",
+      "run_id": "ts3_vdn_localgem_high_seed3535_20261104_attempt001",
+      "state": "completed",
+      "source": "docs/results/runtime_records.jsonl#line=259"
+    },
+    {
+      "kind": "scheduler_without_runtime_evidence",
+      "task_id": "ts3_vdn_localgem_middle_seed1234_20261104_attempt001",
+      "run_id": "ts3_vdn_localgem_middle_seed1234_20261104_attempt001",
+      "state": "completed",
+      "source": "docs/results/runtime_records.jsonl#line=260"
+    },
+    {
+      "kind": "scheduler_without_runtime_evidence",
+      "task_id": "ts3_vdn_localgem_middle_seed4567_20261104_attempt001",
+      "run_id": "ts3_vdn_localgem_middle_seed4567_20261104_attempt001",
+      "state": "completed",
+      "source": "docs/results/runtime_records.jsonl#line=261"
+    },
+    {
+      "kind": "scheduler_without_runtime_evidence",
+      "task_id": "ts3_vdn_localgem_middle_seed3535_20261104_attempt001",
+      "run_id": "ts3_vdn_localgem_middle_seed3535_20261104_attempt001",
+      "state": "completed",
+      "source": "docs/results/runtime_records.jsonl#line=262"
+    },
+    {
+      "kind": "scheduler_without_runtime_evidence",
+      "task_id": "ts3_vdn_localgem_low_seed1234_20261104_attempt001",
+      "run_id": "ts3_vdn_localgem_low_seed1234_20261104_attempt001",
+      "state": "completed",
+      "source": "docs/results/runtime_records.jsonl#line=263"
+    },
+    {
+      "kind": "scheduler_without_runtime_evidence",
+      "task_id": "ts3_vdn_localgem_low_seed4567_20261104_attempt001",
+      "run_id": "ts3_vdn_localgem_low_seed4567_20261104_attempt001",
+      "state": "completed",
+      "source": "docs/results/runtime_records.jsonl#line=264"
+    },
+    {
+      "kind": "scheduler_without_runtime_evidence",
+      "task_id": "ts3_vdn_localgem_low_seed3535_20261104_attempt001",
+      "run_id": "ts3_vdn_localgem_low_seed3535_20261104_attempt001",
+      "state": "completed",
+      "source": "docs/results/runtime_records.jsonl#line=265"
+    },
+    {
+      "kind": "scheduler_without_runtime_evidence",
+      "task_id": "ts3_vdn_matched_top3_A2_union_seed3535_20261104_attempt001",
+      "run_id": "ts3_vdn_matched_top3_A2_union_seed3535_20261104_attempt001",
+      "state": "completed",
+      "source": "docs/results/runtime_records.jsonl#line=270"
+    },
+    {
+      "kind": "scheduler_without_runtime_evidence",
+      "task_id": "ts3_vdn_matched_threshold_A2_union_seed1234_20261104_attempt001",
+      "run_id": "ts3_vdn_matched_threshold_A2_union_seed1234_20261104_attempt001",
+      "state": "completed",
+      "source": "docs/results/runtime_records.jsonl#line=271"
+    },
+    {
+      "kind": "scheduler_without_runtime_evidence",
+      "task_id": "ts3_vdn_matched_threshold_A2_union_seed4567_20261104_attempt001",
+      "run_id": "ts3_vdn_matched_threshold_A2_union_seed4567_20261104_attempt001",
+      "state": "completed",
+      "source": "docs/results/runtime_records.jsonl#line=272"
+    },
     {
       "kind": "scheduler_without_runtime_evidence",
       "task_id": "ts7_vdn_Aprefix_seed1234_20261107_attempt001",
       "run_id": "ts7_vdn_Aprefix_seed1234_20261107_attempt001",
       "state": "completed",
-      "source": "docs/results/runtime_records.jsonl#line=362"
+      "source": "docs/results/runtime_records.jsonl#line=274"
     },
     {
       "kind": "scheduler_without_runtime_evidence",
       "task_id": "ts7_vdn_Aprefix_seed4567_20261107_attempt001",
       "run_id": "ts7_vdn_Aprefix_seed4567_20261107_attempt001",
       "state": "completed",
-      "source": "docs/results/runtime_records.jsonl#line=363"
+      "source": "docs/results/runtime_records.jsonl#line=275"
     },
     {
       "kind": "scheduler_without_runtime_evidence",
       "task_id": "ts7_vdn_Aprefix_seed3535_20261107_attempt001",
       "run_id": "ts7_vdn_Aprefix_seed3535_20261107_attempt001",
       "state": "completed",
-      "source": "docs/results/runtime_records.jsonl#line=364"
+      "source": "docs/results/runtime_records.jsonl#line=276"
     },
     {
       "kind": "scheduler_without_runtime_evidence",
       "task_id": "ts6_vdn_N_seed1234_20261107_attempt001",
       "run_id": "ts6_vdn_N_seed1234_20261107_attempt001",
       "state": "completed",
-      "source": "docs/results/runtime_records.jsonl#line=365"
+      "source": "docs/results/runtime_records.jsonl#line=277"
     },
     {
       "kind": "scheduler_without_runtime_evidence",
       "task_id": "ts6_vdn_A2_union_seed1234_20261107_attempt001",
       "run_id": "ts6_vdn_A2_union_seed1234_20261107_attempt001",
       "state": "completed",
-      "source": "docs/results/runtime_records.jsonl#line=366"
+      "source": "docs/results/runtime_records.jsonl#line=278"
     },
     {
       "kind": "scheduler_without_runtime_evidence",
       "task_id": "ts6_vdn_N_seed4567_20261107_attempt001",
       "run_id": "ts6_vdn_N_seed4567_20261107_attempt001",
       "state": "completed",
-      "source": "docs/results/runtime_records.jsonl#line=367"
+      "source": "docs/results/runtime_records.jsonl#line=279"
     },
     {
       "kind": "scheduler_without_runtime_evidence",
       "task_id": "ts6_vdn_A2_union_seed4567_20261107_attempt001",
       "run_id": "ts6_vdn_A2_union_seed4567_20261107_attempt001",
       "state": "completed",
-      "source": "docs/results/runtime_records.jsonl#line=368"
+      "source": "docs/results/runtime_records.jsonl#line=280"
     },
     {
       "kind": "scheduler_without_runtime_evidence",
       "task_id": "ts6_vdn_N_seed3535_20261107_attempt001",
       "run_id": "ts6_vdn_N_seed3535_20261107_attempt001",
       "state": "completed",
-      "source": "docs/results/runtime_records.jsonl#line=369"
+      "source": "docs/results/runtime_records.jsonl#line=281"
     },
     {
       "kind": "scheduler_without_runtime_evidence",
       "task_id": "ts6_vdn_A2_union_seed3535_20261107_attempt001",
       "run_id": "ts6_vdn_A2_union_seed3535_20261107_attempt001",
       "state": "completed",
-      "source": "docs/results/runtime_records.jsonl#line=370"
+      "source": "docs/results/runtime_records.jsonl#line=282"
     },
     {
       "kind": "scheduler_without_runtime_evidence",
       "task_id": "ts7_vdn_N_seed1234_20261107_attempt001",
       "run_id": "ts7_vdn_N_seed1234_20261107_attempt001",
       "state": "completed",
-      "source": "docs/results/runtime_records.jsonl#line=371"
+      "source": "docs/results/runtime_records.jsonl#line=283"
     },
     {
       "kind": "scheduler_without_runtime_evidence",
       "task_id": "ts7_vdn_A2_union_seed1234_20261107_attempt001",
       "run_id": "ts7_vdn_A2_union_seed1234_20261107_attempt001",
       "state": "failed",
-      "source": "docs/results/runtime_records.jsonl#line=372"
+      "source": "docs/results/runtime_records.jsonl#line=284"
     },
     {
       "kind": "scheduler_without_runtime_evidence",
       "task_id": "ts7_vdn_N_seed4567_20261107_attempt001",
       "run_id": "ts7_vdn_N_seed4567_20261107_attempt001",
       "state": "failed",
-      "source": "docs/results/runtime_records.jsonl#line=373"
+      "source": "docs/results/runtime_records.jsonl#line=285"
     },
     {
       "kind": "scheduler_without_runtime_evidence",
       "task_id": "ts7_vdn_A2_union_seed4567_20261107_attempt001",
       "run_id": "ts7_vdn_A2_union_seed4567_20261107_attempt001",
       "state": "failed",
-      "source": "docs/results/runtime_records.jsonl#line=374"
+      "source": "docs/results/runtime_records.jsonl#line=286"
     },
     {
       "kind": "scheduler_without_runtime_evidence",
       "task_id": "ts7_vdn_N_seed3535_20261107_attempt001",
       "run_id": "ts7_vdn_N_seed3535_20261107_attempt001",
       "state": "failed",
-      "source": "docs/results/runtime_records.jsonl#line=375"
+      "source": "docs/results/runtime_records.jsonl#line=287"
     },
     {
       "kind": "scheduler_without_runtime_evidence",
       "task_id": "ts7_vdn_A2_union_seed3535_20261107_attempt001",
       "run_id": "ts7_vdn_A2_union_seed3535_20261107_attempt001",
       "state": "failed",
-      "source": "docs/results/runtime_records.jsonl#line=376"
+      "source": "docs/results/runtime_records.jsonl#line=288"
+    },
+    {
+      "kind": "scheduler_without_runtime_evidence",
+      "task_id": "ts3_vdn_localgem_gt3_seed1234_20261108_attempt001",
+      "run_id": "ts3_vdn_localgem_gt3_seed1234_20261108_attempt001",
+      "state": "completed",
+      "source": "docs/results/runtime_records.jsonl#line=289"
+    },
+    {
+      "kind": "scheduler_without_runtime_evidence",
+      "task_id": "ts3_vdn_localgem_gt3_seed4567_20261108_attempt001",
+      "run_id": "ts3_vdn_localgem_gt3_seed4567_20261108_attempt001",
+      "state": "completed",
+      "source": "docs/results/runtime_records.jsonl#line=290"
+    },
+    {
+      "kind": "scheduler_without_runtime_evidence",
+      "task_id": "ts3_vdn_localgem_gt3_seed3535_20261108_attempt001",
+      "run_id": "ts3_vdn_localgem_gt3_seed3535_20261108_attempt001",
+      "state": "completed",
+      "source": "docs/results/runtime_records.jsonl#line=291"
+    },
+    {
+      "kind": "scheduler_without_runtime_evidence",
+      "task_id": "ts6_vdn_1ff_N_seed1234_pertask_20261109_attempt001",
+      "run_id": "ts6_vdn_1ff_N_seed1234_pertask_20261109_attempt001",
+      "state": "failed",
+      "source": "docs/results/runtime_records.jsonl#line=296"
+    },
+    {
+      "kind": "scheduler_without_runtime_evidence",
+      "task_id": "ts6_vdn_1ff_128_N_seed1234_pertask_20261109_attempt001",
+      "run_id": "ts6_vdn_1ff_128_N_seed1234_pertask_20261109_attempt001",
+      "state": "failed",
+      "source": "docs/results/runtime_records.jsonl#line=297"
+    },
+    {
+      "kind": "scheduler_without_runtime_evidence",
+      "task_id": "ts3_vdn_1ff_128_trhr_3535_20261109_Aprefix_attempt001",
+      "run_id": "ts3_vdn_1ff_128_trhr_3535_20261109_Aprefix_attempt001",
+      "state": "completed",
+      "source": "docs/results/runtime_records.jsonl#line=299"
+    },
+    {
+      "kind": "scheduler_without_runtime_evidence",
+      "task_id": "ts3_vdn_1ff_128_trhr_3535_20261109_N_attempt001",
+      "run_id": "ts3_vdn_1ff_128_trhr_3535_20261109_N_attempt001",
+      "state": "failed",
+      "source": "docs/results/runtime_records.jsonl#line=300"
+    },
+    {
+      "kind": "scheduler_without_runtime_evidence",
+      "task_id": "ts3_vdn_1ff_128_trhr_3535_20261109_A_union_attempt001",
+      "run_id": "ts3_vdn_1ff_128_trhr_3535_20261109_A_union_attempt001",
+      "state": "failed",
+      "source": "docs/results/runtime_records.jsonl#line=301"
+    },
+    {
+      "kind": "scheduler_without_runtime_evidence",
+      "task_id": "ts3_vdn_1ff_128_trhr_3535_20261109_TRHR_attempt001",
+      "run_id": "ts3_vdn_1ff_128_trhr_3535_20261109_TRHR_attempt001",
+      "state": "failed",
+      "source": "docs/results/runtime_records.jsonl#line=302"
+    },
+    {
+      "kind": "scheduler_without_runtime_evidence",
+      "task_id": "ts3_vdn_1ff_128_trhr_3535_20261109_A_union_TRHR_attempt001",
+      "run_id": "ts3_vdn_1ff_128_trhr_3535_20261109_A_union_TRHR_attempt001",
+      "state": "failed",
+      "source": "docs/results/runtime_records.jsonl#line=303"
     },
     {
       "kind": "scheduler_without_runtime_evidence",
       "task_id": "ts3_vdn_1ff_128_trhr_3535_20261109_N_attempt002",
       "run_id": "ts3_vdn_1ff_128_trhr_3535_20261109_N_attempt002",
       "state": "failed",
-      "source": "docs/results/runtime_records.jsonl#line=393"
+      "source": "docs/results/runtime_records.jsonl#line=305"
+    },
+    {
+      "kind": "scheduler_without_runtime_evidence",
+      "task_id": "ts3_vdn_1ff_128_trhr_3535_20261109_A_union_attempt002",
+      "run_id": "ts3_vdn_1ff_128_trhr_3535_20261109_A_union_attempt002",
+      "state": "completed",
+      "source": "docs/results/runtime_records.jsonl#line=306"
+    },
+    {
+      "kind": "scheduler_without_runtime_evidence",
+      "task_id": "ts3_vdn_1ff_128_trhr_3535_20261109_TRHR_attempt002",
+      "run_id": "ts3_vdn_1ff_128_trhr_3535_20261109_TRHR_attempt002",
+      "state": "completed",
+      "source": "docs/results/runtime_records.jsonl#line=307"
+    },
+    {
+      "kind": "scheduler_without_runtime_evidence",
+      "task_id": "ts3_vdn_1ff_128_trhr_3535_20261109_A_union_TRHR_attempt002",
+      "run_id": "ts3_vdn_1ff_128_trhr_3535_20261109_A_union_TRHR_attempt002",
+      "state": "completed",
+      "source": "docs/results/runtime_records.jsonl#line=308"
+    },
+    {
+      "kind": "scheduler_without_runtime_evidence",
+      "task_id": "ts3_vdn_1ff_128_activation_3535_20261110_A_union_attempt001",
+      "run_id": "ts3_vdn_1ff_128_activation_3535_20261110_A_union_attempt001",
+      "state": "completed",
+      "source": "docs/results/runtime_records.jsonl#line=336"
+    },
+    {
+      "kind": "scheduler_without_runtime_evidence",
+      "task_id": "ts3_vdn_1ff_128_trhr_3535_20261109_N_attempt003",
+      "run_id": "ts3_vdn_1ff_128_trhr_3535_20261109_N_attempt003",
+      "state": "completed",
+      "source": "docs/results/runtime_records.jsonl#line=452"
+    },
+    {
+      "kind": "scheduler_without_runtime_evidence",
+      "task_id": "ts3_vdn_1ff_N_seed3535_20261110_attempt001",
+      "run_id": "ts3_vdn_1ff_N_seed3535_20261110_attempt001",
+      "state": "completed",
+      "source": "docs/results/runtime_records.jsonl#line=456"
+    },
+    {
+      "kind": "scheduler_without_runtime_evidence",
+      "task_id": "ts8_vdn_1ff_softprotect_3535_20261111_Aprefix_attempt001",
+      "run_id": "ts8_vdn_1ff_softprotect_3535_20261111_Aprefix_attempt001",
+      "state": "completed",
+      "source": "docs/results/runtime_records.jsonl#line=475"
+    },
+    {
+      "kind": "scheduler_without_runtime_evidence",
+      "task_id": "ts8_vdn_1ff_softprotect_3535_20261111_A_union_attempt001",
+      "run_id": "ts8_vdn_1ff_softprotect_3535_20261111_A_union_attempt001",
+      "state": "completed",
+      "source": "docs/results/runtime_records.jsonl#line=476"
+    },
+    {
+      "kind": "scheduler_without_runtime_evidence",
+      "task_id": "ts8_vdn_1ff_softprotect_3535_20261111_A_chi_union_attempt001",
+      "run_id": "ts8_vdn_1ff_softprotect_3535_20261111_A_chi_union_attempt001",
+      "state": "completed",
+      "source": "docs/results/runtime_records.jsonl#line=477"
+    },
+    {
+      "kind": "scheduler_without_runtime_evidence",
+      "task_id": "ts8_vdn_1ff_N_seed3535_20261111_attempt001",
+      "run_id": "ts8_vdn_1ff_N_seed3535_20261111_attempt001",
+      "state": "completed",
+      "source": "docs/results/runtime_records.jsonl#line=478"
+    },
+    {
+      "kind": "scheduler_without_runtime_evidence",
+      "task_id": "ts8_vdn_1ff_128_N_seed3535_20261111_attempt001",
+      "run_id": "ts8_vdn_1ff_128_N_seed3535_20261111_attempt001",
+      "state": "completed",
+      "source": "docs/results/runtime_records.jsonl#line=479"
+    },
+    {
+      "kind": "scheduler_without_runtime_evidence",
+      "task_id": "ts8_chi_release_3535_20261112_vdn_1ff_search_attempt001",
+      "run_id": "ts8_chi_release_3535_20261112_vdn_1ff_search_attempt001",
+      "state": "completed",
+      "source": "docs/results/runtime_records.jsonl#line=484"
     },
     {
       "kind": "scheduler_without_runtime_evidence",
       "task_id": "ts8_chi_release_3535_20261112_vdn_1ff_immediate_attempt001",
       "run_id": "ts8_chi_release_3535_20261112_vdn_1ff_immediate_attempt001",
       "state": "failed",
-      "source": "docs/results/runtime_records.jsonl#line=573"
+      "source": "docs/results/runtime_records.jsonl#line=485"
     },
     {
       "kind": "scheduler_without_runtime_evidence",
       "task_id": "ts8_chi_release_3535_20261112_vdn_1ff_50k_attempt001",
       "run_id": "ts8_chi_release_3535_20261112_vdn_1ff_50k_attempt001",
       "state": "failed",
-      "source": "docs/results/runtime_records.jsonl#line=574"
+      "source": "docs/results/runtime_records.jsonl#line=486"
     },
     {
       "kind": "scheduler_without_runtime_evidence",
       "task_id": "ts8_chi_release_3535_20261112_vdn_1ff_100k_attempt001",
       "run_id": "ts8_chi_release_3535_20261112_vdn_1ff_100k_attempt001",
       "state": "failed",
-      "source": "docs/results/runtime_records.jsonl#line=575"
+      "source": "docs/results/runtime_records.jsonl#line=487"
     },
     {
       "kind": "scheduler_without_runtime_evidence",
       "task_id": "ts8_chi_release_3535_20261112_vdn_1ff_200k_attempt001",
       "run_id": "ts8_chi_release_3535_20261112_vdn_1ff_200k_attempt001",
       "state": "failed",
-      "source": "docs/results/runtime_records.jsonl#line=576"
+      "source": "docs/results/runtime_records.jsonl#line=488"
     },
     {
       "kind": "scheduler_without_runtime_evidence",
       "task_id": "ts8_chi_release_3535_20261112_vdn_1ff_keep_attempt001",
       "run_id": "ts8_chi_release_3535_20261112_vdn_1ff_keep_attempt001",
       "state": "failed",
-      "source": "docs/results/runtime_records.jsonl#line=577"
+      "source": "docs/results/runtime_records.jsonl#line=489"
     },
     {
-      "kind": "unresolved_run_fields",
-      "run_id": "hetero_Aprefix_seed3535_20261101_attempt001",
-      "fields": [
-        "experiment_id"
-      ]
+      "kind": "scheduler_without_runtime_evidence",
+      "task_id": "ts8_chi_release_3535_20261112_vdn_1ff_128_search_attempt001",
+      "run_id": "ts8_chi_release_3535_20261112_vdn_1ff_128_search_attempt001",
+      "state": "completed",
+      "source": "docs/results/runtime_records.jsonl#line=490"
     },
     {
-      "kind": "unresolved_run_fields",
-      "run_id": "hetero_M_G12_seed3535_20261101_attempt001",
-      "fields": [
-        "experiment_id"
-      ]
+      "kind": "scheduler_without_runtime_evidence",
+      "task_id": "ts8_chi_release_3535_20261112_vdn_1ff_128_immediate_attempt001",
+      "run_id": "ts8_chi_release_3535_20261112_vdn_1ff_128_immediate_attempt001",
+      "state": "completed",
+      "source": "docs/results/runtime_records.jsonl#line=491"
     },
     {
-      "kind": "unresolved_run_fields",
-      "run_id": "hetero_M_G1_seed3535_20261101_attempt001",
-      "fields": [
-        "experiment_id"
-      ]
+      "kind": "scheduler_without_runtime_evidence",
+      "task_id": "ts8_chi_release_3535_20261112_vdn_1ff_128_50k_attempt001",
+      "run_id": "ts8_chi_release_3535_20261112_vdn_1ff_128_50k_attempt001",
+      "state": "completed",
+      "source": "docs/results/runtime_records.jsonl#line=492"
     },
     {
-      "kind": "unresolved_run_fields",
-      "run_id": "hetero_M_G2_seed3535_20261101_attempt001",
-      "fields": [
-        "experiment_id"
-      ]
+      "kind": "scheduler_without_runtime_evidence",
+      "task_id": "ts8_chi_release_3535_20261112_vdn_1ff_128_100k_attempt001",
+      "run_id": "ts8_chi_release_3535_20261112_vdn_1ff_128_100k_attempt001",
+      "state": "completed",
+      "source": "docs/results/runtime_records.jsonl#line=493"
     },
     {
-      "kind": "unresolved_run_fields",
-      "run_id": "hetero_M_N_seed3535_20261101_attempt001",
-      "fields": [
-        "experiment_id"
-      ]
+      "kind": "scheduler_without_runtime_evidence",
+      "task_id": "ts8_chi_release_3535_20261112_vdn_1ff_128_200k_attempt001",
+      "run_id": "ts8_chi_release_3535_20261112_vdn_1ff_128_200k_attempt001",
+      "state": "completed",
+      "source": "docs/results/runtime_records.jsonl#line=494"
     },
     {
-      "kind": "unresolved_run_fields",
-      "run_id": "hetero_M_R12_seed3535_20261101_attempt001",
-      "fields": [
-        "experiment_id"
-      ]
+      "kind": "scheduler_without_runtime_evidence",
+      "task_id": "ts8_chi_release_3535_20261112_vdn_1ff_128_keep_attempt001",
+      "run_id": "ts8_chi_release_3535_20261112_vdn_1ff_128_keep_attempt001",
+      "state": "completed",
+      "source": "docs/results/runtime_records.jsonl#line=495"
     },
     {
-      "kind": "unresolved_run_fields",
-      "run_id": "hetero_M_R1_seed3535_20261101_attempt001",
-      "fields": [
-        "experiment_id"
-      ]
+      "kind": "scheduler_without_runtime_evidence",
+      "task_id": "ts3_vdn64_aspr_3535_20261112_attempt001",
+      "run_id": "ts3_vdn64_aspr_3535_20261112_attempt001",
+      "state": "completed",
+      "source": "docs/results/runtime_records.jsonl#line=499"
     },
     {
-      "kind": "unresolved_run_fields",
-      "run_id": "hetero_M_R2_seed3535_20261101_attempt001",
-      "fields": [
-        "experiment_id"
-      ]
-    },
-    {
-      "kind": "unresolved_run_fields",
-      "run_id": "hetero_M_T12_seed3535_20261101_attempt001",
-      "fields": [
-        "experiment_id"
-      ]
-    },
-    {
-      "kind": "unresolved_run_fields",
-      "run_id": "hetero_M_T1_seed3535_20261101_attempt001",
-      "fields": [
-        "experiment_id"
-      ]
-    },
-    {
-      "kind": "unresolved_run_fields",
-      "run_id": "hetero_M_T2_seed3535_20261101_attempt001",
-      "fields": [
-        "experiment_id"
-      ]
-    },
-    {
-      "kind": "unresolved_run_fields",
-      "run_id": "hetero_R_G12_seed3535_20261101_attempt001",
-      "fields": [
-        "experiment_id"
-      ]
-    },
-    {
-      "kind": "unresolved_run_fields",
-      "run_id": "hetero_R_G1_seed3535_20261101_attempt001",
-      "fields": [
-        "experiment_id"
-      ]
-    },
-    {
-      "kind": "unresolved_run_fields",
-      "run_id": "hetero_R_G2_seed3535_20261101_attempt001",
-      "fields": [
-        "experiment_id"
-      ]
-    },
-    {
-      "kind": "unresolved_run_fields",
-      "run_id": "hetero_R_N_seed3535_20261101_attempt001",
-      "fields": [
-        "experiment_id"
-      ]
-    },
-    {
-      "kind": "unresolved_run_fields",
-      "run_id": "hetero_R_R12_seed3535_20261101_attempt001",
-      "fields": [
-        "experiment_id"
-      ]
-    },
-    {
-      "kind": "unresolved_run_fields",
-      "run_id": "hetero_R_R1_seed3535_20261101_attempt001",
-      "fields": [
-        "experiment_id"
-      ]
-    },
-    {
-      "kind": "unresolved_run_fields",
-      "run_id": "hetero_R_R2_seed3535_20261101_attempt001",
-      "fields": [
-        "experiment_id"
-      ]
-    },
-    {
-      "kind": "unresolved_run_fields",
-      "run_id": "hetero_R_T12_seed3535_20261101_attempt001",
-      "fields": [
-        "experiment_id"
-      ]
-    },
-    {
-      "kind": "unresolved_run_fields",
-      "run_id": "hetero_R_T1_seed3535_20261101_attempt001",
-      "fields": [
-        "experiment_id"
-      ]
-    },
-    {
-      "kind": "unresolved_run_fields",
-      "run_id": "hetero_R_T2_seed3535_20261101_attempt001",
-      "fields": [
-        "experiment_id"
-      ]
+      "kind": "scheduler_without_runtime_evidence",
+      "task_id": "ts3_vdn_1ff64_aspr_3535_20261112_attempt001",
+      "run_id": "ts3_vdn_1ff64_aspr_3535_20261112_attempt001",
+      "state": "completed",
+      "source": "docs/results/runtime_records.jsonl#line=500"
     },
     {
       "kind": "unresolved_run_fields",
@@ -395,54 +542,6 @@
     },
     {
       "kind": "unresolved_run_fields",
-      "run_id": "qmix_ABA_A2_1M_baseline_seed2222_20261031",
-      "fields": [
-        "experiment_id",
-        "parent_run_id"
-      ]
-    },
-    {
-      "kind": "unresolved_run_fields",
-      "run_id": "qmix_ABA_A2_1M_baseline_seed3535_20261031",
-      "fields": [
-        "experiment_id",
-        "parent_run_id"
-      ]
-    },
-    {
-      "kind": "unresolved_run_fields",
-      "run_id": "qmix_ABA_A2_1M_softprotect_seed2222_20261031",
-      "fields": [
-        "experiment_id",
-        "parent_run_id"
-      ]
-    },
-    {
-      "kind": "unresolved_run_fields",
-      "run_id": "qmix_ABA_A2_1M_softprotect_seed3535_20261031",
-      "fields": [
-        "experiment_id",
-        "parent_run_id"
-      ]
-    },
-    {
-      "kind": "unresolved_run_fields",
-      "run_id": "qmix_ABA_baseline_seed1111_20261031",
-      "fields": [
-        "experiment_id",
-        "parent_run_id"
-      ]
-    },
-    {
-      "kind": "unresolved_run_fields",
-      "run_id": "qmix_ABA_softprotect_seed1111_20261031",
-      "fields": [
-        "experiment_id",
-        "parent_run_id"
-      ]
-    },
-    {
-      "kind": "unresolved_run_fields",
       "run_id": "szc_vdn64_adam_1m_3535_20261120_S_attempt001",
       "fields": [
         "experiment_id"
@@ -476,314 +575,6 @@
       "fields": [
         "experiment_id",
         "protocol_id"
-      ]
-    },
-    {
-      "kind": "unresolved_run_fields",
-      "run_id": "ts3_A1_linear_seed3535_20261102_attempt001",
-      "fields": [
-        "experiment_id"
-      ]
-    },
-    {
-      "kind": "unresolved_run_fields",
-      "run_id": "ts3_A1_union_seed3535_20261102_attempt001",
-      "fields": [
-        "experiment_id"
-      ]
-    },
-    {
-      "kind": "unresolved_run_fields",
-      "run_id": "ts3_A2_linear_seed3535_20261102_attempt001",
-      "fields": [
-        "experiment_id"
-      ]
-    },
-    {
-      "kind": "unresolved_run_fields",
-      "run_id": "ts3_A2_union_seed3535_20261102_attempt001",
-      "fields": [
-        "experiment_id"
-      ]
-    },
-    {
-      "kind": "unresolved_run_fields",
-      "run_id": "ts3_Aprefix_seed3535_20261102_attempt001",
-      "fields": [
-        "experiment_id"
-      ]
-    },
-    {
-      "kind": "unresolved_run_fields",
-      "run_id": "ts3_N_seed3535_20261102_attempt001",
-      "fields": [
-        "experiment_id"
-      ]
-    },
-    {
-      "kind": "unresolved_run_fields",
-      "run_id": "ts3_vdn64_aspr_3535_20261112_attempt001",
-      "fields": [
-        "experiment_id"
-      ]
-    },
-    {
-      "kind": "unresolved_run_fields",
-      "run_id": "ts3_vdn_1ff64_aspr_3535_20261112_attempt001",
-      "fields": [
-        "experiment_id"
-      ]
-    },
-    {
-      "kind": "unresolved_run_fields",
-      "run_id": "ts3_vdn_1ff_128_activation_3535_20261110_A_union_attempt001",
-      "fields": [
-        "experiment_id"
-      ]
-    },
-    {
-      "kind": "unresolved_run_fields",
-      "run_id": "ts3_vdn_1ff_128_trhr_3535_20261109_A_union_TRHR_attempt001",
-      "fields": [
-        "experiment_id"
-      ]
-    },
-    {
-      "kind": "unresolved_run_fields",
-      "run_id": "ts3_vdn_1ff_128_trhr_3535_20261109_A_union_TRHR_attempt002",
-      "fields": [
-        "experiment_id"
-      ]
-    },
-    {
-      "kind": "unresolved_run_fields",
-      "run_id": "ts3_vdn_1ff_128_trhr_3535_20261109_A_union_attempt001",
-      "fields": [
-        "experiment_id"
-      ]
-    },
-    {
-      "kind": "unresolved_run_fields",
-      "run_id": "ts3_vdn_1ff_128_trhr_3535_20261109_A_union_attempt002",
-      "fields": [
-        "experiment_id"
-      ]
-    },
-    {
-      "kind": "unresolved_run_fields",
-      "run_id": "ts3_vdn_1ff_128_trhr_3535_20261109_Aprefix_attempt001",
-      "fields": [
-        "experiment_id"
-      ]
-    },
-    {
-      "kind": "unresolved_run_fields",
-      "run_id": "ts3_vdn_1ff_128_trhr_3535_20261109_N_attempt001",
-      "fields": [
-        "experiment_id"
-      ]
-    },
-    {
-      "kind": "unresolved_run_fields",
-      "run_id": "ts3_vdn_1ff_128_trhr_3535_20261109_N_attempt003",
-      "fields": [
-        "experiment_id"
-      ]
-    },
-    {
-      "kind": "unresolved_run_fields",
-      "run_id": "ts3_vdn_1ff_128_trhr_3535_20261109_TRHR_attempt001",
-      "fields": [
-        "experiment_id"
-      ]
-    },
-    {
-      "kind": "unresolved_run_fields",
-      "run_id": "ts3_vdn_1ff_128_trhr_3535_20261109_TRHR_attempt002",
-      "fields": [
-        "experiment_id"
-      ]
-    },
-    {
-      "kind": "unresolved_run_fields",
-      "run_id": "ts3_vdn_1ff_N_seed3535_20261110_attempt001",
-      "fields": [
-        "experiment_id"
-      ]
-    },
-    {
-      "kind": "unresolved_run_fields",
-      "run_id": "ts3_vdn_localgem_gt3_seed1234_20261108_attempt001",
-      "fields": [
-        "experiment_id"
-      ]
-    },
-    {
-      "kind": "unresolved_run_fields",
-      "run_id": "ts3_vdn_localgem_gt3_seed3535_20261108_attempt001",
-      "fields": [
-        "experiment_id"
-      ]
-    },
-    {
-      "kind": "unresolved_run_fields",
-      "run_id": "ts3_vdn_localgem_gt3_seed4567_20261108_attempt001",
-      "fields": [
-        "experiment_id"
-      ]
-    },
-    {
-      "kind": "unresolved_run_fields",
-      "run_id": "ts3_vdn_localgem_high_seed1234_20261104_attempt001",
-      "fields": [
-        "experiment_id"
-      ]
-    },
-    {
-      "kind": "unresolved_run_fields",
-      "run_id": "ts3_vdn_localgem_high_seed3535_20261104_attempt001",
-      "fields": [
-        "experiment_id"
-      ]
-    },
-    {
-      "kind": "unresolved_run_fields",
-      "run_id": "ts3_vdn_localgem_high_seed4567_20261104_attempt001",
-      "fields": [
-        "experiment_id"
-      ]
-    },
-    {
-      "kind": "unresolved_run_fields",
-      "run_id": "ts3_vdn_localgem_low_seed1234_20261104_attempt001",
-      "fields": [
-        "experiment_id"
-      ]
-    },
-    {
-      "kind": "unresolved_run_fields",
-      "run_id": "ts3_vdn_localgem_low_seed3535_20261104_attempt001",
-      "fields": [
-        "experiment_id"
-      ]
-    },
-    {
-      "kind": "unresolved_run_fields",
-      "run_id": "ts3_vdn_localgem_low_seed4567_20261104_attempt001",
-      "fields": [
-        "experiment_id"
-      ]
-    },
-    {
-      "kind": "unresolved_run_fields",
-      "run_id": "ts3_vdn_localgem_middle_seed1234_20261104_attempt001",
-      "fields": [
-        "experiment_id"
-      ]
-    },
-    {
-      "kind": "unresolved_run_fields",
-      "run_id": "ts3_vdn_localgem_middle_seed3535_20261104_attempt001",
-      "fields": [
-        "experiment_id"
-      ]
-    },
-    {
-      "kind": "unresolved_run_fields",
-      "run_id": "ts3_vdn_localgem_middle_seed4567_20261104_attempt001",
-      "fields": [
-        "experiment_id"
-      ]
-    },
-    {
-      "kind": "unresolved_run_fields",
-      "run_id": "ts3_vdn_matched_threshold_A2_union_seed1234_20261104_attempt001",
-      "fields": [
-        "experiment_id"
-      ]
-    },
-    {
-      "kind": "unresolved_run_fields",
-      "run_id": "ts3_vdn_matched_threshold_A2_union_seed4567_20261104_attempt001",
-      "fields": [
-        "experiment_id"
-      ]
-    },
-    {
-      "kind": "unresolved_run_fields",
-      "run_id": "ts3_vdn_matched_top3_A2_union_seed3535_20261104_attempt001",
-      "fields": [
-        "experiment_id"
-      ]
-    },
-    {
-      "kind": "unresolved_run_fields",
-      "run_id": "ts3_vdn_overallunion_A2_union_seed3535_20261103_attempt001",
-      "fields": [
-        "experiment_id"
-      ]
-    },
-    {
-      "kind": "unresolved_run_fields",
-      "run_id": "ts3_vdn_top3_A2_union_seed1234_20261102_attempt001",
-      "fields": [
-        "experiment_id"
-      ]
-    },
-    {
-      "kind": "unresolved_run_fields",
-      "run_id": "ts3_vdn_top3_A2_union_seed4567_20261102_attempt001",
-      "fields": [
-        "experiment_id"
-      ]
-    },
-    {
-      "kind": "unresolved_run_fields",
-      "run_id": "ts3_vdn_top3_Aprefix_seed1234_20261102_attempt001",
-      "fields": [
-        "experiment_id"
-      ]
-    },
-    {
-      "kind": "unresolved_run_fields",
-      "run_id": "ts3_vdn_top3_Aprefix_seed4567_20261102_attempt001",
-      "fields": [
-        "experiment_id"
-      ]
-    },
-    {
-      "kind": "unresolved_run_fields",
-      "run_id": "ts3_vdn_top3_N_seed1234_20261102_attempt001",
-      "fields": [
-        "experiment_id"
-      ]
-    },
-    {
-      "kind": "unresolved_run_fields",
-      "run_id": "ts3_vdn_top3_N_seed4567_20261102_attempt001",
-      "fields": [
-        "experiment_id"
-      ]
-    },
-    {
-      "kind": "unresolved_run_fields",
-      "run_id": "ts3_vdn_typeunion_A2_union_seed3535_20261102_attempt001",
-      "fields": [
-        "experiment_id"
-      ]
-    },
-    {
-      "kind": "unresolved_run_fields",
-      "run_id": "ts3_vdn_typeunion_Aprefix_seed3535_20261102_attempt001",
-      "fields": [
-        "experiment_id"
-      ]
-    },
-    {
-      "kind": "unresolved_run_fields",
-      "run_id": "ts3_vdn_typeunion_N_seed3535_20261102_attempt001",
-      "fields": [
-        "experiment_id"
       ]
     },
     {
@@ -950,104 +741,6 @@
     {
       "kind": "unresolved_run_fields",
       "run_id": "ts5_vdn_1ff_N_seed3535_20261110_attempt001",
-      "fields": [
-        "experiment_id"
-      ]
-    },
-    {
-      "kind": "unresolved_run_fields",
-      "run_id": "ts6_vdn_1ff_128_N_seed1234_pertask_20261109_attempt001",
-      "fields": [
-        "experiment_id"
-      ]
-    },
-    {
-      "kind": "unresolved_run_fields",
-      "run_id": "ts6_vdn_1ff_N_seed1234_pertask_20261109_attempt001",
-      "fields": [
-        "experiment_id"
-      ]
-    },
-    {
-      "kind": "unresolved_run_fields",
-      "run_id": "ts8_chi_release_3535_20261112_vdn_1ff_128_100k_attempt001",
-      "fields": [
-        "experiment_id"
-      ]
-    },
-    {
-      "kind": "unresolved_run_fields",
-      "run_id": "ts8_chi_release_3535_20261112_vdn_1ff_128_200k_attempt001",
-      "fields": [
-        "experiment_id"
-      ]
-    },
-    {
-      "kind": "unresolved_run_fields",
-      "run_id": "ts8_chi_release_3535_20261112_vdn_1ff_128_50k_attempt001",
-      "fields": [
-        "experiment_id"
-      ]
-    },
-    {
-      "kind": "unresolved_run_fields",
-      "run_id": "ts8_chi_release_3535_20261112_vdn_1ff_128_immediate_attempt001",
-      "fields": [
-        "experiment_id"
-      ]
-    },
-    {
-      "kind": "unresolved_run_fields",
-      "run_id": "ts8_chi_release_3535_20261112_vdn_1ff_128_keep_attempt001",
-      "fields": [
-        "experiment_id"
-      ]
-    },
-    {
-      "kind": "unresolved_run_fields",
-      "run_id": "ts8_chi_release_3535_20261112_vdn_1ff_128_search_attempt001",
-      "fields": [
-        "experiment_id"
-      ]
-    },
-    {
-      "kind": "unresolved_run_fields",
-      "run_id": "ts8_chi_release_3535_20261112_vdn_1ff_search_attempt001",
-      "fields": [
-        "experiment_id"
-      ]
-    },
-    {
-      "kind": "unresolved_run_fields",
-      "run_id": "ts8_vdn_1ff_128_N_seed3535_20261111_attempt001",
-      "fields": [
-        "experiment_id"
-      ]
-    },
-    {
-      "kind": "unresolved_run_fields",
-      "run_id": "ts8_vdn_1ff_N_seed3535_20261111_attempt001",
-      "fields": [
-        "experiment_id"
-      ]
-    },
-    {
-      "kind": "unresolved_run_fields",
-      "run_id": "ts8_vdn_1ff_softprotect_3535_20261111_A_chi_union_attempt001",
-      "fields": [
-        "experiment_id"
-      ]
-    },
-    {
-      "kind": "unresolved_run_fields",
-      "run_id": "ts8_vdn_1ff_softprotect_3535_20261111_A_union_attempt001",
-      "fields": [
-        "experiment_id"
-      ]
-    },
-    {
-      "kind": "unresolved_run_fields",
-      "run_id": "ts8_vdn_1ff_softprotect_3535_20261111_Aprefix_attempt001",
       "fields": [
         "experiment_id"
       ]
@@ -1451,6 +1144,48 @@
       "run_id": "vdnh_Z_seed3535_20261103_attempt001",
       "fields": [
         "experiment_id"
+      ]
+    },
+    {
+      "kind": "unresolved_analysis_inputs",
+      "analysis_id": "host-bd6b3638f6462008:repos/repo-efc94568b23ffcf8/runs/qmix_ABA_A2_1M_baseline_seed2222_20261031/evaluation/20261031T235009279725",
+      "inputs": [
+        "unknown"
+      ]
+    },
+    {
+      "kind": "unresolved_analysis_inputs",
+      "analysis_id": "host-bd6b3638f6462008:repos/repo-efc94568b23ffcf8/runs/qmix_ABA_A2_1M_baseline_seed3535_20261031/evaluation/20261031T234948560092",
+      "inputs": [
+        "unknown"
+      ]
+    },
+    {
+      "kind": "unresolved_analysis_inputs",
+      "analysis_id": "host-bd6b3638f6462008:repos/repo-efc94568b23ffcf8/runs/qmix_ABA_A2_1M_softprotect_seed2222_20261031/evaluation/20261031T235019560396",
+      "inputs": [
+        "unknown"
+      ]
+    },
+    {
+      "kind": "unresolved_analysis_inputs",
+      "analysis_id": "host-bd6b3638f6462008:repos/repo-efc94568b23ffcf8/runs/qmix_ABA_A2_1M_softprotect_seed3535_20261031/evaluation/20261031T234958913324",
+      "inputs": [
+        "unknown"
+      ]
+    },
+    {
+      "kind": "unresolved_analysis_inputs",
+      "analysis_id": "host-bd6b3638f6462008:repos/repo-efc94568b23ffcf8/runs/qmix_ABA_baseline_seed1111_20261031/evaluation/20261031T130647065559",
+      "inputs": [
+        "unknown"
+      ]
+    },
+    {
+      "kind": "unresolved_analysis_inputs",
+      "analysis_id": "host-bd6b3638f6462008:repos/repo-efc94568b23ffcf8/runs/qmix_ABA_softprotect_seed1111_20261031/evaluation/20261031T130657316040",
+      "inputs": [
+        "unknown"
       ]
     },
     {
@@ -2501,6 +2236,8 @@
       "kind": "unresolved_analysis_inputs",
       "analysis_id": "ts3_vdn_1ff_128_activation_3535_20261110_summary",
       "inputs": [
+        "ts3_vdn_1ff_128_activation_3535_20261110_A_union_attempt001",
+        "ts3_vdn_1ff_128_trhr_3535_20261109_A_union_attempt002",
         "ts3_vdn_1ff_128_trhr_3535_20261109_N_attempt002"
       ]
     },
@@ -2508,7 +2245,62 @@
       "kind": "unresolved_analysis_inputs",
       "analysis_id": "ts3_vdn_1ff_128_trhr_3535_20261109_attempt002_summary",
       "inputs": [
-        "ts3_vdn_1ff_128_trhr_3535_20261109_N_attempt002"
+        "ts3_vdn_1ff_128_trhr_3535_20261109_A_union_TRHR_attempt002",
+        "ts3_vdn_1ff_128_trhr_3535_20261109_A_union_attempt002",
+        "ts3_vdn_1ff_128_trhr_3535_20261109_N_attempt002",
+        "ts3_vdn_1ff_128_trhr_3535_20261109_TRHR_attempt002"
+      ]
+    },
+    {
+      "kind": "unresolved_analysis_inputs",
+      "analysis_id": "ts3_vdn_1ff_128_trhr_3535_20261109_summary",
+      "inputs": [
+        "ts3_vdn_1ff_128_trhr_3535_20261109_A_union_TRHR_attempt001",
+        "ts3_vdn_1ff_128_trhr_3535_20261109_A_union_attempt001",
+        "ts3_vdn_1ff_128_trhr_3535_20261109_Aprefix_attempt001",
+        "ts3_vdn_1ff_128_trhr_3535_20261109_N_attempt001",
+        "ts3_vdn_1ff_128_trhr_3535_20261109_TRHR_attempt001"
+      ]
+    },
+    {
+      "kind": "unresolved_analysis_inputs",
+      "analysis_id": "ts3_vdn_1ff_128_trhr_3535_20261110_baseline_retry_summary",
+      "inputs": [
+        "ts3_vdn_1ff_128_trhr_3535_20261109_A_union_TRHR_attempt002",
+        "ts3_vdn_1ff_128_trhr_3535_20261109_A_union_attempt002",
+        "ts3_vdn_1ff_128_trhr_3535_20261109_N_attempt003",
+        "ts3_vdn_1ff_128_trhr_3535_20261109_TRHR_attempt002"
+      ]
+    },
+    {
+      "kind": "unresolved_analysis_inputs",
+      "analysis_id": "ts3_vdn_1ff_3535_20261110_summary",
+      "inputs": [
+        "ts3_vdn_1ff_N_seed3535_20261110_attempt001"
+      ]
+    },
+    {
+      "kind": "unresolved_analysis_inputs",
+      "analysis_id": "ts3_vdn_A2_local_gem_20261104_summary",
+      "inputs": [
+        "ts3_vdn_localgem_high_seed1234_20261104_attempt001",
+        "ts3_vdn_localgem_high_seed3535_20261104_attempt001",
+        "ts3_vdn_localgem_high_seed4567_20261104_attempt001",
+        "ts3_vdn_localgem_low_seed1234_20261104_attempt001",
+        "ts3_vdn_localgem_low_seed3535_20261104_attempt001",
+        "ts3_vdn_localgem_low_seed4567_20261104_attempt001",
+        "ts3_vdn_localgem_middle_seed1234_20261104_attempt001",
+        "ts3_vdn_localgem_middle_seed3535_20261104_attempt001",
+        "ts3_vdn_localgem_middle_seed4567_20261104_attempt001"
+      ]
+    },
+    {
+      "kind": "unresolved_analysis_inputs",
+      "analysis_id": "ts3_vdn_A2_local_gem_gt3_20261108_summary",
+      "inputs": [
+        "ts3_vdn_localgem_gt3_seed1234_20261108_attempt001",
+        "ts3_vdn_localgem_gt3_seed3535_20261108_attempt001",
+        "ts3_vdn_localgem_gt3_seed4567_20261108_attempt001"
       ]
     },
     {
@@ -3423,6 +3215,27 @@
     },
     {
       "kind": "unresolved_analysis_inputs",
+      "analysis_id": "ts3_vdn_localgem_baseline_fwt_seed1234_20261104_attempt001",
+      "inputs": [
+        "ts3_vdn_top3_N_seed1234_20261102_attempt001"
+      ]
+    },
+    {
+      "kind": "unresolved_analysis_inputs",
+      "analysis_id": "ts3_vdn_localgem_baseline_fwt_seed3535_20261104_attempt001",
+      "inputs": [
+        "ts3_vdn_typeunion_N_seed3535_20261102_attempt001"
+      ]
+    },
+    {
+      "kind": "unresolved_analysis_inputs",
+      "analysis_id": "ts3_vdn_localgem_baseline_fwt_seed4567_20261104_attempt001",
+      "inputs": [
+        "ts3_vdn_top3_N_seed4567_20261102_attempt001"
+      ]
+    },
+    {
+      "kind": "unresolved_analysis_inputs",
       "analysis_id": "ts3_vdn_screen_sample_size_20261110_1ff128_s3535",
       "inputs": [
         "unknown"
@@ -3493,6 +3306,15 @@
     },
     {
       "kind": "unresolved_analysis_inputs",
+      "analysis_id": "ts3_vdn_selection_matched_20261104_summary",
+      "inputs": [
+        "ts3_vdn_matched_threshold_A2_union_seed1234_20261104_attempt001",
+        "ts3_vdn_matched_threshold_A2_union_seed4567_20261104_attempt001",
+        "ts3_vdn_matched_top3_A2_union_seed3535_20261104_attempt001"
+      ]
+    },
+    {
+      "kind": "unresolved_analysis_inputs",
       "analysis_id": "ts5_tc_gap_extension_20261125_offline_verify",
       "inputs": [
         "unknown"
@@ -3503,10 +3325,25 @@
       "analysis_id": "ts8_chi_release_3535_20261112_summary",
       "inputs": [
         "ts8_chi_release_3535_20261112_vdn_1ff_100k_attempt001",
+        "ts8_chi_release_3535_20261112_vdn_1ff_128_100k_attempt001",
+        "ts8_chi_release_3535_20261112_vdn_1ff_128_200k_attempt001",
+        "ts8_chi_release_3535_20261112_vdn_1ff_128_50k_attempt001",
+        "ts8_chi_release_3535_20261112_vdn_1ff_128_immediate_attempt001",
+        "ts8_chi_release_3535_20261112_vdn_1ff_128_keep_attempt001",
+        "ts8_chi_release_3535_20261112_vdn_1ff_128_search_attempt001",
         "ts8_chi_release_3535_20261112_vdn_1ff_200k_attempt001",
         "ts8_chi_release_3535_20261112_vdn_1ff_50k_attempt001",
         "ts8_chi_release_3535_20261112_vdn_1ff_immediate_attempt001",
-        "ts8_chi_release_3535_20261112_vdn_1ff_keep_attempt001"
+        "ts8_chi_release_3535_20261112_vdn_1ff_keep_attempt001",
+        "ts8_chi_release_3535_20261112_vdn_1ff_search_attempt001"
+      ]
+    },
+    {
+      "kind": "unresolved_analysis_inputs",
+      "analysis_id": "ts8_vdn_single_ff_3535_20261111_summary",
+      "inputs": [
+        "ts8_vdn_1ff_128_N_seed3535_20261111_attempt001",
+        "ts8_vdn_1ff_N_seed3535_20261111_attempt001"
       ]
     },
     {
@@ -3574,5 +3411,5 @@
       "commit": "2f0dea0734cfab543cd10a30b3979db72cd7df30"
     }
   ],
-  "runtime_snapshot_sha256": "963091c9ed766d7e8762952368e1691e601de414b8639daa65ce2c5275700aee"
+  "runtime_snapshot_sha256": "44d86c24c389adc20199712201b7a2d85c72f968ab1bd4c7f0dce89e053bf1aa"
 }

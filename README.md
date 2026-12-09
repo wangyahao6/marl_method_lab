@@ -39,23 +39,9 @@ MARL 方法研究代码库，基于 ReBorn 固定提交建立。开发主版本�
 
 A/W/V soft protection is configurable; see docs/METHODS.md and docs/EXPERIMENTS.md. The explicitly authorized seed-1111 task-switch queue has four locations A, W, V, A+W+V, each 4M steps. Its live state and generated report are in `results/location_ablation_seed1111/`; this is separate from all previously stopped queues. Launch is not a completed result.
 
-## 2026-10-31 ABA comparison
-
-Authorized seed-1111 QMIX baseline versus W+V soft protection: Stalker 1M → Zealot 500k → Stalker 500k, 5v5. Protection applies in B only, with immediate full release on return A. Protocol and execution details: docs/EXPERIMENTS.md. Queue: scripts/run_aba.py; result directory: results/aba_WV_seed1111_20261031/. Launch is not completion evidence.
-
-2026-10-31 extended ABA authorized: Stalker 1M → Zealot 500k → Stalker 1M, seeds 3535 and 2222, QMIX baseline and W+V soft protection (four new runs). Entry: scripts/run_aba_two_seeds.py; results: results/aba_WV_A2_1M_seeds3535_2222_20261031/. See docs/EXPERIMENTS.md.
-
-## 2026-11-02 TS3 single-layer protection
-
-Authorized seed3535 five-task retention experiment: baseline, A1/A2 each with latest-selection linear recovery or permanent historical union. Shared unprotected A prefix 1M; five 4M branches, nominal actual 21M steps. Protocol, evaluation and limits: [TS3 protocol](docs/TS3_AGENT_PROTOCOL.md). Queue `scripts/run_ts3_agent.py`, live result directory `results/ts3_agent_3535_20261102/`. Start/completion are distinct.
-
 ## 2026-11-02 TS4 VDN
 
 Authorized VDN baseline, A1 and A2 separate soft-protection paths, seed4242. One training process at a time; 3M per path. Both-layer longitudinal detection and old-task win-rate retention. See [protocol](docs/TS4_VDN_PROTOCOL.md), queue scripts/run_ts4_vdn.py, results results/ts4_vdn_agent_4242_20261102/.
-
-## 2026-11-02 TS3 VDN top-3
-
-New authorized run: seeds1234/4567, five2M stages, VDN baseline versus A2 top3 historical union. See [protocol](docs/TS3_VDN_TOP3_PROTOCOL.md). Results `results/ts3_vdn_A2_top3_1234_4567_20261102/`; max4 new processes, other running workloads unchanged.
 
 ## 2026-11-03 VDN task/history analysis
 
@@ -66,10 +52,8 @@ Authorized three seeds3535/2222/1111, mirror S/Z/C,2M per stage, all six permuta
 Offline CPU comparison of completed VDN S/Z/C endpoints, scratch/one-prior/two-prior/prior-only. See [protocol](docs/NETWORK_SIMILARITY_PROTOCOL.md). No new training. Results runs/vdn_network_similarity_20261104_attempt001/.
 
 
-## TS3 VDN A2 local GEM (2026-11-04)
-
-Authorized existing-baseline seeds1234/4567/3535, only high/middle/low method branches,21A2units each, local actual RMSprop increment projection. Reuse original2M A prefixes, B-E8M each, nine branches72M new nominal steps. Latest-boundary groups, no neuronal history union or 0.1 scaling. Three baseline FWT jobs are evaluation-only. Resource-aware max5new workers; no interference with existing queues. See [protocol](docs/TS3_VDN_A2_LOCAL_GEM_PROTOCOL.md). Queue `scripts/run_ts3_vdn_local_gem.py`, results `results/ts3_vdn_A2_local_gem_20261104/`. Launch/queuing is not completion.
-
 ## Unified dispatch (2026-11-05)
 
 Server-wide admission now uses the [unified scheduler](docs/SCHEDULER.md), default six active tasks. Current Local GEM and Selection Matched plans are imported in full. All ordinary run.py launches share this admission limit.
+
+固定我方任务当前仅保留 TS3，每阶段0.5M、共2.5M，采用 `configs/continual/task_transfer/ts3_0p5m.json`。任务精简与旧产物删除记录见 [维护记录](docs/maintenance/task-retirement-20261209/README.md)。

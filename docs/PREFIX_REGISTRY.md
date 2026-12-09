@@ -2,15 +2,7 @@
 
 `scripts/run.py` 在现有调度器放行后，为 VDN Action Preference 的 `shared-prefix/shared-branch` 及 TS3 的 `prefix/branch` 查找匹配的第一阶段。TS3 以组 `N` 生成第一阶段。省略 `--parent` 的分支可以复用已验证的 Prefix，也可以在同一个获准的运行内生成它。命令仍需显式提交，`--dry-run` 只打印拟采用的解析模式。
 
-```sh
-python3 scripts/run.py --suite vdn_action_set --algorithm vdn --method topk_preference \
-  --protocol configs/continual/action_preference/szc/szc_vdn64_tkpr_k1_shared.json \
-  --seed 3535 --run-id example-tkpr-branch --preference-role shared-branch --dry-run
 
-python3 scripts/run.py --suite ts3 --algorithm qmix --method baseline \
-  --protocol configs/continual/neuron_protection/softprotect/ts3_agent_3535.json \
-  --seed 3535 --run-id example-ts3-branch --ts3-role branch --dry-run
-```
 
 单独请求 `shared-prefix` 或 `prefix` 时，未命中在指定 run ID 下生成第一阶段。命中时该 run ID 创建一个指向原运行的目录链接，已有调度依赖和 `--parent` 路径仍可使用。链接的源记录保留实际训练的 run ID。自动分支未命中时，第一阶段使用同级的 `<run-id>.stage0`，后续分支使用请求的 run ID。重试使用新的 run ID，以保留已有的失败记录。
 

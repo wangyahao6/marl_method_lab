@@ -47,7 +47,7 @@
 
 ## VDN 持续学习经验回放
 
-TS3–TS8 和 history 的新 VDN 持续学习实验默认使用 `ft`，包括基线和受支持的
+已接入的持续学习任务 和 history 的新 VDN 持续学习实验默认使用 `ft`，包括基线和受支持的
 神经元保护与约束方法。VDN 基线和 CHI 需要均衡回放时，在协议 JSON 中显式设置
 `"replay_on_switch": "er"`，或通过 `scripts/run.py --replay-on-switch er` 覆盖协议。
 共享前缀和续训分支应使用同一回放模式。复现旧的共享池协议时显式指定
@@ -64,7 +64,6 @@ TS3–TS8 和 history 的新 VDN 持续学习实验默认使用 `ft`，包括基
   回访时，同一任务此前的经验也算当前经验。训练批次大小须为偶数，且每个任务的存储配额
   须能容纳半个训练批次。
 - ER 的跨进程分支沿用带任务索引的回放快照，也支持能确定来源的单任务旧前缀。
-  TS6 双层 VDN 的权重续训入口没有历史回放，ER 应走能从头训练或恢复回放的入口。
 
 例如用 TS4 双层 VDN 基线协议生成两份启动预览。实际执行时去掉
 `--dry-run`，并使用各自的唯一运行编号。
@@ -162,18 +161,6 @@ Artifacts: `runs/qmix_switch_softprotect_<location>_seed1111_20261030_attempt002
 
 Startup repair: initial attempts stopped at 0 training steps because the repository's static-SMAC runtime lacked SMACv2's 32x32_flat.SC2Map. Initial runs/logs are retained; queue startup records are in results/location_ablation_seed1111/startup_attempt001. Continual train/evaluate now explicitly use the read-only runtime/SMACv2StarCraftII link to the preceding task-switch runtime; static SMAC retains its original runtime. Corrected runs are named attempt002. No extra training, shortened budgets, or model resumption was introduced.
 
-## Authorized ABA comparison (2026-10-31)
-
-User-requested seed 1111: QMIX baseline versus QMIX + W/V soft protection. Each starts independently from scratch: Stalker mirror 5v5 for 1M steps, Zealot mirror 5v5 for 500k, then Stalker for 500k (2M each, 4M total). Protocol: `configs/continual/neuron_protection/softprotect/aba_WV_switch_1111.json`. Inherited map registration is `10gen_protoss`, with capability n_units=n_enemies=5, representing logical 5gen_protoss.
-
-Screen W+V once at the end of A1, using the existing latest-32-episode statistic and strict >3 threshold. Only B applies 0.1 to selected post-RMSprop parameter increments. A2 immediately clears both protected sets and outstanding release ramps, so all update scales are 1 from the first update. Method active_phases=[1] and detection_phases=[0] are zero-based. Reference recovery fields remain for compatibility but no recovery ramp applies in this protocol. No B screening, Agent protection, optimizer reset, replay reset, target reset or epsilon restart. Existing protocols without these phase options keep their previous behavior.
-
-Run: `.venv/bin/python scripts/run_aba.py` (two concurrent independent runs). Unique run IDs: `qmix_ABA_baseline_seed1111_20261031`, `qmix_ABA_softprotect_seed1111_20261031`. It uses scripts/run.py with saved config/protocol, source archive/hashes and local Git revision. Failed runs are recorded without cancelling the other method or automatically retrying.
-
-Primary return-A observation: evaluations.jsonl phase=2, t_env=1500000, evaluation=phase_start, 32 greedy episodes before any A2 training; followed by the inherited roughly 10k-step evaluation cadence and exact endpoint. Queue performs independent final 32-episode A evaluation and writes `results/aba_WV_seed1111_20261031/{REPORT.md,learning_and_recovery.png,evaluations.csv,return_A_recovery.csv,independent_final.csv,status.json}`. One training seed per method; no across-seed significance claim. No desktop notification or chat wakeup configured.
-
-Direct verification before launch: Python syntax; dry-run effective protocol; CPU real RMSprop update scaling 0.1 in B, exactly 1 in A2; immediate removal of both selected sets and a synthetic outstanding ramp. No extra SC2 training or changed seeds/budgets.
-
 ## Authorized extended-return ABA, seeds 3535 / 2222 (2026-10-31)
 
 New runs from scratch: QMIX baseline and W+V soft protection for each seed 3535, 2222 (four runs). Stalker 1M → Zealot 500k → Stalker 1M, 2.5M steps/run, 10M total. All method, environment, replay/optimizer/target retention, cumulative exploration and evaluation settings inherit the seed1111 ABA experiment. Detection only at A1 end; protection only in B; immediate all-one scaling on return A.
@@ -182,29 +169,12 @@ Protocol: `configs/continual/neuron_protection/softprotect/aba_WV_A2_1M_3535_222
 
 Results/status: `results/aba_WV_A2_1M_seeds3535_2222_20261031/`. After training, independent final A evaluation (32 episodes/run) and per-seed curves/CSV/reports are generated under seed3535/ and seed2222/. The seed1111 2M schedule remains separate. Reusable run_aba.summarize now reads the seed and final phase budget from actual run config, rather than hardcoding the previous schedule. Direct checks: syntax and dry-run protocol; training/method code unchanged. No extra verification training or chat notification.
 
-## Authorized TS3 seed3535 (2026-11-02)
-
-Five stages, 1M each; five comparison paths (common baseline, A1_linear/A1_union/A2_linear/A2_union), shared A prefix. Up to five branches concurrently after prefix. Queue `.venv/bin/python scripts/run_ts3_agent.py` uses `scripts/run.py --suite ts3`; unique attempt001 IDs. See [TS3 protocol](TS3_AGENT_PROTOCOL.md) for budget, evaluation, parameter mappings and state-restoration limits. Direct checks used real RMSprop offline and five exact-team resets without policy training; shapes obs92/state130/actions11 for all tasks. No performance gate or added training budget.
-
 ## Authorized TS4 VDN seed4242 (2026-11-02)
 
 VDN baseline, A1_linear, A2_linear; three full TS4 paths, 1M/500k/500k/1M each, single new training process at a time. User delegated seed choice and specified separate A1/A2 arms and old-task win-rate retests. See [TS4 protocol](TS4_VDN_PROTOCOL.md). Queue: .venv/bin/python scripts/run_ts4_vdn.py through scripts/run.py --suite ts4. Results: results/ts4_vdn_agent_4242_20261102/. No chat wakeup configured. Offline arithmetic/RMSprop and pure-team environment reset checks passed without validation training.
 
 
 2026-11-02 21:50 +08:00 scheduling update: user authorized parallel execution. Resource check: GPU 1402/12053MiB, available RAM116GiB, CPU load0.93. Max concurrency changed from1 to3. Existing baseline training/launcher preserved and adopted by replacement supervisor; A1/A2 each starts its own original full3M path. Seed4242, threshold>3, training, screening, protection and evaluation unchanged. Original run snapshots remain immutable; results/ts4_vdn_agent_4242_20261102/parallel_transition_20261102.json records handover.
-
-## TS3 VDN A2 top-3 (2026-11-02)
-
-Authorized seeds1234/4567, each stage2M, baseline and history-union protection only. [Protocol](TS3_VDN_TOP3_PROTOCOL.md), queue `scripts/run_ts3_vdn_top3.py`. Shared unprotected A per seed, nominal36M actual steps (40M path-equivalent), max4 new processes. Detection uses exact VDN sensitivity and overall A2 top3, no threshold. Direct offline check: explicit summed-Q counterfactual equality, real VDN learner, exact top3, unchanged model/optimizer/hidden/RNG during screening and union/slice mappings. No extra environment training.
-
-## TS3 VDN matched screening-rule completion (2026-11-04)
-
-Authorized three missing branches only:3535 overall top3,1234/4567 overall strict score>3; A2 historical union, same original2M prefix per seed,24M nominal new steps. Queue `scripts/run_ts3_vdn_selection_matched.py`, serial alongside existing workloads. [Protocol](TS3_VDN_SELECTION_MATCHED_PROTOCOL.md); results `results/ts3_vdn_selection_matched_20261104/`. Existing baselines and opposite-rule paths reused. Initial A selections are recomputed from saved overall scores, with immutable original prefixes and explicit provenance. No validation training or extra budgets.
-
-
-## TS3 VDN A2 local GEM (2026-11-04)
-
-Authorized existing-baseline seeds1234/4567/3535, only high/middle/low method branches,21A2units each, local actual RMSprop increment projection. Reuse original2M A prefixes, B-E8M each, nine branches72M new nominal steps. Latest-boundary groups, no neuronal history union or 0.1 scaling. Three baseline FWT jobs are evaluation-only. Resource-aware max5new workers; no interference with existing queues. See [protocol](TS3_VDN_A2_LOCAL_GEM_PROTOCOL.md). Queue `scripts/run_ts3_vdn_local_gem.py`, results `results/ts3_vdn_A2_local_gem_20261104/`. Launch/queuing is not completion.
 
 ## SZC 双层 VDN64 四方法重跑
 
