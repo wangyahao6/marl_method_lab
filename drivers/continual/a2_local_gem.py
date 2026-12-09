@@ -73,6 +73,11 @@ def td_loss(mac,target_mac,batch,args):
 
     The detached Double-Q target is fixed within this loss evaluation. Recurrent
     histories start at episode0; targets are never differentiated through.
+
+    This loss is defined for one batch.  A-GEM aggregates memory tasks by
+    calling it once per historical task and summing the task gradients with
+    equal weight; merging tasks into one batch would instead weight tasks by
+    their valid-transition counts.
     """
     rewards=batch['reward'][:,:-1];actions=batch['actions'][:,:-1]
     terminated=batch['terminated'][:,:-1].float();mask=batch['filled'][:,:-1].float().clone()
