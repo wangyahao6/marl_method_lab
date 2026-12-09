@@ -69,6 +69,7 @@ shapley_selected_frpr 和 random_selected_frpr 在原 FRPR 有效动作对上应
 ## 环境覆盖
 
 - `--suite smac`：原SMAC静态地图，调用原训练循环；支持上表配置选择。
+- `--suite macpro`：MACPro 的 Marines / SZ 传统 SMAC 任务序列，每任务真实我方/敌方数量、组内固定观测与动作宽度；支持 VDN基线（FT）与 IGAPR/KRPR-K1。协议、填充与验证范围见 [MACPro 协议](MACPRO_SMAC.md)。
 - `--suite continual`：SMACv2 task_drift/task_switch；目前只接入QMIX baseline/softprotect。
 - ReBorn/ReDo/reset尚未接入连续任务驱动，未来做这些比较时必须补接阶段调度并说明口径，不能仅把静态地图入口的可用性当作连续任务支持。
 

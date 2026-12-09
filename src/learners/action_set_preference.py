@@ -97,7 +97,36 @@ def pack_episode(batch, length, **metadata):
     return pack(batch, length, **metadata)
 
 
-def batch_episodes(episodes, scheme, groups, device, *, include_good=True, include_old_q=False):
+def _shape_tuple(value):
+    return tuple(value) if isinstance(value, (tuple, list)) else (value,)
+
+
+def historical_groups(scheme, groups, pool):
+    """Agent count recorded by the historical task, when the pool carries one.
+
+    A continual sequence may change the real agent count per task while one
+    experiment group keeps a fixed observation/action width. Each stored pool
+    records its own ``layout``; that count is used to rebuild the batch instead
+    of the current task's count.
+    """
+    layout = (pool or {}).get("layout") or {}
+    count = layout.get("n_agents")
+    if count is None:
+        return groups
+    count = int(count)
+    if count == groups["agents"]:
+        return groups
+    obs_shape = layout.get("obs_shape")
+    if obs_shape is not None and _shape_tuple(obs_shape) != _shape_tuple(scheme["obs"]["vshape"]):
+        raise ValueError(f"historical pool observation width {obs_shape} does not match the shared scheme")
+    n_actions = layout.get("n_actions")
+    if n_actions is not None and int(n_actions) != scheme["avail_actions"]["vshape"][0]:
+        raise ValueError(f"historical pool action width {n_actions} does not match the shared scheme")
+    return dict(groups, agents=count)
+
+
+def batch_episodes(episodes, scheme, groups, device, *, pool=None, include_good=True, include_old_q=False):
+    groups = historical_groups(scheme, groups, pool)
     fields = ("obs", "actions_onehot", "avail_actions", "terminated", "filled")
     batch_scheme = {key: scheme[key] for key in fields}
     if include_old_q:
@@ -142,7 +171,7 @@ class ActionSetPreference:
         return self.history.sample(self.task, self.settings["batch_episodes"], self.rng)
 
     def task_loss(self, mac, pool, episodes):
-        batch, good = batch_episodes(episodes, self.scheme, self.groups, mac.args.device)
+        batch, good = batch_episodes(episodes, self.scheme, self.groups, mac.args.device, pool=pool)
         return preference_loss(mac, batch, good, self.settings["margin"])
 
     @staticmethod

@@ -1,0 +1,187 @@
+"""End-to-end driver check for the MACPro suites with a scripted environment.
+
+Runs ``macpro_train.train_sequence`` on two tasks with different real agent
+counts (5 and 13) for a few hundred environment steps. The StarCraft II maps are
+replaced by ``FakeMACProEnv``, so the check exercises the driver itself: one
+runner/scheme/buffer per task, shared MAC and learner, per-task agent counts,
+VDN-FT and IGAPR memory collection plus the ACC/BWT/FWT records.
+
+The real maps are checked on the SC2 host by ``scripts/macpro_env_check.py``.
+"""
+import json
+import os
+import shutil
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+import numpy as np
+import torch as th
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(ROOT / "drivers/continual"))
+
+
+with patch.dict(os.environ, {"MARL_PROTOCOL": str(ROOT / "configs/continual/task_transfer/ts5.json")}):
+    import macpro_train as driver  # noqa: E402
+
+import macpro_maps  # noqa: E402
+
+MAX_AGENTS, MAX_ENEMIES = 13, 13
+OBS_DIM = 30
+STATE_DIM = 12
+FAKE_LIMIT = 6
+
+
+class FakeMACProEnv:
+    """Minimal traditional-SMAC shaped environment for driver plumbing tests."""
+
+    def __init__(self, **kwargs):
+        self.map_name = kwargs["map_name"]
+        info = macpro_maps.map_info(self.map_name)
+        self.max_agents = kwargs["max_agents"]
+        self.max_enemies = kwargs["max_enemies"]
+        self.n_agents = info["n_agents"]
+        self.n_enemies = info["n_enemies"]
+        self.n_actions = 6 + self.n_enemies
+        self.max_actions = 6 + self.max_enemies
+        self.episode_limit = FAKE_LIMIT
+        self.seed = kwargs.get("seed", 0)
+        self.rng = np.random.default_rng(self.seed)
+        self.t = 0
+        self.last_info = {}
+        self.won = True
+
+    def layout(self):
+        return dict(map_name=self.map_name, n_agents=self.n_agents, n_enemies=self.n_enemies,
+                    max_agents=self.max_agents, max_enemies=self.max_enemies,
+                    n_actions_task=self.n_actions, n_actions=self.max_actions,
+                    attack_offset=6, obs_shape=OBS_DIM, raw_obs_shape=OBS_DIM,
+                    obs_blocks=dict(move=4, enemy_features=5, ally_features=5, own=1,
+                                    enemy_mask=self.max_enemies, ally_mask=self.max_agents,
+                                    enemy_rows=self.n_enemies, ally_rows=self.n_agents - 1),
+                    state_shape=STATE_DIM, episode_limit=self.episode_limit,
+                    map_type="marines", unit_type_bits=0, a_race="T", b_race="T")
+
+    def get_env_info(self):
+        return dict(n_agents=self.n_agents, n_actions=self.max_actions, obs_shape=OBS_DIM,
+                    state_shape=STATE_DIM, episode_limit=self.episode_limit,
+                    action_layout=self.layout())
+
+    def reset(self):
+        self.t = 0
+        self.last_info = {}
+        return self.get_obs()
+
+    def get_obs(self):
+        return [self.rng.random(OBS_DIM).astype(np.float32) for _ in range(self.n_agents)]
+
+    def get_state(self):
+        return self.rng.random(STATE_DIM).astype(np.float32)
+
+    def get_avail_actions(self):
+        actions = np.zeros((self.n_agents, self.max_actions), dtype=np.int32)
+        actions[:, :6] = 1
+        for enemy in range(self.n_enemies):
+            actions[:, 6 + enemy] = (self.rng.random(self.n_agents) < 0.6).astype(np.int32)
+        return actions
+
+    def step(self, actions):
+        assert len(actions) == self.n_agents
+        assert all(0 <= int(action) <= self.n_actions for action in actions), actions
+        self.t += 1
+        done = self.t >= self.episode_limit
+        self.last_info = dict(battle_won=self.won, episode_limit=done)
+        return 0.1, done, self.last_info
+
+    def set_task(self, map_name):
+        assert map_name == self.map_name
+
+    def close(self):
+        pass
+
+
+def protocol_steps(steps=260):
+    return dict(
+        id="macpro_driver_check", group="marines", algorithm="vdn_1ff",
+        method="topk_preference", tasks=["5m_vs_6m", "13m"],
+        stages=[dict(task="5m_vs_6m", steps=steps), dict(task="13m", steps=steps)],
+        sizes=dict(max_agents=MAX_AGENTS, max_enemies=MAX_ENEMIES, n_actions=6 + MAX_ENEMIES),
+        evaluation=dict(seeds=[91101], episodes_per_seed=1, interval=0, task_seed_stride=0),
+        action_set=dict(batch_episodes=1, success_episodes=1,
+                        seed_offsets=[301001, 302001], attempts_per_seed=2,
+                        probe_episodes_per_seed=0, margin=0.0),
+        topk_preference=dict(weight=1.0, temperature=1.0, min_gap=0.5,
+                             q_scale_floor=0.1, k=1),
+        epsilon_on_switch="per_task", replay_on_switch="ft", buffer_size=40,
+        sc2_game_version="4.10")
+
+
+class DriverSequenceTest(unittest.TestCase):
+    def run_driver(self, method):
+        protocol = protocol_steps()
+        protocol["method"] = method
+        temporary = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, temporary, True)
+        out = temporary / "run"
+        out.mkdir()
+        previous = driver.base.environments["macpro_smac"]
+        driver.base.environments["macpro_smac"] = FakeMACProEnv
+        try:
+            with patch.dict(os.environ, {"SC2PATH": str(ROOT / "runtime/StarCraftII")}):
+                driver.train_sequence(protocol, 2222, out)
+        finally:
+            driver.base.environments["macpro_smac"] = previous
+        return out, protocol
+
+    def test_ft_and_igapr_sequences_complete(self):
+        for method in ("baseline", "topk_preference"):
+            out, protocol = self.run_driver(method)
+            status = json.loads((out / "status.json").read_text())
+            self.assertEqual(status["status"], "completed")
+            retention = json.loads((out / "retention.json").read_text())
+            self.assertEqual(len(retention["stages"]), 2)
+            final = retention["stages"][-1]
+            self.assertEqual(set(final["win_rates"]), {"5m_vs_6m", "13m"})
+            self.assertEqual(final["n_agents"], 13)
+            self.assertIn("acc_percent", final)
+            self.assertIsNotNone(final["fwt_pp"])
+            transitions = [json.loads(line) for line in (out / "transitions.jsonl").read_text().splitlines()]
+            self.assertEqual([row["n_agents"] for row in transitions], [5, 13])
+            self.assertEqual([row["n_actions"] for row in transitions], [19, 19])
+            evaluations = [json.loads(line) for line in (out / "evaluations.jsonl").read_text().splitlines()]
+            self.assertTrue(any(row["label"] == "stage_end" and row["task"] == "5m_vs_6m"
+                                for row in evaluations))
+            checkpoints = sorted((out / "models").glob("phase000*"))
+            self.assertEqual(len(checkpoints), 2)
+            self.assertTrue(all((checkpoint / "agent.th").is_file() for checkpoint in checkpoints))
+            if method == "topk_preference":
+                pool = th.load(out / "action_set_memory" / "phase0000" / "success.th")
+                self.assertEqual(pool["task"], "5m_vs_6m")
+                self.assertEqual(pool["layout"]["n_agents"], 5)
+                self.assertTrue(pool["episodes"])
+                self.assertTrue(all(episode["data"]["old_q_values"].shape
+                                    == episode["data"]["avail_actions"].shape
+                                    for episode in pool["episodes"]))
+                updates = (out / "topk_preference_updates.jsonl").read_text().splitlines()
+                self.assertTrue(updates)
+                last = json.loads(updates[-1])
+                self.assertEqual(last["historical_tasks"][0]["task"], "5m_vs_6m")
+                self.assertGreater(last["historical_episode_count"], 0)
+
+    def test_history_pool_from_a_five_agent_task_feeds_a_thirteen_agent_update(self):
+        out, protocol = self.run_driver("topk_preference")
+        updates = [json.loads(line) for line in
+                   (out / "topk_preference_updates.jsonl").read_text().splitlines()]
+        cross = [row for row in updates if row["task"] == "13m"
+                 and any(item["task"] == "5m_vs_6m" for item in row["historical_tasks"])]
+        self.assertTrue(cross, "IGAPR never sampled the 5-agent history while training 13m")
+        self.assertTrue(all(item["decision_states"] > 0
+                            for row in cross for item in row["historical_tasks"]))
+
+
+if __name__ == "__main__":
+    unittest.main()

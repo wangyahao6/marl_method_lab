@@ -12,6 +12,7 @@ MARL 方法研究代码库，基于 ReBorn 固定提交建立。开发主版本�
 - [方法清单](docs/METHODS.md)：算法、神经元干预、原始配置与实际支持范围。
 - [MEAL 设计参考](docs/MEAL_DESIGN_REFERENCE.md)：神经元效用、历史重要性与梯度约束的参考材料；未接入训练，对照实验待自己的方法确定并取得初步结果后再设计。
 - [持续学习驱动架构](docs/CONTINUAL_ARCHITECTURE.md)
+- [MACPro Marines / SZ](docs/MACPRO_SMAC.md)：传统 SMAC 任务序列、每任务真实智能体数量与组内固定观测/动作宽度；VDN-FT 与 VDN-IGAPR 共用协议
 - [实验用法与新实验默认设置](docs/EXPERIMENTS.md)：单前馈层 VDN64、原生 TKPR-K1、FT、min-gap 0.5、种子 2222/3535，以及共享初始前缀和分支自生历史。
 - 新持续学习实验统一使用 `epsilon_on_switch: per_task`，每次任务切换从 `epsilon_start` 重新退火。 [配置与历史复现说明](configs/continual/README.md)
 - [来源与修改](docs/PROVENANCE.md)：上游、导入的方法、许可证差异、运行时依赖。
@@ -57,3 +58,7 @@ Offline CPU comparison of completed VDN S/Z/C endpoints, scratch/one-prior/two-p
 Server-wide admission now uses the [unified scheduler](docs/SCHEDULER.md), default six active tasks. Current Local GEM and Selection Matched plans are imported in full. All ordinary run.py launches share this admission limit.
 
 固定我方任务当前仅保留 TS3，每阶段0.5M、共2.5M，采用 `configs/continual/task_transfer/ts3_0p5m.json`。任务精简与旧产物删除记录见 [维护记录](docs/maintenance/task-retirement-20261209/README.md)。
+
+## 2026-12-09 MACPro Marines / SZ
+
+Traditional-SMAC continual sequences migrated from [lilh76/MACPro](https://github.com/lilh76/MACPro) (`main`): Marines `5m_vs_6m → 13m → 4m → 8m_vs_9m`, SZ `2s1z_vs_3z → 2s3z → 3s5z → 2s2z_vs_4s`, 500k environment steps per task with the official episode limits. Each task keeps its real agent count and its own environment/runner/scheme/FT replay buffer; one shared VDN64 Agent and learner are used, observations and actions are padded to the group's fixed width, and IGAPR replays historical pools at their own agent counts. VDN-FT and VDN-IGAPR read the same protocol file. Entry: `--suite macpro` with `configs/continual/macpro/{marines,sz}.json`; see [protocol](docs/MACPRO_SMAC.md). No training was started for this change.

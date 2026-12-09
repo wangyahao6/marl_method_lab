@@ -274,6 +274,49 @@ map_param_registry = {
         "map_type": "colossus",
         "map_name": "2c_vs_64zg",
     },
+    # Traditional SMAC maps used by the MACPro Marines/SZ sequences. Added from
+    # the MACPro release (https://github.com/lilh76/MACPro, src/envs/smac maps);
+    # existing SMACv2 entries are unchanged.
+    "13m": {
+        "n_agents": 13,
+        "n_enemies": 13,
+        "limit": 150,
+        "a_race": "T",
+        "b_race": "T",
+        "unit_type_bits": 0,
+        "map_type": "marines",
+        "map_name": "13m",
+    },
+    "4m": {
+        "n_agents": 4,
+        "n_enemies": 4,
+        "limit": 70,
+        "a_race": "T",
+        "b_race": "T",
+        "unit_type_bits": 0,
+        "map_type": "marines",
+        "map_name": "4m",
+    },
+    "2s1z_vs_3z": {
+        "n_agents": 3,
+        "n_enemies": 3,
+        "limit": 100,
+        "a_race": "P",
+        "b_race": "P",
+        "unit_type_bits": 2,
+        "map_type": "stalkers_and_zealots",
+        "map_name": "2s1z_vs_3z",
+    },
+    "2s2z_vs_4s": {
+        "n_agents": 4,
+        "n_enemies": 4,
+        "limit": 100,
+        "a_race": "P",
+        "b_race": "P",
+        "unit_type_bits": 2,
+        "map_type": "stalkers_and_zealots",
+        "map_name": "2s2z_vs_4s",
+    },
 }
 
 

@@ -81,12 +81,18 @@ class QLearner:
         self.neu_avg = {}
         self.mask = {}
 
+        # The number of agents can change between continual tasks; the hook reads
+        # the count of the batch currently being trained instead of a fixed value.
+        self.active_agents = args.n_agents
         for (name, module) in self.mac.agent.named_modules():  # time need to be added
             if isinstance(module, ActivateLayer):
                 self.mask[module.name] = th.ones_like(module.weight, device=args.device,dtype=th.int)
                 self.neu_data[module.name] = th.zeros_like(module.weight, device=args.device)
                 def hook(module, fea_in, fea_out):
-                    fea_out = fea_out.reshape(-1, args.n_agents, fea_out.shape[1]) # t(batch*agent, dim)  avg of each time
+                    n_agents = getattr(self.mac, "current_agents", self.active_agents)
+                    if fea_out.shape[0] % n_agents:
+                        raise ValueError("activation batch is not divisible by the agent count")
+                    fea_out = fea_out.reshape(-1, n_agents, fea_out.shape[1]) # t(batch*agent, dim)  avg of each time
                     self.neu_data[module.name] = self.neu_data[module.name] + th.mean(fea_out, dim=0)
                     return None
                 module.register_forward_hook(hook=hook)
@@ -124,6 +130,8 @@ class QLearner:
         if preference is not None and not check:
             preference.begin_update()
         # Get the relevant quantities
+        n_agents = batch["obs"].shape[2]
+        self.active_agents = n_agents
         rewards = batch["reward"][:, :-1]
         actions = batch["actions"][:, :-1]
         terminated = batch["terminated"][:, :-1].float()
@@ -229,8 +237,8 @@ class QLearner:
             self.logger.log_stat("grad_norm", grad_norm, t_env)
             mask_elems = mask.sum().item()
             self.logger.log_stat("td_error_abs", (masked_td_error.abs().sum().item()/mask_elems), t_env)
-            self.logger.log_stat("q_taken_mean", (chosen_action_qvals * mask).sum().item()/(mask_elems * self.args.n_agents), t_env)
-            self.logger.log_stat("target_mean", (targets * mask).sum().item()/(mask_elems * self.args.n_agents), t_env)
+            self.logger.log_stat("q_taken_mean", (chosen_action_qvals * mask).sum().item()/(mask_elems * n_agents), t_env)
+            self.logger.log_stat("target_mean", (targets * mask).sum().item()/(mask_elems * n_agents), t_env)
             self.log_stats_t = t_env
 
     def find(self, t_env):

@@ -18,6 +18,7 @@
 | [neuron_protection/trhr](neuron_protection/trhr) | TS3/TS4 的 TRHR 析因协议。 |
 | [gradient_constraint/gem](gradient_constraint/gem) | TS3 的 A2 局部 GEM 两种协议。 |
 | [task_transfer](task_transfer) | 通用 continual 协议、TS5、TS3-0.5M 和任务历史训练。 |
+| [macpro](macpro) | MACPro Marines / SZ 传统 SMAC 序列（`marines.json`、`sz.json`），VDN-FT 与 IGAPR 共用。 |
 | [analysis](analysis) | 使用冻结检查点的网络相似性分析。 |
 
 新实验按研究方向选择协议，向 `scripts/run.py --protocol` 传入仓库相对的新路径。用 `--dry-run` 核对生效值与实际驱动。默认连续学习协议为 `task_transfer/knife_fig6.json`。项目标准探索调度为 `epsilon_on_switch: per_task`，历史协议可显式使用 `cumulative_no_restart`。共享前缀与分支使用同一协议版本。
@@ -25,6 +26,10 @@
 [path_aliases.json](path_aliases.json) 将老的平铺路径映射到新位置。统一启动入口会解析旧路径，历史调度命令可沿用原值。这次迁移保留已有 JSON 的内容与协议 ID。复现请以对应运行的 `protocol.json`、`config.json`、`launch.json` 和源码版本为依据。历史快照中的旧路径原样保留。已退役参考继续保存在[原归档目录](../archive/continual/README.md)。本次归入上述研究目录，未另建 `legacy/` 迁移已知历史实验协议。
 
 [方法说明](../../docs/METHODS.md) · [实验用法](../../docs/EXPERIMENTS.md)
+
+## MACPro
+
+`macpro/marines.json` 与 `macpro/sz.json` 是 MACPro 原版任务序列的迁移协议：任务顺序、地图、阵容与 episode limit 取自 MACPro 官方代码，每任务 500000 环境步（4 × 500000 = 2M）。任务切换时我方/敌方数量、观测结构与动作数量变化，由 `drivers/continual/macpro_*` 在组内固定宽度处理。VDN-FT 用 `--method baseline`，VDN-IGAPR 用 `--method topk_preference`，两者读同一协议文件。启动命令、填充口径与验证状态见 [MACPro 协议](../../docs/MACPRO_SMAC.md)。
 
 ## SZC-1M
 

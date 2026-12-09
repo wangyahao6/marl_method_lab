@@ -167,7 +167,7 @@ class PairAblationPreference(ActionSetPreference):
             empty_hash = hashlib.sha256().hexdigest()
             return [], dict(pair_statistics(0, 0, 0, 0, 0, 0), **{audit_key: 0}, episodes=0,
                             valid_state_sha256=empty_hash, pair_mask_sha256=empty_hash)
-        batch, _ = batch_episodes(episodes, self.scheme, self.groups, "cpu",
+        batch, _ = batch_episodes(episodes, self.scheme, self.groups, "cpu", pool=pool,
                                   include_good=False, include_old_q=True)
         legal, decisions = decision_masks(batch)
         selector = self.selector if self.selector is not None else select_pairs
@@ -199,7 +199,7 @@ class PairAblationPreference(ActionSetPreference):
                               valid_state_sha256=valid_hash.hexdigest(), pair_mask_sha256=mask_hash.hexdigest())
 
     def task_loss(self, mac, pool, episodes):
-        batch, _ = batch_episodes(episodes, self.scheme, self.groups, mac.args.device,
+        batch, _ = batch_episodes(episodes, self.scheme, self.groups, mac.args.device, pool=pool,
                                   include_good=False, include_old_q=True)
         legal, decisions = decision_masks(batch)
         selected = pad_sequence([ep["pair_mask"] for ep in episodes], batch_first=True).to(mac.args.device)

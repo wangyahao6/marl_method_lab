@@ -7,6 +7,7 @@
 - src/main.py的PyYAML加载和collections.Mapping适配；结果输出路径隔离到run目录；src/run.py的TensorBoard路径同样隔离；runner应用2026-10-30已有的测试日志分支修复。初始差异见initial_changes.patch。
 - scripts/smac_entry.py沿用原run.run，增加显式Python随机数种子、CUDA种子和单线程Torch，完整配置通过Sacred保存；这些与原main入口的差异应在对照时保留说明。
 - 导入时保留 learner 损失、神经元干预实现、网络结构及默认干预频率。新增 ReDo/reset YAML 只改变方法 name。
+- MACPro Marines/SZ 需要的四个传统 SMAC 地图（`13m`、`4m`、`2s1z_vs_3z`、`2s2z_vs_4s`）追加自 https://github.com/lilh76/MACPro 的 `main` 分支 `src/envs/smac/smac/env/starcraft2/maps/SMAC_Maps`；只新增文件，未覆盖既有地图。逐文件 SHA-256 见 [source_imports.json](source_imports.json) 的 `macpro_smac_maps_added`。任务表、episode limit 与环境默认参数同样取自该仓库，对应关系见 [MACPro 协议](MACPRO_SMAC.md)。
 
 ## 运行时
 

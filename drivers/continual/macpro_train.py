@@ -1,0 +1,440 @@
+"""VDN-FT and VDN-IGAPR on the MACPro Marines / SZ traditional-SMAC sequences.
+
+Design mirrors the MACPro reference controller (one environment, one runner,
+one scheme and one freshly initialised replay buffer per task, with a single
+shared Agent and learner) while reusing this repository's VDN64 Agent,
+QLearner, ReplayBuffer, evaluation/records helpers and the existing IGAPR
+ranking preference implementation.
+
+Per task the environment is a real traditional SMAC map (``map_name``) wrapped
+by ``MACProSMAC``: observations and actions are padded to the experiment
+group's maximum width, ``n_agents`` stays the map's real roster size, and the
+recurrent Agent runs at the batch's own agent count.
+"""
+import argparse
+import copy
+import json
+import logging
+import os
+import random
+import traceback
+from contextlib import contextmanager
+from pathlib import Path
+from time import perf_counter
+from types import SimpleNamespace
+
+import numpy as np
+import torch as th
+
+import train as base
+from macpro_environment import MACProSMAC
+import macpro_maps
+from components.task_replay import start_replay_task
+from common.checkpoints import cpu_snapshot, save_models
+from common.metrics import Metrics, record_evaluation
+from common.prefix_spec import baseline_config
+from common.records import append, attach_legacy_metrics, write
+from common.runtime import episode_spec, log_task_epsilon, td_sample
+from drivers.continual.memory import History, PreferenceHistory
+from drivers.continual.memory.episodes import pack_episode
+from learners.ranking_preference import RankingPreference
+
+base.environments["macpro_smac"] = MACProSMAC
+ROOT = base.ROOT
+
+
+def config(protocol, seed, out):
+    cfg = baseline_config(ROOT, protocol["algorithm"])
+    use_cuda = th.cuda.is_available()
+    cfg.update(env="macpro_smac", seed=seed, use_cuda=use_cuda,
+               device="cuda:0" if use_cuda else "cpu", local_results_path=str(out),
+               algorithm=protocol["algorithm"], method=protocol["method"],
+               t_max=sum(stage["steps"] for stage in protocol["stages"]),
+               epsilon_on_switch=protocol["epsilon_on_switch"],
+               replay_on_switch=protocol["replay_on_switch"],
+               buffer_size=protocol["buffer_size"],
+               action_set=protocol["action_set"])
+    if protocol["method"] in ("topk_preference",):
+        cfg[protocol["method"]] = protocol[protocol["method"]]
+    # The MACPro suites build their environment explicitly per task; never reuse
+    # the SMACv2 generated-team env_args from the shared preset file.
+    cfg["env_args"] = {}
+    return cfg
+
+
+def task_env_args(args, protocol, task, seed):
+    info = macpro_maps.map_info(task)
+    sizes = protocol["sizes"]
+    env_args = dict(macpro_maps.SMAC_ENV_ARGS)
+    env_args.update(map_name=task, seed=seed,
+                    max_agents=sizes["max_agents"], max_enemies=sizes["max_enemies"],
+                    episode_limit=info["limit"],
+                    game_version=protocol.get("sc2_game_version", "4.10"))
+    return env_args
+
+
+def augmented_scheme(spec):
+    scheme, groups, preprocess = spec
+    return base.ReplayBuffer(scheme, groups, 1, 2, preprocess=preprocess).scheme
+
+
+def task_layout(info):
+    layout = dict(info["action_layout"])
+    if layout["n_actions"] != info["n_actions"] or layout["obs_shape"] != info["obs_shape"]:
+        raise ValueError("environment action_layout disagrees with the reported env info")
+    return layout
+
+
+@contextmanager
+def isolated_rollouts():
+    python_state, numpy_state = random.getstate(), np.random.get_state()
+    try:
+        with th.random.fork_rng(devices=[]):
+            yield
+    finally:
+        random.setstate(python_state)
+        np.random.set_state(numpy_state)
+
+
+def build_units(args, protocol, logger):
+    """Create one environment + runner + scheme per task, sharing the Agent."""
+    units = {}
+    for task in protocol["tasks"]:
+        task_args = copy.deepcopy(args)
+        task_args.env_args = task_env_args(args, protocol, task, args.seed)
+        runner = base.EpisodeRunner(task_args, logger)
+        info = runner.get_env_info()
+        layout = task_layout(info)
+        info = {key: info[key] for key in ("n_agents", "n_actions", "obs_shape", "state_shape",
+                                           "episode_limit")}
+        scheme, groups, preprocess = spec = episode_spec(info)
+        units[task] = dict(args=task_args, runner=runner, info=info, layout=layout, spec=spec,
+                           scheme=scheme, groups=groups, preprocess=preprocess,
+                           augmented=augmented_scheme(spec))
+    # Only the padded widths must agree; roster rows and the (unused) global
+    # state size stay per task.
+    def signature(unit):
+        layout = unit["layout"]
+        return dict(obs_shape=layout["obs_shape"], n_actions=layout["n_actions"],
+                    blocks={key: value for key, value in layout["obs_blocks"].items()
+                            if key not in ("enemy_rows", "ally_rows")})
+
+    signatures = {task: signature(unit) for task, unit in units.items()}
+    if len({json.dumps(value, sort_keys=True) for value in signatures.values()}) != 1:
+        raise ValueError(f"task layouts inside one MACPro group are not padded to one width: {signatures}")
+    return units
+
+
+def make_task_buffer(args, unit):
+    return base.ReplayBuffer(unit["scheme"], unit["groups"], args.buffer_size,
+                             unit["info"]["episode_limit"] + 1,
+                             preprocess=unit["preprocess"], device="cpu")
+
+
+def unit_mac(args, unit, agent_state=None):
+    mac = base.controllers[args.mac](unit["augmented"], unit["groups"], args)
+    if agent_state is not None:
+        mac.agent.load_state_dict(agent_state)
+        mac.agent.eval()
+    return mac
+
+
+def evaluate_task(args, unit, agent_state, seed, episodes):
+    """Greedy evaluation of one historical task on its own map and action mask."""
+    eval_args = copy.deepcopy(unit["args"])
+    eval_args.device, eval_args.use_cuda, eval_args.seed = "cpu", False, seed
+    eval_args.env_args = dict(unit["args"].env_args, seed=seed)
+    random.seed(seed)
+    np.random.seed(seed)
+    th.random.default_generator.manual_seed(seed)
+    runner = base.EpisodeRunner(eval_args, base.Logger(logging.getLogger("macpro_eval")))
+    mac = unit_mac(eval_args, unit, agent_state)
+    runner.setup(unit["scheme"], unit["groups"], unit["preprocess"], mac)
+    rows = []
+    try:
+        with th.no_grad():
+            for index in range(episodes):
+                runner.run(test_mode=True)
+                rows.append(dict(seed=seed, index=index, length=runner.t,
+                                 won=bool(runner.last_episode_info.get("battle_won", False))))
+    finally:
+        runner.close_env()
+    return rows
+
+
+@contextmanager
+def greedy_rollouts(args, unit, agent_state, seed, q_steps=None):
+    """Greedy rollouts with the online Agent; optionally capture raw Q values."""
+    eval_args = copy.deepcopy(unit["args"])
+    eval_args.device, eval_args.use_cuda, eval_args.seed = "cpu", False, seed
+    eval_args.env_args = dict(unit["args"].env_args, seed=seed)
+    random.seed(seed)
+    np.random.seed(seed)
+    th.random.default_generator.manual_seed(seed)
+    runner = base.EpisodeRunner(eval_args, base.Logger(logging.getLogger("macpro_memory")))
+    mac = unit_mac(eval_args, unit, agent_state)
+    runner.setup(unit["scheme"], unit["groups"], unit["preprocess"], mac)
+    hook = None
+    if q_steps is not None:
+        def capture_q(_agent, _inputs, output):
+            q, _ = output
+            q_steps.append(q.detach().to(dtype=th.float32))
+
+        hook = mac.agent.register_forward_hook(capture_q)
+    try:
+        with th.no_grad():
+            yield runner
+    finally:
+        if hook is not None:
+            hook.remove()
+        runner.close_env()
+
+
+def collect_memory(args, protocol, unit, agent_state, checkpoint, preferences, out):
+    """Store winning trajectories of the finished task together with their Q values."""
+    settings = protocol["action_set"]
+    successful, failed, blocks = [], [], []
+    target = settings["success_episodes"]
+    offsets = settings["seed_offsets"]
+    q_steps = []
+    start = perf_counter()
+    with isolated_rollouts():
+        for block, offset in enumerate(offsets):
+            seed = (args.seed + offset) % 2 ** 31
+            quota = (target * (block + 1) + len(offsets) - 1) // len(offsets)
+            wins = attempts = 0
+            with greedy_rollouts(args, unit, agent_state, seed, q_steps=q_steps) as runner:
+                for index in range(settings["attempts_per_seed"]):
+                    if index and len(successful) >= quota:
+                        break
+                    q_steps.clear()
+                    batch = runner.run(test_mode=True)
+                    won = bool(runner.last_episode_info.get("battle_won", False))
+                    episode = pack_episode(batch, runner.t, seed=seed, index=index, won=won)
+                    attempts += 1
+                    if not won:
+                        failed.append(episode)
+                        continue
+                    wins += 1
+                    if len(successful) >= target:
+                        continue
+                    old_q = th.stack(q_steps)
+                    if old_q.shape != episode["data"]["avail_actions"].shape:
+                        raise ValueError("collected Q values do not align with the stored episode")
+                    episode["data"]["old_q_values"] = old_q
+                    successful.append(episode)
+            blocks.append(dict(seed=seed, attempts=attempts, wins=wins))
+    task = unit["layout"]["map_name"]
+    path = PreferenceHistory.phase_path(out, preferences.phase)
+    path.mkdir(parents=True, exist_ok=False)
+    checkpoint_path = str(checkpoint.relative_to(out) / "agent.th")
+    pool = dict(task=task, phase=preferences.phase, layout=unit["layout"],
+                reference_checkpoint=checkpoint_path, episodes=successful)
+    History.save(path / "success.th", pool)
+    History.save(path / "failure.th", dict(task=task, phase=preferences.phase, episodes=failed))
+    write(path / "summary.json", dict(
+        task=task, phase=preferences.phase, reference_checkpoint=checkpoint_path,
+        requested_wins=target, stored_wins=len(successful), shortfall=target - len(successful),
+        failed=len(failed), blocks=blocks, collection_seconds=perf_counter() - start,
+        layout=unit["layout"]))
+    return pool
+
+
+def train_sequence(protocol, seed, out):
+    random.seed(seed)
+    np.random.seed(seed)
+    th.manual_seed(seed)
+    th.set_num_threads(1)
+    started = perf_counter()
+    args = SimpleNamespace(**config(protocol, seed, out))
+    args.n_agents = protocol["sizes"]["max_agents"]
+    args.agent_id_dim = protocol["sizes"]["max_agents"]
+    args.n_actions = protocol["sizes"]["n_actions"]
+    logger = base.Logger(logging.getLogger(out.name))
+    attach_legacy_metrics(logger, out)
+    metrics = Metrics(out, args.algorithm, args.method, seed)
+    preferences = None
+    phase = episode = updates = 0
+    t_env = 0
+    if getattr(args, "mixer", None) != "vdn":
+        raise ValueError("MACPro sequences pad observations/actions across tasks and only support mixer=vdn")
+    units = {}
+    try:
+        units = build_units(args, protocol, logger)
+        first = units[protocol["tasks"][0]]
+        mac = unit_mac(args, first)
+        for unit in units.values():
+            unit["runner"].setup(unit["scheme"], unit["groups"], unit["preprocess"], mac)
+        learner = base.learners[args.learner](mac, first["augmented"], logger, args)
+        # No activation instrumentation in this driver (same as the IGAPR driver).
+        for network in (mac.agent, learner.target_mac.agent):
+            for module in network.modules():
+                module._forward_hooks.clear()
+        if args.use_cuda:
+            learner.cuda()
+        write(out / "config.json", vars(args))
+        write(out / "env_info.json", dict(
+            sizes=protocol["sizes"],
+            tasks={task: dict(unit["info"], action_layout=unit["layout"]) for task, unit in units.items()}))
+
+        update_log = None
+        if args.method == "topk_preference":
+            update_log = args.method
+
+            def record_preference(row):
+                row["learner_update"] = updates + 1
+                counts = {}
+                for historical in row["historical_tasks"]:
+                    for key, value in historical["effective_k_histogram"].items():
+                        counts[key] = counts.get(key, 0) + value
+                row["effective_k_histogram"] = counts
+                append(out / f"{update_log}_updates.jsonl", row)
+                metrics.preference(row, event="preference_update")
+
+            settings = dict(protocol[args.method],
+                            batch_episodes=protocol["action_set"]["batch_episodes"])
+            preferences = RankingPreference(args.method, settings, np.random.default_rng(seed),
+                                            first["augmented"], first["groups"], record_preference)
+
+        def status(state, **extra):
+            write(out / "status.json", dict(status=state, phase=phase, t_env=t_env,
+                                            episode=episode, updates=updates,
+                                            elapsed_seconds=perf_counter() - started, **extra))
+
+        def agent_snapshot():
+            return cpu_snapshot(mac.agent)
+
+        def evaluate(reference_state, task, label, episodes=None):
+            evaluation = protocol["evaluation"]
+            seeds = evaluation["seeds"]
+            counts = []
+            remaining = episodes
+            for index, _seed in enumerate(seeds):
+                if remaining is None:
+                    counts.append(evaluation["episodes_per_seed"])
+                else:
+                    counts.append((remaining + len(seeds) - index - 1) // (len(seeds) - index))
+                    remaining -= counts[-1]
+            rows = []
+            with isolated_rollouts():
+                for seed_value, count in zip(seeds, counts):
+                    if count <= 0:
+                        continue
+                    rows += evaluate_task(args, units[task], reference_state, seed_value, count)
+            wins = sum(row["won"] for row in rows)
+            row = dict(task=task, wins=wins, episodes=len(rows),
+                       win_rate=wins / len(rows) if rows else None, outcomes=rows)
+            record_evaluation(out, metrics, dict(phase=phase, label=label, t_env=t_env, **row))
+            append(out / "task_evaluations.jsonl",
+                   dict(phase=phase, label=label, t_env=t_env, task=task, wins=wins,
+                        episodes=len(rows), win_rate=row["win_rate"]))
+            return row["win_rate"]
+
+        status("running")
+        initial, before, latest, results = {}, {}, {}, []
+        reference = agent_snapshot()
+        for task in protocol["tasks"][1:]:
+            initial[task] = evaluate(reference, task, "initial_reference")
+
+        for phase, stage in enumerate(protocol["stages"]):
+            task = stage["task"]
+            unit = units[task]
+            runner = unit["runner"]
+            runner.t_env = t_env
+            buffer = make_task_buffer(args, unit)
+            replay_state = start_replay_task(buffer, task)
+            begin = t_env
+            end = begin + stage["steps"]
+            if preferences is not None:
+                preferences.phase, preferences.task = phase, task
+            log_task_epsilon(runner, out, phase, task, "start")
+            append(out / "transitions.jsonl", dict(
+                phase=phase, task=task, start=begin, target=end,
+                n_agents=unit["info"]["n_agents"], n_enemies=unit["layout"]["n_enemies"],
+                n_actions=unit["info"]["n_actions"], episode_limit=unit["info"]["episode_limit"],
+                env_seed=unit["args"].env_args["seed"], **replay_state))
+            evaluate(agent_snapshot(), task, "phase_start")
+            interval = protocol["evaluation"]["interval"]
+            next_eval = begin + interval if interval else None
+            while t_env < end:
+                with th.no_grad():
+                    batch = runner.run()
+                buffer.insert_episode_batch(batch)
+                t_env = runner.t_env
+                if buffer.can_sample(args.batch_size):
+                    sample = td_sample(buffer, args.batch_size, args.device)
+                    learner.train(sample, t_env, episode, preference=preferences)
+                    updates += 1
+                    del sample
+                episode += 1
+                if episode % 25 == 0:
+                    status("running")
+                if t_env >= end:
+                    break
+                if next_eval is not None and t_env >= next_eval:
+                    evaluate(agent_snapshot(), task, "periodic")
+                    while next_eval <= t_env:
+                        next_eval += interval
+            log_task_epsilon(runner, out, phase, task, "end")
+            checkpoint = out / "models" / f"phase{phase:04d}_{t_env}"
+            save_models(learner, checkpoint)
+            status("evaluating", checkpoint=str(checkpoint.relative_to(out)))
+            reference = agent_snapshot()
+            row = {seen: evaluate(reference, seen, "stage_end")
+                   for seen in protocol["tasks"][:phase + 1]}
+            latest[task] = row[task]
+            bwt = [value - latest[seen] for seen, value in row.items() if seen != task]
+            fwt = [before[seen] - initial[seen] for seen in row if seen in before]
+            results.append(dict(
+                phase=phase, task=task, start=begin, t_env=t_env,
+                n_agents=unit["info"]["n_agents"], n_actions=unit["info"]["n_actions"],
+                episode_limit=unit["info"]["episode_limit"],
+                checkpoint=str(checkpoint.relative_to(out)), win_rates=row,
+                acc_percent=100 * float(np.mean(list(row.values()))),
+                bwt_pp=100 * float(np.mean(bwt)) if bwt else None,
+                fwt_pp=100 * float(np.mean(fwt)) if fwt else None))
+            metrics.retention(phase, task, t_env, results[-1])
+            if phase + 1 < len(protocol["stages"]):
+                next_task = protocol["stages"][phase + 1]["task"]
+                if next_task not in row:
+                    before[next_task] = evaluate(reference, next_task, "next_unseen")
+            write(out / "retention.json", dict(stages=results, initial_reference=initial,
+                                               before_first_training=before))
+            del buffer
+            if preferences is not None:
+                preferences.phase, preferences.task = phase, task
+                status("collecting_memory")
+                pool = collect_memory(args, protocol, unit, reference, checkpoint, preferences, out)
+                preferences.history[phase] = pool
+            status("running")
+        write(out / "retention.json", dict(stages=results, initial_reference=initial,
+                                           before_first_training=before))
+        status("completed", finished_seconds=perf_counter() - started)
+    except BaseException:
+        write(out / "status.json", dict(status="failed", t_env=t_env, phase=phase,
+                                        episode=episode, updates=updates,
+                                        error=traceback.format_exc()))
+        raise
+    finally:
+        for unit in units.values():
+            unit["runner"].close_env()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--seed", type=int, required=True)
+    options = parser.parse_args()
+    out = Path(os.environ["MARL_RUN_DIR"])
+    protocol = dict(base.PROTOCOL)
+    # The launcher validates the file and writes the resolved protocol here.
+    required = ("algorithm", "method", "tasks", "stages", "sizes", "evaluation",
+                "action_set", "epsilon_on_switch", "replay_on_switch", "buffer_size")
+    missing = [key for key in required if key not in protocol]
+    if missing or protocol["method"] == "topk_preference" and "topk_preference" not in protocol:
+        raise SystemExit(f"protocol is not a launcher-resolved macpro protocol: missing {missing}")
+    logging.basicConfig(level=logging.INFO)
+    train_sequence(protocol, options.seed, out)
+
+
+if __name__ == "__main__":
+    main()

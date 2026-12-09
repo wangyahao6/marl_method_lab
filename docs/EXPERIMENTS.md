@@ -2,7 +2,7 @@
 
 ## 新实验默认设置（2026-11-29）
 
-以下为用户确定的新持续学习偏好回放实验默认值。用户在本次实验中明确指定的设置优先，命名消融方案的明确差异按指定方案执行。任务序列、阶段预算和实验主机按所选任务版本及本次指令确定。
+以下为用户确定的新持续学习偏好回放实验默认值。用户在本次实验中明确指定的设置优先，命名消融方案的明确差异按指定方案执行。任务序列、阶段预算和实验主机按所选任务版本及本次指令确定。MACPro Marines / SZ 的任务表、官方 episode limit 与启动入口见 [MACPro 协议](MACPRO_SMAC.md)。
 
 [论文主方法 IGAPR](METHODS.md#组间动作偏好回放igapr)采用胜率门控的参考 Q 更新与跨组动作对约束。使用 [IGAPR 的 TS5-1M 协议](protocols/TS5_CPR_TRUNCATED_SOFTPLUS.md)显式选择截断 Softplus 代表配置。本节记录启动时省略选项所采用的原生 TKPR-K1 设置。
 
@@ -102,6 +102,19 @@ cd /home/wyh/marl_method_lab
 ```
 
 种子由命令显式指定，阶段和训练设置来自参考方案及驱动；需要变化时新建有名称的方案文件，不反写旧运行配置。导入参考方案清除了旧队列顺序、重试编号和计划总运行数，不会恢复旧实验。连续任务当前保留原驱动的batch/replay/lr等设置，修改训练超参数时需同步驱动读取方式，不声称可用任意JSON键覆盖。
+
+## MACPro Marines / SZ（参考配置，不是已授权队列）
+
+MACPro 两组传统 SMAC 持续学习序列用 `--suite macpro` 启动。任务顺序、地图、我方/敌方数量与 episode limit 取自 MACPro 官方代码，每任务 500000 环境步；任务切换时我方/敌方数量、观测结构与动作数量变化，由驱动在组内固定宽度处理。VDN-FT 用 `--method baseline`，VDN-IGAPR（TKPR-K1）用 `--method topk_preference`，两者读同一协议文件，因此任务序列、网络结构、步数、种子和评估设置不会漂移。协议、填充口径、验证状态与风险见 [MACPro 协议](MACPRO_SMAC.md)。
+
+```sh
+.venv/bin/python scripts/run.py --suite macpro --algorithm vdn_1ff --method baseline \
+  --seed 2222 --run-id macpro_marines_ft_2222 --protocol configs/continual/macpro/marines.json --dry-run
+.venv/bin/python scripts/run.py --suite macpro --algorithm vdn_1ff --method topk_preference \
+  --seed 2222 --run-id macpro_marines_igapr_2222 --protocol configs/continual/macpro/marines.json --dry-run
+```
+
+去掉 `--dry-run` 才会启动。新地图需先安装到 `$SC2PATH/Maps/SMAC_Maps`（`python scripts/install_macpro_maps.py --apply`）；`--replay-on-switch` 只支持 `ft`，其他值会被拒绝。
 
 ## 记录与结果
 

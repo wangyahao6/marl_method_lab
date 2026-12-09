@@ -10,6 +10,7 @@
 | `drivers/continual/common/records.py` 与 `metrics.py` | 原有 JSON、JSONL 和 learner 日志，以及统一的实验指标 |
 | `src/components/episode_buffer.py` 与 `task_replay.py` | TD 训练经验、任务切换时的 FT / ER / retain 策略及其回放恢复 |
 | `drivers/continual/memory/` | 方法历史数据及其持久化，与 TD 池独立 |
+| `drivers/continual/macpro_*.py` | MACPro 传统 SMAC 序列：每任务环境/runner/scheme/FT 池，组内固定观测与动作宽度，共享 VDN/QLearner 与 IGAPR 历史 |
 
 ## 方法历史
 

@@ -1,7 +1,7 @@
 """Explicit single-run launcher. No automatic training or implicit queue."""
 import argparse, datetime, hashlib, json, os, re, subprocess, sys, tarfile
 from pathlib import Path
-from launchers import continual, hetero, history, network_similarity, smac, vdn_action_set, vdn_transfer
+from launchers import continual, hetero, history, macpro, network_similarity, smac, vdn_action_set, vdn_transfer
 from launchers.common import DEFAULT_PROTOCOL, ROOT, save
 
 
@@ -44,7 +44,7 @@ def main():
     from launchers import shared_prefix
     preference_methods = (*ASPR_MAX_METHODS, *PREFERENCE_RANK_METHODS)
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--suite',choices=['smac','continual','ts3','ts4','ts5','history','network_similarity','vdn_action_set'],required=True)
+    p.add_argument('--suite',choices=['smac','continual','macpro','ts3','ts4','ts5','history','network_similarity','vdn_action_set'],required=True)
     p.add_argument('--algorithm',choices=['qmix','qplex','dmix','rmix','vdn','vdn_1ff','vdn_1ff_128'],
                    help='vdn_action_set defaults to vdn_1ff; other suites require an explicit algorithm')
     p.add_argument('--method',choices=['baseline','reborn','redo','reset','softprotect','gem','trhr','softprotect_trhr','softprotect_chi','softprotect_chi_trhr',*preference_methods],
@@ -104,8 +104,8 @@ def main():
         p.error('--capture-timing requires a shared TKPR-K1 branch')
     if a.preference_role and a.suite != 'vdn_action_set':
         p.error('--preference-role requires --suite vdn_action_set')
-    if a.method in preference_methods and a.suite != 'vdn_action_set':
-        p.error(f'{a.method} requires --suite vdn_action_set')
+    if a.method in preference_methods and a.suite not in ('vdn_action_set', 'macpro'):
+        p.error(f'{a.method} requires --suite vdn_action_set or --suite macpro')
     if a.method=='gem' and a.suite!='ts3':p.error('gem currently supports TS3 only')
     chi, chi_trhr, chi_control, factorial, trhr, trhr_overrides = vdn_transfer.method_options(a, p)
     if a.suite == 'smac':
@@ -117,6 +117,7 @@ def main():
             'continual': continual.build,
             'hetero': hetero.build,
             'history': history.build,
+            'macpro': macpro.build,
             'network_similarity': network_similarity.build,
             'vdn_action_set': vdn_action_set.build,
         }
@@ -132,7 +133,9 @@ def main():
             protocol['epsilon_on_switch'] = epsilon_on_switch(protocol)
         except ValueError as exc:
             p.error(str(exc))
-    configurable_replay = (a.suite in ('ts3', 'ts4', 'ts5',    'history')
+    if a.suite == 'macpro' and a.replay_on_switch not in (None, 'ft'):
+        p.error('macpro uses per-task FT replay only')
+    configurable_replay = ((a.suite in ('ts3', 'ts4', 'ts5', 'history', 'macpro'))
                            and a.algorithm in ('vdn', 'vdn_1ff', 'vdn_1ff_128')
                            and a.ts3_role != 'eval_fwt')
     replay = a.replay_on_switch
