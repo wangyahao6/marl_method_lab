@@ -54,7 +54,7 @@
 5. `t % stride == 0` 才累加，保持 MEAL 的 stride 机制；
 6. `normalize_importance` 再按全参数均值绝对值归一化。
 
-**归一化分母**：使用实际参与采样的决策步数 `Σ_b min(T_b, importance_steps)`（`T_b` 为该 episode 的真实动作转移数；实际可用 episode 少于配置时按可用数计）。stride 只过滤分子，因此分母仍是完整决策步数——与 MEAL 的 `max_episodes×max_steps` 语义一致，stride 越大估计幅度越小。多 Agent 输出先聚合再对每个参数求梯度平方。非法动作不屏蔽成 −∞ 后参与范数；最终 bootstrap 状态不是决策时间步，不参与统计。
+**归一化分母（明确决策）**：本适配实现使用实际参与采样的决策步数 `Σ_b min(T_b, importance_steps)`（`T_b` 为该 episode 的真实动作转移数；实际可用 episode 少于配置时按可用数计）。MEAL 的原式用固定 `max_episodes × max_steps` 作分母，那是因为 MEAL 的 scan 对每个 episode 恰好执行 `max_steps` 步；本仓库的 episode 长度由 Runner 决定且可能短于 101，若仍用固定配置分母，会把短 episode 的重要性系统性压小，并使不同 episode 长度下的估计不可比。因此**保留实际有效决策步数分母**：当所有采样 episode 都达到 `importance_steps` 且数量等于 `episodes_limit` 时，它就等于 MEAL 的 `max_episodes×max_steps`；否则按真实可用步数平均。stride 只过滤分子，所以 stride 越大估计幅度越小，这一点与 MEAL 一致。测试 `test_denominator_equals_episodes_times_steps_when_all_cover_horizon` 固定了该等价条件。多 Agent 输出先聚合再对每个参数求梯度平方。非法动作不屏蔽成 −∞ 后参与范数；最终 bootstrap 状态不是决策时间步，不参与统计。
 
 ## 4. 为适配 VDN 与 GRU 的必要调整
 
@@ -63,7 +63,8 @@
 - **重要性采样来源**：MEAL 在每任务结束后用当前策略重新 rollout；这里直接用刚结束任务的 FT TD 缓冲中的完整 episode（同一策略产生的数据），避免额外环境交互和全局 RNG 扰动。默认 `importance_episodes=5`，实际可用 episode 不足时按可用数量使用。
 - **A-GEM 全参数**：MEAL 会把 task-specific `q_head` 的参考梯度清零；本仓库是共享参数单头 VDN，没有任务专属头，因此约束全部共享可训练参数，不清零输出层。这也区别于现有 `drivers/continual/a2_local_gem.py` 的 **Local GEM**：Local 版本只投影 A1/A2 参数切片，本实现不是 Local GEM。
 - **优化器顺序**：在 `loss.backward()` 之后、`optimizer.step()` 之前投影 `parameter.grad`；随后沿用现有 `grad_norm_clip`。MEAL 在 optax 更新前投影并另有 `max_norm=40` 投影后裁剪；本仓库不新增第二套裁剪阈值，使用既有 `grad_norm_clip`。
-- **多任务参考方向**：每个历史任务按 `sample_episodes_per_task` 等量采样完整 episode 后合成一个 batch，参考梯度是这些 episode 上 TD loss 的梯度；不把历史样本加入正常 TD 训练池。
+- **多任务参考方向**：每个非空历史任务**等量**采样 `sample_episodes_per_task` 个完整 episode 后合成一个 batch；任务中存储的 episode 少于该数时放回采样，以保持各历史任务权重相同。参考梯度是这些 episode 上 TD loss 的梯度；不把历史样本加入正常 TD 训练池。
+- **A-GEM 统计窗口**：冲突率/投影率只用“有效参考梯度更新”作分母；第一阶段没有记忆时的更新不会进分母。无有效参考时两个率记录为 `null`。参考可用率用统计窗口内的更新数作分母；状态 v1 的旧 checkpoint 显式迁移，旧计数保留但新窗口从迁移时的更新数开始，不伪造缺失分母。
 
 ## 5. 新增超参数与默认值
 
@@ -106,7 +107,7 @@
 
 正式训练（本次未执行）把同一命令去掉 `--dry-run`，换唯一 `--run-id`；MAS/AGEM 替换协议路径。种子 2222、3535 各自生成独立运行。
 
-**共享 A 阶段前缀（可选）**：在派生协议中加入 `"full_shared_prefix": true` 后，先以 `--preference-role shared-prefix` 运行一次 A 前缀，再以 `shared-branch --parent <前缀目录>` 续训。前缀运行同样执行同一 `continual_method` 的 A 阶段状态更新；`return_state.th` 内的 `continual_state` 与 `branch_restore.json` 的 `continual_state_tasks` 记录状态，分支恢复时再次严格校验。若前缀缺少该方法状态（例如复用旧前缀），恢复会显式报错，不会静默退化成普通 FT。带前缀的配置本次没有启动训练。
+**共享 A 阶段前缀（可选）**：在派生协议中加入 `"full_shared_prefix": true` 后，先以 `--preference-role shared-prefix` 运行一次 A 前缀，再以 `shared-branch --parent <前缀目录>` 续训。前缀运行同样执行同一 `continual_method` 的 A 阶段状态更新；`return_state.th` 内的 `continual_state` 与 `branch_restore.json` 的 `continual_state_tasks` 记录状态，分支恢复时再次严格校验。若前缀缺少该方法状态（例如复用旧前缀），恢复会显式报错，不会静默退化成普通 FT。该路径已用脚本化环境对 EWC 与 A-GEM 做 prefix→branch 端到端验证；真实 SC2 前缀与正式训练未启动。
 
 ## 7. 定点修复记录（2026-12-09）
 
@@ -116,16 +117,26 @@
 2. **真实 Runner 的 filled 语义**：确认 `EpisodeRunner` 对 T 个动作写入 T+1 个 filled 状态行（最后一行为 `last_data` 写入的 bootstrap）。打包时记录真实决策长度 T 并保留 T+1 个状态；重建变长 batch 时把每行 `t >= T` 的 filled 清零，避免 bootstrap/短 episode 行被当作决策转移。
 3. **重要性时间步范围**：只统计决策时间步 0..T-1；`importance_steps=101` 表示索引 0..100；bootstrap 不参与。
 4. **A-GEM 采样 RNG**：`memory_rng.bit_generator.state` 纳入方法状态保存/恢复，续训后的历史 episode 采样序列与保存前一致。
-5. **比例诊断**：每次更新记录 `cl_td_loss` 与 `cl_reg_td_ratio`（正则损失/TD Loss），用于后续判断 `coef=10000` 是否需要调整；该值仍未调参。
-6. **测试**：新增真实 Runner 语义、变长/截断 episode、A-GEM 无虚假转移、重要性不统计 bootstrap、逐 episode 参考计算、RNG 复现等测试；详见第 9 节。
+5. **比例诊断**：每次更新记录 `cl_td_loss` 与正则损失/TD Loss 的比值（当前字段名 `cl_reg_td_loss_ratio`；最初版本曾用 `cl_reg_td_ratio`，最终审计时更名），用于后续判断 `coef=10000` 是否需要调整；该值仍未调参。
+6. **测试**：新增真实 Runner 语义、变长/截断 episode、A-GEM 无虚假转移、重要性不统计 bootstrap、逐 episode 参考计算、RNG 复现等测试。
+
+### 2026-12-09 最终工程审计修复
+
+1. **A-GEM 统计口径**：拆分为 `total_updates`、`reference_updates`、`valid_reference_updates`、`zero_reference_updates`、`conflicts`、`projections`、`fallbacks` 与统计窗口起点；冲突率/投影率以有效参考更新为分母，无有效参考时输出 `None`；参考可用率用窗口内更新数作分母。v1 checkpoint 显式迁移：保留旧计数记录，但新窗口从迁移时的更新数开始，不构造缺失分母。
+2. **A-GEM 投影数值稳定性**：点积、参考平方范数与投影系数全部用 float64；显式拒绝非有限梯度；零参考方向不伪造投影；极小非零参考方向在 float64 中完成投影；投影后重算点积，float32 回写仍不满足半空间约束时做一次 float64 修正，仍失败则安全回退为未投影梯度并记录 `agem_fallback`；只有实际执行且满足约束才计入 `projections`；校验 current/reference 参数数量、形状与设备一致。
+3. **A-GEM 均衡采样**：每个非空历史任务等量采样；任务存储不足 `sample_episodes_per_task` 时放回采样，避免新任务因样本少而 underrepresented。RNG 状态继续随 checkpoint 保存/恢复。
+4. **诊断命名与口径**：`cl_reg_td_ratio` 更名为 `cl_reg_td_loss_ratio`（损失比）；新增 `cl_phase`/`cl_task`；文档明确损失比不等于梯度贡献，不能据此判断正则项主导更新。仓库内没有旧字段读取脚本。
+5. **重要性计算量**：默认配置（5 episodes、101 步、stride 5）实际是每 episode 21 个 strided 决策步，共 **105 次 `autograd.grad`**（不是 505 次）；`importance_steps` 仍表示决策索引 0–100。文档与本页已同步修正。
+6. **保护边界**：`continual_method` 校验限制为共享 VDN Agent（`vdn`/`vdn_1ff`/`vdn_1ff_128`），避免把仅约束 Agent 参数的方法误用于 QMIX 等含 Mixer 参数的算法；EWC/MAS 状态加载后在首次使用前校验参数名集合。
+7. **shared-prefix**：用脚本化环境对 EWC 与 A-GEM 做了 prefix→branch 端到端运行，验证 `return_state.th` 中的 `continual_state`、分支恢复、后续任务状态与最终 checkpoint；真实 SC2 前缀仍未运行（见第 9 节）。
 
 ## 8. 日志与诊断
 
 既有输出（`retention.json` 的逐阶段各任务胜率、`acc_percent`、`bwt_pp`、`fwt_pp`、学习曲线、独立终评）不变。新增：
 
 - `continual_method_updates.jsonl`：每次 TD 更新的方法统计。
-  - EWC/MAS：`cl_regularization_loss`、`cl_td_loss`、`cl_reg_td_ratio`（正则损失 / TD loss，用于判断系数是否合理）、`cl_anchor_offset`、`cl_importance_mean_abs`、`cl_importance_max_abs`、`cl_tasks_seen`、`cl_weight`；第一阶段正则项与比例不出现。
-  - A-GEM：`agem_dot`、`agem_conflict`、`agem_projected`、`agem_reference_grad_norm`、`agem_grad_norm_before`、`agem_grad_norm_after`、`agem_projection_scale`、`agem_conflicts`、`agem_projections`、`agem_conflict_rate`、`agem_projection_rate`、`agem_memory_tasks`、`agem_memory_episodes`、`agem_sampled_episodes`、`agem_sampled_by_task`。
+  - EWC/MAS：`cl_regularization_loss`、`cl_td_loss`、`cl_reg_td_loss_ratio`（**损失比**，不是梯度范数比；只用于判断系数量级，不能据此宣称正则项主导参数更新）、`cl_anchor_offset`、`cl_importance_mean_abs`、`cl_importance_max_abs`、`cl_tasks_seen`、`cl_weight`、`cl_phase`、`cl_task`；第一阶段正则项与损失比不出现。
+  - A-GEM：`agem_dot`、`agem_dot_after`、`agem_conflict`、`agem_projected`、`agem_fallback`、`agem_zero_reference`、`agem_projection_scale`、`agem_projection_residual`、`agem_reference_grad_norm`、`agem_grad_norm_before`、`agem_grad_norm_after`、`agem_total_updates`、`agem_reference_updates`、`agem_valid_reference_updates`、`agem_zero_reference_updates`、`agem_conflicts`、`agem_projections`、`agem_fallbacks`、`agem_conflict_rate`、`agem_projection_rate`、`agem_reference_available_rate`、`agem_stats_window_started_after_update`、`agem_memory_tasks`、`agem_memory_episodes`、`agem_sampled_episodes`、`agem_sampled_by_task`、`agem_phase`、`agem_task`。无有效参考梯度时，冲突率与投影率为 `null`。
 - `continual_task_updates.jsonl`：阶段开始/结束记录。EWC/MAS 含重要性统计与锚点偏移；A-GEM 含各任务记忆容量、实际 episode 数与采样分布。
 - `experiment_metrics.jsonl`：新增 `Mechanism` 行（`continual_task_start` / `continual_task_end`），只写有限标量。
 - 每阶段检查点 `models/phase*/continual_method.th`：重要性、锚点或 A-GEM 记忆随模型一起保存；A-GEM 还保存 `memory_rng.bit_generator.state`，续训时历史 episode 采样序列与保存前一致。`QLearner.load_models` 在运行选择持续学习方法时会严格恢复该文件，缺失即报错。
@@ -134,16 +145,19 @@
 
 已执行（本机，无 SC2 运行时，脚本化 SMAC 环境）：
 
-- `tests/test_continual_methods.py`：逐 episode/逐时间步平方累积与独立参考计算一致、批量平均实现对比（两 episode 梯度方向相反时旧实现明显偏小）、真实决策步数分母与 stride/步数上限、真实 Runner 语义（T+1 状态、bootstrap filled、混合长度掩码、episode_limit 截断、A-GEM TD loss 不重复计 bootstrap、重要性不统计 bootstrap）、EWC 首任务零正则/Online EMA/惩罚方向、MAS 任务归一化与 EMA、参数/记忆/RNG 状态保存恢复、A-GEM 投影与严格检查点恢复。
-- `tests/test_continual_smoke.py`：直接用真实 `EpisodeRunner` 与脚本化环境验证 T+1 状态/bootstrap filled 与打包/重建一致性（含自然终止与 episode_limit 截断两种 episode）；三种方法在现有 VDN 训练框架中完成三阶段短序列；`retention.json` 产出 ACC/BWT/FWT；诊断文件（含 `cl_td_loss`/`cl_reg_td_ratio`）与三份阶段检查点生成；从检查点恢复方法状态；无干预 FT 基线不产生任何持续学习文件；三份 TS5-1M 配置解析出预期方法且偏好方法不能启用持续学习基线。
-- `scripts/run.py --dry-run`：三份新配置与 EWC 共享前缀/分支模式均返回 0，生效 `method=baseline`、`replay_on_switch=ft`、五个阶段各 1M；原有 VDN-FT、VDN-ER、TKPR-CPR（IGAPR）配置 dry-run 仍返回 0 且不出现 `continual_method`。
-- 完整离线测试集（本机无 SC2，脚本化环境）：改动后 188 项中 15 项报错，与同一 `8973a20` 干净检出的 158 项中 15 项报错逐条一致；失败均为本机运行环境差异（Torch 2.12 的 `weights_only` 默认、numpy 版本、任务精简后缺失的旧配置路径），不是本次改动引入。新增 30 项测试全部通过。
+- `tests/test_continual_methods.py`：逐 episode/逐时间步平方累积与独立参考计算一致、批量平均实现对比（两 episode 梯度方向相反时旧实现明显偏小）、真实决策步数分母与 stride/步数上限、默认配置 105 次梯度调用与变长/截断计数、Q 损失手工核对、EWC/MAS 多任务 EMA 与锚点、真实 Runner 语义（T+1 状态、bootstrap filled、混合长度掩码、episode_limit 截断、A-GEM TD loss 不重复计 bootstrap、重要性不统计 bootstrap）、A-GEM 参考 loss 与 QLearner Double-Q 目标公式一致、target 网络不参与参考梯度、A-GEM 正常冲突/无冲突/零参考/极小非零参考/极端数值/结构不一致/非有限输入、100 次无记忆更新不稀释冲突率、均衡采样、计数器与 v1 迁移、RNG 复现、严格检查点恢复。
+- `tests/test_continual_smoke.py`：直接用真实 `EpisodeRunner` 与脚本化环境验证 T+1 状态/bootstrap filled 与打包/重建一致性（含自然终止与 episode_limit 截断两种 episode）；三种方法在现有 VDN 训练框架中完成三阶段短序列；`retention.json` 产出 ACC/BWT/FWT；诊断文件（含 `cl_td_loss`/`cl_reg_td_loss_ratio`、A-GEM 首阶段冲突率为 `null`）与阶段检查点生成；从检查点恢复方法状态；无干预 FT 基线不产生任何持续学习文件；三份 TS5-1M 配置解析出预期方法、偏好方法与非 VDN 算法不能启用持续学习基线；EWC 与 A-GEM 的 shared-prefix→branch 脚本化端到端运行验证状态传递。
+- `scripts/run.py --dry-run`：三份新配置返回 0，生效 `method=baseline`、`replay_on_switch=ft`、五个阶段各 1M；原有 VDN-FT、VDN-ER、TKPR-CPR（IGAPR）配置 dry-run 仍返回 0 且不出现 `continual_method`。
+- 完整离线测试集（本机无 SC2，脚本化环境）：改动后 212 项中 15 项报错，与同一 `8973a20` 干净检出的 158 项中 15 项报错逐条一致；失败均为本机运行环境差异（Torch 2.12 的 `weights_only` 默认、numpy 版本、任务精简后缺失的旧配置路径），不是本次改动引入。新增 54 项测试全部通过。
 
 未验证 / 限制：
 
 - 未在真实 SMACv2/SC2 环境或 Ubuntu 实验主机运行，也未启动 TS5-1M 正式训练；胜率、ACC/BWT/FWT 实际数值尚不存在。
 - `coef` 等超参未调参（10000 仅为未调参初始值）；正式对照前应按 MEAL 原始设置与本仓库量纲确认，修改只需改协议 JSON。
 - 重要性来自 FT 缓冲的近期 episode，不是 MEAL 式的新 rollout；分布与 MEAL 略有差异，已在第 4 节说明。
-- 逐 episode/逐时间步求梯度平方需要约 `episodes × steps` 次反向（默认 5×101），只在任务结束时执行；比旧批量平均实现更慢，但只在每次任务切换发生。
+- 逐 episode/逐时间步求梯度平方的默认调用次数为 `episodes × ceil(importance_steps / stride)`：5 × 21 = **105** 次 `autograd.grad`（不是 505），且只在任务结束时执行；实际 episode 短于 101 步或可用 episode 少于 5 时会更少。
 - A-GEM 每次更新都要对历史完整 episode 做一次 GRU 前向/反向，训练开销高于 FT；记忆容量按完整 episode 计，检查点体积随容量增长。
-- 共享前缀路径只做了状态保存/恢复与校验代码，没有在真实前缀运行中验证；旧前缀不会自动获得该状态。
+- 共享前缀路径已在脚本化环境对 EWC/A-GEM 做 prefix→branch 端到端测试，但未在真实 SC2/Ubuntu 前缀运行中验证；旧前缀不含该方法状态时会显式报错。
+- A-GEM 非有限梯度会被显式拒绝并中止当前更新（不静默跳过）；任务存储不足时按任务均衡放回采样，因此参考 batch 中同一 episode 可能重复出现。
+- 统计窗口迁移只处理 v1→v2 的旧 A-GEM 状态；更早或损坏的 checkpoint 仍会明确报错。
+- 损失比 `cl_reg_td_loss_ratio` 只反映损失量级，没有实现低频梯度范数比诊断；不能据此宣称正则项主导更新。

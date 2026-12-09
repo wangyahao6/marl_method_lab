@@ -228,7 +228,7 @@ class QLearner:
                 td_value = float(td_loss.detach().item())
                 continual_stats["cl_td_loss"] = td_value
                 if td_value > 0.0:
-                    continual_stats["cl_reg_td_ratio"] = float(
+                    continual_stats["cl_reg_td_loss_ratio"] = float(
                         continual_loss.detach().item()) / td_value
             continual_stats.update(continual.diagnostics(self))
             continual.latest_update_stats = dict(continual_stats)

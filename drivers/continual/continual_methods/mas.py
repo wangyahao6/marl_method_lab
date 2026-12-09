@@ -35,6 +35,7 @@ class MAS(RegularizedMethod):
 
     def update_state(self, learner, importance, *, raw_statistics=None):
         parameters = dict(self.agent_parameters(learner))
+        self._check_parameter_sets(parameters)
         normalized, normalization_scale = self._normalize_task(importance)
         previous = {name: self.importance.get(name) for name in normalized}
         if self.mode == "last":

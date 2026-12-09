@@ -24,6 +24,8 @@ class RegularizedMethod(ContinualMethod):
         self.tasks_seen = 0
         self.last_regularization_loss = None
         self.last_task_summary = {}
+        self.phase = None
+        self.task = None
 
     # -- penalty -----------------------------------------------------------
     def regularization_loss(self, learner):
@@ -44,6 +46,10 @@ class RegularizedMethod(ContinualMethod):
 
     def diagnostics(self, learner):
         stats = {"cl_tasks_seen": self.tasks_seen, "cl_weight": self.coef}
+        if self.phase is not None:
+            stats["cl_phase"] = self.phase
+        if self.task is not None:
+            stats["cl_task"] = self.task
         if self.anchor:
             statistics = self._statistics(self.importance)
             stats["cl_anchor_offset"] = self.anchor_offset(learner)
@@ -63,6 +69,11 @@ class RegularizedMethod(ContinualMethod):
         return total ** 0.5
 
     # -- task boundary -----------------------------------------------------
+    def on_task_start(self, learner, task, phase):
+        self.phase, self.task = phase, task
+        return dict(method=self.name, task=task, phase=phase,
+                    tasks_seen=self.tasks_seen, coef=self.coef)
+
     def on_task_end(self, learner, task, phase, buffer, *, rng=None):
         rng = rng if rng is not None else self._rng(phase)
         episodes = pack_buffer_episodes(buffer, self.config["importance_episodes"], rng)
@@ -92,6 +103,11 @@ class RegularizedMethod(ContinualMethod):
             raw_importance_max_abs=raw_statistics["max_abs"],
             **{key: value for key, value in update.items()})
         return dict(self.last_task_summary)
+
+    def _check_parameter_sets(self, parameters):
+        if self.tasks_seen and (
+                set(self.importance) != set(parameters) or set(self.anchor) != set(parameters)):
+            raise ValueError(f"{self.name} state parameter names do not match the current agent")
 
     def update_state(self, learner, importance, *, raw_statistics=None):
         raise NotImplementedError

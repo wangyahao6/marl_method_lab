@@ -91,6 +91,13 @@ def batch_from_episodes(episodes, scheme, groups, device):
     """
     if not episodes:
         raise ValueError("cannot build a batch from an empty episode list")
+    lengths = [packet_decision_length(episode) for episode in episodes]
+    for length, episode in zip(lengths, episodes):
+        data = episode.get("data")
+        if not isinstance(data, dict) or "filled" not in data:
+            raise ValueError("packed episode is missing transition data")
+        if len(data["filled"]) != length + 1:
+            raise ValueError("packed episode length does not match its T+1 state rows")
     keys = list(episodes[0]["data"].keys())
     missing = [key for key in keys if key not in scheme]
     if missing:
@@ -100,7 +107,6 @@ def batch_from_episodes(episodes, scheme, groups, device):
                               batch_first=True).to(device)
             for key in keys}
     steps = data[keys[0]].shape[1]
-    lengths = [packet_decision_length(episode) for episode in episodes]
     filled = data.get("filled")
     if filled is not None:
         if filled.dim() == 3:

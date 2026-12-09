@@ -17,6 +17,18 @@ Differences from MEAL and from the repository's existing Local GEM
   the ordinary TD training batch (that would make it experience replay).
 * Projection happens on ``parameter.grad`` immediately after backward and
   before the existing RMSprop/Adam step and the existing global grad-norm clip.
+
+Statistics windows
+------------------
+``total_updates`` counts every TD update.  ``reference_updates`` only counts
+updates for which a historical reference gradient was computed (memory not
+empty), and ``valid_reference_updates`` further restricts that to finite
+reference gradients with a non-zero direction.  Conflict/projection rates use
+``valid_reference_updates`` as their denominator and are ``None`` when it is
+zero, so early task updates without memory can never dilute them.  Checkpoints
+before the counter rewrite (state version 1) are migrated explicitly: their
+legacy counters are preserved but the new statistics window starts after the
+loaded update, so unrecoverable denominators are never invented.
 """
 import torch as th
 
@@ -25,31 +37,123 @@ from a2_local_gem import td_loss
 from .base import ContinualMethod
 from .episodes import batch_from_episodes, pack_buffer_episodes
 
+STATE_VERSION = 2
+
+
+def _as_float64(vectors, label):
+    if not isinstance(vectors, (list, tuple)) or not vectors:
+        raise ValueError(f"A-GEM gradient projection needs a non-empty {label} list")
+    converted = []
+    for index, vector in enumerate(vectors):
+        if not th.is_tensor(vector):
+            raise ValueError(f"A-GEM {label}[{index}] is not a tensor")
+        if vector.numel() == 0:
+            raise ValueError(f"A-GEM {label}[{index}] is empty")
+        converted.append(vector.detach().to(dtype=th.float64))
+    return converted
+
+
+def _check_structure(current, reference):
+    if not isinstance(current, (list, tuple)) or not isinstance(reference, (list, tuple)):
+        raise ValueError("A-GEM current and reference gradients must be lists of tensors")
+    if len(current) != len(reference):
+        raise ValueError(f"A-GEM current/reference parameter counts differ: "
+                         f"{len(current)} vs {len(reference)}")
+    if not current:
+        raise ValueError("A-GEM gradient projection received no parameters")
+    for index, (current_gradient, reference_gradient) in enumerate(zip(current, reference)):
+        if not th.is_tensor(current_gradient) or not th.is_tensor(reference_gradient):
+            raise ValueError(f"A-GEM gradient {index} is not a tensor")
+        if current_gradient.shape != reference_gradient.shape:
+            raise ValueError(f"A-GEM gradient {index} shape mismatch: "
+                             f"{tuple(current_gradient.shape)} vs "
+                             f"{tuple(reference_gradient.shape)}")
+        if current_gradient.device != reference_gradient.device:
+            raise ValueError(f"A-GEM gradient {index} device mismatch")
+
+
+def _finite(vector_list):
+    return all(bool(th.isfinite(vector).all().item()) for vector in vector_list)
+
 
 def agem_project(current, reference):
     """Return (projected gradients, stats) for the standard A-GEM projection.
 
     ``g <- g - (g . g_ref / ||g_ref||^2) * g_ref`` only when ``g . g_ref < 0``.
+
+    All inner products and the projection coefficient are computed in float64.
+    Non-finite inputs are rejected explicitly instead of being skipped; an
+    exactly-zero reference direction is reported (no projection is possible);
+    extremely small non-zero directions are projected in float64.  A small
+    constraint violation after casting back to the training dtype triggers one
+    float64 correction pass and then a safe fallback to the unprojected
+    gradient, reported through ``agem_fallback``.  ``projections`` are only
+    counted when a projection was actually applied and satisfies
+    ``dot(projected, reference) >= -tol``.
     """
-    dot = sum(float((g * r).sum().item()) for g, r in zip(current, reference))
-    reference_squared = sum(float((r * r).sum().item()) for r in reference)
-    current_norm = sum(float((g * g).sum().item()) for g in current) ** 0.5
+    _check_structure(current, reference)
+    original_dtype = current[0].dtype
+    original_device = current[0].device
+    current64 = _as_float64(current, "current")
+    reference64 = _as_float64(reference, "reference")
+    if not _finite(current64) or not _finite(reference64):
+        raise ValueError("A-GEM gradient projection received non-finite gradients")
+
+    dot = sum(float((g * r).sum().item()) for g, r in zip(current64, reference64))
+    reference_squared = sum(float((r * r).sum().item()) for r in reference64)
+    current_norm = sum(float((g * g).sum().item()) for g in current64) ** 0.5
     reference_norm = reference_squared ** 0.5
-    stats = dict(agem_dot=dot, agem_reference_grad_norm=reference_norm,
-                 agem_grad_norm_before=current_norm, agem_conflict=float(dot < 0.0))
-    if dot < 0.0:
-        if reference_squared <= 1e-24:
-            projected = [g.clone() for g in current]
-            scale = 0.0
-        else:
-            scale = dot / reference_squared
-            projected = [g - scale * r for g, r in zip(current, reference)]
-        stats["agem_projected"] = 1.0
-    else:
-        projected = list(current)
-        scale = 0.0
-        stats["agem_projected"] = 0.0
+    stats = dict(agem_dot=dot,
+                 agem_reference_grad_norm=reference_norm,
+                 agem_grad_norm_before=current_norm,
+                 agem_conflict=float(dot < 0.0),
+                 agem_projected=0.0,
+                 agem_fallback=0.0,
+                 agem_zero_reference=float(reference_squared == 0.0),
+                 agem_projection_scale=0.0,
+                 agem_projection_residual=dot)
+    tolerance = 1e-6 * (current_norm * reference_norm + 1.0)
+
+    if dot >= 0.0:
+        projected = [gradient.clone() for gradient in current]
+        stats["agem_grad_norm_after"] = current_norm
+        return projected, stats
+
+    if reference_squared == 0.0:
+        # A conflict exists but there is no direction to project onto.  The
+        # update cannot be repaired numerically, so keep the current gradient
+        # and report the degenerate reference instead of pretending to project.
+        projected = [gradient.clone() for gradient in current]
+        stats["agem_grad_norm_after"] = current_norm
+        return projected, stats
+
+    def cast(vector_list):
+        return [vector.to(dtype=original_dtype, device=original_device)
+                for vector in vector_list]
+
+    scale = dot / reference_squared  # negative
+    projected = cast([g - scale * r for g, r in zip(current64, reference64)])
+    residual = sum(float((projected64.double() * r).sum().item())
+                   for projected64, r in zip(projected, reference64))
+    if residual < -tolerance:
+        # One correction pass in float64 using the already-cast values.
+        corrected = cast([projected64.double() - (residual / reference_squared) * r
+                          for projected64, r in zip(projected, reference64)])
+        corrected_residual = sum(float((value.double() * r).sum().item())
+                                 for value, r in zip(corrected, reference64))
+        if corrected_residual >= -tolerance:
+            projected, residual = corrected, corrected_residual
+    if residual < -tolerance or not _finite(projected):
+        # Safe fallback: leave the current TD gradient untouched (no projection
+        # is counted), but record that the numerical repair failed.
+        stats["agem_fallback"] = 1.0
+        stats["agem_grad_norm_after"] = current_norm
+        stats["agem_projection_residual"] = dot
+        return [gradient.clone() for gradient in current], stats
+
+    stats["agem_projected"] = 1.0
     stats["agem_projection_scale"] = float(scale)
+    stats["agem_projection_residual"] = residual
     stats["agem_grad_norm_after"] = sum(float((g * g).sum().item())
                                         for g in projected) ** 0.5
     return projected, stats
@@ -63,15 +167,26 @@ class AGEM(ContinualMethod):
         self.capacity = int(config["memory_episodes_per_task"])
         self.sample_per_task = int(config["sample_episodes_per_task"])
         self.memory = {}
-        self.updates = 0
-        self.conflicts = 0
-        self.projections = 0
-        self.tasks_seen = 0
         self.memory_rng = self._rng(11)
         self.last_task_summary = {}
+        self.phase = None
+        self.task = None
+        # Statistics are windowed so checkpoints migrated from version 1 do
+        # not fabricate a denominator for unrecoverable history.
+        self.total_updates = 0
+        self.reference_updates = 0
+        self.valid_reference_updates = 0
+        self.zero_reference_updates = 0
+        self.conflicts = 0
+        self.projections = 0
+        self.fallbacks = 0
+        self.stats_window_started_after_update = 0
+        self.migrated_legacy_counters = None
+        self.tasks_seen = 0
 
     # -- memory ------------------------------------------------------------
     def on_task_start(self, learner, task, phase):
+        self.phase, self.task = phase, task
         return dict(method=self.name, task=task, phase=phase,
                     memory_capacity_per_task=self.capacity,
                     memory_episodes_by_task={key: len(value) for key, value in self.memory.items()},
@@ -97,14 +212,22 @@ class AGEM(ContinualMethod):
         return dict(self.last_task_summary)
 
     def _sample(self):
+        """Sample an equal number of episodes from every non-empty memory task.
+
+        A task with fewer stored episodes than ``sample_episodes_per_task`` is
+        sampled with replacement so a young task is not under-weighted relative
+        to older tasks.  This mirrors the MEAL per-task slot sampling, which
+        also draws a fixed number of indices per task.
+        """
         sampled, counts = [], {}
         for task, episodes in self.memory.items():
             if not episodes:
                 continue
-            count = min(self.sample_per_task, len(episodes))
-            indices = self.memory_rng.choice(len(episodes), size=count, replace=False)
+            replace = len(episodes) < self.sample_per_task
+            indices = self.memory_rng.choice(len(episodes), size=self.sample_per_task,
+                                             replace=replace)
             sampled.extend(episodes[int(index)] for index in indices)
-            counts[task] = count
+            counts[task] = self.sample_per_task
         return sampled, counts
 
     def reference_gradient(self, learner):
@@ -126,59 +249,135 @@ class AGEM(ContinualMethod):
                      for gradient, parameter in zip(gradients, parameters)]
         return reference, counts, len(sampled)
 
+    # -- statistics --------------------------------------------------------
+    def _base_stats(self, counts, sampled):
+        window_updates = self.total_updates - self.stats_window_started_after_update
+        valid = self.valid_reference_updates
+        return dict(
+            agem_total_updates=self.total_updates,
+            agem_reference_updates=self.reference_updates,
+            agem_valid_reference_updates=self.valid_reference_updates,
+            agem_zero_reference_updates=self.zero_reference_updates,
+            agem_conflicts=self.conflicts,
+            agem_projections=self.projections,
+            agem_fallbacks=self.fallbacks,
+            agem_memory_tasks=len(counts),
+            agem_sampled_episodes=sampled,
+            agem_sampled_by_task=dict(counts),
+            agem_memory_episodes=sum(len(value) for value in self.memory.values()),
+            agem_conflict_rate=(self.conflicts / valid if valid else None),
+            agem_projection_rate=(self.projections / valid if valid else None),
+            agem_reference_available_rate=(
+                self.reference_updates / window_updates if window_updates > 0 else None),
+            agem_stats_window_started_after_update=self.stats_window_started_after_update,
+            agem_phase=self.phase if self.phase is not None else None,
+            agem_task=self.task if self.task is not None else None)
+
     # -- training hook -----------------------------------------------------
     def after_backward(self, learner):
         parameters = [parameter for _, parameter in self.agent_parameters(learner)]
         current = [parameter.grad.detach() if parameter.grad is not None
                    else th.zeros_like(parameter) for parameter in parameters]
+        self.total_updates += 1
         reference, counts, sampled = self.reference_gradient(learner)
-        self.updates += 1
         if reference is None:
-            return dict(agem_updates=self.updates, agem_memory_tasks=0,
-                        agem_memory_episodes=0, agem_sampled_episodes=0)
+            return self._base_stats(counts, sampled)
+        self.reference_updates += 1
         projected, stats = agem_project(current, reference)
-        for parameter, gradient in zip(parameters, projected):
-            parameter.grad = gradient
-        self.conflicts += int(stats["agem_conflict"] > 0)
-        self.projections += int(stats["agem_projected"] > 0)
-        stats.update(dict(agem_updates=self.updates,
-                          agem_conflicts=self.conflicts,
-                          agem_projections=self.projections,
-                          agem_memory_tasks=len(counts),
-                          agem_sampled_episodes=sampled,
-                          agem_sampled_by_task=dict(counts),
-                          agem_memory_episodes=sum(len(value) for value in self.memory.values()),
-                          agem_conflict_rate=self.conflicts / self.updates,
-                          agem_projection_rate=self.projections / self.updates))
-        return stats
+        if stats["agem_zero_reference"]:
+            self.zero_reference_updates += 1
+        else:
+            # zero or non-finite reference directions are never counted as a
+            # usable constraint denominator; non-finite input raises inside
+            # agem_project, so only exact zero reaches this branch.
+            self.valid_reference_updates += 1
+            if stats["agem_conflict"]:
+                self.conflicts += 1
+            if stats["agem_projected"]:
+                for parameter, gradient in zip(parameters, projected):
+                    parameter.grad = gradient
+                self.projections += 1
+            elif stats["agem_fallback"]:
+                self.fallbacks += 1
+        result = dict(stats)
+        result.update(self._base_stats(counts, sampled))
+        return result
 
     # -- persistence -------------------------------------------------------
+    def _validate_memory(self):
+        for task, episodes in self.memory.items():
+            if not isinstance(task, str) or not isinstance(episodes, list):
+                raise ValueError("A-GEM memory must map task names to episode lists")
+            for episode in episodes:
+                if not isinstance(episode, dict) or "length" not in episode:
+                    raise ValueError("A-GEM memory episode is missing its decision length")
+                data = episode.get("data")
+                if not isinstance(data, dict) or "filled" not in data:
+                    raise ValueError("A-GEM memory episode is missing filled data")
+                if len(data["filled"]) != int(episode["length"]) + 1:
+                    raise ValueError("A-GEM memory episode has inconsistent length and state rows")
+
     def state_dict(self):
         # Packed episodes already live on CPU; torch.save keeps their tensors.
-        # The sampling RNG is part of the method state: without it a resumed
-        # branch would draw a different memory-sample sequence.
-        return dict(name=self.name, version=1, config=dict(self.config),
+        # The sampling RNG and statistics window are part of the method state:
+        # without them a resumed branch would draw a different sequence or
+        # report rates over the wrong denominator.
+        return dict(name=self.name, version=STATE_VERSION, config=dict(self.config),
                     memory={task: list(episodes) for task, episodes in self.memory.items()},
                     tasks_seen=self.tasks_seen,
                     memory_rng_state=self.memory_rng.bit_generator.state,
-                    counters=dict(updates=self.updates, conflicts=self.conflicts,
-                                  projections=self.projections))
+                    counters=dict(total_updates=self.total_updates,
+                                  reference_updates=self.reference_updates,
+                                  valid_reference_updates=self.valid_reference_updates,
+                                  zero_reference_updates=self.zero_reference_updates,
+                                  conflicts=self.conflicts,
+                                  projections=self.projections,
+                                  fallbacks=self.fallbacks,
+                                  stats_window_started_after_update=(
+                                      self.stats_window_started_after_update)),
+                    migrated_legacy_counters=self.migrated_legacy_counters)
 
     def load_state_dict(self, state):
         if not isinstance(state, dict) or state.get("name") != self.name:
             raise ValueError("checkpoint does not contain an A-GEM continual state")
-        if state.get("version") != 1:
-            raise ValueError("unsupported A-GEM continual state version")
+        version = state.get("version")
+        if version not in (1, STATE_VERSION):
+            raise ValueError(f"unsupported A-GEM continual state version: {version!r}")
         if state.get("config") != self.config:
             raise ValueError("A-GEM state was produced with different settings; "
                              "the run must keep the same continual_method protocol")
         self.memory = {task: [dict(episode) for episode in episodes]
                        for task, episodes in state.get("memory", {}).items()}
-        counters = state.get("counters", {})
-        self.updates = int(counters.get("updates", 0))
-        self.conflicts = int(counters.get("conflicts", 0))
-        self.projections = int(counters.get("projections", 0))
+        self._validate_memory()
         self.tasks_seen = int(state.get("tasks_seen", len(self.memory)))
+        counters = state.get("counters", {})
+        if version == 1:
+            legacy = dict(updates=int(counters.get("updates", 0)),
+                          conflicts=int(counters.get("conflicts", 0)),
+                          projections=int(counters.get("projections", 0)))
+            # Old checkpoints recorded no reference denominator, so the new
+            # statistics window starts after the recovered update count; the
+            # legacy counters stay recorded but are never used as a denominator.
+            self.total_updates = legacy["updates"]
+            self.reference_updates = 0
+            self.valid_reference_updates = 0
+            self.zero_reference_updates = 0
+            self.conflicts = 0
+            self.projections = 0
+            self.fallbacks = 0
+            self.stats_window_started_after_update = legacy["updates"]
+            self.migrated_legacy_counters = legacy
+        else:
+            self.total_updates = int(counters.get("total_updates", 0))
+            self.reference_updates = int(counters.get("reference_updates", 0))
+            self.valid_reference_updates = int(counters.get("valid_reference_updates", 0))
+            self.zero_reference_updates = int(counters.get("zero_reference_updates", 0))
+            self.conflicts = int(counters.get("conflicts", 0))
+            self.projections = int(counters.get("projections", 0))
+            self.fallbacks = int(counters.get("fallbacks", 0))
+            self.stats_window_started_after_update = int(
+                counters.get("stats_window_started_after_update", 0))
+            self.migrated_legacy_counters = state.get("migrated_legacy_counters")
         rng_state = state.get("memory_rng_state")
         if rng_state is not None:
             self.memory_rng.bit_generator.state = rng_state

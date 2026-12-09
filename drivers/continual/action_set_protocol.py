@@ -88,6 +88,9 @@ def validate(protocol, algorithm, method):
         continual = validate_continual_method(continual)
         if replay != "ft":
             raise ValueError("continual_method baselines require replay_on_switch=ft")
+        if algorithm not in ("vdn", "vdn_1ff", "vdn_1ff_128"):
+            raise ValueError("continual_method baselines are implemented for the shared VDN "
+                             "agent only (vdn/vdn_1ff/vdn_1ff_128)")
         if method != "baseline" and not protocol.get("full_shared_prefix"):
             raise ValueError("continual_method is an independent baseline and requires "
                              "--method baseline; action-preference methods cannot be combined with it")
