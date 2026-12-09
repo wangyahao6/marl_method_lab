@@ -149,6 +149,13 @@ class ContinualConfigTest(unittest.TestCase):
             (ROOT / "configs/continual/action_preference/ts5/vdn_ft_1m.json").read_text()),
             "vdn_1ff", "baseline")
         self.assertNotIn("continual_method", base)
+        for name in ("ewc", "mas", "agem"):
+            path = ROOT / f"configs/continual/action_preference/ts5/vdn_{name}_0p5m.json"
+            effective = validate(json.loads(path.read_text()), "vdn_1ff", "baseline")
+            self.assertEqual(effective["continual_method"]["name"], name)
+            self.assertEqual([stage["steps"] for stage in effective["stages"]],
+                             [500000] * 5)
+            self.assertEqual(effective["replay_on_switch"], "ft")
 
     def test_non_vdn_algorithm_cannot_enable_a_continual_baseline(self):
         protocol = json.loads(
