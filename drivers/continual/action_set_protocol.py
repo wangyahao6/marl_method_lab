@@ -228,6 +228,11 @@ def validate(protocol, algorithm, method):
                     bound = "positive" if positive else "nonnegative"
                     raise ValueError(f"{name}.{key} must be finite and {bound}")
             ranking[name] = options
+    selection = protocol.get("igapr_pair_selection")
+    if selection is not None and (
+            method != "tkpr_cpr_simple_truncated_softplus"
+            or selection not in ("afg", "three_family", "random_matched")):
+        raise ValueError("igapr_pair_selection requires truncated Softplus IGAPR and a supported selector")
     rank_audit = protocol.get("rank_position_diagnostics", False)
     if type(rank_audit) is not bool or (rank_audit and
             (method not in ("topk_preference", *RANK_POSITION_METHODS) or ranking["topk_preference"]["k"] != 1)):
@@ -363,7 +368,7 @@ def matching_fixed_reference_protocol(parent, branch):
     """Keep original FT training/environment settings; only the native K1 intervention differs."""
     ignored = {"id", "method", "pair_ablation_experiment", "fixed_reference_history", "topk_preference"}
     if branch.get("own_policy_history"):
-        ignored |= {"own_policy_history", *CPR_SIMPLE_METHODS}
+        ignored |= {"own_policy_history", "igapr_pair_selection", *CPR_SIMPLE_METHODS}
         branch = dict(branch, gradient_monitor_interval=parent.get("gradient_monitor_interval", 0),
                       action_set={key: value for key, value in branch["action_set"].items()
                                   if key != "batch_episodes_per_task"})

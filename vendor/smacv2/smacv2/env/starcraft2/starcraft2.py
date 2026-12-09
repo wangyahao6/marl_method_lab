@@ -1046,6 +1046,12 @@ class StarCraft2Env(MultiAgentEnv):
 
         return reward
 
+    def get_action_semantics(self):
+        """Describe the action layout in the order used by the action dispatcher."""
+        moves = tuple(f"move:{direction.name.lower()}" for direction in Direction)
+        return (("noop", "stop") + moves + ("fov",) * self.n_fov_actions
+                + ("attack",) * (self.n_actions - self.n_actions_no_attack))
+
     def get_total_actions(self):
         """Returns the total number of actions an agent could ever take."""
         return self.n_actions

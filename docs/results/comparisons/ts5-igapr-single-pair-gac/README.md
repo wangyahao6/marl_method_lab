@@ -35,3 +35,5 @@
 - [运行清单](runs.csv)以 `run_id` 关联[逐次评估](evaluations.csv)、[独立终点评估](independent_final.csv)和各运行生效配置。 `phase=0` 对应 A。复用的 A 评估可在子运行中重复出现，父运行身份见 `parent_run_id`。 `baseline_reused=True` 标记原基线运行。
 - [曲线数据](learning_curves.csv)、[GAC 对固定截断曲线](learning_curves_gac.png)和[单对对固定截断曲线](learning_curves_single_pair.png)记录 B–E 当前任务学习过程。周期评价 32 局，阶段末每个已见任务 128 局。
 - [GAC 记忆更新](gac_memory_updates.csv)、[单对参考刷新](single_pair_reference_updates.csv)、[偏好诊断](preference_diagnostics.csv)与[梯度诊断](gradient_diagnostics.csv)沿用各自记录口径。单对和全合格对的动作对数及达标比例使用各自入选动作对作分母，计数包含重复采样。 [来源与校验值](source_manifest.json)
+
+三组检查点在相同历史轨迹上的 Agent 与 Joint 首选动作翻转率见后续评估。 [历史 Top-1 翻转率](../../behavioral-analysis/ts5-historical-top1-flip/README.md)

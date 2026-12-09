@@ -4,6 +4,7 @@ from functools import partial
 import torch as th
 from torch.nn.functional import softplus
 
+from learners.semantic_pairs import PAIR_FAMILIES
 from learners.action_set_preference import (
     ActionSetPreference, batch_episodes, decision_masks, set_counts, set_statistics, unroll,
 )
@@ -150,7 +151,7 @@ def topk_preference_hinge(current_q, reference_q, legal, decisions, settings):
     return _topk_margin_loss(current_q, reference_q, legal, decisions, settings, penalty)
 
 
-def topk_preference_truncated_softplus(current_q, reference_q, legal, decisions, settings):
+def topk_preference_truncated_softplus(current_q, reference_q, legal, decisions, settings, *, pair_selector=None):
     margin, temperature = settings["margin"], settings["temperature"]
 
     def penalty(inverted):
@@ -158,6 +159,10 @@ def topk_preference_truncated_softplus(current_q, reference_q, legal, decisions,
         shifted = softplus(inverted / temperature) - at_margin
         return th.where(inverted > -margin, shifted, 0.)
 
+    if pair_selector is not None:
+        decisions = decisions & (legal.sum(dim=-1) >= 2)
+        return _full_rank_loss(current_q, reference_q, legal, decisions, settings,
+                               penalty=penalty, pair_selector=pair_selector)
     return _topk_margin_loss(current_q, reference_q, legal, decisions, settings, penalty)
 
 
@@ -262,7 +267,7 @@ def full_rank_pairs(old, legal, decisions, settings, *, raw_reference=False, unf
 def _full_rank_loss(current_q, reference_q, legal, decisions, settings, penalty=None, *,
                     k=None, unfiltered=False, pair_audit=False, raw_reference=False, raw_loss=False,
                     confidence_weighted=False, high_regret=False, good=None, group_ids=None,
-                    pair_selection=None, anchor=None):
+                    pair_selection=None, anchor=None, pair_selector=None):
     current_gap = current_q.unsqueeze(-1) - current_q.unsqueeze(-2)
     if raw_reference:
         old = reference_q.detach()
@@ -283,6 +288,8 @@ def _full_rank_loss(current_q, reference_q, legal, decisions, settings, penalty=
     if k is not None:
         pairs, effective_k = _filter_topk_pairs(reference_q, legal, pairs, k)
 
+    if pair_selector is not None:
+        pairs, selected_stats = pair_selector(pairs)
     inverted_gap = -old_gap.sign() * current_gap
     state_loss, pair_counts = pair_state_loss(
         inverted_gap, pairs, settings.get("temperature"), (-2, -1), penalty)
@@ -296,6 +303,8 @@ def _full_rank_loss(current_q, reference_q, legal, decisions, settings, penalty=
         state_loss = state_loss * weights
 
     loss, count, summary = summarize(state_loss, pair_counts, current_q, legal, decisions, best, confidence)
+    if pair_selector is not None:
+        summary = th.cat((summary, selected_stats))
     if pair_audit:
         summary = th.cat((summary, th.stack((candidates.sum(), eligible.sum()))))
     if good is not None:
@@ -490,6 +499,14 @@ def ranking_statistics(summary):
                 top1_flips=int(flips), top1_states=int(top1_states),
                 top1_flip_rate=flips / top1_states if top1_states else None)
 
+
+
+def semantic_pair_statistics(summary):
+    stats = ranking_statistics(summary[:7])
+    stats["afg_budget_pairs"] = int(summary[7])
+    stats["random_budget_mismatch_states"] = int(summary[8])
+    stats["selected_pair_families"] = dict(zip(PAIR_FAMILIES, map(int, summary[9:])))
+    return stats
 
 
 def pair_filter_statistics(candidate_pairs, eligible_pairs, valid_pairs):

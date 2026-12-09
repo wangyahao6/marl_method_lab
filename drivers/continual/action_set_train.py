@@ -2,6 +2,7 @@
 import argparse
 from collections import Counter
 from contextlib import contextmanager
+from functools import partial
 import copy
 import json
 import logging
@@ -21,9 +22,10 @@ from learners.action_set_preference import (
 from components.task_replay import log_first_replay_batch, make_replay_buffer, start_replay_task, restore_replay_buffer
 from learners.ranking_preference import (
     RankPositionPreference, RankingPreference, aggregate_pair_filter_statistics,
-    group_old_q, group_diagnostics,
+    group_old_q, group_diagnostics, semantic_pair_statistics,
 )
 from learners.selected_frpr import SelectedFRPR
+from learners.semantic_pairs import SemanticPairSelection
 from learners.pair_ablation import PairAblationPreference, aggregate_ablation_statistics
 from learners.pair_tc import TCPPreference
 from learners.pair_distance import PairDistancePreference
@@ -75,6 +77,8 @@ def config(protocol, seed, out):
                action_set=protocol["action_set"])
     if protocol.get("full_shared_prefix"):
         cfg["full_shared_prefix"] = True
+    if protocol.get("igapr_pair_selection"):
+        cfg["igapr_pair_selection"] = protocol["igapr_pair_selection"]
     if protocol.get("own_policy_history"):
         cfg["own_policy_history"] = True
     if protocol.get("rank_position_diagnostics"):
@@ -421,6 +425,11 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
         if args.method == "topk_preference" and protocol[args.method]["k"] >= args.n_actions:
             raise ValueError(f"topk_preference.k must be at most n_actions - 1 ({args.n_actions - 1})")
         base.write(out / "config.json", vars(args))
+        selection = protocol.get("igapr_pair_selection")
+        semantic_layout = None
+        if selection:
+            semantic_layout = dict(expected_layout, action_semantics=runner.env.wrapped.env.get_action_semantics())
+            info = dict(info, semantic_action_layout=semantic_layout)
         base.write(out / "env_info.json", dict(info, action_layout=expected_layout))
         scheme, groups, preprocess = spec = episode_spec(info)
         # Obtain the same derived action-onehot spec used by both the runner and MAC.
@@ -456,7 +465,7 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
                         historical["valid_states"] / count if count else None)
             if pair_ablation:
                 row["pair_ablation_stats"] = aggregate_ablation_statistics(row["historical_tasks"])
-            if method in ("topk_preference", *TOPK_VARIANTS):
+            if method in ("topk_preference", *TOPK_VARIANTS) and not selection:
                 counts = Counter()
                 for historical in row["historical_tasks"]:
                     counts.update(historical["effective_k_histogram"])
@@ -515,6 +524,10 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
             else:
                 preference = RankingPreference(method, ranking, np.random.default_rng(seed), augmented, groups,
                                                 record_preference)
+                if semantic_layout is not None:
+                    selector = SemanticPairSelection(selection, semantic_layout, args.device, seed)
+                    preference.loss = partial(preference.loss, pair_selector=selector)
+                    preference.statistics = semantic_pair_statistics
 
         stages = protocol["stages"]
         evaluation = protocol["evaluation"]

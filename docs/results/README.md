@@ -9,6 +9,7 @@
 | 实验 | 设置 | 从哪里读起 |
 | --- | --- | --- |
 | [TS5-1M · IGAPR 全合格对、单对与 GAC-VDN](comparisons/ts5-igapr-single-pair-gac/README.md) | 单前馈 VDN64，种子 2222/3535，A–E 各 1M | 六条运行的生效配置、逐种子配对、阶段胜率、学习 AUC 和独立终点评价。 |
+| [TS5-1M · IGAPR 动作语义分组](comparisons/ts5-igapr-afg/README.md) | 同种子共享 A，四种动作对选择规则 | 逐阶段胜率、学习 AUC、遗忘及动作对类型。 |
 | [TS5-1M · ASPR Power-2 与 IGAPR Top-1 截断 Softplus](comparisons/ts5-aspr-top1-truncated-gap1/README.md) | 截断点 0.5、参考 min-gap 1.0，seed 2222/3535 | 四条新分支的直接配对、各自旧对照及参考 Q 更新。 |
 | [TS5-1M · TKPR-CPR共同前缀对照](comparisons/ts5-tkpr-cpr-1m/README.md) | 单前馈VDN64，seed3535/2222，A共用1M、B–E各1M | ER、K1、CPR、Refresh的保持矩阵、学习AUC、参考更新及梯度诊断。 |
 | [TS5 · TKPR-Refresh 四方法对照](comparisons/ts5-tkpr-refresh/README.md) | 单前馈层 VDN64，seed 3535，五阶段各 2M | TKPR-K1、TKPR-Refresh、VDN-FT/ER 的评价矩阵、学习曲线数据、实际配置与记忆更新记录。 |
@@ -25,6 +26,7 @@
 
 | 实验 | 设置 | 从哪里读起 |
 | --- | --- | --- |
+| [TS1-ALT-1M · IGAPR 更新与固定参考 Q](return-ablations/ts1-alt-igapr-reference-q/README.md) | S/Z 往返三轮，种子 2222/3535，同种子共享首段 S，Top-1 截断 Softplus | 逐阶段胜率、学习 AUC、配对差值、参考更新及独立终评。 |
 | [TS4 · 回访时继续或取消偏好约束](return-ablations/ts4-vdn64-ranking/README.md) | 追猎者 → 狂热者 → 巨像 → 追猎者，种子 3535 | 先看 A₂ 回训曲线及配对差值，再看各任务终点。独立 VDN-FT 单列。 |
 
 ## 超参数与组件消融
@@ -55,6 +57,9 @@
 
 | 实验 | 设置 | 分析内容 |
 | --- | --- | --- |
+| [TS5 · Gap 与跨任务动作偏好一致性](behavioral-analysis/ts5-cross-task-gap-generalization/README.md) | 五任务、两训练种子、固定目标轨迹 | 20 个有向任务对的 Gap 分箱、单位重叠与成对区间。 |
+| [TS5 · 源任务状态下的 Gap 一致性](behavioral-analysis/ts5-cross-task-gap-source-state/README.md) | 同一组权重与固定轨迹 | 源／目标任务状态并列，核对无共同单位类型的任务对。 |
+| [TS5-1M · 三方法历史 Top-1 翻转率](behavioral-analysis/ts5-historical-top1-flip/README.md) | 两个种子、30 个阶段检查点，共享 A–D 固定历史 | 逐种子 Agent 与 Joint 翻转率、阶段矩阵和轨迹一致性核验。 |
 | [SZC · VDN64 贪婪动作一致率](behavioral-analysis/szc-vdn64-greedy-action-agreement/README.md) | 冻结检查点与固定旧策略轨迹 | K1/K2/K3/K5/FRPR 的阶段间动作一致率、置信度和旧任务胜率。 |
 | [SZC · VDN64 旧策略估计的动作价值损失](behavioral-analysis/szc-vdn64-action-regret/README.md) | 复用 AGR 的 1,408 局归档轨迹 | 比较动作变化的归一化损失、置信度和 VDN 团队损失。 |
 | [SZC · VDN64 高损失动作的环境干预](behavioral-analysis/szc-vdn64-action-intervention/README.md) | 冻结 VDN64，新策略、高损失纠正、全纠正、旧策略各 128 局 | 比较实测胜率、回报和干预量。 |

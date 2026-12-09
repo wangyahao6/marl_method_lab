@@ -1570,6 +1570,52 @@
       ]
     },
     {
+      "id": "ts1-alt-igapr-reference-q",
+      "category": "return-ablations",
+      "report": "return-ablations/ts1-alt-igapr-reference-q/README.md",
+      "files": {
+        "runs": "return-ablations/ts1-alt-igapr-reference-q/runs.csv",
+        "evaluations": "return-ablations/ts1-alt-igapr-reference-q/evaluations.csv",
+        "stage_metrics": "return-ablations/ts1-alt-igapr-reference-q/stage_metrics.csv",
+        "paired_by_phase": "return-ablations/ts1-alt-igapr-reference-q/paired_by_phase.csv",
+        "independent_final": "return-ablations/ts1-alt-igapr-reference-q/independent_final.csv",
+        "independent_final_outcomes": "return-ablations/ts1-alt-igapr-reference-q/independent_final_outcomes.csv",
+        "q_updates": "return-ablations/ts1-alt-igapr-reference-q/q_updates.csv",
+        "final_reference_memory": "return-ablations/ts1-alt-igapr-reference-q/final_reference_memory.csv",
+        "execution_summary": "return-ablations/ts1-alt-igapr-reference-q/execution_summary.json",
+        "source_manifest": "return-ablations/ts1-alt-igapr-reference-q/source_manifest.json"
+      },
+      "task_order": [
+        "stalker",
+        "zealot",
+        "stalker",
+        "zealot",
+        "stalker",
+        "zealot"
+      ],
+      "training_seeds": [
+        2222,
+        3535
+      ],
+      "final_phase": 5,
+      "comparison": {
+        "kind": "shared_prefix_matched_seed",
+        "match_on": [
+          "seed",
+          "parent_run_id"
+        ],
+        "primary_control": {
+          "method": "fixed"
+        }
+      },
+      "interpretation_limits": [
+        "Two paired training seeds and one S–Z alternating task order.",
+        "Reference Q is recomputed on existing successful trajectories after strict task win-rate improvement.",
+        "After the common S prefix, each branch collects its own successful episodes for Z.",
+        "The independent-process final evaluation reuses the stage-end seeds."
+      ]
+    },
+    {
       "id": "ts5-igapr-reference-q-truncation",
       "category": "parameter-ablations",
       "report": "parameter-ablations/ts5-igapr-reference-q-truncation/README.md",
@@ -1757,6 +1803,194 @@
         "Two paired training seeds. Only four new runs are listed here. Fixed 0.5 control_run_id refers to the archived dynamic-margin dataset.",
         "Own-policy history after the common A prefix may diverge across branches.",
         "The shared-history fixed-margin sweep has a distinct 0.5 run and a different memory protocol."
+      ]
+    },
+    {
+      "id": "ts5-historical-top1-flip",
+      "category": "behavioral-analysis",
+      "report": "behavioral-analysis/ts5-historical-top1-flip/README.md",
+      "files": {
+        "flip_rates_by_seed": "behavioral-analysis/ts5-historical-top1-flip/flip_rates_by_seed.csv",
+        "flip_rates_comparison": "behavioral-analysis/ts5-historical-top1-flip/flip_rates_comparison.csv",
+        "igapr_all_pairs_flip_matrix": "behavioral-analysis/ts5-historical-top1-flip/igapr_all_pairs_flip_matrix.png",
+        "igapr_single_pair_flip_matrix": "behavioral-analysis/ts5-historical-top1-flip/igapr_single_pair_flip_matrix.png",
+        "gac_vdn_flip_matrix": "behavioral-analysis/ts5-historical-top1-flip/gac_vdn_flip_matrix.png",
+        "audit": "behavioral-analysis/ts5-historical-top1-flip/audit.json",
+        "evaluate_flips": "behavioral-analysis/ts5-historical-top1-flip/evaluate_flips.py"
+      },
+      "training_seeds": [
+        2222,
+        3535
+      ],
+      "task_order": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "final_phase": 4,
+      "comparison": {
+        "kind": "fixed_history_checkpoint_replay",
+        "source_experiment": "ts5-igapr-single-pair-gac",
+        "key": [
+          "method",
+          "seed",
+          "historical_task",
+          "later_stage"
+        ],
+        "match_on": [
+          "historical_task",
+          "later_stage",
+          "dataset_sha256"
+        ]
+      },
+      "interpretation_limits": [
+        "同一历史任务的固定轨迹由独立 VDN-FT 模型采集，两个种子和三种方法共享。翻转率对应这一观测分布。",
+        "每条运行使用自身历史任务的阶段末策略作为参考。Agent 与 Joint 使用各自的有效决策分母。",
+        "汇总先汇总各训练种子的计数，再等权平均两个种子的比率。"
+      ]
+    },
+    {
+      "id": "ts5-cross-task-gap-generalization",
+      "category": "behavioral-analysis",
+      "status": "completed",
+      "report": "behavioral-analysis/ts5-cross-task-gap-generalization/README.md",
+      "files": {
+        "analyze": "behavioral-analysis/ts5-cross-task-gap-generalization/analyze.py",
+        "summarize": "behavioral-analysis/ts5-cross-task-gap-generalization/summarize.py",
+        "archive": "behavioral-analysis/ts5-cross-task-gap-generalization/archive.py",
+        "cross_task_agreement": "behavioral-analysis/ts5-cross-task-gap-generalization/cross_task_agreement.csv",
+        "gap_agreement_by_bin": "behavioral-analysis/ts5-cross-task-gap-generalization/gap_agreement_by_bin.csv",
+        "task_agreement_matrix": "behavioral-analysis/ts5-cross-task-gap-generalization/task_agreement_matrix.csv",
+        "per_episode": "behavioral-analysis/ts5-cross-task-gap-generalization/per_episode.csv",
+        "audit": "behavioral-analysis/ts5-cross-task-gap-generalization/audit.json",
+        "task_agreement_matrix_plot": "behavioral-analysis/ts5-cross-task-gap-generalization/task_agreement_matrix.png",
+        "gap_agreement_plot": "behavioral-analysis/ts5-cross-task-gap-generalization/gap_agreement.png",
+        "unit_overlap_comparison_plot": "behavioral-analysis/ts5-cross-task-gap-generalization/unit_overlap_comparison.png",
+        "expert_runs": "behavioral-analysis/ts5-cross-task-gap-generalization/expert_runs.csv",
+        "stage_metrics": "behavioral-analysis/ts5-cross-task-gap-generalization/expert_stage_metrics.csv"
+      },
+      "training_seeds": [
+        2222,
+        3535
+      ],
+      "task_order": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "comparison": {
+        "kind": "fixed_history_cross_task_q_ranking",
+        "key": [
+          "source",
+          "target",
+          "seed",
+          "gap_bin"
+        ],
+        "episodes_per_target": 128,
+        "primary_contrast": "gap >= 1.5 minus gap < 0.25",
+        "unit_overlap": "set intersection of ally unit types"
+      },
+      "interpretation_limits": [
+        "Agreement is conditional on fixed target-task behavior trajectories.",
+        "The two seed blocks and shared policies limit inference across training runs and tasks.",
+        "Action-pair agreement does not identify online transfer or a causal mechanism."
+      ]
+    },
+    {
+      "id": "ts5-cross-task-gap-source-state",
+      "category": "behavioral-analysis",
+      "status": "completed",
+      "report": "behavioral-analysis/ts5-cross-task-gap-source-state/README.md",
+      "files": {
+        "audit": "behavioral-analysis/ts5-cross-task-gap-source-state/audit.json",
+        "compare_states": "behavioral-analysis/ts5-cross-task-gap-source-state/compare_states.py",
+        "cross_task_agreement": "behavioral-analysis/ts5-cross-task-gap-source-state/cross_task_agreement.csv",
+        "gap_agreement_plot": "behavioral-analysis/ts5-cross-task-gap-source-state/gap_agreement.png",
+        "gap_agreement_by_bin": "behavioral-analysis/ts5-cross-task-gap-source-state/gap_agreement_by_bin.csv",
+        "pair_state_comparison": "behavioral-analysis/ts5-cross-task-gap-source-state/pair_state_comparison.csv",
+        "per_episode": "behavioral-analysis/ts5-cross-task-gap-source-state/per_episode.csv",
+        "source_vs_target_state_plot": "behavioral-analysis/ts5-cross-task-gap-source-state/source_vs_target_state.png",
+        "state_distribution_comparison": "behavioral-analysis/ts5-cross-task-gap-source-state/state_distribution_comparison.csv",
+        "task_agreement_matrix": "behavioral-analysis/ts5-cross-task-gap-source-state/task_agreement_matrix.csv",
+        "task_agreement_matrix_plot": "behavioral-analysis/ts5-cross-task-gap-source-state/task_agreement_matrix.png",
+        "unit_overlap_comparison_plot": "behavioral-analysis/ts5-cross-task-gap-source-state/unit_overlap_comparison.png"
+      },
+      "training_seeds": [
+        2222,
+        3535
+      ],
+      "task_order": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "comparison": {
+        "kind": "fixed_history_cross_task_q_ranking",
+        "state_distribution": "source",
+        "reference_experiment": "ts5-cross-task-gap-generalization",
+        "episodes_per_task": 128,
+        "keys": [
+          "source",
+          "target",
+          "seed",
+          "gap_bin"
+        ]
+      },
+      "interpretation_limits": [
+        "Offline ranking agreement conditional on the archived source-task trajectories.",
+        "Two training seeds. Performance transfer was not evaluated."
+      ]
+    },
+    {
+      "id": "ts5-igapr-afg",
+      "category": "comparisons",
+      "status": "completed",
+      "report": "comparisons/ts5-igapr-afg/README.md",
+      "files": {
+        "evaluations": "comparisons/ts5-igapr-afg/evaluations.csv",
+        "execution_summary": "comparisons/ts5-igapr-afg/execution_summary.json",
+        "final_retention_plot": "comparisons/ts5-igapr-afg/final_retention.png",
+        "independent_final": "comparisons/ts5-igapr-afg/independent_final.csv",
+        "learning_curves": "comparisons/ts5-igapr-afg/learning_curves.csv",
+        "learning_curves_plot": "comparisons/ts5-igapr-afg/learning_curves.png",
+        "pair_families_plot": "comparisons/ts5-igapr-afg/pair_families.png",
+        "pair_selection": "comparisons/ts5-igapr-afg/pair_selection.csv",
+        "paired_by_phase": "comparisons/ts5-igapr-afg/paired_by_phase.csv",
+        "q_updates": "comparisons/ts5-igapr-afg/q_updates.csv",
+        "runs": "comparisons/ts5-igapr-afg/runs.csv",
+        "source_manifest": "comparisons/ts5-igapr-afg/source_manifest.json",
+        "stage_metrics": "comparisons/ts5-igapr-afg/stage_metrics.csv"
+      },
+      "training_seeds": [
+        2222,
+        3535
+      ],
+      "task_order": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "final_phase": 4,
+      "comparison": {
+        "kind": "matched_shared_prefix",
+        "match_on": [
+          "seed",
+          "parent_run_id"
+        ],
+        "control_method": "IGAPR-Top1",
+        "treatment_method": "IGAPR-AFG"
+      },
+      "interpretation_limits": [
+        "Two paired seeds under one TS5 1M-stage schedule.",
+        "Random-Matched counts match AFG on each Random-Matched decision, with divergent histories allowed."
       ]
     }
   ],

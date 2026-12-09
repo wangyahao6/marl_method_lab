@@ -74,7 +74,7 @@
       "backbone_signature": "2826b4f5afceba04e8339825dd5eb1e19048b70662f3adbc0e43f103b5ed69cf",
       "mixer_signature": "015067404c6873fc35aba607f0cbb12830102d9dcbf41c47242a7484423fd552",
       "notes": "H is both feedforward and GRU width. ActivateLayer is an architecture component; methods intervene on its gate state. Optional TRHR changes activation handling, not this backbone ID. Legacy unused fc1 is excluded from the forward backbone.",
-      "actual_run_count": 83,
+      "actual_run_count": 103,
       "seeds": [
         "2222",
         "3535",

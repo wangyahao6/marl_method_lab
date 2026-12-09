@@ -1,32 +1,32 @@
 {
-  "run_count": 300,
-  "analysis_count": 416,
+  "run_count": 320,
+  "analysis_count": 419,
   "architecture_counts": {
     "unknown": 17,
     "vdn_2ff_h64": 186,
-    "vdn_1ff_h128": 14,
-    "vdn_1ff_h64": 83
+    "vdn_1ff_h64": 103,
+    "vdn_1ff_h128": 14
   },
   "environment_counts": {
     "minatar": 2,
     "gym-classic-control": 4,
     "smac": 5,
-    "smacv2": 281,
+    "smacv2": 301,
     "unknown": 8
   },
   "status_counts": {
-    "completed": 296,
+    "completed": 316,
     "failed": 4
   },
   "result_counts": {
-    "reported_complete_result": 198,
+    "reported_complete_result": 216,
     "runtime_only": 79,
     "published_partial_or_unverified": 14,
-    "reported_prefix_result": 9
+    "reported_prefix_result": 11
   },
   "issue_counts": {
     "scheduler_without_runtime_evidence": 63,
-    "unresolved_run_fields": 93,
+    "unresolved_run_fields": 101,
     "unresolved_analysis_inputs": 310
   },
   "issues": [
@@ -736,6 +736,62 @@
       "run_id": "ts4_vdn_N_seed4242_20261102_attempt001",
       "fields": [
         "experiment_id"
+      ]
+    },
+    {
+      "kind": "unresolved_run_fields",
+      "run_id": "ts5_cross_task_gap_B_seed2222_20261208_attempt001",
+      "fields": [
+        "parent_run_id"
+      ]
+    },
+    {
+      "kind": "unresolved_run_fields",
+      "run_id": "ts5_cross_task_gap_B_seed3535_20261208_attempt001",
+      "fields": [
+        "parent_run_id"
+      ]
+    },
+    {
+      "kind": "unresolved_run_fields",
+      "run_id": "ts5_cross_task_gap_C_seed2222_20261208_attempt001",
+      "fields": [
+        "parent_run_id"
+      ]
+    },
+    {
+      "kind": "unresolved_run_fields",
+      "run_id": "ts5_cross_task_gap_C_seed3535_20261208_attempt001",
+      "fields": [
+        "parent_run_id"
+      ]
+    },
+    {
+      "kind": "unresolved_run_fields",
+      "run_id": "ts5_cross_task_gap_D_seed2222_20261208_attempt001",
+      "fields": [
+        "parent_run_id"
+      ]
+    },
+    {
+      "kind": "unresolved_run_fields",
+      "run_id": "ts5_cross_task_gap_D_seed3535_20261208_attempt001",
+      "fields": [
+        "parent_run_id"
+      ]
+    },
+    {
+      "kind": "unresolved_run_fields",
+      "run_id": "ts5_cross_task_gap_E_seed2222_20261208_attempt001",
+      "fields": [
+        "parent_run_id"
+      ]
+    },
+    {
+      "kind": "unresolved_run_fields",
+      "run_id": "ts5_cross_task_gap_E_seed3535_20261208_attempt001",
+      "fields": [
+        "parent_run_id"
       ]
     },
     {

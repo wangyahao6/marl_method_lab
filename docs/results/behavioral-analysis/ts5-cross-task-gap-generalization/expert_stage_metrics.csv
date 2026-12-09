@@ -1,0 +1,9 @@
+run_id,seed,phase,training_task,t_env,wins,episodes,win_rate
+ts5_cross_task_gap_B_seed2222_20261208_attempt001,2222,0,B,1000049,98,128,0.765625
+ts5_cross_task_gap_B_seed3535_20261208_attempt001,3535,0,B,1000064,86,128,0.671875
+ts5_cross_task_gap_C_seed2222_20261208_attempt001,2222,0,C,1000029,72,128,0.5625
+ts5_cross_task_gap_C_seed3535_20261208_attempt001,3535,0,C,1000050,54,128,0.421875
+ts5_cross_task_gap_D_seed2222_20261208_attempt001,2222,0,D,1000027,38,128,0.296875
+ts5_cross_task_gap_D_seed3535_20261208_attempt001,3535,0,D,1000046,43,128,0.3359375
+ts5_cross_task_gap_E_seed2222_20261208_attempt001,2222,0,E,1000006,83,128,0.6484375
+ts5_cross_task_gap_E_seed3535_20261208_attempt001,3535,0,E,1000046,82,128,0.640625
