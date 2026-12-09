@@ -85,6 +85,8 @@ python3 scripts/make_alternating_protocol.py --tasks stalker colossus \
 
 基础协议使用 `task_transfer/ts5_0p5m.json`，suite 校验 ID 为 `ts5`。现有四方法预算变体位于 `action_preference/ts5/`，分别为 `vdn_ft_0p5m.json`、`vdn_er_0p5m.json`、`tkpr_k1_0p5m.json` 和 `tkpr_refresh_0p5m.json`。这些配置从各自 1M 协议派生，修改阶段预算及偏好协议 ID，沿用各母版的其余参数。
 
+2026-12-09 另新增三份持续学习基线 0.5M 配置，由 `vdn_ft_0p5m.json` 派生且仅 `id` 与 `continual_method` 不同：`vdn_ewc_0p5m.json`、`vdn_mas_0p5m.json`、`vdn_agem_0p5m.json`。它们沿用五阶段各 500k、共 2.5M 的 TS5-0.5M 预算和 FT 回放，说明见[持续学习基线](../../docs/CONTINUAL_BASELINES.md)。
+
 基础配置通过 `scripts/run.py --suite ts5 --algorithm vdn_1ff --method baseline --ts3-role full --protocol configs/continual/task_transfer/ts5_0p5m.json` 使用。偏好及回放配置通过 `--suite vdn_action_set` 选择相应方法。启动预览使用 `--seed`、唯一 `--run-id` 和 `--dry-run`，训练按明确运行指令提交。
 
 ## 固定我方任务精简（2026-12-09）

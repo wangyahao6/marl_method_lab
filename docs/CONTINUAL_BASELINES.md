@@ -91,11 +91,18 @@
 
 ## 6. 配置文件与运行命令
 
-三份 TS5-1M 配置由 `configs/continual/action_preference/ts5/vdn_ft_1m.json` 派生，除 `id` 与 `continual_method` 外其余字段逐项一致：A→B→C→D→E 各 1M，共 5M；VDN64 单前馈层；任务、预算、奖励、`epsilon_on_switch: per_task`、优化器、评价种子与频率全部沿用 FT 母版。
+提供两套预算版本，均由同预算的 VDN-FT 母版派生，除 `id` 与 `continual_method` 外其余字段逐项一致；A→B→C→D→E 五阶段，每阶段预算见目录：
 
-- `configs/continual/action_preference/ts5/vdn_ewc_1m.json`
-- `configs/continual/action_preference/ts5/vdn_mas_1m.json`
-- `configs/continual/action_preference/ts5/vdn_agem_1m.json`
+- **TS5-1M**（每阶段 1M，共 5M），母版 `vdn_ft_1m.json`：
+  - `configs/continual/action_preference/ts5/vdn_ewc_1m.json`
+  - `configs/continual/action_preference/ts5/vdn_mas_1m.json`
+  - `configs/continual/action_preference/ts5/vdn_agem_1m.json`
+- **TS5-0.5M**（每阶段 500k，共 2.5M），母版 `vdn_ft_0p5m.json`：
+  - `configs/continual/action_preference/ts5/vdn_ewc_0p5m.json`
+  - `configs/continual/action_preference/ts5/vdn_mas_0p5m.json`
+  - `configs/continual/action_preference/ts5/vdn_agem_0p5m.json`
+
+两套版本沿用母版的任务序列、奖励、`epsilon_on_switch: per_task`、优化器、评价种子与频率；预算差异只来自阶段步数。
 
 启动前先 `--dry-run` 核对生效配置（不建目录、不训练）：
 
@@ -103,9 +110,14 @@
 .venv/bin/python scripts/run.py --suite vdn_action_set --algorithm vdn_1ff --method baseline \
   --protocol configs/continual/action_preference/ts5/vdn_ewc_1m.json \
   --seed 2222 --run-id ts5_ewc_1m_2222 --dry-run
+
+# TS5-0.5M 版本
+.venv/bin/python scripts/run.py --suite vdn_action_set --algorithm vdn_1ff --method baseline \
+  --protocol configs/continual/action_preference/ts5/vdn_ewc_0p5m.json \
+  --seed 2222 --run-id ts5_ewc_0p5m_2222 --dry-run
 ```
 
-正式训练（本次未执行）把同一命令去掉 `--dry-run`，换唯一 `--run-id`；MAS/AGEM 替换协议路径。种子 2222、3535 各自生成独立运行。
+正式训练（本次未执行）把同一命令去掉 `--dry-run`，换唯一 `--run-id`；MAS/AGEM 与 0.5M 版本替换协议路径。种子 2222、3535 各自生成独立运行。
 
 **共享 A 阶段前缀（可选）**：在派生协议中加入 `"full_shared_prefix": true` 后，先以 `--preference-role shared-prefix` 运行一次 A 前缀，再以 `shared-branch --parent <前缀目录>` 续训。前缀运行同样执行同一 `continual_method` 的 A 阶段状态更新；`return_state.th` 内的 `continual_state` 与 `branch_restore.json` 的 `continual_state_tasks` 记录状态，分支恢复时再次严格校验。若前缀缺少该方法状态（例如复用旧前缀），恢复会显式报错，不会静默退化成普通 FT。该路径已用脚本化环境对 EWC 与 A-GEM 做 prefix→branch 端到端验证；真实 SC2 前缀与正式训练未启动。
 
