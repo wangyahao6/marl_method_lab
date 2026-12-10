@@ -194,6 +194,17 @@ class DriverSequenceTest(unittest.TestCase):
                         self.assertTrue(any(row.get("cl_regularization_loss", 0) > 0
                                             for row in updates))
 
+    def test_independent_evaluation_uses_final_agent_on_every_roster(self):
+        out, protocol = self.run_driver("baseline")
+        evaluation = out / "independent_final"
+        evaluation.mkdir()
+        with patch.dict(driver.base.environments, {"macpro_smac": FakeMACProEnv}):
+            driver.evaluate_final(out, protocol, evaluation, episodes=3)
+        result = json.loads((evaluation / "result.json").read_text())
+        self.assertEqual(set(result["tasks"]), set(protocol["tasks"]))
+        self.assertTrue(all(row["episodes"] == 3 for row in result["tasks"].values()))
+        self.assertIn("phase0001", result["checkpoint"])
+
     def test_history_pool_from_a_five_agent_task_feeds_a_thirteen_agent_update(self):
         out, protocol = self.run_driver("topk_preference")
         updates = [json.loads(line) for line in

@@ -147,15 +147,15 @@ class CompositionCheckTest(unittest.TestCase):
 
     def test_expected_compositions_are_verified(self):
         checker = self.load_checker()
-        env = self.fake_env([74, 74, 73], [73, 73, 73], stalker=74, zealot=73)
+        env = self.fake_env([1970, 1970, 1971], [73, 73, 73], stalker=1970, zealot=1971)
         checker.check_composition(env, "2s1z_vs_3z")  # matches the map-name composition
-        wrong = self.fake_env([73, 73, 73], [74, 74, 74], stalker=74, zealot=73)
+        wrong = self.fake_env([1971, 1971, 1971], [74, 74, 74], stalker=1970, zealot=1971)
         with self.assertRaises(AssertionError):
             checker.check_composition(wrong, "2s1z_vs_3z")
-        marines = self.fake_env([1] * 13, [1] * 13, marine=1)
+        marines = self.fake_env([1970] * 13, [48] * 13, marine=1970)
         checker.check_composition(marines, "13m")
         with self.assertRaises(AssertionError):
-            checker.check_composition(self.fake_env([1] * 12, [1] * 13, marine=1), "13m")
+            checker.check_composition(self.fake_env([1970] * 12, [48] * 13, marine=1970), "13m")
 
     def test_unknown_unit_names_are_rejected(self):
         checker = self.load_checker()
