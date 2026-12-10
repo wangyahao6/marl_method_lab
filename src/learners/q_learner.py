@@ -132,7 +132,7 @@ class QLearner:
                                     single_ff=single_ff, stages=getattr(args, "trace_stages", 0))
 
     def train(self, batch: EpisodeBatch, t_env: int, episode_num: int, check=False, preference=None,
-              *, gradient_monitor=None):
+              *, gradient_monitor=None, replay_td_terms=None):
         if preference is not None and not check:
             preference.begin_update()
         # Get the relevant quantities
@@ -203,7 +203,12 @@ class QLearner:
         masked_td_error = td_error * mask
 
         # Normal L2 loss, take mean over actual data
-        loss = (masked_td_error ** 2).sum() / mask.sum()
+        error_sum, transition_count = (masked_td_error ** 2).sum(), mask.sum()
+        if replay_td_terms is not None:
+            replay_error, replay_count = replay_td_terms
+            error_sum = error_sum + replay_error
+            transition_count = transition_count + replay_count
+        loss = error_sum / transition_count
 
         if check:
             self.find(t_env)

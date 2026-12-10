@@ -177,6 +177,7 @@ class AGEM(ContinualMethod):
         self.capacity = int(config["memory_episodes_per_task"])
         self.sample_per_task = int(config["sample_episodes_per_task"])
         self.memory = {}
+        self.task_layouts = {}
         self.memory_rng = self._rng(11)
         self.last_task_summary = {}
         self.phase = None
@@ -270,8 +271,9 @@ class AGEM(ContinualMethod):
         previous_target = learner.target_mac.hidden_states
         reference = None
         try:
-            for episodes in sampled_by_task.values():
-                batch = batch_from_episodes(episodes, self.scheme, self.groups, self.device)
+            for task, episodes in sampled_by_task.items():
+                scheme, groups = self.task_layouts.get(task, (self.scheme, self.groups))
+                batch = batch_from_episodes(episodes, scheme, groups, self.device)
                 loss = td_loss(learner.mac, learner.target_mac, batch, learner.args)
                 gradients = th.autograd.grad(loss, parameters, allow_unused=True)
                 task_gradient = [gradient.detach() if gradient is not None

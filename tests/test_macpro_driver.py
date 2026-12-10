@@ -28,6 +28,7 @@ sys.path.insert(0, str(ROOT / "drivers/continual"))
 with patch.dict(os.environ, {"MARL_PROTOCOL": str(ROOT / "configs/continual/task_transfer/ts5.json")}):
     import macpro_train as driver  # noqa: E402
 
+from continual_methods import validate_continual_method  # noqa: E402
 import macpro_maps  # noqa: E402
 
 MAX_AGENTS, MAX_ENEMIES = 13, 13
@@ -63,12 +64,12 @@ class FakeMACProEnv:
                     obs_blocks=dict(move=4, enemy_features=5, ally_features=5, own=1,
                                     enemy_mask=self.max_enemies, ally_mask=self.max_agents,
                                     enemy_rows=self.n_enemies, ally_rows=self.n_agents - 1),
-                    state_shape=STATE_DIM, episode_limit=self.episode_limit,
+                    state_shape=STATE_DIM + self.n_agents, episode_limit=self.episode_limit,
                     map_type="marines", unit_type_bits=0, a_race="T", b_race="T")
 
     def get_env_info(self):
         return dict(n_agents=self.n_agents, n_actions=self.max_actions, obs_shape=OBS_DIM,
-                    state_shape=STATE_DIM, episode_limit=self.episode_limit,
+                    state_shape=STATE_DIM + self.n_agents, episode_limit=self.episode_limit,
                     action_layout=self.layout())
 
     def reset(self):
@@ -80,7 +81,7 @@ class FakeMACProEnv:
         return [self.rng.random(OBS_DIM).astype(np.float32) for _ in range(self.n_agents)]
 
     def get_state(self):
-        return self.rng.random(STATE_DIM).astype(np.float32)
+        return self.rng.random(STATE_DIM + self.n_agents).astype(np.float32)
 
     def get_avail_actions(self):
         actions = np.zeros((self.n_agents, self.max_actions), dtype=np.int32)
@@ -121,9 +122,8 @@ def protocol_steps(steps=260):
 
 
 class DriverSequenceTest(unittest.TestCase):
-    def run_driver(self, method):
-        protocol = protocol_steps()
-        protocol["method"] = method
+    def run_driver(self, method, **overrides):
+        protocol = dict(protocol_steps(), method=method, **overrides)
         temporary = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, temporary, True)
         out = temporary / "run"
@@ -171,6 +171,28 @@ class DriverSequenceTest(unittest.TestCase):
                 last = json.loads(updates[-1])
                 self.assertEqual(last["historical_tasks"][0]["task"], "5m_vs_6m")
                 self.assertGreater(last["historical_episode_count"], 0)
+
+    def test_baseline_methods_across_different_rosters(self):
+        for method in ("ewc", "mas", "agem", "er"):
+            with self.subTest(method=method):
+                options = ({"replay_on_switch": "er"} if method == "er" else
+                           {"continual_method": validate_continual_method({"name": method})})
+                out, protocol = self.run_driver("baseline", **options)
+                self.assertEqual(json.loads((out / "status.json").read_text())["status"], "completed")
+                if method == "er":
+                    samples = [json.loads(row) for row in (out / "replay_samples.jsonl").read_text().splitlines()]
+                    self.assertEqual(samples[-1]["sampled_task_episodes"], {"5m_vs_6m": 16, "13m": 16})
+                else:
+                    for checkpoint in (out / "models").iterdir():
+                        self.assertTrue((checkpoint / "continual_method.th").is_file())
+                    updates = [json.loads(row) for row in
+                               (out / "continual_method_updates.jsonl").read_text().splitlines()]
+                    if method == "agem":
+                        self.assertTrue(any(row.get("agem_valid_reference_updates", 0) > 0
+                                            for row in updates))
+                    else:
+                        self.assertTrue(any(row.get("cl_regularization_loss", 0) > 0
+                                            for row in updates))
 
     def test_history_pool_from_a_five_agent_task_feeds_a_thirteen_agent_update(self):
         out, protocol = self.run_driver("topk_preference")

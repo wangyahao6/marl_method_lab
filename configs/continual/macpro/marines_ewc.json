@@ -1,0 +1,72 @@
+{
+  "id": "macpro_marines_ewc",
+  "description": "MACPro marines fixed sequence, VDN EWC baseline.",
+  "group": "marines",
+  "tasks": [
+    "5m_vs_6m",
+    "13m",
+    "4m",
+    "8m_vs_9m"
+  ],
+  "stages": [
+    {
+      "task": "5m_vs_6m",
+      "steps": 500000
+    },
+    {
+      "task": "13m",
+      "steps": 500000
+    },
+    {
+      "task": "4m",
+      "steps": 500000
+    },
+    {
+      "task": "8m_vs_9m",
+      "steps": 500000
+    }
+  ],
+  "epsilon_on_switch": "per_task",
+  "replay_on_switch": "ft",
+  "sc2_game_version": "4.10",
+  "buffer_size": 5000,
+  "evaluation": {
+    "seeds": [
+      91101,
+      91102
+    ],
+    "episodes_per_seed": 16,
+    "interval": 25000,
+    "task_seed_stride": 0
+  },
+  "action_set": {
+    "batch_episodes": 8,
+    "success_episodes": 100,
+    "seed_offsets": [
+      301001,
+      302001,
+      303001,
+      304001
+    ],
+    "attempts_per_seed": 125,
+    "probe_episodes_per_seed": 0,
+    "margin": 0.0
+  },
+  "topk_preference": {
+    "weight": 1.0,
+    "temperature": 1.0,
+    "min_gap": 0.5,
+    "q_scale_floor": 0.1,
+    "k": 1
+  },
+  "continual_method": {
+    "name": "ewc",
+    "coef": 10000.0,
+    "importance_mode": "online",
+    "importance_decay": 0.9,
+    "importance_episodes": 5,
+    "importance_steps": 101,
+    "importance_stride": 5,
+    "normalize_importance": false
+  }
+}

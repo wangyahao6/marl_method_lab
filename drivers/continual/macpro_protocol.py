@@ -3,6 +3,7 @@ from math import isfinite
 
 import macpro_maps
 from common.exploration import epsilon_on_switch
+from continual_methods import validate_continual_method
 
 ALGORITHMS = ("vdn", "vdn_1ff", "vdn_1ff_128")
 METHODS = ("baseline", "topk_preference")
@@ -18,7 +19,7 @@ TOPK_DEFAULTS = dict(weight=1.0, temperature=1.0, min_gap=0.5, q_scale_floor=0.1
 
 SUPPORTED_KEYS = {"id", "group", "tasks", "stages", "epsilon_on_switch",
                   "replay_on_switch", "sc2_game_version", "evaluation", "action_set",
-                  "topk_preference", "buffer_size", "description"}
+                  "topk_preference", "continual_method", "buffer_size", "description"}
 
 
 def _positive_integer(value):
@@ -72,8 +73,16 @@ def validate(protocol, algorithm, method):
             raise ValueError("stage steps must be a positive integer")
     sizes = macpro_maps.check_group(tasks)
 
-    if protocol.get("replay_on_switch", "ft") != "ft":
-        raise ValueError("MACPro sequences use per-task FT replay; ER/retain are not supported")
+    replay = protocol.get("replay_on_switch", "ft")
+    if replay not in ("ft", "er"):
+        raise ValueError("MACPro sequences support FT or task-balanced ER")
+    continual = protocol.get("continual_method")
+    if continual is not None:
+        continual = validate_continual_method(continual)
+    if (continual or replay == "er") and method != "baseline":
+        raise ValueError("MACPro continual baselines require --method baseline")
+    if continual and replay != "ft":
+        raise ValueError("EWC, MAS and A-GEM require FT replay")
     exploration = epsilon_on_switch(protocol)
 
     evaluation = _settings(protocol.get("evaluation", {}), EVALUATION_DEFAULTS)
@@ -117,7 +126,12 @@ def validate(protocol, algorithm, method):
     if not _positive_integer(buffer_size) or buffer_size < 32:
         raise ValueError("buffer_size must be an integer of at least one batch (32)")
 
+    if replay == "er" and buffer_size // len(tasks) < 16:
+        raise ValueError("MACPro ER needs capacity for half a batch per task")
+    if continual:
+        ranking["continual_method"] = continual
+
     return dict(protocol, algorithm=algorithm, method=method, tasks=tasks, stages=stages,
                 group=group, sizes=sizes, evaluation=evaluation, action_set=action_set,
-                epsilon_on_switch=exploration, replay_on_switch="ft", buffer_size=buffer_size,
+                epsilon_on_switch=exploration, replay_on_switch=replay, buffer_size=buffer_size,
                 **ranking)

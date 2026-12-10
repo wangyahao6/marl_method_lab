@@ -15,7 +15,10 @@ def build(a, p, out, env):
             or a.parent or a.preference_role or a.capture_timing):
         p.error('macpro takes its complete sequence and settings from a named --protocol JSON')
     try:
-        protocol = validate(load_protocol(a.protocol), a.algorithm, a.method)
+        raw = load_protocol(a.protocol)
+        if a.replay_on_switch is not None:
+            raw["replay_on_switch"] = a.replay_on_switch
+        protocol = validate(raw, a.algorithm, a.method)
     except (ValueError, OSError) as exc:
         p.error(str(exc))
     prepare_smacv2(env, out)

@@ -6,6 +6,28 @@ import numpy as np
 from components.episode_buffer import ReplayBuffer
 
 
+def balanced_sample_counts(task, historical, batch_size):
+    count = batch_size // 2 if historical else batch_size
+    counts = {task: count}
+    if historical:
+        share, extra = divmod(batch_size - count, len(historical))
+        for index, owner in enumerate(np.random.permutation(historical).tolist()):
+            quota = share + (index < extra)
+            if quota:
+                counts[owner] = quota
+    return counts
+
+
+def sample_episode_indices(available, count):
+    """Use unique episodes first and fill a small task's quota with replacement."""
+    unique = min(count, available)
+    indices = (list(range(unique)) if count == available else
+               np.random.choice(available, unique, replace=False).tolist())
+    if count > unique:
+        indices += np.random.choice(available, count - unique).tolist()
+    return indices
+
+
 class TaskReplayBuffer(ReplayBuffer):
     """Use the existing tensor storage with task-specific slot ownership."""
 
@@ -86,25 +108,11 @@ class TaskReplayBuffer(ReplayBuffer):
             return batch
         if not self.can_sample(batch_size):
             raise ValueError('Not enough current-task episodes to sample a replay batch')
-        historical = self._historical()
-        count = batch_size // 2 if historical else batch_size
-        counts = {self.task: count}
-        if historical:
-            share, extra = divmod(batch_size - count, len(historical))
-            for index, task in enumerate(np.random.permutation(historical).tolist()):
-                quota = share + (index < extra)
-                if quota:
-                    counts[task] = quota
+        counts = balanced_sample_counts(self.task, self._historical(), batch_size)
         indices = []
         for task, count in counts.items():
             slots = self.slots[task]
-            # Fill a small task's quota without discarding unique episodes.
-            unique = min(count, len(slots))
-            chosen = (list(range(unique)) if count == len(slots) else
-                      np.random.choice(len(slots), unique, replace=False).tolist())
-            if count > unique:
-                chosen += np.random.choice(len(slots), count - unique).tolist()
-            indices.extend(slots[index] for index in chosen)
+            indices.extend(slots[index] for index in sample_episode_indices(len(slots), count))
         self.last_sample_counts = counts
         return self[indices]
 

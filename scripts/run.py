@@ -133,8 +133,6 @@ def main():
             protocol['epsilon_on_switch'] = epsilon_on_switch(protocol)
         except ValueError as exc:
             p.error(str(exc))
-    if a.suite == 'macpro' and a.replay_on_switch not in (None, 'ft'):
-        p.error('macpro uses per-task FT replay only')
     configurable_replay = ((a.suite in ('ts3', 'ts4', 'ts5', 'history', 'macpro'))
                            and a.algorithm in ('vdn', 'vdn_1ff', 'vdn_1ff_128')
                            and a.ts3_role != 'eval_fwt')

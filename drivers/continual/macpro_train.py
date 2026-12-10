@@ -30,8 +30,10 @@ import train as base
 from macpro_environment import MACProSMAC
 import macpro_maps
 import sc2_runtime
+from continual_methods import build as build_continual_method
+from continual_methods.base import scalar_diagnostics
+from macpro_replay import MACProReplay
 from macpro_metrics import retention_row
-from components.task_replay import start_replay_task
 from common.checkpoints import cpu_snapshot, save_models
 from common.metrics import Metrics, record_evaluation
 from common.prefix_spec import baseline_config
@@ -56,6 +58,8 @@ def config(protocol, seed, out):
                replay_on_switch=protocol["replay_on_switch"],
                buffer_size=protocol["buffer_size"],
                action_set=protocol["action_set"])
+    if protocol.get("continual_method"):
+        cfg["continual_method"] = protocol["continual_method"]
     if protocol["method"] in ("topk_preference",):
         cfg[protocol["method"]] = protocol[protocol["method"]]
     # The MACPro suites build their environment explicitly per task; never reuse
@@ -149,8 +153,8 @@ def build_units(args, protocol, logger):
     return units
 
 
-def make_task_buffer(args, unit):
-    return base.ReplayBuffer(unit["scheme"], unit["groups"], args.buffer_size,
+def make_task_buffer(unit, capacity):
+    return base.ReplayBuffer(unit["scheme"], unit["groups"], capacity,
                              unit["info"]["episode_limit"] + 1,
                              preprocess=unit["preprocess"], device="cpu")
 
@@ -184,6 +188,25 @@ def evaluate_task(args, unit, agent_state, seed, episodes):
     finally:
         runner.close_env()
     return rows
+
+
+def evaluation_rows(args, protocol, unit, agent_state, task, episodes=None):
+    settings = protocol["evaluation"]
+    seeds = settings["seeds"]
+    offset = protocol["tasks"].index(task) * settings["task_seed_stride"]
+    rows = []
+    remaining = episodes
+    with isolated_rollouts():
+        for index, seed in enumerate(seeds):
+            count = settings["episodes_per_seed"]
+            if remaining is not None:
+                blocks = len(seeds) - index
+                count = (remaining + blocks - 1) // blocks
+                remaining -= count
+            if count:
+                rows.extend(evaluate_task(args, unit, agent_state, seed + offset, count))
+    wins = sum(row["won"] for row in rows)
+    return dict(task=task, wins=wins, episodes=len(rows), win_rate=wins / len(rows), outcomes=rows)
 
 
 @contextmanager
@@ -310,6 +333,12 @@ def train_sequence(protocol, seed, out):
         write(out / "config.json", vars(args))
         write(out / "runtime.json", runtime)
         units, mac, learner = setup_training(args, protocol, logger)
+        continual = build_continual_method(protocol.get("continual_method"), args, seed=seed)
+        learner.continual_method = continual
+        if continual is not None and continual.name == "agem":
+            continual.task_layouts = {
+                task: (unit["augmented"], unit["groups"]) for task, unit in units.items()}
+        replay = MACProReplay(args.buffer_size) if args.replay_on_switch == "er" else None
         write(out / "env_info.json", dict(
             sizes=protocol["sizes"],
             parameters={row["task"]: row for row in runtime["parameters"]},
@@ -345,30 +374,12 @@ def train_sequence(protocol, seed, out):
         def agent_snapshot():
             return cpu_snapshot(mac.agent)
 
-        def evaluate(reference_state, task, label, episodes=None):
-            evaluation = protocol["evaluation"]
-            seeds = evaluation["seeds"]
-            counts = []
-            remaining = episodes
-            for index, _seed in enumerate(seeds):
-                if remaining is None:
-                    counts.append(evaluation["episodes_per_seed"])
-                else:
-                    counts.append((remaining + len(seeds) - index - 1) // (len(seeds) - index))
-                    remaining -= counts[-1]
-            rows = []
-            with isolated_rollouts():
-                for seed_value, count in zip(seeds, counts):
-                    if count <= 0:
-                        continue
-                    rows += evaluate_task(args, units[task], reference_state, seed_value, count)
-            wins = sum(row["won"] for row in rows)
-            row = dict(task=task, wins=wins, episodes=len(rows),
-                       win_rate=wins / len(rows) if rows else None, outcomes=rows)
+        def evaluate(reference_state, task, label):
+            row = evaluation_rows(args, protocol, units[task], reference_state, task)
             record_evaluation(out, metrics, dict(phase=phase, label=label, t_env=t_env, **row))
             append(out / "task_evaluations.jsonl",
-                   dict(phase=phase, label=label, t_env=t_env, task=task, wins=wins,
-                        episodes=len(rows), win_rate=row["win_rate"]))
+                   dict(phase=phase, label=label, t_env=t_env, task=task, wins=row["wins"],
+                        episodes=row["episodes"], win_rate=row["win_rate"]))
             return row["win_rate"]
 
         status("running")
@@ -382,8 +393,15 @@ def train_sequence(protocol, seed, out):
             unit = units[task]
             runner = unit["runner"]
             runner.t_env = t_env
-            buffer = make_task_buffer(args, unit)
-            replay_state = start_replay_task(buffer, task)
+            if replay is not None:
+                replay.start()
+            capacity = args.buffer_size if replay is None else replay.current_capacity
+            buffer = make_task_buffer(unit, capacity)
+            batch_size = args.batch_size if replay is None else replay.current_count(args.batch_size)
+            if continual is not None:
+                details = continual.on_task_start(learner, task, phase)
+                append(out / "continual_task_updates.jsonl", dict(event="start", **details))
+            record_replay = replay is not None
             begin = t_env
             end = begin + stage["steps"]
             if preferences is not None:
@@ -393,7 +411,7 @@ def train_sequence(protocol, seed, out):
                 phase=phase, task=task, start=begin, target=end,
                 n_agents=unit["info"]["n_agents"], n_enemies=unit["layout"]["n_enemies"],
                 n_actions=unit["info"]["n_actions"], episode_limit=unit["info"]["episode_limit"],
-                env_seed=unit["args"].env_args["seed"], **replay_state))
+                env_seed=unit["args"].env_args["seed"], replay_mode=args.replay_on_switch))
             evaluate(agent_snapshot(), task, "phase_start")
             interval = protocol["evaluation"]["interval"]
             next_eval = begin + interval if interval else None
@@ -402,11 +420,23 @@ def train_sequence(protocol, seed, out):
                     batch = runner.run()
                 buffer.insert_episode_batch(batch)
                 t_env = runner.t_env
-                if buffer.can_sample(args.batch_size):
-                    sample = td_sample(buffer, args.batch_size, args.device)
-                    learner.train(sample, t_env, episode, preference=preferences)
+                if buffer.can_sample(batch_size):
+                    sample = td_sample(buffer, batch_size, args.device)
+                    replay_terms = None
+                    if replay is not None:
+                        replay_terms, counts = replay.reference_terms(learner, task, args.batch_size)
+                        if record_replay:
+                            append(out / "replay_samples.jsonl", dict(
+                                phase=phase, task=task, t_env=t_env, mode="er",
+                                sampled_task_episodes=counts))
+                            record_replay = False
+                    learner.train(sample, t_env, episode, preference=preferences,
+                                  replay_td_terms=replay_terms)
                     updates += 1
-                    del sample
+                    if continual is not None:
+                        append(out / "continual_method_updates.jsonl", dict(
+                            t_env=t_env, update=updates, **scalar_diagnostics(learner.continual_last_stats)))
+                    del sample, replay_terms
                 episode += 1
                 if episode % 25 == 0:
                     status("running")
@@ -417,6 +447,9 @@ def train_sequence(protocol, seed, out):
                     while next_eval <= t_env:
                         next_eval += interval
             log_task_epsilon(runner, out, phase, task, "end")
+            if continual is not None:
+                details = continual.on_task_end(learner, task, phase, buffer)
+                append(out / "continual_task_updates.jsonl", dict(event="end", **details))
             checkpoint = out / "models" / f"phase{phase:04d}_{t_env}"
             save_models(learner, checkpoint)
             status("evaluating", checkpoint=str(checkpoint.relative_to(out)))
@@ -438,6 +471,8 @@ def train_sequence(protocol, seed, out):
                     before[next_task] = evaluate(reference, next_task, "next_unseen")
             write(out / "retention.json", dict(stages=results, initial_reference=initial,
                                                before_first_training=before))
+            if replay is not None and phase + 1 < len(protocol["stages"]):
+                replay.finish(task, buffer)
             del buffer
             if preferences is not None:
                 preferences.phase, preferences.task = phase, task
@@ -458,9 +493,30 @@ def train_sequence(protocol, seed, out):
             unit["runner"].close_env()
 
 
+def evaluate_final(run, protocol, out, episodes):
+    seed = json.loads((run / "config.json").read_text())["seed"]
+    args = apply_protocol_args(SimpleNamespace(**config(protocol, seed, out)), protocol)
+    th.set_num_threads(1)
+    retention = json.loads((run / "retention.json").read_text())["stages"]
+    checkpoint = run / retention[-1]["checkpoint"]
+    state = th.load(checkpoint / "agent.th", map_location="cpu")
+    units = build_units(args, protocol, base.Logger(logging.getLogger("macpro_final")))
+    try:
+        rows = [evaluation_rows(args, protocol, units[task], state, task, episodes)
+                for task in protocol["tasks"]]
+    finally:
+        for unit in units.values():
+            unit["runner"].close_env()
+    write(out / "result.json", dict(checkpoint=str(checkpoint), episodes_per_task=episodes,
+                                   tasks={row["task"]: row for row in rows}))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--seed", type=int, required=True)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--seed", type=int)
+    mode.add_argument("--evaluate-run", type=Path)
+    parser.add_argument("--episodes", type=int)
     options = parser.parse_args()
     out = Path(os.environ["MARL_RUN_DIR"])
     protocol = dict(base.PROTOCOL)
@@ -471,7 +527,12 @@ def main():
     if missing or protocol["method"] == "topk_preference" and "topk_preference" not in protocol:
         raise SystemExit(f"protocol is not a launcher-resolved macpro protocol: missing {missing}")
     logging.basicConfig(level=logging.INFO)
-    train_sequence(protocol, options.seed, out)
+    if options.evaluate_run is not None:
+        if not options.episodes or options.episodes < 1:
+            parser.error("independent evaluation requires positive --episodes")
+        evaluate_final(options.evaluate_run, protocol, out, options.episodes)
+    else:
+        train_sequence(protocol, options.seed, out)
 
 
 if __name__ == "__main__":

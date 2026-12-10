@@ -114,7 +114,7 @@ class RegularizedMethod(ContinualMethod):
         if not episodes:
             raise ValueError(f"{self.name} found no complete episodes for importance estimation")
         importance = q_output_sensitivity(
-            learner, episodes, self.scheme, self.groups, device=self.device,
+            learner, episodes, buffer.scheme, buffer.groups, device=self.device,
             episodes_limit=self.config["importance_episodes"],
             steps_limit=self.config["importance_steps"],
             stride=self.config["importance_stride"],
