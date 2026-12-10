@@ -1,7 +1,7 @@
 """Explicit single-run launcher. No automatic training or implicit queue."""
 import argparse, datetime, hashlib, json, os, re, subprocess, sys, tarfile
 from pathlib import Path
-from launchers import continual, hetero, history, network_similarity, smac, vdn_action_set, vdn_transfer
+from launchers import continual, hetero, history, lbf, network_similarity, smac, vdn_action_set, vdn_transfer
 from launchers.common import DEFAULT_PROTOCOL, ROOT, save
 
 
@@ -44,9 +44,9 @@ def main():
     from launchers import shared_prefix
     preference_methods = (*ASPR_MAX_METHODS, *PREFERENCE_RANK_METHODS)
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--suite',choices=['smac','continual','ts3','ts4','ts5','history','network_similarity','vdn_action_set'],required=True)
+    p.add_argument('--suite',choices=['smac','continual','ts3','ts4','ts5','history','network_similarity','vdn_action_set','lbf'],required=True)
     p.add_argument('--algorithm',choices=['qmix','qplex','dmix','rmix','vdn','vdn_1ff','vdn_1ff_128'],
-                   help='vdn_action_set defaults to vdn_1ff; other suites require an explicit algorithm')
+                   help='vdn_action_set and lbf default to vdn_1ff')
     p.add_argument('--method',choices=['baseline','reborn','redo','reset','softprotect','gem','trhr','softprotect_trhr','softprotect_chi','softprotect_chi_trhr',*preference_methods],
                    help='vdn_action_set defaults to topk_preference; other suites require an explicit method')
     p.add_argument('--seed',required=True,type=int)
@@ -74,6 +74,10 @@ def main():
     if a.suite == 'vdn_action_set':
         a.algorithm = a.algorithm or 'vdn_1ff'
         a.method = a.method or 'topk_preference'
+    elif a.suite == 'lbf':
+        a.algorithm = a.algorithm or 'vdn_1ff'
+        if a.method is None:
+            p.error('--method is required for lbf')
     elif a.algorithm is None or a.method is None:
         p.error('--algorithm and --method are required for this suite')
     if a.ts3_group is None:
@@ -94,6 +98,8 @@ def main():
             p.error(str(exc))
     if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]*',a.run_id): p.error('run-id must be a simple directory name')
     out=ROOT/'runs'/a.run_id
+    if a.suite == 'lbf':
+        out = out.parent / 'lbf' / out.name
     env=os.environ.copy();env['MARL_RUN_DIR']=str(out)
     env.pop('MARL_MANAGED_PREFIX', None)
     env.pop('MARL_PREFIX_FINGERPRINT', None)
@@ -104,7 +110,7 @@ def main():
         p.error('--capture-timing requires a shared TKPR-K1 branch')
     if a.preference_role and a.suite != 'vdn_action_set':
         p.error('--preference-role requires --suite vdn_action_set')
-    if a.method in preference_methods and a.suite != 'vdn_action_set':
+    if a.method in preference_methods and a.suite not in ('vdn_action_set', 'lbf'):
         p.error(f'{a.method} requires --suite vdn_action_set')
     if a.method=='gem' and a.suite!='ts3':p.error('gem currently supports TS3 only')
     chi, chi_trhr, chi_control, factorial, trhr, trhr_overrides = vdn_transfer.method_options(a, p)
@@ -117,6 +123,7 @@ def main():
             'continual': continual.build,
             'hetero': hetero.build,
             'history': history.build,
+            'lbf': lbf.build,
             'network_similarity': network_similarity.build,
             'vdn_action_set': vdn_action_set.build,
         }
@@ -146,7 +153,7 @@ def main():
         except ValueError as exc:
             p.error(str(exc))
         details['protocol'] = protocol
-    elif replay is not None:
+    elif replay is not None and a.suite != 'lbf':
         if replay not in ('retain', 'ft', 'er'):
             p.error('replay_on_switch must be retain, ft or er')
         if not configurable_replay:

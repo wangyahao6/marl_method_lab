@@ -1,0 +1,32 @@
+{
+  "stages": [
+    {"task": "bottom", "steps": 400000},
+    {"task": "bottomleft", "steps": 400000},
+    {"task": "bottomright", "steps": 400000},
+    {"task": "right", "steps": 400000},
+    {"task": "topright", "steps": 400000}
+  ],
+  "epsilon_on_switch": "per_task",
+  "replay_on_switch": "ft",
+  "evaluation": {
+    "interval": 25000,
+    "seeds": [91101, 91102],
+    "episodes_per_seed": 16,
+    "task_seed_stride": 100
+  },
+  "action_set": {
+    "batch_episodes": 8,
+    "batch_episodes_per_task": 8,
+    "success_episodes": 100,
+    "seed_offsets": [301001, 302001, 303001, 304001],
+    "attempts_per_seed": 125
+  },
+  "tkpr_cpr_simple_truncated_softplus": {
+    "k": 1,
+    "weight": 1.0,
+    "min_gap": 0.5,
+    "margin": 0.5,
+    "temperature": 1.0,
+    "q_scale_floor": 0.1
+  }
+}

@@ -1,0 +1,31 @@
+"""Launch the Level-Based Foraging continual sequence."""
+import sys
+
+from .common import DEFAULT_PROTOCOL, LEGACY_DEFAULT_PROTOCOL, ROOT, LaunchSpec, load_protocol
+
+
+IGAPR = "tkpr_cpr_simple_truncated_softplus"
+LBF_PROTOCOL = "configs/continual/action_preference/lbf/lbf_2m.json"
+
+
+def build(args, parser, out, env):
+    if args.algorithm != "vdn_1ff" or args.method not in ("baseline", IGAPR):
+        parser.error(f"lbf requires vdn_1ff and baseline or {IGAPR}")
+    if (args.map or args.steps is not None or args.set or args.parent or args.scenario
+            or args.ts3_role or args.hetero_role or args.ts3_group != "N"
+            or args.ts4_group != "N" or args.group != "N"):
+        parser.error("lbf takes its sequence and settings from --protocol")
+    path = LBF_PROTOCOL if args.protocol in (DEFAULT_PROTOCOL, LEGACY_DEFAULT_PROTOCOL) else args.protocol
+    try:
+        protocol = load_protocol(path)
+        steps = [stage["steps"] for stage in protocol["stages"]]
+    except (ValueError, OSError, KeyError, TypeError) as exc:
+        parser.error(f"invalid LBF protocol: {exc}")
+    if not steps or any(type(value) is not int or value <= 0 for value in steps):
+        parser.error("LBF requires a nonempty sequence of positive stage budgets")
+    if protocol.get("replay_on_switch") != "ft" or args.replay_on_switch not in (None, "ft"):
+        parser.error("lbf uses FT for TD replay")
+    protocol.update(algorithm=args.algorithm, method=args.method)
+    env["MARL_PROTOCOL"] = str(out / "protocol.json")
+    command = [sys.executable, str(ROOT / "drivers/continual/lbf_train.py"), "--seed", str(args.seed)]
+    return LaunchSpec(command, env, dict(protocol=protocol, steps=sum(steps)))
