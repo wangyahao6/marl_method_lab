@@ -44,6 +44,22 @@ def _check_map_file(map_name, sc2path=None):
         f"(SC2PATH={sc2_runtime.resolve_sc2path(sc2path)})")
 
 
+class TraditionalMACProEnv(StarCraft2Env):
+    def _init_ally_unit_types(self, min_unit_type):
+        super()._init_ally_unit_types(min_unit_type)
+        if self.map_type == "marines":
+            # Static maps spawn the Marine registered at min_unit_type.
+            self.marine_id = min_unit_type
+            self.ally_unit_map["marine"] = min_unit_type
+
+    def get_unit_type_id(self, unit, ally):
+        if ally and self.map_type == "stalkers_and_zealots":
+            # Static ally maps use custom IDs. Enemy slots retain SMAC's
+            # standard Zealot (73), Stalker (74) encoding.
+            return {self.stalker_id: 0, self.zealot_id: 1}[unit.unit_type]
+        return super().get_unit_type_id(unit, ally)
+
+
 class MACProSMAC:
     """One traditional SMAC map, padded to its group's maximum roster width."""
 
@@ -64,7 +80,7 @@ class MACProSMAC:
         settings["capability_config"] = {}
         settings["obs_last_action"] = False
         settings["obs_timestep_number"] = False
-        self.env = StarCraft2Env(**settings)
+        self.env = TraditionalMACProEnv(**settings)
         # MACPro limits are applied on top of the vendored map parameters.
         self.env.episode_limit = self.episode_limit
         self.last_info = {}

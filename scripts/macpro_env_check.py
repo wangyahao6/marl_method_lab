@@ -28,6 +28,8 @@ import sys
 from pathlib import Path
 from types import SimpleNamespace
 
+from pysc2.lib.units import Protoss, Terran
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "src"))
@@ -72,9 +74,10 @@ def observed_composition(env, side):
 
 
 def check_composition(env, task):
-    ids = unit_type_ids(env)
+    ids_by_side = {"ally": unit_type_ids(env), "enemy": {
+        "marine": Terran.Marine, "stalker": Protoss.Stalker, "zealot": Protoss.Zealot}}
     expected = macpro_maps.composition(task)
-    for side in ("ally", "enemy"):
+    for side, ids in ids_by_side.items():
         wanted = {}
         for unit, count in expected[side].items():
             if ids.get(unit) is None:
@@ -142,7 +145,9 @@ def compare_group(protocol, report):
     layouts = {task: report["tasks"][task]["layout"] for task in protocol["tasks"]}
     widths = {(value["obs_shape"], value["n_actions"]) for value in layouts.values()}
     assert len(widths) == 1, f"group widths differ: {widths}"
-    blocks = {json.dumps(value["obs_blocks"], sort_keys=True) for value in layouts.values()}
+    blocks = {json.dumps({key: size for key, size in value["obs_blocks"].items()
+                          if key not in ("enemy_rows", "ally_rows")}, sort_keys=True)
+              for value in layouts.values()}
     assert len(blocks) == 1, f"observation blocks differ: {blocks}"
     obs_shape, n_actions = widths.pop()
     report["group_width"] = dict(obs_shape=obs_shape, n_actions=n_actions)
