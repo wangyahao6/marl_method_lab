@@ -34,7 +34,7 @@ from action_set_protocol import (
     ASPR_MAX_METHODS, FORK_ROLES, GAC_METHOD, PAIR_METHODS, PAIR_DISTANCE, PAIR_GAP_FAR_MID,
     PREFERENCE_RANK_METHODS, HISTORY_RANK_METHODS, SELECTED_METHODS, TOPK_VARIANTS,
     CPR_SIMPLE_METHODS, RANK_POSITION_METHODS, matching_pair_reference, matching_shared_protocol,
-    matching_fixed_reference_protocol, validate, validate_fork,
+    matching_fixed_reference_protocol, training_protocol, validate, validate_fork,
 )
 from common.preference_timing import capture_update
 from common.checkpoints import cpu_snapshot, parent_hash_fields, save_models, restore_networks_and_optimizer
@@ -535,6 +535,7 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
 
         stages = protocol["stages"]
         evaluation = protocol["evaluation"]
+        periodic_seen_tasks = protocol.get("periodic_seen_tasks", True)
         initial, before, latest, results = {}, {}, {}, []
         probes = History()
         nominal_end = 0
@@ -545,14 +546,24 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
         def probe_error(task, error):
             base.append(out / "action_set_probe_errors.jsonl", dict(phase=phase, task=task, error=error))
 
-        def evaluate(reference, task, label, probe_records=None):
+        def evaluate(reference, task, label, probe_records=None, **curve_location):
             focus = label in ("stage_end", "initial_reference", "next_unseen")
             row = evaluate_task(args, spec, expected_layout, reference, task,
                                 evaluation_settings(protocol, task, focus), probe_records=probe_records,
                                 probe_limit=settings["probe_episodes_per_seed"],
                                 log_probe_error=lambda error: probe_error(task, error))
-            record_evaluation(out, metrics, dict(phase=phase, label=label, t_env=runner.t_env, **row))
+            record_evaluation(out, metrics, dict(phase=phase, label=label, t_env=runner.t_env,
+                                                 **row, **curve_location))
             return row["win_rate"]
+
+        def evaluate_seen(reference, tasks, curve_location):
+            for seen in tasks:
+                try:
+                    evaluate(reference, seen, "periodic_seen", **curve_location)
+                except Exception:
+                    logging.getLogger(out.name).exception(
+                        "Could not record periodic seen-task evaluation: phase=%s task=%s t_env=%s",
+                        phase, seen, runner.t_env)
 
         def save_fork_state():
             replay_file = "prefix_replay.th" if role == "shared-prefix" else "final_replay.th"
@@ -665,7 +676,8 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
                 same_protocol = manifest["fingerprint"] == managed_parent
             else:
                 same_protocol = (matching_shared_protocol(parent_protocol, protocol)
-                                 if role == "shared-branch" else parent_protocol == protocol)
+                                 if role == "shared-branch"
+                                 else training_protocol(parent_protocol) == training_protocol(protocol))
             if state.get("fork_role", "prefix") != prefix_role or not same_protocol or state["seed"] != seed:
                 raise ValueError("preference branch must match its prefix role, protocol and seed")
             report = json.loads((parent / "retention.json").read_text())
@@ -805,11 +817,13 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
         for phase in range(first_phase, stop_phase):
             stage = stages[phase]
             task = stage["task"]
+            seen_tasks = dict.fromkeys(item["task"] for item in stages[:phase + 1])
             if selected_frpr and training_preference is not None:
                 prepare_selected_history(task)
             begin = runner.t_env
             phase_started = perf_counter()
             phase_initial_updates, phase_initial_episodes = updates, episode
+            nominal_start = nominal_end
             nominal_end += stage["steps"]
             end = nominal_end if protocol.get("phase_boundary") == "cumulative" else begin + stage["steps"]
             buffer = er_buffer
@@ -853,8 +867,17 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
                 if episode % 25 == 0:
                     status("running")
                 if interval and next_eval <= runner.t_env < end:
-                    evaluate(agent_snapshot(), task, "periodic")
-                    next_eval = begin + ((runner.t_env - begin) // interval + 1) * interval
+                    completed_intervals = (runner.t_env - begin) // interval
+                    reference = agent_snapshot()
+                    if periodic_seen_tasks:
+                        curve_location = dict(trained_task=task, training_seed=seed,
+                                              nominal_step=nominal_start + completed_intervals * interval)
+                        # Keep the current task's existing event for reporting scripts.
+                        evaluate(reference, task, "periodic", **curve_location)
+                        evaluate_seen(reference, (seen for seen in seen_tasks if seen != task), curve_location)
+                    else:
+                        evaluate(reference, task, "periodic")
+                    next_eval = begin + (completed_intervals + 1) * interval
             if full_shared and (role == "shared-prefix" or (save_final_replay and phase + 1 == stop_phase)):
                 History.save(out / ("prefix_replay.th" if role == "shared-prefix" else "final_replay.th"), buffer)
             if full_shared:
@@ -871,7 +894,11 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
                                                "aspr_4g_preference") and preference is not None
                              and settings["probe_episodes_per_seed"] else None)
             row = {seen: evaluate(reference, seen, "stage_end", probe_records if seen == task else None)
-                   for seen in dict.fromkeys(stage["task"] for stage in stages[:phase + 1])}
+                   for seen in seen_tasks}
+            if periodic_seen_tasks:
+                # Use the same periodic evaluation settings on both sides of a switch.
+                evaluate_seen(reference, seen_tasks, dict(trained_task=task, training_seed=seed,
+                                                           nominal_step=nominal_end))
             latest[task] = row[task]
             bwt = [value - latest[seen] for seen, value in row.items() if seen != task]
             fwt = [before[seen] - initial[seen] for seen in row if seen in before]

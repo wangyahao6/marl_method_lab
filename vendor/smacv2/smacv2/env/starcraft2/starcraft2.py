@@ -7,6 +7,8 @@ from smacv2.env.multiagentenv import MultiAgentEnv
 from smacv2.env.starcraft2.maps import get_map_params
 
 import atexit
+import os
+import time
 from warnings import warn
 from operator import attrgetter
 from copy import deepcopy
@@ -25,6 +27,19 @@ from s2clientprotocol import common_pb2 as sc_common
 from s2clientprotocol import sc2api_pb2 as sc_pb
 from s2clientprotocol import raw_pb2 as r_pb
 from s2clientprotocol import debug_pb2 as d_pb
+
+LAUNCH_ATTEMPTS = max(1, int(os.environ.get("SMACV2_LAUNCH_ATTEMPTS", "6")))
+LAUNCH_RETRY_SECONDS = max(0.0, float(os.environ.get("SMACV2_LAUNCH_RETRY_SECONDS", "3")))
+
+
+def _launch_attempts():
+    """SC2 launch retry count; transient port races have been observed on the host."""
+    return max(1, int(os.environ.get("SMACV2_LAUNCH_ATTEMPTS", LAUNCH_ATTEMPTS)))
+
+
+def _launch_retry_seconds():
+    return max(0.0, float(os.environ.get("SMACV2_LAUNCH_RETRY_SECONDS", LAUNCH_RETRY_SECONDS)))
+
 
 races = {
     "R": sc_common.Random,
@@ -431,6 +446,42 @@ class StarCraft2Env(MultiAgentEnv):
             return not self.replace_teammates or not self.stochastic_health
 
     def _launch(self):
+        """Launch SC2, retrying the known transient port/launch races.
+
+        pysc2 allocates a listening port before starting the SC2 process; under
+        concurrent experiment load that port can be taken before SC2 binds it,
+        which makes the process exit with `cannot bind ... Address already in use`.
+        The failure happens at reset, before any episode state exists, so retrying
+        the launch is equivalent to a normal (slower) episode reset. Attempts and
+        delay are configurable through SMACV2_LAUNCH_ATTEMPTS /
+        SMACV2_LAUNCH_RETRY_SECONDS, so this only adds failure recovery and does
+        not change training semantics when a launch succeeds.
+        """
+        attempts = _launch_attempts()
+        delay = _launch_retry_seconds()
+        for attempt in range(1, attempts + 1):
+            try:
+                return self._launch_once()
+            except Exception as error:  # pysc2 ConnectError and socket races
+                logging.warning("SC2 launch attempt %d/%d failed: %r", attempt, attempts, error)
+                self._discard_failed_launch()
+                if attempt == attempts:
+                    raise
+                time.sleep(delay * attempt)
+
+    def _discard_failed_launch(self):
+        process, self._sc2_proc = getattr(self, "_sc2_proc", None), None
+        self._controller = None
+        if process is not None:
+            try:
+                process.close()
+            except Exception:
+                try:
+                    process.kill()
+                except Exception:
+                    pass
+
+    def _launch_once(self):
         """Launch the StarCraft II game."""
         self._run_config = run_configs.get(version=self.game_version)
         self.version = self._run_config.version
