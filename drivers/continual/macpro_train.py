@@ -29,6 +29,8 @@ import torch as th
 import train as base
 from macpro_environment import MACProSMAC
 import macpro_maps
+import sc2_runtime
+from macpro_metrics import retention_row
 from components.task_replay import start_replay_task
 from common.checkpoints import cpu_snapshot, save_models
 from common.metrics import Metrics, record_evaluation
@@ -94,6 +96,28 @@ def isolated_rollouts():
     finally:
         random.setstate(python_state)
         np.random.set_state(numpy_state)
+
+
+def runtime_report(protocol):
+    """Resolved SC2 runtime, map files and final parameter table for one run."""
+    report = sc2_runtime.runtime_report(names=protocol["tasks"])
+    report["parameters"] = macpro_maps.parameter_table(protocol["tasks"])
+    report["groups"] = dict((group, list(tasks)) for group, tasks in macpro_maps.SEQUENCES.items())
+    return report
+
+
+def log_runtime(protocol):
+    """Print the SC2 path and map directory actually used (and any missing maps)."""
+    report = runtime_report(protocol)
+    print(f"[macpro] SC2PATH:     {report['sc2path']}")
+    print(f"[macpro] SMAC maps:   {report['maps_dir']}")
+    if report["missing"]:
+        print(f"[macpro] missing maps: {', '.join(report['missing'])} "
+              "(run: python scripts/install_macpro_maps.py --apply)")
+    for row in report["parameters"]:
+        print(f"[macpro] {row['task']}: {row['n_agents']}v{row['n_enemies']} "
+              f"episode_limit={row['episode_limit']} ({row['limit_source']})")
+    return report
 
 
 def build_units(args, protocol, logger):
@@ -240,41 +264,56 @@ def collect_memory(args, protocol, unit, agent_state, checkpoint, preferences, o
     return pool
 
 
+def setup_training(args, protocol, logger):
+    """One environment/runner/scheme per task, one shared Agent and learner."""
+    units = build_units(args, protocol, logger)
+    first = units[protocol["tasks"][0]]
+    mac = unit_mac(args, first)
+    for unit in units.values():
+        unit["runner"].setup(unit["scheme"], unit["groups"], unit["preprocess"], mac)
+    learner = base.learners[args.learner](mac, first["augmented"], logger, args)
+    # No activation instrumentation in this driver (same as the IGAPR driver).
+    for network in (mac.agent, learner.target_mac.agent):
+        for module in network.modules():
+            module._forward_hooks.clear()
+    if args.use_cuda:
+        learner.cuda()
+    return units, mac, learner
+
+
+def apply_protocol_args(args, protocol):
+    """Fixed group widths used by the Agent and learner for every task."""
+    args.n_agents = protocol["sizes"]["max_agents"]
+    args.agent_id_dim = protocol["sizes"]["max_agents"]
+    args.n_actions = protocol["sizes"]["n_actions"]
+    if getattr(args, "mixer", None) != "vdn":
+        raise ValueError("MACPro sequences pad observations/actions across tasks and only support mixer=vdn")
+    return args
+
+
 def train_sequence(protocol, seed, out):
     random.seed(seed)
     np.random.seed(seed)
     th.manual_seed(seed)
     th.set_num_threads(1)
     started = perf_counter()
-    args = SimpleNamespace(**config(protocol, seed, out))
-    args.n_agents = protocol["sizes"]["max_agents"]
-    args.agent_id_dim = protocol["sizes"]["max_agents"]
-    args.n_actions = protocol["sizes"]["n_actions"]
+    args = apply_protocol_args(SimpleNamespace(**config(protocol, seed, out)), protocol)
     logger = base.Logger(logging.getLogger(out.name))
     attach_legacy_metrics(logger, out)
     metrics = Metrics(out, args.algorithm, args.method, seed)
     preferences = None
     phase = episode = updates = 0
     t_env = 0
-    if getattr(args, "mixer", None) != "vdn":
-        raise ValueError("MACPro sequences pad observations/actions across tasks and only support mixer=vdn")
     units = {}
     try:
-        units = build_units(args, protocol, logger)
-        first = units[protocol["tasks"][0]]
-        mac = unit_mac(args, first)
-        for unit in units.values():
-            unit["runner"].setup(unit["scheme"], unit["groups"], unit["preprocess"], mac)
-        learner = base.learners[args.learner](mac, first["augmented"], logger, args)
-        # No activation instrumentation in this driver (same as the IGAPR driver).
-        for network in (mac.agent, learner.target_mac.agent):
-            for module in network.modules():
-                module._forward_hooks.clear()
-        if args.use_cuda:
-            learner.cuda()
+        runtime = log_runtime(protocol)
         write(out / "config.json", vars(args))
+        write(out / "runtime.json", runtime)
+        units, mac, learner = setup_training(args, protocol, logger)
         write(out / "env_info.json", dict(
             sizes=protocol["sizes"],
+            parameters={row["task"]: row for row in runtime["parameters"]},
+            sc2path=runtime["sc2path"], maps_dir=runtime["maps_dir"],
             tasks={task: dict(unit["info"], action_layout=unit["layout"]) for task, unit in units.items()}))
 
         update_log = None
@@ -293,8 +332,10 @@ def train_sequence(protocol, seed, out):
 
             settings = dict(protocol[args.method],
                             batch_episodes=protocol["action_set"]["batch_episodes"])
+            first_unit = units[protocol["tasks"][0]]
             preferences = RankingPreference(args.method, settings, np.random.default_rng(seed),
-                                            first["augmented"], first["groups"], record_preference)
+                                            first_unit["augmented"], first_unit["groups"],
+                                            record_preference)
 
         def status(state, **extra):
             write(out / "status.json", dict(status=state, phase=phase, t_env=t_env,
@@ -382,17 +423,14 @@ def train_sequence(protocol, seed, out):
             reference = agent_snapshot()
             row = {seen: evaluate(reference, seen, "stage_end")
                    for seen in protocol["tasks"][:phase + 1]}
-            latest[task] = row[task]
-            bwt = [value - latest[seen] for seen, value in row.items() if seen != task]
-            fwt = [before[seen] - initial[seen] for seen in row if seen in before]
-            results.append(dict(
-                phase=phase, task=task, start=begin, t_env=t_env,
-                n_agents=unit["info"]["n_agents"], n_actions=unit["info"]["n_actions"],
-                episode_limit=unit["info"]["episode_limit"],
-                checkpoint=str(checkpoint.relative_to(out)), win_rates=row,
-                acc_percent=100 * float(np.mean(list(row.values()))),
-                bwt_pp=100 * float(np.mean(bwt)) if bwt else None,
-                fwt_pp=100 * float(np.mean(fwt)) if fwt else None))
+            results_row, latest = retention_row(
+                phase=phase, task=task, start=begin, t_env=t_env, win_rates=row,
+                latest=latest, before=before, initial=initial,
+                extra=dict(n_agents=unit["info"]["n_agents"],
+                           n_actions=unit["info"]["n_actions"],
+                           episode_limit=unit["info"]["episode_limit"],
+                           checkpoint=str(checkpoint.relative_to(out))))
+            results.append(results_row)
             metrics.retention(phase, task, t_env, results[-1])
             if phase + 1 < len(protocol["stages"]):
                 next_task = protocol["stages"][phase + 1]["task"]

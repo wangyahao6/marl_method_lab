@@ -235,19 +235,43 @@ class ProtocolTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             macpro_protocol.validate(protocol, "vdn_1ff", "baseline")
 
-    def test_official_episode_limits_are_recorded(self):
-        expected = {"5m_vs_6m": (5, 6, 70), "13m": (13, 13, 150), "4m": (4, 4, 70),
-                    "8m_vs_9m": (8, 9, 70), "2s1z_vs_3z": (3, 3, 100), "2s3z": (5, 5, 120),
-                    "3s5z": (8, 8, 100), "2s2z_vs_4s": (4, 4, 100)}
-        for task, values in expected.items():
+    def test_episode_limits_prefer_existing_project_configuration(self):
+        expected = {"5m_vs_6m": (5, 6, 70, "vendored_smacv2"),
+                    "13m": (13, 13, 150, "macpro_registry"),
+                    "4m": (4, 4, 70, "macpro_registry"),
+                    "8m_vs_9m": (8, 9, 120, "vendored_smacv2"),
+                    "2s1z_vs_3z": (3, 3, 100, "macpro_registry"),
+                    "2s3z": (5, 5, 120, "vendored_smacv2"),
+                    "3s5z": (8, 8, 150, "vendored_smacv2"),
+                    "2s2z_vs_4s": (4, 4, 100, "macpro_registry")}
+        for task, (agents, enemies, limit, source) in expected.items():
             info = macpro_maps.map_info(task)
-            self.assertEqual((info["n_agents"], info["n_enemies"], info["limit"]), values)
-        # The vendored SMACv2 registry keeps its old limits; only new maps were added.
+            self.assertEqual((info["n_agents"], info["n_enemies"], info["limit"],
+                              info["limit_source"]), (agents, enemies, limit, source))
+        # The vendored registry is the source for four task maps and was only
+        # extended (never rewritten) for the four MACPro-only maps.
         registry = self.vendored_registry()
         self.assertEqual(registry["8m_vs_9m"]["limit"], 120)
         self.assertEqual(registry["3s5z"]["limit"], 150)
         self.assertEqual(registry["13m"]["n_agents"], 13)
         self.assertEqual(registry["2s2z_vs_4s"]["limit"], 100)
+
+    def test_both_methods_share_one_protocol(self):
+        ignored = {"method", "topk_preference"}
+        for name in ("marines.json", "sz.json"):
+            baseline = macpro_protocol.validate(self.load(name), "vdn_1ff", "baseline")
+            igapr = macpro_protocol.validate(self.load(name), "vdn_1ff", "topk_preference")
+            left = {key: value for key, value in baseline.items() if key not in ignored}
+            right = {key: value for key, value in igapr.items() if key not in ignored}
+            self.assertEqual(left, right, name)
+            self.assertEqual(baseline["tasks"], igapr["tasks"])
+            self.assertEqual([stage["steps"] for stage in baseline["stages"]],
+                             [stage["steps"] for stage in igapr["stages"]])
+            self.assertEqual(baseline["evaluation"], igapr["evaluation"])
+            self.assertEqual(baseline["action_set"], igapr["action_set"])
+            # The shared file keeps the IGAPR block for both; only the IGAPR
+            # method validates and uses it.
+            self.assertIn("topk_preference", baseline)
 
     @staticmethod
     def vendored_registry():

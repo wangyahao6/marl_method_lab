@@ -16,7 +16,8 @@ PROTOCOL = json.loads(Path(os.environ['MARL_PROTOCOL']).read_text())
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / 'src'))
 sys.path.insert(0, str(ROOT / 'vendor/smacv2'))
-os.environ['SC2PATH'] = str(ROOT / 'runtime/SMACv2StarCraftII')
+from sc2_runtime import CONTINUAL_SC2PATH as _CONTINUAL_SC2PATH
+os.environ['SC2PATH'] = str(_CONTINUAL_SC2PATH)  # single source: drivers/continual/sc2_runtime.py
 import numpy as np
 import torch as th
 import yaml

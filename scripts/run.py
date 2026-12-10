@@ -170,6 +170,12 @@ def main():
         plan['metadata']=metadata
     if a.dry_run:
         print(json.dumps(plan,ensure_ascii=False,indent=2));return
+    if a.suite == 'macpro':
+        print(f"[macpro] SC2PATH:   {details['sc2path']}")
+        print(f"[macpro] SMAC maps: {details['maps_dir']}")
+        if details['missing_maps']:
+            print(f"[macpro] missing maps: {', '.join(details['missing_maps'])} "
+                  "(run: python scripts/install_macpro_maps.py --apply)")
     if (ROOT/'runtime/scheduler/enabled').exists():
         sys.path.insert(0,str(ROOT/'scheduler'))
         from service import forward_run

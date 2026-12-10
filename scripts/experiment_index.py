@@ -17,8 +17,8 @@ RUN_FIELDS = ['run_id','experiment_id','experiment_ids','experiment_group_id','e
 ANALYSIS_FIELDS = ['analysis_id','experiment_id','activity_kind','status','input_run_ids','unresolved_inputs','environment_ids','benchmark_ids','result_paths','source_records','input_sources']
 RUN_FIELDS += ['algorithm_config','architecture_id','agent_type','hidden_dim','mixer_type','architecture_source']
 VDN_CONFIGS = ('vdn', 'vdn_1ff', 'vdn_1ff_128')
-SUITE_ENVS = {'smac':'smac', 'continual':'smacv2','hetero':'smacv2','history':'smacv2','vdn_action_set':'smacv2', **{x:'smacv2' for x in ('ts3','ts4','ts5','ts6','ts7','ts8')}}
-ENV_SELECTORS = {'sc2':'smac','sc2wrapped':'smacv2','action_set_protoss':'smacv2','history_protoss':'smacv2','sequential_protoss':'smacv2','exact_protoss':'smacv2','hetero_protoss':'smacv2','ts4_protoss':'smacv2','particle':'mpe','stag_hunt':'stag-hunt'}
+SUITE_ENVS = {'smac':'smac', 'continual':'smacv2','macpro':'macpro_smac','hetero':'smacv2','history':'smacv2','vdn_action_set':'smacv2', **{x:'smacv2' for x in ('ts3','ts4','ts5','ts6','ts7','ts8')}}
+ENV_SELECTORS = {'sc2':'smac','sc2wrapped':'smacv2','macpro_smac':'macpro_smac','action_set_protoss':'smacv2','history_protoss':'smacv2','sequential_protoss':'smacv2','exact_protoss':'smacv2','hetero_protoss':'smacv2','ts4_protoss':'smacv2','particle':'mpe','stag_hunt':'stag-hunt'}
 
 def dumps(x): return json.dumps(x, ensure_ascii=False, sort_keys=True, separators=(',', ':'))
 def digest(x): return hashlib.sha256(dumps(x).encode()).hexdigest()[:16]
@@ -37,6 +37,59 @@ def literal_assignment(text, name):
                 return ast.literal_eval(node.value)
     except (SyntaxError,ValueError,TypeError):pass
     return None
+
+SCRIPT_ROOT = Path(__file__).resolve().parents[1]
+MACPRO_SOURCE = 'drivers/continual/macpro_maps.py'
+_MACPRO_TABLES = {}
+
+
+def macpro_tables(root=None):
+    """Read MACPRO MAP_INFO and SMAC_ENV_ARGS as literal source evidence."""
+    root = Path(root) if root is not None else SCRIPT_ROOT
+    key = str(root)
+    if key not in _MACPRO_TABLES:
+        text = ''
+        for directory in (root, SCRIPT_ROOT):
+            try:
+                text = (directory / MACPRO_SOURCE).read_text()
+                break
+            except OSError:
+                continue
+        _MACPRO_TABLES[key] = (literal_assignment(text, 'MAP_INFO') or {},
+                               literal_assignment(text, 'SMAC_ENV_ARGS') or {},
+                               literal_assignment(text, 'SEQUENCES') or {})
+    return _MACPRO_TABLES[key]
+
+
+def macpro_task_definition(label, root=None):
+    maps, environment, _sequences = macpro_tables(root)
+    info = maps.get(label) or {}
+    definition = dict(map=label)
+    for key in ('n_agents', 'n_enemies', 'limit', 'a_race', 'b_race',
+                'unit_type_bits', 'map_type'):
+        if key in info:
+            definition[key] = info[key]
+    settings = {key: environment[key] for key in ('difficulty', 'step_mul', 'game_version')
+                if key in environment}
+    return dict(environment_id='macpro_smac', map=label, definition=definition,
+                shape={}, environment_settings=settings)
+
+
+def macpro_task_spec(order, root=None):
+    definitions = [macpro_task_definition(label, root) for label in order]
+    return dict(labels=list(order), definitions=definitions,
+                kind='task_sequence' if len(definitions) > 1 else 'task')
+
+
+def protocol_suite(path, protocol, root=None):
+    """Code-backed suite declaration for a protocol JSON (macpro vs continual)."""
+    tasks = protocol.get('tasks')
+    maps, _environment, sequences = macpro_tables(root)
+    if (isinstance(tasks, list) and tasks and protocol.get('group') in sequences
+            and all(isinstance(task, str) and task in maps for task in tasks)):
+        return 'macpro'
+    return 'continual'
+
 
 def arguments(argv):
     result={}
@@ -119,7 +172,7 @@ def environment(config, protocol, request, binding=UNKNOWN):
     if explicit != UNKNOWN: return explicit
     return ENV_SELECTORS.get(config.get('env'), SUITE_ENVS.get(request.get('suite'), UNKNOWN))
 
-def task_spec(config, protocol, env, request=None):
+def task_spec(config, protocol, env, request=None, root=None):
     """Only structured task definitions. No run/file-name classification."""
     request = request or {}
     ea = config.get('env_args') or {}
@@ -140,6 +193,8 @@ def task_spec(config, protocol, env, request=None):
     if not order and map_name: order = [map_name]
     if not order: return None
     if not isinstance(order,list): return None
+    if env == 'macpro_smac':
+        return macpro_task_spec(order, root)
     caps = ea.get('capability_config') or {}
     shape = {k:caps[k] for k in ('n_units','n_enemies') if k in caps}
     settings = {k:ea[k] for k in ('difficulty','step_mul','game_version','obs_all_health','use_unit_ranges','action_mask') if k in ea}
@@ -320,7 +375,7 @@ class Builder:
         self.architecture_resolver=ArchitectureResolver(root,self.architectures)
     def benchmark(self,config,protocol,request,binding,source):
         env=environment(config,protocol,request,binding)
-        defs=task_spec(config,protocol,env,request)
+        defs=task_spec(config,protocol,env,request,root=self.root)
         if env==UNKNOWN or not defs: return env,UNKNOWN
         kind=defs['kind'];labels=defs['labels'];defs=defs['definitions']
         tids=[]
@@ -401,7 +456,7 @@ class Builder:
                 if not path.startswith('configs/') or not path.endswith('.json'):continue
                 p=src.json(path)
                 if not isinstance(p,dict):continue
-                req={'suite':'continual'} if path.startswith(('configs/continual/','configs/archive/continual/')) else {}
+                req={'suite':protocol_suite(path,p,self.root)} if path.startswith(('configs/continual/','configs/archive/continual/')) else {}
                 # A protocol's code-backed suite declaration, not its filename.
                 binding=self.bindings.get('protocol:'+p.get('id',''),{}).get('environment_id',UNKNOWN)
                 env,bid=self.benchmark({},p,req,binding,src.locator(path))

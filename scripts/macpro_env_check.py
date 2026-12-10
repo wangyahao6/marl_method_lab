@@ -1,16 +1,23 @@
-"""Environment and variable-agent smoke checks for the MACPro suites (run on the SC2 host).
+"""Environment checks for the MACPro suites (run on the SC2 host).
 
-This script is read-only for the repository: it creates and closes StarCraft II
-instances, reports a JSON summary, and never starts a training run.
+Checks, in order:
 
-    # Test 1/2: maps, rosters, episode limits, observation/action padding
+1. map resources: the repository copy and the resolved ``$SC2PATH/Maps/SMAC_Maps``
+   installation (``--maps-only`` stops here and needs no StarCraft II);
+2. per task: map loads, reset, a few legal steps, roster size, episode limit,
+   expected unit composition, availability mask and attack-index semantics;
+3. group widths: every task of one experiment group yields the same padded
+   observation and action width;
+4. optionally (``--smoke-updates``) real learner updates on the narrowest and
+   widest roster of the group.
+
+The real StarCraft II + IGAPR smoke (history replay, preference loss, gradient
+update) lives in ``scripts/macpro_smoke.py``; this script never starts a full
+training run.
+
+    python scripts/macpro_env_check.py --maps-only
     python scripts/macpro_env_check.py
-    python scripts/macpro_env_check.py --suite marines
-
-    # Test 3 (integration): real episodes and learner updates on two roster sizes
     python scripts/macpro_env_check.py --suite marines --smoke-updates 2
-
-Exit code 0 means every check passed; failures are listed in ``failures``.
 """
 import argparse
 import copy
@@ -26,16 +33,10 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "vendor/smacv2"))
 sys.path.insert(0, str(ROOT / "drivers/continual"))
-os.environ.setdefault("SC2PATH", str(ROOT / "runtime/SMACv2StarCraftII"))
-os.environ.setdefault("MARL_PROTOCOL", str(ROOT / "configs/continual/macpro/marines.json"))
-
-import numpy as np  # noqa: E402
-import torch as th  # noqa: E402
-import yaml  # noqa: E402
 
 import macpro_maps  # noqa: E402
 import macpro_protocol  # noqa: E402
-from macpro_environment import MACProSMAC  # noqa: E402
+import sc2_runtime  # noqa: E402
 
 
 def protocol_for(group):
@@ -52,7 +53,44 @@ def env_args(protocol, task, seed):
                 game_version=protocol.get("sc2_game_version", "4.10"))
 
 
+def unit_type_ids(env):
+    """Unit-type id of each unit name this check knows about, from the loaded map."""
+    info = env.env
+    return {"marine": getattr(info, "marine_id", None),
+            "stalker": getattr(info, "stalker_id", None),
+            "zealot": getattr(info, "zealot_id", None)}
+
+
+def observed_composition(env, side):
+    """Count the spawned units per unit-type id for one side (ally/enemy)."""
+    info = env.env
+    units = info.agents if side == "ally" else info.enemies
+    counts = {}
+    for unit in units.values():
+        counts[int(unit.unit_type)] = counts.get(int(unit.unit_type), 0) + 1
+    return counts
+
+
+def check_composition(env, task):
+    ids = unit_type_ids(env)
+    expected = macpro_maps.composition(task)
+    for side in ("ally", "enemy"):
+        wanted = {}
+        for unit, count in expected[side].items():
+            if ids.get(unit) is None:
+                raise AssertionError(f"{task}: map has no unit-type id for {unit!r}")
+            wanted[ids[unit]] = count
+        observed = observed_composition(env, side)
+        if observed != wanted:
+            raise AssertionError(
+                f"{task}: {side} composition {observed} != expected {wanted} "
+                f"(expected names {expected[side]}, unit ids {ids})")
+
+
 def check_environment(protocol, task, seed, report):
+    import numpy as np
+    from macpro_environment import MACProSMAC
+
     env = MACProSMAC(**env_args(protocol, task, seed))
     try:
         info = env.get_env_info()
@@ -61,12 +99,12 @@ def check_environment(protocol, task, seed, report):
         report["tasks"][task] = dict(info=info, layout=layout)
         assert info["n_agents"] == expected["n_agents"], "agent count"
         assert info["episode_limit"] == expected["limit"], "episode limit"
-        assert layout["n_enemies"] == expected["n_enemies"], "enemy count"
         assert info["n_actions"] == protocol["sizes"]["n_actions"], "padded action width"
         env.reset()
         observations = env.get_obs()
         assert len(observations) == info["n_agents"], "observation count"
-        assert all(observation.shape == (info["obs_shape"],) for observation in observations), "observation width"
+        assert all(observation.shape == (info["obs_shape"],) for observation in observations), \
+            "observation width"
         avail = env.get_avail_actions()
         assert avail.shape == (info["n_agents"], info["n_actions"]), "avail_actions shape"
         task_actions = macpro_maps.N_ACTIONS_NO_ATTACK + layout["n_enemies"]
@@ -83,6 +121,7 @@ def check_environment(protocol, task, seed, report):
                 expected_legal = bool(env.env.get_can_shoot(agent_id, enemy) and enemy.health > 0)
                 observed = bool(avail[agent_id, macpro_maps.N_ACTIONS_NO_ATTACK + e_id])
                 assert observed == expected_legal, f"attack mask mismatch agent {agent_id} enemy {e_id}"
+        check_composition(env, task)
         rng = np.random.default_rng(seed)
         for _ in range(min(5, expected["limit"])):
             actions = [int(rng.choice(np.flatnonzero(avail[agent_id])))
@@ -92,6 +131,7 @@ def check_environment(protocol, task, seed, report):
             if done:
                 break
             avail = env.get_avail_actions()
+        assert env.env._episode_steps <= env.env.episode_limit, "episode limit exceeded"
         report.setdefault("env_checks", 0)
         report["env_checks"] += 1
     finally:
@@ -109,14 +149,15 @@ def compare_group(protocol, report):
 
 
 def base_args(seed, protocol):
+    import yaml
     values = {}
     for name in ("src/config/default.yaml", "src/config/algs/vdn_1ff.yaml"):
         values.update({key: value for key, value in yaml.safe_load((ROOT / name).read_text()).items()
                        if not isinstance(value, dict)})
     args = SimpleNamespace(**values)
     args.env, args.seed = "macpro_smac", seed
-    args.use_cuda = th.cuda.is_available()
-    args.device = "cuda:0" if args.use_cuda else "cpu"
+    args.use_cuda = False
+    args.device = "cpu"
     args.batch_size, args.buffer_size = 4, 16
     args.agent_id_dim = protocol["sizes"]["max_agents"]
     args.n_agents = protocol["sizes"]["max_agents"]
@@ -127,10 +168,12 @@ def base_args(seed, protocol):
 
 def smoke_training(protocol, seed, updates):
     """Real episodes on the narrowest and widest task, then learner updates."""
+    import torch as th
     import train as base
     from common.records import write
     from common.runtime import episode_spec, td_sample
     from components.episode_buffer import ReplayBuffer
+    from macpro_environment import MACProSMAC
 
     base.environments["macpro_smac"] = MACProSMAC
     out = Path(os.environ.get("MACPRO_CHECK_DIR", ROOT / "runtime/macpro_env_check"))
@@ -161,8 +204,6 @@ def smoke_training(protocol, seed, updates):
     for network in (mac.agent, learner.target_mac.agent):
         for module in network.modules():
             module._forward_hooks.clear()
-    if args.use_cuda:
-        learner.cuda()
     report = {"episodes": {}, "updates": 0, "hidden_agents": []}
     buffers, t_env = {}, 0
     try:
@@ -179,7 +220,8 @@ def smoke_training(protocol, seed, updates):
                 t_env = runner.t_env
             buffers[task] = buffer
             report["episodes"][task] = dict(episodes=buffer.episodes_in_buffer,
-                                            n_agents=unit["info"]["n_agents"])
+                                            n_agents=unit["info"]["n_agents"],
+                                            episode_limit=unit["info"]["episode_limit"])
         for step in range(max(1, updates)):
             task = tasks[step % len(tasks)]
             sample = td_sample(buffers[task], args.batch_size, args.device)
@@ -197,36 +239,65 @@ def smoke_training(protocol, seed, updates):
     return report
 
 
+def run_group(group, seed, smoke_updates=0):
+    protocol = protocol_for(group)
+    report = {"group": group, "tasks": {}, "failures": []}
+    for task in protocol["tasks"]:
+        try:
+            check_environment(protocol, task, seed, report)
+        except AssertionError as error:
+            report["failures"].append(dict(task=task, error=str(error)))
+    if not report["failures"]:
+        try:
+            compare_group(protocol, report)
+        except AssertionError as error:
+            report["failures"].append(dict(task="group", error=str(error)))
+    if smoke_updates and not report["failures"]:
+        try:
+            report["smoke"] = smoke_training(protocol, seed, smoke_updates)
+        except Exception as error:  # report, do not hide the failing stage
+            report["failures"].append(dict(task="smoke", error=repr(error)))
+    return report
+
+
+def maps_report():
+    from install_macpro_maps import inventory
+    return inventory()
+
+
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--suite", action="append", choices=sorted(macpro_maps.SEQUENCES),
                         help="task group to check (repeatable; default both)")
     parser.add_argument("--seed", type=int, default=7)
+    parser.add_argument("--maps-only", action="store_true",
+                        help="only report map resources (no StarCraft II required)")
     parser.add_argument("--smoke-updates", type=int, default=0,
                         help="run this many real learner updates on the two extreme rosters")
     arguments = parser.parse_args()
+
+    reports = maps_report()
+    print(f"[macpro] SC2PATH:   {reports['sc2path']}")
+    print(f"[macpro] SMAC maps: {reports['maps_dir']}")
+    if reports["missing"]:
+        print(f"[macpro] missing maps: {', '.join(reports['missing'])} "
+              "(run: python scripts/install_macpro_maps.py --apply)")
+    if arguments.maps_only:
+        print(json.dumps(dict(maps=reports), indent=2, default=str))
+        raise SystemExit(0 if reports["sc2path_exists"] and not reports["missing"] else 1)
+    if not reports["sc2path_exists"]:
+        raise SystemExit(f"SC2 runtime not found at {reports['sc2path']}; "
+                         "this check does not install StarCraft II")
+
     groups = arguments.suite or sorted(macpro_maps.SEQUENCES)
     results, failed = {}, False
     for group in groups:
-        protocol = protocol_for(group)
-        report = {"group": group, "tasks": {}, "failures": []}
-        for task in protocol["tasks"]:
-            try:
-                check_environment(protocol, task, arguments.seed, report)
-            except AssertionError as error:
-                report["failures"].append(dict(task=task, error=str(error)))
-        if not report["failures"]:
-            try:
-                compare_group(protocol, report)
-            except AssertionError as error:
-                report["failures"].append(dict(task="group", error=str(error)))
-        if arguments.smoke_updates and not report["failures"]:
-            try:
-                report["smoke"] = smoke_training(protocol, arguments.seed, arguments.smoke_updates)
-            except Exception as error:  # report, do not hide the failing stage
-                report["failures"].append(dict(task="smoke", error=repr(error)))
-        results[group] = report
-        failed = failed or bool(report["failures"])
+        try:
+            results[group] = run_group(group, arguments.seed, arguments.smoke_updates)
+        except Exception as error:
+            results[group] = {"group": group, "failures": [{"task": "setup", "error": repr(error)}]}
+        failed = failed or bool(results[group]["failures"])
     print(json.dumps(results, indent=2, default=str))
     raise SystemExit(1 if failed else 0)
 

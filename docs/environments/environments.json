@@ -69,6 +69,20 @@
       "actual_run_count": 4,
       "reported_complete_result_count": 4,
       "evidence_level": "complete_results"
+    },
+    {
+      "id": "macpro_smac",
+      "name": "MACPro traditional SMAC",
+      "implementation_paths": [
+        "drivers/continual/macpro_environment.py",
+        "drivers/continual/macpro_maps.py",
+        "drivers/continual/sc2_runtime.py",
+        "vendor/smacv2/smacv2/env/starcraft2"
+      ],
+      "support_notes": "Traditional SMAC maps loaded through the vendored StarCraft2Env; each task keeps its real agent count while observations/actions are padded to the experiment-group width. Environment launch is pending host verification (scripts/macpro_env_check.py).",
+      "actual_run_count": 0,
+      "reported_complete_result_count": 0,
+      "evidence_level": "code_only"
     }
   ]
 }

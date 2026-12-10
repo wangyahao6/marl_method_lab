@@ -37,8 +37,16 @@ def load_protocol(path):
 
 
 def prepare_smacv2(env, out):
+    """Point the child at the continual SMACv2 runtime and resolved protocol.
+
+    ``SC2PATH`` comes from the driver-side ``sc2_runtime`` resolver so the
+    launcher, the environment check scripts and the training driver cannot
+    disagree about where maps are installed.
+    """
+    from sc2_runtime import CONTINUAL_SC2PATH
+
     env['MARL_PROTOCOL'] = str(out / 'protocol.json')
-    env['SC2PATH'] = str(ROOT / 'runtime/SMACv2StarCraftII')
+    env['SC2PATH'] = str(CONTINUAL_SC2PATH)
 
 
 def merge(base, overrides):

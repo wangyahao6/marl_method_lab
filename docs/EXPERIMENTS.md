@@ -105,16 +105,24 @@ cd /home/wyh/marl_method_lab
 
 ## MACPro Marines / SZ（参考配置，不是已授权队列）
 
-MACPro 两组传统 SMAC 持续学习序列用 `--suite macpro` 启动。任务顺序、地图、我方/敌方数量与 episode limit 取自 MACPro 官方代码，每任务 500000 环境步；任务切换时我方/敌方数量、观测结构与动作数量变化，由驱动在组内固定宽度处理。VDN-FT 用 `--method baseline`，VDN-IGAPR（TKPR-K1）用 `--method topk_preference`，两者读同一协议文件，因此任务序列、网络结构、步数、种子和评估设置不会漂移。协议、填充口径、验证状态与风险见 [MACPro 协议](MACPRO_SMAC.md)。
+MACPro 两组传统 SMAC 持续学习序列用 `--suite macpro` 启动。任务顺序、地图与阵容取自 MACPro 官方代码；episode limit 优先采用仓库既有 SMACv2 地图配置，四个仓库原本没有配置的地图用 MACPro 地图表值（依据见 [MACPro 协议](MACPRO_SMAC.md)）。任务切换时我方/敌方数量、观测结构与动作数量变化，由驱动在组内固定宽度处理。VDN-FT 用 `--method baseline`，VDN-IGAPR（TKPR-K1）用 `--method topk_preference`，两者读同一协议文件，因此任务序列、网络结构、步数、种子、环境参数和评估设置不会漂移。
 
 ```sh
+# 地图与运行目录（只补缺失文件，不覆盖、不下载 SC2）
+python scripts/install_macpro_maps.py
+python scripts/install_macpro_maps.py --apply
+# 环境检查与真实 SC2 + IGAPR 短冒烟（不启动正式训练）
+python scripts/macpro_env_check.py --maps-only
+python scripts/macpro_env_check.py
+python scripts/macpro_smoke.py
+# 正式训练（Marines；SZ 换 --protocol configs/continual/macpro/sz.json）
 .venv/bin/python scripts/run.py --suite macpro --algorithm vdn_1ff --method baseline \
   --seed 2222 --run-id macpro_marines_ft_2222 --protocol configs/continual/macpro/marines.json --dry-run
 .venv/bin/python scripts/run.py --suite macpro --algorithm vdn_1ff --method topk_preference \
   --seed 2222 --run-id macpro_marines_igapr_2222 --protocol configs/continual/macpro/marines.json --dry-run
 ```
 
-去掉 `--dry-run` 才会启动。新地图需先安装到 `$SC2PATH/Maps/SMAC_Maps`（`python scripts/install_macpro_maps.py --apply`）；`--replay-on-switch` 只支持 `ft`，其他值会被拒绝。
+去掉 `--dry-run` 才会启动。所有脚本通过 `drivers/continual/sc2_runtime.py` 解析同一个 `SC2PATH`（`runtime/SMACv2StarCraftII`）并打印实际路径；`--replay-on-switch` 只支持 `ft`，其他值会被拒绝。
 
 ## 记录与结果
 

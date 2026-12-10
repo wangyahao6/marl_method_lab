@@ -6,6 +6,7 @@ from .common import DEFAULT_PROTOCOL, LEGACY_DEFAULT_PROTOCOL, ROOT, LaunchSpec,
 
 def build(a, p, out, env):
     from macpro_protocol import validate
+    import sc2_runtime
 
     if a.protocol in (DEFAULT_PROTOCOL, LEGACY_DEFAULT_PROTOCOL):
         p.error('macpro requires --protocol configs/continual/macpro/{marines,sz}.json')
@@ -18,8 +19,13 @@ def build(a, p, out, env):
     except (ValueError, OSError) as exc:
         p.error(str(exc))
     prepare_smacv2(env, out)
+    # The continual driver pins SC2PATH to the same runtime; record it explicitly.
+    sc2path = str(sc2_runtime.resolve_sc2path())
+    env['SC2PATH'] = sc2path
+    report = sc2_runtime.runtime_report(names=protocol['tasks'], sc2path=sc2path)
     command = [sys.executable, str(ROOT / 'drivers/continual/macpro_train.py'), '--seed', str(a.seed)]
     return LaunchSpec(command, env, dict(
         protocol=protocol, group=protocol['group'],
         tasks=list(protocol['tasks']), sizes=protocol['sizes'],
+        sc2path=sc2path, maps_dir=report['maps_dir'], missing_maps=report['missing'],
         steps=sum(stage['steps'] for stage in protocol['stages'])))

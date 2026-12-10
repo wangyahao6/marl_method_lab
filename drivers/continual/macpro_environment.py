@@ -22,26 +22,26 @@ The raw environment blocks are read from the env itself
 any race/unit-type combination is handled from the real layout.
 """
 import macpro_maps
+import sc2_runtime
 from macpro_padding import PaddingSpec
 from smacv2.env.starcraft2.starcraft2 import StarCraft2Env
 
 CONTROL_KEYS = ("map_name", "seed", "max_agents", "max_enemies", "episode_limit")
 
 
-def _check_map_file(map_name):
-    """pysc2 reads traditional SMAC maps from the installed SC2 Maps/SMAC_Maps."""
-    import os
-    from pathlib import Path
+def _check_map_file(map_name, sc2path=None):
+    """pysc2 reads traditional SMAC maps from the resolved SC2 Maps/SMAC_Maps.
 
-    roots = [Path(os.environ.get("SC2PATH", ""))] if os.environ.get("SC2PATH") else []
-    roots.append(Path(__file__).resolve().parents[2] / "runtime/SMACv2StarCraftII")
-    for root in roots:
-        candidate = root / "Maps" / "SMAC_Maps" / f"{map_name}.SC2Map"
-        if candidate.is_file():
-            return
+    The path comes from ``sc2_runtime``, the same resolver used by the install
+    and check scripts, and no environment is created when the file is absent.
+    """
+    candidate = sc2_runtime.map_path(map_name, sc2path)
+    if candidate.is_file():
+        return candidate
     raise FileNotFoundError(
-        f"{map_name}.SC2Map is not installed under $SC2PATH/Maps/SMAC_Maps; "
-        "run scripts/install_macpro_maps.py --apply on this host")
+        f"{map_name}.SC2Map is not installed at {candidate}; "
+        "run python scripts/install_macpro_maps.py --apply on this host "
+        f"(SC2PATH={sc2_runtime.resolve_sc2path(sc2path)})")
 
 
 class MACProSMAC:
@@ -166,6 +166,8 @@ class MACProSMAC:
                     obs_shape=self.obs_dim,
                     state_shape=self.env.get_state_size(),
                     episode_limit=self.episode_limit,
+                    episode_limit_source=macpro_maps.map_info(self.map_name)["limit_source"],
+                    map_file=str(sc2_runtime.map_path(self.map_name)),
                     action_layout=self.layout())
 
     def layout(self):
@@ -179,6 +181,8 @@ class MACProSMAC:
                         "enemy_rows": self.enemy_rows, "ally_rows": self.ally_rows}),
                     state_shape=self.env.get_state_size(),
                     episode_limit=self.episode_limit,
+                    episode_limit_source=macpro_maps.map_info(self.map_name)["limit_source"],
+                    map_file=str(sc2_runtime.map_path(self.map_name)),
                     map_type=self.env.map_type, unit_type_bits=self.env.unit_type_bits,
                     a_race=self.env._agent_race, b_race=self.env._bot_race)
 

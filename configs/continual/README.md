@@ -29,7 +29,7 @@
 
 ## MACPro
 
-`macpro/marines.json` 与 `macpro/sz.json` 是 MACPro 原版任务序列的迁移协议：任务顺序、地图、阵容与 episode limit 取自 MACPro 官方代码，每任务 500000 环境步（4 × 500000 = 2M）。任务切换时我方/敌方数量、观测结构与动作数量变化，由 `drivers/continual/macpro_*` 在组内固定宽度处理。VDN-FT 用 `--method baseline`，VDN-IGAPR 用 `--method topk_preference`，两者读同一协议文件。启动命令、填充口径与验证状态见 [MACPro 协议](../../docs/MACPRO_SMAC.md)。
+`macpro/marines.json` 与 `macpro/sz.json` 是 MACPro 原版任务序列的迁移协议：任务顺序、地图与阵容取自 MACPro 官方代码，episode limit 优先使用仓库既有 SMACv2 地图配置（四个仓库无配置的地图取 MACPro 值并注明依据），每任务 500000 环境步（4 × 500000 = 2M）。任务切换时我方/敌方数量、观测结构与动作数量变化，由 `drivers/continual/macpro_*` 在组内固定宽度处理。VDN-FT 用 `--method baseline`，VDN-IGAPR 用 `--method topk_preference`，两者读同一协议文件。启动命令、填充口径与验证状态见 [MACPro 协议](../../docs/MACPRO_SMAC.md)。
 
 ## SZC-1M
 
