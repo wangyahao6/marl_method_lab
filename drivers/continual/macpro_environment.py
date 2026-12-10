@@ -45,6 +45,15 @@ def _check_map_file(map_name, sc2path=None):
 
 
 class TraditionalMACProEnv(StarCraft2Env):
+    def _kill_all_units(self):
+        # Static map triggers can spawn the next roster on the very next
+        # observation. Advance once as in traditional SMAC, then let the
+        # normal reset path observe and initialize the newly spawned units.
+        units = [unit.tag for unit in (*self.agents.values(), *self.enemies.values())
+                 if unit.health > 0]
+        self._kill_units(units)
+        self._controller.step(2)
+
     def _init_ally_unit_types(self, min_unit_type):
         super()._init_ally_unit_types(min_unit_type)
         if self.map_type == "marines":
