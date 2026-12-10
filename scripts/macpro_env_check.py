@@ -290,6 +290,7 @@ def main():
         raise SystemExit(f"SC2 runtime not found at {reports['sc2path']}; "
                          "this check does not install StarCraft II")
 
+    os.environ["SC2PATH"] = reports["sc2path"]
     groups = arguments.suite or sorted(macpro_maps.SEQUENCES)
     results, failed = {}, False
     for group in groups:

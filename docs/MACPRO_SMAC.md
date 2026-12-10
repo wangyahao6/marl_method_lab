@@ -75,6 +75,14 @@ python scripts/install_macpro_maps.py --apply
 - ACC / BWT / FWT 由 `drivers/continual/macpro_metrics.py` 计算（纯函数，含确定性测试）：ACC 为已见任务胜率等权平均；BWT 为每个旧任务相对其最近一次阶段末的变化，BWT/FWT 为百分点并保留正负号；FWT 只覆盖首次进入阶段大于 1 的任务，以初始未训练模型的胜率为 $b_j$。缺失的已见任务胜率直接报错，不静默跳过。
 - 训练随机种子按项目默认 2222/3535 由命令行传入；不修改 ε 调度（`per_task`）、评估频率或种子以迎合 MACPro。
 
+## 持续学习基线
+
+Marines 和 SZ 各自比较 VDN-FT、VDN-ER、Online EWC、MAS 和全网络 A-GEM。均使用 `--suite macpro --algorithm vdn_1ff --method baseline`，FT 读取原序列配置，其他基线读取 `configs/continual/macpro/{marines,sz}_{er,ewc,mas,agem}.json`。预算、任务顺序和训练中评估用原序列设置，持续学习方法的超参数沿用 TS5-0.5M 配置。
+
+EWC/MAS 从当前地图的 FT 池估计重要性；A-GEM 按历史地图的智能体数量和 state 宽度重建完整回合，同等权重聚合各地图的参考梯度。ER 保留任务均衡的完整回合，数量在当前任务和历史任务之间各占一半，并在历史任务之间等分。各地图按自己的 schema 计算 TD 平方误差，合并后按全部有效转移数归一化，再执行一次优化器更新。
+
+`scripts/evaluate.py --run <路径> --episodes 128` 用最终共享 Agent 分别评估四张地图，保存逐局结果及每张地图的胜率。
+
 ## 新增与修改
 
 | 路径 | 内容 |
