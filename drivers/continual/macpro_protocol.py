@@ -2,24 +2,27 @@
 from math import isfinite
 
 import macpro_maps
+from action_set_protocol import CPR_MARGIN_DEFAULTS, TOPK_DEFAULTS
 from common.exploration import epsilon_on_switch
 from continual_methods import validate_continual_method
 
 ALGORITHMS = ("vdn", "vdn_1ff", "vdn_1ff_128")
-METHODS = ("baseline", "topk_preference")
+IGAPR_METHOD = "tkpr_cpr_simple_truncated_softplus"
+PREFERENCE_METHODS = ("topk_preference", IGAPR_METHOD)
+METHODS = ("baseline", *PREFERENCE_METHODS)
 
 EVALUATION_DEFAULTS = dict(seeds=[91101, 91102], episodes_per_seed=16, interval=25000,
                            task_seed_stride=0)
 
-ACTION_SET_DEFAULTS = dict(batch_episodes=8, success_episodes=100,
+ACTION_SET_DEFAULTS = dict(batch_episodes=8, batch_episodes_per_task=8, success_episodes=100,
                            seed_offsets=[301001, 302001, 303001, 304001],
                            attempts_per_seed=125, probe_episodes_per_seed=0, margin=0.0)
 
-TOPK_DEFAULTS = dict(weight=1.0, temperature=1.0, min_gap=0.5, q_scale_floor=0.1, k=1)
+PREFERENCE_DEFAULTS = {"topk_preference": TOPK_DEFAULTS, IGAPR_METHOD: CPR_MARGIN_DEFAULTS}
 
 SUPPORTED_KEYS = {"id", "group", "tasks", "stages", "epsilon_on_switch",
                   "replay_on_switch", "sc2_game_version", "evaluation", "action_set",
-                  "topk_preference", "continual_method", "buffer_size", "description"}
+                  *PREFERENCE_METHODS, "continual_method", "buffer_size", "description"}
 
 
 def _positive_integer(value):
@@ -39,11 +42,7 @@ def _settings(values, defaults, required=()):
 
 
 def validate(protocol, algorithm, method):
-    """Validate the shared task file; the two methods differ only by CLI selection.
-
-    Both VDN-FT and VDN-IGAPR read the same file, so task order, step budgets,
-    seeds and evaluation settings cannot drift between them.
-    """
+    """Validate the task sequence and settings for the selected method."""
     if not isinstance(protocol, dict):
         raise ValueError("protocol must be a JSON object")
     unknown = set(protocol) - SUPPORTED_KEYS
@@ -55,7 +54,7 @@ def validate(protocol, algorithm, method):
     if algorithm not in ALGORITHMS:
         raise ValueError(f"algorithm must be one of {ALGORITHMS}")
     if method not in METHODS:
-        raise ValueError(f"method must be one of {METHODS}; VDN-FT is 'baseline', IGAPR is 'topk_preference'")
+        raise ValueError(f"method must be one of {METHODS}")
 
     expected = macpro_maps.sequence(group)
     tasks = protocol.get("tasks")
@@ -93,7 +92,7 @@ def validate(protocol, algorithm, method):
                          "and nonnegative interval / task_seed_stride")
 
     action_set = _settings(protocol.get("action_set", {}), ACTION_SET_DEFAULTS)
-    for key in ("batch_episodes", "success_episodes", "attempts_per_seed"):
+    for key in ("batch_episodes", "batch_episodes_per_task", "success_episodes", "attempts_per_seed"):
         if not _positive_integer(action_set[key]):
             raise ValueError(f"action_set.{key} must be a positive integer")
     if type(action_set["probe_episodes_per_seed"]) is not int or action_set["probe_episodes_per_seed"] < 0:
@@ -105,22 +104,20 @@ def validate(protocol, algorithm, method):
         raise ValueError("action_set.margin must be finite and nonnegative")
 
     ranking = {}
-    if method == "topk_preference":
-        options = _settings(protocol.get("topk_preference", {}), TOPK_DEFAULTS)
-        if not _positive_integer(options["k"]):
-            raise ValueError("topk_preference.k must be a positive integer")
-        if options["k"] >= sizes["n_actions"] - 1:
-            raise ValueError(f"topk_preference.k must be at most n_actions - 1 ({sizes['n_actions'] - 1})")
-        for key in ("weight", "temperature", "min_gap", "q_scale_floor"):
-            value = options[key]
+    for name, defaults in PREFERENCE_DEFAULTS.items():
+        if name not in protocol and method != name:
+            continue
+        options = _settings(protocol.get(name, {}), defaults)
+        if method != name:
+            continue
+        if not _positive_integer(options["k"]) or options["k"] >= sizes["n_actions"] - 1:
+            raise ValueError(f"{name}.k must be smaller than {sizes['n_actions'] - 1}")
+        for key, value in options.items():
             if not isinstance(value, (int, float)) or not isfinite(value) or value < 0:
-                raise ValueError(f"topk_preference.{key} must be finite and nonnegative")
+                raise ValueError(f"{name}.{key} must be finite and nonnegative")
         if options["temperature"] == 0 or options["q_scale_floor"] == 0:
-            raise ValueError("topk_preference temperature and q_scale_floor must be positive")
-        ranking["topk_preference"] = options
-    elif protocol.get("topk_preference") is not None:
-        # One task file feeds both methods; VDN-FT ignores the IGAPR block.
-        _settings(protocol["topk_preference"], TOPK_DEFAULTS)
+            raise ValueError(f"{name} temperature and q_scale_floor must be positive")
+        ranking[name] = options
 
     buffer_size = protocol.get("buffer_size", 5000)
     if not _positive_integer(buffer_size) or buffer_size < 32:

@@ -75,6 +75,10 @@ python scripts/install_macpro_maps.py --apply
 - ACC / BWT / FWT 由 `drivers/continual/macpro_metrics.py` 计算（纯函数，含确定性测试）：ACC 为已见任务胜率等权平均；BWT 为每个旧任务相对其最近一次阶段末的变化，BWT/FWT 为百分点并保留正负号；FWT 只覆盖首次进入阶段大于 1 的任务，以初始未训练模型的胜率为 $b_j$。缺失的已见任务胜率直接报错，不静默跳过。
 - 训练随机种子按项目默认 2222/3535 由命令行传入；不修改 ε 调度（`per_task`）、评估频率或种子以迎合 MACPro。
 
+## 项目主方法 IGAPR
+
+使用 `--suite macpro --algorithm vdn_1ff --method tkpr_cpr_simple_truncated_softplus`，协议为 `configs/continual/macpro/{marines,sz}_igapr.json`。配置使用 Top-1 两组、`min_gap=0.5`、截断点 0.5，每次从每个非空旧任务池采样最多 8 条完整成功轨迹。阶段末胜率严格超过旧任务池的历史最佳值时，使用该任务的实际布局重算原轨迹的参考 Q。训练和终评预算沿用本页基线设置，各种子从首任务独立起训。
+
 ## 持续学习基线
 
 Marines 和 SZ 各自比较 VDN-FT、VDN-ER、Online EWC、MAS 和全网络 A-GEM。均使用 `--suite macpro --algorithm vdn_1ff --method baseline`，FT 读取原序列配置，其他基线读取 `configs/continual/macpro/{marines,sz}_{er,ewc,mas,agem}.json`。预算、任务顺序和训练中评估用原序列设置，持续学习方法的超参数沿用 TS5-0.5M 配置。

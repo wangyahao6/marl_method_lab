@@ -34,6 +34,7 @@ from continual_methods import build as build_continual_method
 from continual_methods.base import scalar_diagnostics
 from macpro_replay import MACProReplay
 from macpro_metrics import retention_row
+from macpro_protocol import IGAPR_METHOD, PREFERENCE_METHODS
 from common.checkpoints import cpu_snapshot, save_models
 from common.metrics import Metrics, record_evaluation
 from common.prefix_spec import baseline_config
@@ -41,6 +42,7 @@ from common.records import append, attach_legacy_metrics, write
 from common.runtime import episode_spec, log_task_epsilon, td_sample
 from drivers.continual.memory import History, PreferenceHistory
 from drivers.continual.memory.episodes import pack_episode
+from drivers.continual.memory.cpr_simple import initialize_pool, update_pool
 from learners.ranking_preference import RankingPreference
 
 base.environments["macpro_smac"] = MACProSMAC
@@ -60,7 +62,7 @@ def config(protocol, seed, out):
                action_set=protocol["action_set"])
     if protocol.get("continual_method"):
         cfg["continual_method"] = protocol["continual_method"]
-    if protocol["method"] in ("topk_preference",):
+    if protocol["method"] in PREFERENCE_METHODS:
         cfg[protocol["method"]] = protocol[protocol["method"]]
     # The MACPro suites build their environment explicitly per task; never reuse
     # the SMACv2 generated-team env_args from the shared preset file.
@@ -346,7 +348,7 @@ def train_sequence(protocol, seed, out):
             tasks={task: dict(unit["info"], action_layout=unit["layout"]) for task, unit in units.items()}))
 
         update_log = None
-        if args.method == "topk_preference":
+        if args.method in PREFERENCE_METHODS and protocol[args.method]["weight"]:
             update_log = args.method
 
             def record_preference(row):
@@ -361,6 +363,8 @@ def train_sequence(protocol, seed, out):
 
             settings = dict(protocol[args.method],
                             batch_episodes=protocol["action_set"]["batch_episodes"])
+            if args.method == IGAPR_METHOD:
+                settings["batch_episodes_per_task"] = protocol["action_set"]["batch_episodes_per_task"]
             first_unit = units[protocol["tasks"][0]]
             preferences = RankingPreference(args.method, settings, np.random.default_rng(seed),
                                             first_unit["augmented"], first_unit["groups"],
@@ -479,6 +483,22 @@ def train_sequence(protocol, seed, out):
                 status("collecting_memory")
                 pool = collect_memory(args, protocol, unit, reference, checkpoint, preferences, out)
                 preferences.history[phase] = pool
+                if args.method == IGAPR_METHOD:
+                    initialize_pool(pool, row[task])
+                    History.save(PreferenceHistory.phase_path(out, phase) / "success.th", pool)
+                    for pool_phase, historical_pool in preferences.history.items():
+                        if pool_phase == phase:
+                            continue
+                        old_task = historical_pool["task"]
+                        old_unit = units[old_task]
+                        update = update_pool(
+                            mac, historical_pool, old_unit["augmented"], old_unit["groups"],
+                            phase, row[old_task], pool["reference_checkpoint"],
+                            chunk_size=protocol["action_set"]["batch_episodes"])
+                        if update["gate_passed"]:
+                            History.save(PreferenceHistory.phase_path(out, pool_phase) / "success.th",
+                                         historical_pool)
+                        append(out / f"{args.method}_q_updates.jsonl", update)
             status("running")
         write(out / "retention.json", dict(stages=results, initial_reference=initial,
                                            before_first_training=before))
@@ -524,7 +544,9 @@ def main():
     required = ("algorithm", "method", "tasks", "stages", "sizes", "evaluation",
                 "action_set", "epsilon_on_switch", "replay_on_switch", "buffer_size")
     missing = [key for key in required if key not in protocol]
-    if missing or protocol["method"] == "topk_preference" and "topk_preference" not in protocol:
+    if protocol.get("method") in PREFERENCE_METHODS and protocol["method"] not in protocol:
+        missing.append(protocol["method"])
+    if missing:
         raise SystemExit(f"protocol is not a launcher-resolved macpro protocol: missing {missing}")
     logging.basicConfig(level=logging.INFO)
     if options.evaluate_run is not None:

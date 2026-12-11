@@ -205,6 +205,35 @@ class DriverSequenceTest(unittest.TestCase):
         self.assertTrue(all(row["episodes"] == 3 for row in result["tasks"].values()))
         self.assertIn("phase0001", result["checkpoint"])
 
+    def test_main_igapr_refreshes_q_on_the_historical_roster(self):
+        method = driver.IGAPR_METHOD
+        protocol = protocol_steps()
+        settings = dict(protocol["topk_preference"], margin=0.5)
+        action_set = dict(protocol["action_set"], batch_episodes_per_task=8)
+        initialize = driver.initialize_pool
+
+        def initialize_with_lower_prior(pool, win_rate):
+            return initialize(pool, 0.0 if pool["phase"] == 0 else win_rate)
+
+        with patch.object(driver, "initialize_pool", side_effect=initialize_with_lower_prior):
+            out, _ = self.run_driver(method, action_set=action_set, **{method: settings})
+        updates = [json.loads(line) for line in
+                   (out / f"{method}_updates.jsonl").read_text().splitlines()]
+        self.assertTrue(any(row["task"] == "13m" and row["historical_episode_count"] > 0
+                            for row in updates))
+        gated = [json.loads(line) for line in (out / f"{method}_q_updates.jsonl").read_text().splitlines()]
+        self.assertEqual(len(gated), 1)
+        self.assertTrue(gated[0]["gate_passed"])
+        self.assertEqual(gated[0]["task"], "5m_vs_6m")
+        self.assertGreater(gated[0]["q_vectors_updated"], 0)
+        pool = th.load(out / "action_set_memory" / "phase0000" / "success.th")
+        self.assertEqual(pool["reference_q_phase"], 1)
+        for episode in pool["episodes"]:
+            q = episode["data"]["old_q_values"]
+            self.assertEqual(q.shape[1], 5)
+            self.assertEqual(q.shape, episode["original_q_values"].shape)
+            self.assertFalse(th.equal(q, episode["original_q_values"]))
+
     def test_history_pool_from_a_five_agent_task_feeds_a_thirteen_agent_update(self):
         out, protocol = self.run_driver("topk_preference")
         updates = [json.loads(line) for line in
