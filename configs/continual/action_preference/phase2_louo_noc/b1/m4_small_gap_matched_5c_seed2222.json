@@ -1,0 +1,79 @@
+{
+  "id": "louo_p2_b1_m4_small_gap_matched_5c_seed2222",
+  "tasks": {
+    "A": {
+      "ally": [
+        5,
+        0,
+        0
+      ],
+      "enemy": [
+        5,
+        0,
+        0
+      ]
+    },
+    "C": {
+      "ally": [
+        0,
+        0,
+        5
+      ],
+      "enemy": [
+        0,
+        0,
+        5
+      ]
+    }
+  },
+  "stages": [
+    {
+      "task": "C",
+      "steps": 500000
+    }
+  ],
+  "phase_boundary": "cumulative",
+  "epsilon_on_switch": "per_task",
+  "evaluation": {
+    "seeds": [
+      91001,
+      91002
+    ],
+    "episodes_per_seed": 16,
+    "interval": 25000,
+    "focus_seeds": [
+      91101,
+      91102,
+      91103,
+      91104
+    ],
+    "focus_episodes_per_seed": 32,
+    "task_seed_stride": 100
+  },
+  "replay_on_switch": "ft",
+  "sc2_game_version": "4.10",
+  "action_set": {
+    "weight": 1.0,
+    "margin": 0.0,
+    "batch_episodes": 8,
+    "success_episodes": 100,
+    "seed_offsets": [
+      301001,
+      302001,
+      303001,
+      304001
+    ],
+    "attempts_per_seed": 125,
+    "delta_candidates_by_task": {},
+    "second_gap_quantile": 0.5,
+    "probe_episodes_per_seed": 0,
+    "delta_by_task": {}
+  },
+  "gradient_monitor_interval": 100,
+  "optimizer": "rmsprop",
+  "periodic_seen_tasks": true,
+  "algorithm": "vdn_1ff",
+  "method": "baseline",
+  "init_agent_run_dir": "/home/wyh/marl_method_lab_gap_generalization/runs/louo_p2_m4_small_gap_matched_seed2222",
+  "init_agent_phase": 2
+}

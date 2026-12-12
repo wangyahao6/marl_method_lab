@@ -216,12 +216,16 @@ def validate(protocol, algorithm, method):
                 defaults = {key: value for key, value in anchor_base.items() if key != "k"}
                 if settings_with_defaults(protocol.get(name, {}), defaults) != defaults:
                     raise ValueError(f"{name} must use the same loss settings as TKPR-K1")
-            optional = ("pair_reduction",) if name == "tkpr_cpr_simple_truncated_softplus" else ()
+            optional = ("pair_reduction", "gap_selection") if name == "tkpr_cpr_simple_truncated_softplus" else ()
             options = settings_with_defaults(protocol.get(name, {}), defaults, optional)
             for key, value in options.items():
                 if key == "pair_reduction":
                     if value not in ("mean", "max"):
                         raise ValueError(f"{name}.pair_reduction must be mean or max")
+                    continue
+                if key == "gap_selection":
+                    if value not in ("default", "random_matched", "small_gap_matched"):
+                        raise ValueError(f"{name}.gap_selection must be default, random_matched, or small_gap_matched")
                     continue
                 if key == "k":
                     if not positive_integer(value):
@@ -287,6 +291,27 @@ def validate(protocol, algorithm, method):
         raise ValueError("reference_q_updates is a boolean CPR-Simple option")
     if type(protocol.get("save_final_replay", True)) is not bool:
         raise ValueError("save_final_replay must be boolean")
+    has_init_path = "init_agent_path" in protocol
+    has_init_run = "init_agent_run_dir" in protocol or "init_agent_phase" in protocol
+    if has_init_path and has_init_run:
+        raise ValueError("init_agent_path cannot be combined with init_agent_run_dir/init_agent_phase")
+    if has_init_path:
+        init_path = protocol["init_agent_path"]
+        if not isinstance(init_path, str) or not init_path.strip():
+            raise ValueError("init_agent_path must be a nonempty string")
+    if has_init_run:
+        if "init_agent_run_dir" not in protocol or "init_agent_phase" not in protocol:
+            raise ValueError("init_agent_run_dir and init_agent_phase must be specified together")
+        init_run_dir = protocol["init_agent_run_dir"]
+        init_phase = protocol["init_agent_phase"]
+        if not isinstance(init_run_dir, str) or not init_run_dir.strip():
+            raise ValueError("init_agent_run_dir must be a nonempty string")
+        if type(init_phase) is not int or init_phase < 0:
+            raise ValueError("init_agent_phase must be a nonnegative integer")
+    if (has_init_path or has_init_run) and (
+            method != "baseline" or protocol.get("replay_on_switch", "ft") != "ft"
+            or protocol.get("full_shared_prefix")):
+        raise ValueError("init_agent_* requires baseline method with ft replay and no full_shared_prefix")
     uses_sets = ((method in ASPR_MAX_METHODS and settings["weight"])
                  or (method == "aspr_preference" and ranking[method]["weight"]))
     if uses_sets and quantile is None:

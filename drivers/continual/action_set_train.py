@@ -435,6 +435,34 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
         for network in (mac.agent, learner.target_mac.agent):
             for module in network.modules():
                 module._forward_hooks.clear()  # No activation instrumentation in this driver.
+        if protocol.get("init_agent_path") or protocol.get("init_agent_run_dir"):
+            if parent:
+                raise ValueError("init_agent_* cannot be combined with --parent")
+            if protocol.get("init_agent_path"):
+                ckpt_path = Path(protocol["init_agent_path"])
+                init_source = dict(init_agent_path=str(ckpt_path))
+            else:
+                init_run_dir = Path(protocol["init_agent_run_dir"])
+                init_phase = int(protocol["init_agent_phase"])
+                matches = sorted((init_run_dir / "models").glob(f"phase{init_phase:04d}_*/agent.th"))
+                if len(matches) != 1:
+                    raise FileNotFoundError(
+                        f"expected 1 agent.th for phase {init_phase} in {init_run_dir}, found {matches}"
+                    )
+                ckpt_path = matches[0]
+                init_source = dict(init_agent_run_dir=str(init_run_dir),
+                                   init_agent_phase=init_phase,
+                                   init_agent_path=str(ckpt_path))
+            if not ckpt_path.is_file():
+                raise FileNotFoundError(f"missing init_agent checkpoint: {ckpt_path}")
+            loaded_state = th.load(str(ckpt_path), map_location="cpu")
+            agent_state = (loaded_state["agent"]
+                           if isinstance(loaded_state, dict) and "agent" in loaded_state
+                           else loaded_state)
+            mac.agent.load_state_dict(agent_state)
+            learner.target_mac.agent.load_state_dict(agent_state)
+            base.write(out / "init_agent_restore.json",
+                       dict(init_agent_sha256=file_sha256(ckpt_path), **init_source))
         if args.use_cuda:
             learner.cuda()
         settings = protocol["action_set"]
