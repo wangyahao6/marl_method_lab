@@ -49,6 +49,7 @@ from common.exploration import epsilon_on_switch
 from common.runtime import episode_spec, restore_rng, rng_state, td_sample
 from drivers.continual.memory import History, PreferenceHistory
 from drivers.continual.memory.episodes import pack_episode, preference_episode_id
+from drivers.continual.memory.fixed_starts import update_pool as update_fixed_starts
 from drivers.continual.memory.fixed_reference import attach_reference_pool
 from drivers.continual.memory.cpr_simple import (
     initialize_pool as initialize_simple_pool, update_pool as update_simple_pool,
@@ -78,6 +79,8 @@ def config(protocol, seed, out):
                gradient_monitor_interval=protocol.get("gradient_monitor_interval", 0),
                optimizer=protocol.get("optimizer", "rmsprop"),
                action_set=protocol["action_set"])
+    if protocol.get("igapr_fixed_starts"):
+        cfg["igapr_fixed_starts"] = protocol["igapr_fixed_starts"]
     if protocol.get("full_shared_prefix"):
         cfg["full_shared_prefix"] = True
     if protocol.get("igapr_pair_selection"):
@@ -972,6 +975,33 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
                     if update["task_gate_passed"]:
                         History.save(PreferenceHistory.phase_path(out, pool_phase) / "success.th", pool)
                     base.append(out / "tkpr_cpr_updates.jsonl", update)
+            elif preference is not None and protocol.get("igapr_fixed_starts"):
+                status("updating_fixed_starts")
+                if not any(pool["task"] == task for pool in preference.history.values()):
+                    preference.history[phase] = dict(task=task, phase=phase, layout=expected_layout,
+                                                     starts=[], episodes=[])
+                with isolated_rollouts():
+                    for pool_phase, pool in preference.history.items():
+                        def open_runner(block_seed, q_steps):
+                            return greedy_runner(args, spec, expected_layout, reference,
+                                                 pool["task"], block_seed, q_steps=q_steps)
+
+                        def record(memory_runner, batch, start, q_steps):
+                            episode = pack_episode(
+                                batch, memory_runner.t, seed=start["seed"], index=start["index"],
+                                start_id=start["digest"], won=True, reference_phase=phase,
+                                reference_q_phase=phase,
+                                reference_checkpoint=str(checkpoint.relative_to(out) / "agent.th"))
+                            return reference_record(memory_runner, batch, episode, q_steps=q_steps)
+
+                        summary = update_fixed_starts(
+                            pool, phase, [(seed + offset) % 2**31 for offset in settings["seed_offsets"]],
+                            protocol["igapr_fixed_starts"], settings["attempts_per_seed"],
+                            open_runner, record)
+                        path = PreferenceHistory.phase_path(out, pool_phase)
+                        History.save(path / "success.th", pool)
+                        base.write(path / "summary.json", summary)
+                        base.append(out / "igapr_fixed_starts.jsonl", summary)
             elif preference is not None and cpr_simple:
                 status("updating_references")
                 if not any(pool["task"] == task for pool in preference.history.values()):
