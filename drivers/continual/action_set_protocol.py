@@ -124,6 +124,9 @@ def validate(protocol, algorithm, method):
         raise ValueError("phase_boundary must be relative or cumulative")
     exploration = epsilon_on_switch(protocol)
 
+    periodic_seen_tasks = protocol.get("periodic_seen_tasks", True)
+    if type(periodic_seen_tasks) is not bool:
+        raise ValueError("periodic_seen_tasks must be a boolean")
     evaluation = settings_with_defaults(protocol.get("evaluation", {}), EVAL_DEFAULTS)
     if (not valid_seeds(evaluation["seeds"]) or not positive_integer(evaluation["episodes_per_seed"])
             or type(evaluation["interval"]) is not int or evaluation["interval"] < 0):
@@ -300,6 +303,7 @@ def validate(protocol, algorithm, method):
             raise ValueError(f"action_set.delta_by_task is missing {sorted(missing)}")
     extra = {"continual_method": continual} if continual is not None else {}
     return dict(protocol, algorithm=algorithm, method=method, evaluation=evaluation,
+                periodic_seen_tasks=periodic_seen_tasks,
                 action_set=settings, epsilon_on_switch=exploration, **ranking, **extra)
 
 
@@ -349,7 +353,13 @@ def validate_fork(protocol, role, parent):
             raise ValueError("the final stage of a preference fork must revisit a trained task")
 
 
+def training_protocol(protocol):
+    """Exclude recording options that do not affect a saved training state."""
+    return {key: value for key, value in protocol.items() if key != "periodic_seen_tasks"}
+
+
 def matching_shared_protocol(parent, branch):
+    parent, branch = training_protocol(parent), training_protocol(branch)
     if parent.get("full_shared_prefix") or branch.get("full_shared_prefix"):
         if not (parent.get("full_shared_prefix") and branch.get("full_shared_prefix")):
             return False
@@ -383,8 +393,8 @@ def valid_seeds(seeds):
 def matching_pair_reference(parent, branch):
     """Compare the TD, environment and history settings across the two ablation protocols."""
     ignored = {"id", "method", "pair_ablation_experiment", "tc_mask_root", *PAIR_METHODS}
-    return ({key: value for key, value in parent.items() if key not in ignored}
-            == {key: value for key, value in branch.items() if key not in ignored})
+    return ({key: value for key, value in training_protocol(parent).items() if key not in ignored}
+            == {key: value for key, value in training_protocol(branch).items() if key not in ignored})
 
 
 def matching_fixed_reference_protocol(parent, branch):
@@ -397,5 +407,5 @@ def matching_fixed_reference_protocol(parent, branch):
                                   if key != "batch_episodes_per_task"})
 
     def common(protocol):
-        return {"optimizer": "rmsprop", **{k: v for k, v in protocol.items() if k not in ignored}}
+        return {"optimizer": "rmsprop", **{k: v for k, v in training_protocol(protocol).items() if k not in ignored}}
     return common(parent) == common(branch)

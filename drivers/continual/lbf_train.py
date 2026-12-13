@@ -175,6 +175,7 @@ def train(protocol, seed, out):
             rate = successes / len(outcomes)
             append(out / "evaluations.jsonl", dict(
                 phase=phase, task=name, trained_task=task, label=label, t_env=runner.t_env,
+                training_seed=seed, **({"nominal_step": runner.t_env} if label in ("periodic", "stage_end") else {}),
                 success_rate=rate, successes=successes, episodes=len(outcomes), outcomes=outcomes,
             ))
             metrics.record("Performance", phase, name, runner.t_env, {"success_rate": rate},

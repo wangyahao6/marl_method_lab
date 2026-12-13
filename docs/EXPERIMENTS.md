@@ -34,6 +34,16 @@
 
 已有完整前缀实现支持共享初始模型与记忆的独立副本，原生偏好驱动在后续阶段调用本分支的 `agent_snapshot()` 与 `collect_memory()`。`fixed_reference_history`、`pair_ablation_experiment` 等专用消融路径使用固定外部参考，需要在比较说明中标明该记忆来源。旧的双层 VDN、不同 K、gap=0 和独立起训批次以各运行保存的实际协议解读。
 
+## 持续学习过程评估
+
+新持续学习实验默认周期性评估所有已见任务，适用于各入口支持的全部骨干和方法。SMAC 和 SMACv2 默认每 25,000 环境步及阶段末按任务评估 32 局，使用固定种子块。回访按任务去重。新增训练入口应保留此行为。训练步数预算不包含评估，增加复测会延长运行时间。
+
+- `--suite macpro` 的 Marines 和 SZ 在同一模型快照上记录当前任务 `periodic` 和旧任务 `periodic_seen`。阶段末直接使用同口径的 `stage_end`，每个任务只测一次。独立终评另存。
+- `ts3`、`ts4`、`history`、`hetero` 用 `periodic_seen` 保存阶段末过程评估，与正式评估分开。`continual` 沿用当前任务的 `phase_end` 标签。LBF 沿用自身间隔和成功率，读取 `periodic` 和 `stage_end`。
+
+`scripts/run.py --suite vdn_action_set` 默认启用 `periodic_seen_tasks`。每个阶段按 `evaluation.interval` 定期评估当前任务和所有已见任务，默认间隔为 25,000 环境步。每个检查点使用同一份当前策略和各任务固定的过程评估种子块。阶段结束时用同一口径复测所有已见任务。原有阶段末正式评估仍用于 ACC、BWT、FWT。协议可显式调整间隔，复现只定期评估当前任务的历史口径时可设置 `periodic_seen_tasks: false`。
+
+绘图时从 `evaluations.jsonl` 导出带有 `nominal_step` 的记录。当前任务的定期结果沿用 `periodic`，同一步的旧任务和阶段末的过程评估使用 `periodic_seen`。记录含实际步数 `t_env`、训练任务 `trained_task`、被评任务 `task`、`training_seed`、胜局数和评估局数。复用共享前缀时，从前缀运行读取其覆盖阶段的记录。附加复测失败时记录日志，其他任务的评估继续进行。
 
 ## 持续学习的 ε 调度
 

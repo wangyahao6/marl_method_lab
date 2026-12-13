@@ -49,8 +49,9 @@ class ContinualSmokeTest(unittest.TestCase):
     def setUpClass(cls):
         th.set_num_threads(1)
 
-    def run_protocol(self, name, tmp):
+    def run_protocol(self, name, tmp, interval=0):
         protocol = tiny_protocol(name)
+        protocol["evaluation"]["interval"] = interval
         original_config = driver.config
 
         def tiny_config(*args):
@@ -126,6 +127,16 @@ class ContinualSmokeTest(unittest.TestCase):
                 else:
                     self.assertEqual(len(restored.memory), 3)
                     self.assertEqual(restored.tasks_seen, 3)
+
+    def test_all_seen_checkpoints(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = self.run_protocol("ewc", tmp, interval=8)
+            rows = jsonlines(out / "evaluations.jsonl")
+            for step in (8, 16, 24, 32, 40, 48):
+                group = [r for r in rows if r.get("nominal_step") == step
+                         and r["label"] in ("periodic", "periodic_seen")]
+                self.assertEqual(len({r["task"] for r in group}), (step + 15) // 16)
+                self.assertEqual(len({r["t_env"] for r in group}), 1)
 
     def test_plain_ft_baseline_has_no_continual_artifacts(self):
         with tempfile.TemporaryDirectory() as tmp:

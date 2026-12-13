@@ -137,6 +137,17 @@ class DriverSequenceTest(unittest.TestCase):
             driver.base.environments["macpro_smac"] = previous
         return out, protocol
 
+    def test_periodic_seen_tasks(self):
+        evaluation = dict(protocol_steps()["evaluation"], interval=100)
+        for algorithm in ("vdn_1ff",):
+            out, protocol = self.run_driver("baseline", algorithm=algorithm, evaluation=evaluation)
+            rows = [json.loads(line) for line in (out / "evaluations.jsonl").read_text().splitlines()]
+            for step in (100, 200, 260, 360, 460, 520):
+                group = [r for r in rows if r.get("nominal_step") == step and r["label"] != "phase_start"]
+                self.assertCountEqual([r["task"] for r in group], protocol["tasks"][:1 if step <= 260 else 2])
+                self.assertEqual(len({r["t_env"] for r in group}), 1)
+                self.assertTrue(all(r["training_seed"] == 2222 for r in group))
+
     def test_ft_and_igapr_sequences_complete(self):
         for method in ("baseline", "topk_preference"):
             out, protocol = self.run_driver(method)

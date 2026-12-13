@@ -36,6 +36,7 @@ from macpro_replay import MACProReplay
 from macpro_metrics import retention_row
 from macpro_protocol import IGAPR_METHOD, PREFERENCE_METHODS
 from common.checkpoints import cpu_snapshot, save_models
+from common.evaluation import record_seen_tasks
 from common.metrics import Metrics, record_evaluation
 from common.prefix_spec import baseline_config
 from common.records import append, attach_legacy_metrics, write
@@ -378,11 +379,11 @@ def train_sequence(protocol, seed, out):
         def agent_snapshot():
             return cpu_snapshot(mac.agent)
 
-        def evaluate(reference_state, task, label):
+        def evaluate(reference_state, task, label, **location):
             row = evaluation_rows(args, protocol, units[task], reference_state, task)
-            record_evaluation(out, metrics, dict(phase=phase, label=label, t_env=t_env, **row))
+            record_evaluation(out, metrics, dict(phase=phase, label=label, t_env=t_env, **row, **location))
             append(out / "task_evaluations.jsonl",
-                   dict(phase=phase, label=label, t_env=t_env, task=task, wins=row["wins"],
+                   dict(phase=phase, label=label, t_env=t_env, task=task, **location, wins=row["wins"],
                         episodes=row["episodes"], win_rate=row["win_rate"]))
             return row["win_rate"]
 
@@ -416,7 +417,9 @@ def train_sequence(protocol, seed, out):
                 n_agents=unit["info"]["n_agents"], n_enemies=unit["layout"]["n_enemies"],
                 n_actions=unit["info"]["n_actions"], episode_limit=unit["info"]["episode_limit"],
                 env_seed=unit["args"].env_args["seed"], replay_mode=args.replay_on_switch))
-            evaluate(agent_snapshot(), task, "phase_start")
+            nominal_start = sum(item["steps"] for item in protocol["stages"][:phase])
+            curve = dict(trained_task=task, training_seed=seed, nominal_step=nominal_start)
+            evaluate(agent_snapshot(), task, "phase_start", **curve)
             interval = protocol["evaluation"]["interval"]
             next_eval = begin + interval if interval else None
             while t_env < end:
@@ -447,7 +450,12 @@ def train_sequence(protocol, seed, out):
                 if t_env >= end:
                     break
                 if next_eval is not None and t_env >= next_eval:
-                    evaluate(agent_snapshot(), task, "periodic")
+                    reference = agent_snapshot()
+                    curve["nominal_step"] = nominal_start + ((t_env - begin) // interval) * interval
+                    evaluate(reference, task, "periodic", **curve)
+                    record_seen_tasks(protocol["tasks"][:phase],
+                                      lambda old: evaluate(reference, old, "periodic_seen", **curve),
+                                      exclude=task)
                     while next_eval <= t_env:
                         next_eval += interval
             log_task_epsilon(runner, out, phase, task, "end")
@@ -458,7 +466,8 @@ def train_sequence(protocol, seed, out):
             save_models(learner, checkpoint)
             status("evaluating", checkpoint=str(checkpoint.relative_to(out)))
             reference = agent_snapshot()
-            row = {seen: evaluate(reference, seen, "stage_end")
+            curve["nominal_step"] = nominal_start + stage["steps"]
+            row = {seen: evaluate(reference, seen, "stage_end", **curve)
                    for seen in protocol["tasks"][:phase + 1]}
             results_row, latest = retention_row(
                 phase=phase, task=task, start=begin, t_env=t_env, win_rates=row,

@@ -15,7 +15,7 @@ from drivers.continual.common.exploration import epsilon_on_switch
 from drivers.continual.common.checkpoints import (
     continuation_state, parameter_hash, restore_networks_and_optimizer, save_stage_models,
 )
-from drivers.continual.common.evaluation import evaluate_block, fixed_seed_plan
+from drivers.continual.common.evaluation import evaluate_block, fixed_seed_plan, record_seen_tasks
 from drivers.continual.common.metrics import Metrics, record_evaluation
 from drivers.continual.common.runtime import episode_spec, log_task_epsilon, restore_rng, rng_state
 
@@ -25,6 +25,12 @@ def rows(path):
 
 
 class CommonTest(unittest.TestCase):
+    def test_seen_tasks_skip_revisits_and_continue_after_failure(self):
+        evaluate = Mock(side_effect=[RuntimeError("missing result"), None])
+        with self.assertLogs(level="ERROR"):
+            record_seen_tasks(["A", "B", "A", "C", "B"], evaluate, exclude="A")
+        self.assertEqual([call.args[0] for call in evaluate.call_args_list], ["B", "C"])
+
     def test_original_evaluation_block_seeds_and_cleanup(self):
         self.assertEqual(fixed_seed_plan(2, True), ([91301, 91302, 91303, 91304], 32))
         self.assertEqual(fixed_seed_plan(1, False, stride=1000), ([92001, 92002], 16))

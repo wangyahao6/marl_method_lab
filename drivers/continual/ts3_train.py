@@ -8,6 +8,7 @@ from common.checkpoints import (continuation_state, cpu_snapshot, parent_hash_fi
                                 restore_networks_and_optimizer,
                                 save_stage_models)
 from common.evaluation import evaluate_block, fixed_seed_plan
+from common.evaluation import record_seen_tasks
 from common.metrics import Metrics, method_for_group, record_evaluation
 from common.prefix_spec import ts3_state_weighted_screening
 from common.records import attach_legacy_metrics
@@ -352,6 +353,10 @@ def main():
             retries = P.get('evaluation_sc2_retries', 0)
             common = dict(t_env=runner.t_env, phase=phase, trained_task=P['order'][phase],
                           reference_phase=reference_phase, task=task, label=label, focus=focus)
+            if label == "phase_start" and not focus:
+                common.update(training_seed=o.seed, nominal_step=P['thresholds'][phase-1] if phase else 0)
+            elif label in ("periodic", "periodic_seen"):
+                common.update(training_seed=o.seed, nominal_step=next_test)
             episodes = []
             try:
                 for envseed in blocks:
@@ -609,12 +614,15 @@ def main():
                         if elapsed in (50000, 100000, 200000):
                             for seen in old_tasks:
                                 evaluate(seen, True, 'release_old', reference_phase=elapsed)
-                    else:
-                        evaluate(task, False, 'periodic')
+                    evaluate(task, False, 'periodic')
+                    record_seen_tasks(P['order'][:phase+1],
+                                      lambda old: evaluate(old, False, "periodic_seen"), exclude=task)
                     while next_test <= runner.t_env:
                         next_test += 25000
             if TRACE:
                 trace.flush(runner.t_env)
+            next_test = end
+            record_seen_tasks(P['order'][:phase+1], lambda seen: evaluate(seen, False, "periodic_seen"))
             base.log_task_epsilon(runner, out, phase, task, 'end')
             log_phase_end(out, phase, task, begin, end, runner.t_env)
             dest = out/'models'/f'phase{phase}_{task}_{runner.t_env}'
