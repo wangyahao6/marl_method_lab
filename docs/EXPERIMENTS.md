@@ -218,3 +218,9 @@ T1PR、FRPR、ASPR-Max 使用 `configs/continual/action_preference/szc/szc_vdn64
 2026-11-14 追加 `full_rank_preference_relu`、`top1_max_preference` 和无干预 VDN-ER，各跑 seed 3535、2222。六条路径沿用 `szc_vdn64_ft_preferences.json` 的逐任务 ε、镜像阵容、预算和评价。两种偏好变体使用各自默认参数和 FT，VDN-ER 在同一驱动中使用 `--method baseline --replay-on-switch er`。完整计划和汇总位于 `results/szc_vdn64_ft_20261113/with_variants_er/`。
 
 SZC 的 VDN-ER + CHI 使用 `configs/continual/neuron_protection/chi/szc_vdn64_er_a2_chi.json`，保持双层 `A2_chi` 的最新名单、阈值与恢复调度，TD 池改用同入口的任务均衡回放。seed 1111 与 3535 均从头训练，沿用 SZC 的 2M/2M/2M 预算、逐任务 ε 与评估设置。调度计划和终态汇总位于 `results/szc_vdn64_er_a2_chi/`。
+
+## 训练产物存储
+
+通过 scripts/run.py 启动的运行成功退出后，将运行顶层的 experiment_metrics.jsonl 和 *_updates.jsonl 压缩为同名 .gz，校验解压内容后移除明文。失败时保留原日志。分析时优先读取明文，其次读取 gzip。来源清单中的日志散列按解压内容计算。
+
+vdn_action_set 的完整共享前缀保留 prefix_replay.th。共享分支默认省略 final_replay.th，return_state.th 中 replay_snapshot 为 null。需要保留终局经验池时在协议顶层显式设置 "save_final_replay": true。该选项不影响训练过程的经验回放。

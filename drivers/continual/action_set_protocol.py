@@ -80,6 +80,8 @@ def validate(protocol, algorithm, method):
         raise ValueError("vdn_action_set requires shared recurrent VDN and a supported preference method or baseline")
     if not isinstance(protocol, dict):
         raise ValueError("protocol must be a JSON object")
+    if type(protocol.get("save_final_replay", False)) is not bool:
+        raise ValueError("save_final_replay must be a boolean")
     replay = protocol.get("replay_on_switch", "ft")
     if replay != "ft" and (replay != "er" or method != "baseline"):
         raise ValueError("vdn_action_set uses FT replay, with ER supported for the baseline")
@@ -355,7 +357,7 @@ def validate_fork(protocol, role, parent):
 
 def training_protocol(protocol):
     """Exclude recording options that do not affect a saved training state."""
-    return {key: value for key, value in protocol.items() if key != "periodic_seen_tasks"}
+    return {key: value for key, value in protocol.items() if key not in ("periodic_seen_tasks", "save_final_replay")}
 
 
 def matching_shared_protocol(parent, branch):

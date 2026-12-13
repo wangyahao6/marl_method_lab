@@ -389,6 +389,7 @@ def evaluate_task(args, spec, expected_layout, reference, task, evaluation, epis
 def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=False):
     validate_fork(protocol, role, parent)
     full_shared = bool(protocol.get("full_shared_prefix"))
+    save_replay = role == "shared-prefix" or protocol.get("save_final_replay", False)
     if full_shared and role not in ("shared-prefix", "shared-branch"):
         raise ValueError("full_shared_prefix requires shared-prefix or shared-branch")
     started_at = perf_counter()
@@ -566,7 +567,7 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
 
         def save_fork_state():
             replay_file = "prefix_replay.th" if role == "shared-prefix" else "final_replay.th"
-            extra = full_state_extra(learner, replay_file) if full_shared else {}
+            extra = full_state_extra(learner, replay_file if save_replay else None) if full_shared else {}
             if continual is not None:
                 extra["continual_state"] = continual.state_dict()
             th.save(dict(
@@ -582,14 +583,16 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
                 **extra,
             ), out / "return_state.th")
             if full_shared:
-                files = [out / "return_state.th", out / replay_file,
+                files = [out / "return_state.th",
                          out / results[-1]["checkpoint"] / "agent.th",
                          PreferenceHistory.phase_path(out, 0) / "success.th"]
+                if save_replay:
+                    files.append(out / replay_file)
                 manifest_name = "prefix_state_manifest.json" if role == "shared-prefix" else "final_state_manifest.json"
                 base.write(out / manifest_name, dict(
                     prefix_id=parent.name if parent else out.name, run_id=out.name,
                     seed=seed, checkpoint=results[-1]["checkpoint"],
-                    checkpoint_sha256=file_sha256(files[2]),
+                    checkpoint_sha256=file_sha256(files[1]),
                     files={str(path.relative_to(out)): file_sha256(path) for path in files}))
 
         def attach_fixed_reference_pool(source_phase):
@@ -911,7 +914,7 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
                 row = dict(task_update, phase=phase, task=task, t_env=runner.t_env,
                            event="task_end")
                 base.append(out / "continual_task_updates.jsonl", row)
-            if full_shared and ((role == "shared-prefix" and phase == 0) or phase + 1 == stop_phase):
+            if full_shared and save_replay and ((role == "shared-prefix" and phase == 0) or phase + 1 == stop_phase):
                 History.save(out / ("prefix_replay.th" if role == "shared-prefix" else "final_replay.th"), buffer)
             if full_shared:
                 replay_counts = (buffer.counts() if hasattr(buffer, "counts")

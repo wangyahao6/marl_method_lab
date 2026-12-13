@@ -2,6 +2,7 @@
 import argparse
 from collections import Counter, defaultdict
 import csv
+import gzip
 import json
 from pathlib import Path
 from statistics import mean, median
@@ -37,10 +38,16 @@ def read(path):
     return json.loads(path.read_text()) if path.exists() else {}
 
 
-def records(path):
-    if path.exists():
-        with path.open() as stream:
-            for line in stream:
+def records(path, *, contains=None):
+    if path.is_file():
+        stream = path.open(encoding="utf-8")
+    elif (compressed := path.with_name(path.name + ".gz")).is_file():
+        stream = gzip.open(compressed, "rt", encoding="utf-8")
+    else:
+        return
+    with stream:
+        for line in stream:
+            if contains is None or contains in line:
                 yield json.loads(line)
 
 
@@ -133,21 +140,14 @@ def preference_rows(identity, run, method):
 
 
 def gradient_rows(identity, run):
-    path = run / "experiment_metrics.jsonl"
-    if not path.exists():
-        return
     count, values = Counter(), defaultdict(list)
-    with path.open() as stream:
-        for line in stream:
-            if '"gradient_monitor"' not in line:
-                continue
-            row = json.loads(line)
-            if row["context"].get("event") != "gradient_monitor":
-                continue
-            key = row["phase"], row["task"], row["metric"]
-            count[key] += 1
-            if row["value"] is not None:
-                values[key].append(row["value"])
+    for row in records(run / "experiment_metrics.jsonl", contains='"gradient_monitor"'):
+        if row["context"].get("event") != "gradient_monitor":
+            continue
+        key = row["phase"], row["task"], row["metric"]
+        count[key] += 1
+        if row["value"] is not None:
+            values[key].append(row["value"])
     for (phase, task, metric), points in sorted(count.items()):
         vals = values[phase, task, metric]
         yield dict(identity, phase=phase, training_task=task, metric=metric,

@@ -1,6 +1,7 @@
 """Explicit single-run launcher. No automatic training or implicit queue."""
 import argparse, datetime, hashlib, json, os, re, subprocess, sys, tarfile
 from pathlib import Path
+from detail_logs import archive_logs
 from launchers import continual, hetero, history, lbf, macpro, network_similarity, smac, vdn_action_set, vdn_transfer
 from launchers.common import DEFAULT_PROTOCOL, ROOT, save
 
@@ -34,6 +35,8 @@ def launch_run(plan, env, out):
     except BaseException as e:
         save(out/'launcher_status.json',dict(status,state='interrupted',error=repr(e)));raise
     save(out/'launcher_status.json',dict(status,state='exited' if code==0 else 'failed',exit_code=code,ended=datetime.datetime.now(datetime.timezone.utc).isoformat()))
+    if code == 0:
+        archive_logs(out)
     return code
 
 

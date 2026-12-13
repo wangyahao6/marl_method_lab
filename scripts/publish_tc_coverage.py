@@ -3,6 +3,7 @@ import argparse
 from collections import Counter, defaultdict
 import csv
 import gzip
+from detail_logs import stored_path
 import hashlib
 import json
 from pathlib import Path
@@ -94,7 +95,7 @@ def publish(plan_path):
                  lr=config['lr'],optimizer=config['optimizer'],min_gap=pref['min_gap'],weight=pref['weight']))
         else:
             assert config['preference_weight']==0
-            assert not (run/'full_rank_preference_updates.jsonl').exists()
+            assert not stored_path(run/'full_rank_preference_updates.jsonl').exists()
             prov=read(run/'offline_tc/provenance.json')
             for pool in prov['pools']:
                 assert sha(Path(pool['source_pool']))==pool['pool_sha256']

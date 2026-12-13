@@ -4,6 +4,7 @@ from array import array
 from collections import defaultdict
 import csv
 import datetime
+import gzip
 import hashlib
 import json
 import math
@@ -43,15 +44,20 @@ class Export:
         return json.loads(data)
 
     def lines(self, path):
-        if not path.exists():
+        if path.is_file():
+            stream = path.open('rb')
+        elif (compressed := path.with_name(path.name + '.gz')).is_file():
+            stream = gzip.open(compressed, 'rb')
+        else:
             return
-        digest, n = hashlib.sha256(), 0
-        with path.open('rb') as stream:
+        digest, n, size = hashlib.sha256(), 0, 0
+        with stream:
             for line in stream:
                 digest.update(line)
                 n += 1
+                size += len(line)
                 yield json.loads(line)
-        self.sources[str(path)] = dict(bytes=path.stat().st_size, sha256=digest.hexdigest(), lines=n)
+        self.sources[str(path)] = dict(bytes=size, sha256=digest.hexdigest(), lines=n)
 
     def csv(self, name, rows, fields):
         columns = list(dict.fromkeys([*fields, *(key for row in rows for key in row)]))
@@ -464,7 +470,7 @@ def render(ex,runs,stages,curves,paired,pref,cpr,gradients,independent,finals,co
     lines+=['','## 日志来源与开销口径','','原始逐更新偏好JSONL保存在各实验主机run目录，记录每次任务、episode_ids、采样数量、loss、valid/decision states、pairs、违反率、翻转率和参与率；公开preference_diagnostics.csv按运行/阶段/历史任务精确聚合，保留计数和分母，完整原始日志路径及校验和见source_manifest。gradient_monitor_interval=100：从experiment_metrics的gradient_monitor事件提取实际Agent TD/加权偏好梯度范数、比值和余弦；null按缺失计数，不将baseline无偏好梯度填成零。','',
               'sampling_cost.csv记录实际阶段步数、更新/回合数、回放库存、偏好prepare/update计时的均值/中位数/SD与和。prepare与learner_update有包含关系，GPU异步会影响CPU计时；不能相加当作额外开销。CPR重评与Refresh环境采集另见cpr_reference_updates、memory_collection；run总耗时来自status.elapsed_seconds，阶段耗时包含评价、记忆操作及快照I/O，不是纯训练GPU时间。成功/失败数量指显式记忆采集；baseline不额外采集旧任务成功池，相关值留空而非伪造。','',
               '每方法两个种子、单一顺序。共同A不是每分支的独立重复；保留负面结果与缺失。若任一训练失败，独立分支继续，不自动补种子或预算，最终汇总保留失败状态。','',
-              '## 数据与复现','','runs.csv、evaluations.csv、stage_metrics.csv、learning_curves.csv、paired_final.csv、preference_diagnostics.csv、cpr_reference_updates.csv、gradient_diagnostics.csv、memory_collection.csv、sampling_cost.csv、independent_final.csv、final_summary.csv、source_manifest.json、execution_summary.json。空值表示不适用或缺失。模型、完整ReplayBuffer、逐条轨迹与原始日志保留实验主机。','',
+              '## 数据与复现','','runs.csv、evaluations.csv、stage_metrics.csv、learning_curves.csv、paired_final.csv、preference_diagnostics.csv、cpr_reference_updates.csv、gradient_diagnostics.csv、memory_collection.csv、sampling_cost.csv、independent_final.csv、final_summary.csv、source_manifest.json、execution_summary.json。空值表示不适用或缺失。模型、逐条轨迹与原始日志保留实验主机，经验池保存情况见来源清单。','',
               '复算：`python scripts/summarize_ts5_cpr_1m.py --plan results/ts5_tkpr_cpr_1m_20261124/plan.json --output docs/results/comparisons/ts5-tkpr-cpr-1m`。完整训练/评价命令与依赖见plan.json；源配置为configs/continual/action_preference/ts5/cpr_shared_1m/。','']
     (ex.out/'README.md').write_text('\n'.join(lines))
 

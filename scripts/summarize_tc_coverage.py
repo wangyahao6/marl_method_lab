@@ -1,6 +1,7 @@
 """Export TS5 performance, paired comparisons and mechanism records from actual artifacts."""
 import csv
 import json
+from detail_logs import open_log, stored_path
 from collections import defaultdict
 from pathlib import Path
 from statistics import mean, stdev
@@ -19,9 +20,10 @@ def read(path):
 
 
 def records(path):
-    if path.exists():
-        for line in path.read_text().splitlines():
-            yield json.loads(line)
+    if stored_path(path).is_file():
+        with open_log(path) as stream:
+            for line in stream:
+                yield json.loads(line)
 
 
 def write(path,rows):
