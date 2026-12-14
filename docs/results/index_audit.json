@@ -1,33 +1,34 @@
 {
-  "run_count": 322,
-  "analysis_count": 419,
+  "run_count": 380,
+  "analysis_count": 420,
   "architecture_counts": {
-    "unknown": 17,
+    "vdn_1ff_h64": 161,
+    "unknown": 19,
     "vdn_2ff_h64": 186,
-    "vdn_1ff_h64": 105,
     "vdn_1ff_h128": 14
   },
   "environment_counts": {
+    "smacv2": 361,
     "minatar": 2,
     "gym-classic-control": 4,
     "smac": 5,
-    "smacv2": 303,
     "unknown": 8
   },
   "status_counts": {
-    "completed": 318,
+    "completed": 376,
     "failed": 4
   },
   "result_counts": {
+    "published_partial_or_unverified": 72,
     "reported_complete_result": 218,
     "runtime_only": 79,
-    "published_partial_or_unverified": 14,
     "reported_prefix_result": 11
   },
   "issue_counts": {
     "scheduler_without_runtime_evidence": 63,
     "unresolved_run_fields": 101,
-    "unresolved_analysis_inputs": 310
+    "unresolved_vdn_architecture": 2,
+    "unresolved_analysis_inputs": 311
   },
   "issues": [
     {
@@ -793,6 +794,30 @@
       "fields": [
         "parent_run_id"
       ]
+    },
+    {
+      "kind": "unresolved_vdn_architecture",
+      "run_id": "ts5_pi_set_20261213_pi_seed2222_attempt001",
+      "source": {
+        "config": "docs/results/comparisons/ts5-0p5m-igapr-pi/configs/ts5_pi_set_20261213_pi_seed2222_attempt001.json",
+        "code_commit": "b577f3cace6485b032b1b0a0099376151487d740",
+        "basis": "resolved_config_and_git_backbone",
+        "source_verification": "not_checked",
+        "reason": "unavailable_code_version",
+        "implementations": []
+      }
+    },
+    {
+      "kind": "unresolved_vdn_architecture",
+      "run_id": "ts5_pi_set_20261213_pi_seed3535_attempt001",
+      "source": {
+        "config": "docs/results/comparisons/ts5-0p5m-igapr-pi/configs/ts5_pi_set_20261213_pi_seed3535_attempt001.json",
+        "code_commit": "b577f3cace6485b032b1b0a0099376151487d740",
+        "basis": "resolved_config_and_git_backbone",
+        "source_verification": "not_checked",
+        "reason": "unavailable_code_version",
+        "implementations": []
+      }
     },
     {
       "kind": "unresolved_run_fields",
@@ -3367,6 +3392,28 @@
         "ts3_vdn_matched_threshold_A2_union_seed1234_20261104_attempt001",
         "ts3_vdn_matched_threshold_A2_union_seed4567_20261104_attempt001",
         "ts3_vdn_matched_top3_A2_union_seed3535_20261104_attempt001"
+      ]
+    },
+    {
+      "kind": "unresolved_analysis_inputs",
+      "analysis_id": "ts5-0p5m-unseen-zeroshot-phase0",
+      "inputs": [
+        "init_seed2222",
+        "init_seed3535",
+        "ts5_0p5m_cl_seen_rerun_20261211_agem_seed2222_attempt001",
+        "ts5_0p5m_cl_seen_rerun_20261211_agem_seed3535_attempt001",
+        "ts5_0p5m_cl_seen_rerun_20261211_ewc_seed2222_attempt001",
+        "ts5_0p5m_cl_seen_rerun_20261211_ewc_seed3535_attempt001",
+        "ts5_0p5m_cl_seen_rerun_20261211_mas_seed2222_attempt001",
+        "ts5_0p5m_cl_seen_rerun_20261211_mas_seed3535_attempt001",
+        "ts5_0p5m_seen_rerun_20261211_er_seed2222_attempt001",
+        "ts5_0p5m_seen_rerun_20261211_er_seed3535_attempt001",
+        "ts5_0p5m_seen_rerun_20261211_gac_seed2222_attempt001",
+        "ts5_0p5m_seen_rerun_20261211_gac_seed3535_attempt001",
+        "ts5_0p5m_seen_rerun_20261211_mean_seed2222_attempt001",
+        "ts5_0p5m_seen_rerun_20261211_mean_seed3535_attempt001",
+        "ts5_vdn_ft_forgetting_20261209_seed2222_attempt003",
+        "ts5_vdn_ft_forgetting_20261209_seed3535_attempt003"
       ]
     },
     {

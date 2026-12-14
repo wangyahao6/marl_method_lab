@@ -8,6 +8,8 @@
 
 | 实验 | 设置 | 从哪里读起 |
 | --- | --- | --- |
+| [TS5-0.5M · Gap 因果对照与快速适应（Phase 1）](comparisons/ts5-0p5m-gap-causal-phase1/README.md) | 单前馈 VDN64，共享新 A 前缀，种子 2222/3535，M1(gap≥0.5) vs gap≥0 / Random-Matched / Small-Gap + B1 适应 | 已见 ACC、六未见任务分级 Zero-shot、B1 纯微调学习 AUC 与偏好梯度诊断。 |
+| [LOUO-NoC · 零重叠兵种泛化（Phase 2）](comparisons/louo-noc-0p5m-generalization-phase2/README.md) | 5S→5Z→2S3Z→5C，种子 2222/3535，前 1.5M 步零 Colossus 暴露，六方法对比 | 零暴露期含 Colossus 任务 Zero-shot、5C 的 B1/B2 适应对比与旧任务保持。 |
 | [TS5-0.5M · IGAPR-PI](comparisons/ts5-0p5m-igapr-pi/README.md) | VDN64，种子 2222、3535 | 固定局面的最近胜局记忆、过程评估及独立终评。 |
 | [TS5-1M · IGAPR 全合格对、单对与 GAC-VDN](comparisons/ts5-igapr-single-pair-gac/README.md) | 单前馈 VDN64，种子 2222/3535，A–E 各 1M | 六条运行的生效配置、逐种子配对、阶段胜率、学习 AUC 和独立终点评价。 |
 | [TS5-1M · IGAPR 动作语义分组](comparisons/ts5-igapr-afg/README.md) | 同种子共享 A，四种动作对选择规则 | 逐阶段胜率、学习 AUC、遗忘及动作对类型。 |
@@ -58,6 +60,7 @@
 
 | 实验 | 设置 | 分析内容 |
 | --- | --- | --- |
+| [TS5-0.5M · 七方法分级未见任务 Zero-shot 摸底（Phase 0）](behavioral-analysis/ts5-0p5m-unseen-zeroshot-phase0/README.md) | 复用七方法阶段末全部检查点及 Init，6 个未见逻辑任务（L1/L2/L3，各 128 局） | E 末分级 Zero-shot、A→E 阶段轨迹、ACC vs Zero-shot 权衡与逐任务明细。 |
 | [TS5 · Gap 与跨任务动作偏好一致性](behavioral-analysis/ts5-cross-task-gap-generalization/README.md) | 五任务、两训练种子、固定目标轨迹 | 20 个有向任务对的 Gap 分箱、单位重叠与成对区间。 |
 | [TS5 · 源任务状态下的 Gap 一致性](behavioral-analysis/ts5-cross-task-gap-source-state/README.md) | 同一组权重与固定轨迹 | 源／目标任务状态并列，核对无共同单位类型的任务对。 |
 | [TS5-1M · 三方法历史 Top-1 翻转率](behavioral-analysis/ts5-historical-top1-flip/README.md) | 两个种子、30 个阶段检查点，共享 A–D 固定历史 | 逐种子 Agent 与 Joint 翻转率、阶段矩阵和轨迹一致性核验。 |

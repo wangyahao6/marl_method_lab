@@ -2022,6 +2022,136 @@
       "interpretation_limits": [
         "Two seeds, no paired control. Final evaluation reuses stage-end seeds."
       ]
+    },
+    {
+      "id": "ts5-0p5m-unseen-zeroshot-phase0",
+      "category": "behavioral-analysis",
+      "status": "completed",
+      "report": "behavioral-analysis/ts5-0p5m-unseen-zeroshot-phase0/README.md",
+      "files": {
+        "summary": "behavioral-analysis/ts5-0p5m-unseen-zeroshot-phase0/summary.json",
+        "summary_by_level": "behavioral-analysis/ts5-0p5m-unseen-zeroshot-phase0/summary_by_level.csv",
+        "stage_trajectory": "behavioral-analysis/ts5-0p5m-unseen-zeroshot-phase0/stage_trajectory.csv",
+        "pareto_acc_vs_zs": "behavioral-analysis/ts5-0p5m-unseen-zeroshot-phase0/pareto_acc_vs_zs.csv",
+        "evaluations_logical": "behavioral-analysis/ts5-0p5m-unseen-zeroshot-phase0/evaluations_logical.csv",
+        "final_zeroshot_plot": "behavioral-analysis/ts5-0p5m-unseen-zeroshot-phase0/final_zeroshot_by_level.png",
+        "zeroshot_trajectory_plot": "behavioral-analysis/ts5-0p5m-unseen-zeroshot-phase0/zeroshot_trajectory.png",
+        "pareto_plot": "behavioral-analysis/ts5-0p5m-unseen-zeroshot-phase0/pareto_acc_vs_zs.png"
+      },
+      "training_seeds": [
+        2222,
+        3535
+      ],
+      "task_order": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "comparison": {
+        "kind": "offline_unseen_task_zero_shot",
+        "episodes_per_logical_task": 128,
+        "levels": [
+          "L1",
+          "L2",
+          "L3"
+        ]
+      },
+      "interpretation_limits": [
+        "Evaluates frozen checkpoints from completed TS5-0.5M runs without matched-budget controls.",
+        "Two training seeds; causal attribution of min_gap filtering requires Phase 1 and Phase 2."
+      ]
+    },
+    {
+      "id": "ts5-0p5m-gap-causal-phase1",
+      "category": "comparisons",
+      "status": "completed",
+      "report": "comparisons/ts5-0p5m-gap-causal-phase1/README.md",
+      "files": {
+        "runs": "comparisons/ts5-0p5m-gap-causal-phase1/runs.csv",
+        "summary": "comparisons/ts5-0p5m-gap-causal-phase1/summary.json",
+        "summary_by_level": "comparisons/ts5-0p5m-gap-causal-phase1/summary_by_level.csv",
+        "evaluations_logical": "comparisons/ts5-0p5m-gap-causal-phase1/evaluations_logical.csv",
+        "main_retention": "comparisons/ts5-0p5m-gap-causal-phase1/phase1_main_retention.csv",
+        "pareto": "comparisons/ts5-0p5m-gap-causal-phase1/phase1_pareto.csv",
+        "diagnostics": "comparisons/ts5-0p5m-gap-causal-phase1/phase1_diagnostics.csv",
+        "b1_adaptation": "comparisons/ts5-0p5m-gap-causal-phase1/phase1_b1_adaptation.csv",
+        "zeroshot_plot": "comparisons/ts5-0p5m-gap-causal-phase1/phase1_zeroshot_by_level.png",
+        "b1_curves_plot": "comparisons/ts5-0p5m-gap-causal-phase1/phase1_b1_curves.png",
+        "pareto_plot": "comparisons/ts5-0p5m-gap-causal-phase1/phase1_pareto.png"
+      },
+      "training_seeds": [
+        2222,
+        3535
+      ],
+      "task_order": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "final_phase": 4,
+      "comparison": {
+        "kind": "matched_shared_prefix_causal",
+        "match_on": [
+          "seed",
+          "parent_run_id"
+        ],
+        "treatment_method": "IGAPR-Top1-gap0.5",
+        "controls": [
+          "IGAPR-Top1-gap0.0",
+          "IGAPR-Random-Matched",
+          "IGAPR-Small-Gap-Matched"
+        ]
+      },
+      "interpretation_limits": [
+        "Two training seeds per condition under one TS5 0.5M-stage schedule.",
+        "Random-Matched and Small-Gap-Matched share target margin 0.5, producing larger preference gradient norms than gap>=0.5.",
+        "Asymmetric U_asym_3mix_fwd B1 adaptation stays near zero signal within 500k steps across all methods."
+      ]
+    },
+    {
+      "id": "louo-noc-0p5m-generalization-phase2",
+      "category": "comparisons",
+      "status": "completed",
+      "report": "comparisons/louo-noc-0p5m-generalization-phase2/README.md",
+      "files": {
+        "runs": "comparisons/louo-noc-0p5m-generalization-phase2/runs.csv",
+        "summary": "comparisons/louo-noc-0p5m-generalization-phase2/summary.json",
+        "summary_post_D": "comparisons/louo-noc-0p5m-generalization-phase2/summary_post_D.csv",
+        "evaluations_zeroshot": "comparisons/louo-noc-0p5m-generalization-phase2/evaluations_zeroshot.csv",
+        "main_and_b2": "comparisons/louo-noc-0p5m-generalization-phase2/phase2_main_and_b2.csv",
+        "diagnostics": "comparisons/louo-noc-0p5m-generalization-phase2/phase2_diagnostics.csv",
+        "b1_5c": "comparisons/louo-noc-0p5m-generalization-phase2/phase2_b1_5c.csv",
+        "zeroshot_plot": "comparisons/louo-noc-0p5m-generalization-phase2/phase2_louo_zeroshot.png",
+        "b1_b2_curves_plot": "comparisons/louo-noc-0p5m-generalization-phase2/phase2_b1_b2_5c_curves.png"
+      },
+      "training_seeds": [
+        2222,
+        3535
+      ],
+      "task_order": [
+        "A",
+        "B",
+        "D",
+        "C"
+      ],
+      "final_phase": 3,
+      "comparison": {
+        "kind": "leave_one_unit_out_generalization",
+        "match_on": [
+          "seed",
+          "parent_run_id"
+        ],
+        "zero_exposure_phase": 2,
+        "online_adaptation_phase": 3
+      },
+      "interpretation_limits": [
+        "Two training seeds; M1 vs M3 post-D 4-task zero-shot mean difference (+0.78 pp) flips sign across seeds.",
+        "Pure FT B1 adaptation on unseen 5C converges faster initially for VDN-FT and Random-Matched than M1."
+      ]
     }
   ],
   "global_index": {
