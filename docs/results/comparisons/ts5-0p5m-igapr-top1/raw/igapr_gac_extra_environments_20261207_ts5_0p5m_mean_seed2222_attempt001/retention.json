@@ -1,0 +1,91 @@
+{
+  "stages": [
+    {
+      "phase": 0,
+      "task": "A",
+      "start": 0,
+      "t_env": 500011,
+      "checkpoint": "/home/wyh/marl_method_lab_igapr_gac_extra/runs/igapr_gac_extra_environments_20261207_ts5_0p5m_a_seed2222_attempt001/models/phase0000_500011",
+      "win_rates": {
+        "A": 0.21875
+      },
+      "acc_percent": 21.875,
+      "bwt_pp": null,
+      "fwt_pp": null
+    },
+    {
+      "phase": 1,
+      "task": "B",
+      "start": 500011,
+      "t_env": 1000041,
+      "checkpoint": "models/phase0001_1000041",
+      "win_rates": {
+        "A": 0.15625,
+        "B": 0.5390625
+      },
+      "acc_percent": 34.765625,
+      "bwt_pp": -6.25,
+      "fwt_pp": 0.78125
+    },
+    {
+      "phase": 2,
+      "task": "C",
+      "start": 1000041,
+      "t_env": 1500024,
+      "checkpoint": "models/phase0002_1500024",
+      "win_rates": {
+        "A": 0.234375,
+        "B": 0.609375,
+        "C": 0.5
+      },
+      "acc_percent": 44.79166666666667,
+      "bwt_pp": 4.296875,
+      "fwt_pp": 11.328125
+    },
+    {
+      "phase": 3,
+      "task": "D",
+      "start": 1500024,
+      "t_env": 2000021,
+      "checkpoint": "models/phase0003_2000021",
+      "win_rates": {
+        "A": 0.203125,
+        "B": 0.734375,
+        "C": 0.4765625,
+        "D": 0.296875
+      },
+      "acc_percent": 42.7734375,
+      "bwt_pp": 5.208333333333334,
+      "fwt_pp": 13.802083333333334
+    },
+    {
+      "phase": 4,
+      "task": "E",
+      "start": 2000021,
+      "t_env": 2500022,
+      "checkpoint": "models/phase0004_2500022",
+      "win_rates": {
+        "A": 0.203125,
+        "B": 0.5859375,
+        "C": 0.5390625,
+        "D": 0.3359375,
+        "E": 0.6796875
+      },
+      "acc_percent": 46.875,
+      "bwt_pp": 2.734375,
+      "fwt_pp": 18.9453125
+    }
+  ],
+  "initial_reference": {
+    "B": 0.0,
+    "C": 0.0,
+    "D": 0.0,
+    "E": 0.0078125
+  },
+  "before_first_training": {
+    "B": 0.0078125,
+    "C": 0.21875,
+    "D": 0.1875,
+    "E": 0.3515625
+  }
+}

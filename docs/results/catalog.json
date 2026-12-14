@@ -2152,6 +2152,45 @@
         "Two training seeds; M1 vs M3 post-D 4-task zero-shot mean difference (+0.78 pp) flips sign across seeds.",
         "Pure FT B1 adaptation on unseen 5C converges faster initially for VDN-FT and Random-Matched than M1."
       ]
+    },
+    {
+      "id": "ts5-0p5m-igapr-top1",
+      "category": "comparisons",
+      "status": "completed",
+      "report": "comparisons/ts5-0p5m-igapr-top1/README.md",
+      "files": {
+        "runs": "comparisons/ts5-0p5m-igapr-top1/runs.csv",
+        "evaluations": "comparisons/ts5-0p5m-igapr-top1/evaluations.csv",
+        "stage_metrics": "comparisons/ts5-0p5m-igapr-top1/stage_metrics.csv",
+        "learning_curves": "comparisons/ts5-0p5m-igapr-top1/learning_curves.csv",
+        "independent_final": "comparisons/ts5-0p5m-igapr-top1/independent_final.csv",
+        "source_manifest": "comparisons/ts5-0p5m-igapr-top1/source_manifest.json"
+      },
+      "task_order": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "training_seeds": [
+        2222,
+        3535
+      ],
+      "final_phase": 4,
+      "comparison": {
+        "kind": "original_shared_prefix",
+        "match_on": [
+          "seed",
+          "parent_run_id"
+        ]
+      },
+      "interpretation_limits": [
+        "Original December 7 TS5-0.5M Top-1 runs; two full branches and two shared A prefixes.",
+        "Periodic training evaluations cover the current task only; stage-end evaluations cover all seen tasks.",
+        "Independent final evaluation reuses stage-end seeds; outcomes match exactly.",
+        "This archive is not PI or the subsequent periodic-seen rerun; no paired PI control."
+      ]
     }
   ],
   "global_index": {

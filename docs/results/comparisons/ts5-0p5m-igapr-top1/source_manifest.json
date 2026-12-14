@@ -1,0 +1,164 @@
+{
+  "source_batch": "igapr_gac_extra_environments_20261207_ts5_0p5m",
+  "source_report": "igapr-afg-extra-ts5-0p5m",
+  "source_run_ids": {
+    "2222": "igapr_gac_extra_environments_20261207_ts5_0p5m_mean_seed2222_attempt001",
+    "3535": "igapr_gac_extra_environments_20261207_ts5_0p5m_mean_seed3535_attempt001"
+  },
+  "shared_prefix_run_ids": {
+    "2222": "igapr_gac_extra_environments_20261207_ts5_0p5m_a_seed2222_attempt001",
+    "3535": "igapr_gac_extra_environments_20261207_ts5_0p5m_a_seed3535_attempt001"
+  },
+  "artifacts": {
+    "raw/igapr_gac_extra_environments_20261207_ts5_0p5m_a_seed2222_attempt001/config.json": {
+      "source": "marl_method_lab_igapr_gac_extra/runs/igapr_gac_extra_environments_20261207_ts5_0p5m_a_seed2222_attempt001/config.json",
+      "bytes": 4536,
+      "sha256": "72328828d300346db56884683c391f49bea6589caecf6d7b22f7b3624f7edcf7"
+    },
+    "raw/igapr_gac_extra_environments_20261207_ts5_0p5m_a_seed2222_attempt001/protocol.json": {
+      "source": "marl_method_lab_igapr_gac_extra/runs/igapr_gac_extra_environments_20261207_ts5_0p5m_a_seed2222_attempt001/protocol.json",
+      "bytes": 2210,
+      "sha256": "8c81c05591c3e994825f45eed955108b8c8be906e0624a75a0ebb3730228e501"
+    },
+    "raw/igapr_gac_extra_environments_20261207_ts5_0p5m_a_seed2222_attempt001/status.json": {
+      "source": "marl_method_lab_igapr_gac_extra/runs/igapr_gac_extra_environments_20261207_ts5_0p5m_a_seed2222_attempt001/status.json",
+      "bytes": 140,
+      "sha256": "12c6a08a8ee824632b05f4123d209f673e74f5cdf9a55f423590352da7b1daa9"
+    },
+    "raw/igapr_gac_extra_environments_20261207_ts5_0p5m_a_seed2222_attempt001/retention.json": {
+      "source": "marl_method_lab_igapr_gac_extra/runs/igapr_gac_extra_environments_20261207_ts5_0p5m_a_seed2222_attempt001/retention.json",
+      "bytes": 425,
+      "sha256": "09fd5ad495b8e6448ff6b462015d198ae0550518006c36aac2e829925bb6baf6"
+    },
+    "raw/igapr_gac_extra_environments_20261207_ts5_0p5m_a_seed2222_attempt001/evaluations.jsonl": {
+      "source": "marl_method_lab_igapr_gac_extra/runs/igapr_gac_extra_environments_20261207_ts5_0p5m_a_seed2222_attempt001/evaluations.jsonl",
+      "bytes": 84160,
+      "sha256": "87ee8a025d32004e2d699f899eccf9a4655577d86d92fd36ed245ba6f27389f5"
+    },
+    "raw/igapr_gac_extra_environments_20261207_ts5_0p5m_mean_seed2222_attempt001/config.json": {
+      "source": "marl_method_lab_igapr_gac_extra/runs/igapr_gac_extra_environments_20261207_ts5_0p5m_mean_seed2222_attempt001/config.json",
+      "bytes": 4745,
+      "sha256": "d7cdf0aff6c812b5346abbe9e263635e77b4905d5f992bfdc0a94eb927f356a3"
+    },
+    "raw/igapr_gac_extra_environments_20261207_ts5_0p5m_mean_seed2222_attempt001/protocol.json": {
+      "source": "marl_method_lab_igapr_gac_extra/runs/igapr_gac_extra_environments_20261207_ts5_0p5m_mean_seed2222_attempt001/protocol.json",
+      "bytes": 2137,
+      "sha256": "c7518015970b93ad6faf589893d4483f3c66cbffdbfc03772d2f2137b04a9734"
+    },
+    "raw/igapr_gac_extra_environments_20261207_ts5_0p5m_mean_seed2222_attempt001/status.json": {
+      "source": "marl_method_lab_igapr_gac_extra/runs/igapr_gac_extra_environments_20261207_ts5_0p5m_mean_seed2222_attempt001/status.json",
+      "bytes": 140,
+      "sha256": "1765dec6f3d89a6bcf4fef7e310f43a0b370d0af5c811f3bd6d813ec07e9a4cb"
+    },
+    "raw/igapr_gac_extra_environments_20261207_ts5_0p5m_mean_seed2222_attempt001/retention.json": {
+      "source": "marl_method_lab_igapr_gac_extra/runs/igapr_gac_extra_environments_20261207_ts5_0p5m_mean_seed2222_attempt001/retention.json",
+      "bytes": 1973,
+      "sha256": "8c781a665c15d7c16701d2246b21df7204ff7093d0f4bfa4f59b23aac7f4d7ad"
+    },
+    "raw/igapr_gac_extra_environments_20261207_ts5_0p5m_mean_seed2222_attempt001/evaluations.jsonl": {
+      "source": "marl_method_lab_igapr_gac_extra/runs/igapr_gac_extra_environments_20261207_ts5_0p5m_mean_seed2222_attempt001/evaluations.jsonl",
+      "bytes": 283355,
+      "sha256": "eda376ef69d4b30203cfb2c25216fe69de06711737f72a75cbfeb8bdcadfaeab"
+    },
+    "raw/igapr_gac_extra_environments_20261207_ts5_0p5m_mean_seed2222_attempt001/independent_final.json": {
+      "source": "marl_method_lab_igapr_gac_extra/runs/igapr_gac_extra_environments_20261207_ts5_0p5m_mean_seed2222_attempt001/evaluation/20261208T021439262146/results.json",
+      "bytes": 74507,
+      "sha256": "3b928713332cdccd99d6cc9823a6676a6d20eb44a10d496d3b7865d4d009e8d5"
+    },
+    "raw/igapr_gac_extra_environments_20261207_ts5_0p5m_a_seed3535_attempt001/config.json": {
+      "source": "marl_method_lab_igapr_gac_extra/runs/igapr_gac_extra_environments_20261207_ts5_0p5m_a_seed3535_attempt001/config.json",
+      "bytes": 4536,
+      "sha256": "60e2d9af3eaca19f9aea9abf2d425f5fadfdb23102b7ad4a92e546c3f8ef1da3"
+    },
+    "raw/igapr_gac_extra_environments_20261207_ts5_0p5m_a_seed3535_attempt001/protocol.json": {
+      "source": "marl_method_lab_igapr_gac_extra/runs/igapr_gac_extra_environments_20261207_ts5_0p5m_a_seed3535_attempt001/protocol.json",
+      "bytes": 2210,
+      "sha256": "8c81c05591c3e994825f45eed955108b8c8be906e0624a75a0ebb3730228e501"
+    },
+    "raw/igapr_gac_extra_environments_20261207_ts5_0p5m_a_seed3535_attempt001/status.json": {
+      "source": "marl_method_lab_igapr_gac_extra/runs/igapr_gac_extra_environments_20261207_ts5_0p5m_a_seed3535_attempt001/status.json",
+      "bytes": 141,
+      "sha256": "bb394acde9b9bc1d3acbe0a4d95b8d906e6d4cada03c59ef4ead74ab24be413c"
+    },
+    "raw/igapr_gac_extra_environments_20261207_ts5_0p5m_a_seed3535_attempt001/retention.json": {
+      "source": "marl_method_lab_igapr_gac_extra/runs/igapr_gac_extra_environments_20261207_ts5_0p5m_a_seed3535_attempt001/retention.json",
+      "bytes": 426,
+      "sha256": "307ba837dcb72390c0a8f837840989266fc98da49d5090c35821b4e89356d010"
+    },
+    "raw/igapr_gac_extra_environments_20261207_ts5_0p5m_a_seed3535_attempt001/evaluations.jsonl": {
+      "source": "marl_method_lab_igapr_gac_extra/runs/igapr_gac_extra_environments_20261207_ts5_0p5m_a_seed3535_attempt001/evaluations.jsonl",
+      "bytes": 84139,
+      "sha256": "9f19afcfeea76b66529b1e7ab917209cd4e7a401ba5d1137e1929694ae5f81c8"
+    },
+    "raw/igapr_gac_extra_environments_20261207_ts5_0p5m_mean_seed3535_attempt001/config.json": {
+      "source": "marl_method_lab_igapr_gac_extra/runs/igapr_gac_extra_environments_20261207_ts5_0p5m_mean_seed3535_attempt001/config.json",
+      "bytes": 4745,
+      "sha256": "144e53101e656523d900467f8c2bd3d06a4b3552ac0f2c3c39f0c1e600c05145"
+    },
+    "raw/igapr_gac_extra_environments_20261207_ts5_0p5m_mean_seed3535_attempt001/protocol.json": {
+      "source": "marl_method_lab_igapr_gac_extra/runs/igapr_gac_extra_environments_20261207_ts5_0p5m_mean_seed3535_attempt001/protocol.json",
+      "bytes": 2137,
+      "sha256": "c7518015970b93ad6faf589893d4483f3c66cbffdbfc03772d2f2137b04a9734"
+    },
+    "raw/igapr_gac_extra_environments_20261207_ts5_0p5m_mean_seed3535_attempt001/status.json": {
+      "source": "marl_method_lab_igapr_gac_extra/runs/igapr_gac_extra_environments_20261207_ts5_0p5m_mean_seed3535_attempt001/status.json",
+      "bytes": 141,
+      "sha256": "a3076ebd135f4a2cb2182f7f3d58796c2303cd6eb3904ff8ea76a473244ee8d7"
+    },
+    "raw/igapr_gac_extra_environments_20261207_ts5_0p5m_mean_seed3535_attempt001/retention.json": {
+      "source": "marl_method_lab_igapr_gac_extra/runs/igapr_gac_extra_environments_20261207_ts5_0p5m_mean_seed3535_attempt001/retention.json",
+      "bytes": 1969,
+      "sha256": "8586199295ad1d3b8f9994250beccbf02f509cc1f1863d8bc7ea54235cac388e"
+    },
+    "raw/igapr_gac_extra_environments_20261207_ts5_0p5m_mean_seed3535_attempt001/evaluations.jsonl": {
+      "source": "marl_method_lab_igapr_gac_extra/runs/igapr_gac_extra_environments_20261207_ts5_0p5m_mean_seed3535_attempt001/evaluations.jsonl",
+      "bytes": 283282,
+      "sha256": "1d821fb1f2661baa94c771b21742119fcd36dd3b592f90db946cc7ccac6f14bc"
+    },
+    "raw/igapr_gac_extra_environments_20261207_ts5_0p5m_mean_seed3535_attempt001/independent_final.json": {
+      "source": "marl_method_lab_igapr_gac_extra/runs/igapr_gac_extra_environments_20261207_ts5_0p5m_mean_seed3535_attempt001/evaluation/20261208T075253450722/results.json",
+      "bytes": 74495,
+      "sha256": "7a7e58e97dd7138bfdd29761a2694be98983868a898651c9dd819e8413be2353"
+    }
+  },
+  "validation": {
+    "2222": {
+      "evaluation_rows": 123,
+      "stage_end_task_points": 15,
+      "independent_final_task_points": 5,
+      "independent_final_episode_outcomes": 640,
+      "all_final_outcomes_match_stage_end": true,
+      "final_acc_percent": 46.875
+    },
+    "3535": {
+      "evaluation_rows": 123,
+      "stage_end_task_points": 15,
+      "independent_final_task_points": 5,
+      "independent_final_episode_outcomes": 640,
+      "all_final_outcomes_match_stage_end": true,
+      "final_acc_percent": 47.8125
+    }
+  },
+  "source_tables": {
+    "runs.csv": {
+      "source_sha256": "e16752d3174ef829abfd2268ae2d2570ab3da762ab9b7de4e2a2e2f706068483",
+      "filter": "two original mean runs only; runs.csv additionally records two shared prefixes"
+    },
+    "evaluations.csv": {
+      "source_sha256": "1b99108b229fe4147a5b567e338285e94c2db98b769219df680db8f7feb35eca",
+      "filter": "two original mean runs only; runs.csv additionally records two shared prefixes"
+    },
+    "stage_metrics.csv": {
+      "source_sha256": "cf2ebbe965cd21b1c63205e19d9aa4313ae4fa59d0d72e8c1ddbdc1ed6ce5acd",
+      "filter": "two original mean runs only; runs.csv additionally records two shared prefixes"
+    },
+    "learning_curves.csv": {
+      "source_sha256": "7aa310c2bb5f588acb0d301ac00745e0bd6b90b946bbfa183f94ca9a3d49f633",
+      "filter": "two original mean runs only; runs.csv additionally records two shared prefixes"
+    },
+    "independent_final.csv": {
+      "source_sha256": "5d1400b889bfefbbe613b5482b341b0fe291be180b2b3f0c425b37b7d811aeef",
+      "filter": "two original mean runs only; runs.csv additionally records two shared prefixes"
+    }
+  }
+}

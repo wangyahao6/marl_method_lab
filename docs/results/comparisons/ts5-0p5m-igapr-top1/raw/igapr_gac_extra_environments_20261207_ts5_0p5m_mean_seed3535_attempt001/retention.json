@@ -1,0 +1,91 @@
+{
+  "stages": [
+    {
+      "phase": 0,
+      "task": "A",
+      "start": 0,
+      "t_env": 500021,
+      "checkpoint": "/home/wyh/marl_method_lab_igapr_gac_extra/runs/igapr_gac_extra_environments_20261207_ts5_0p5m_a_seed3535_attempt001/models/phase0000_500021",
+      "win_rates": {
+        "A": 0.171875
+      },
+      "acc_percent": 17.1875,
+      "bwt_pp": null,
+      "fwt_pp": null
+    },
+    {
+      "phase": 1,
+      "task": "B",
+      "start": 500021,
+      "t_env": 1000030,
+      "checkpoint": "models/phase0001_1000030",
+      "win_rates": {
+        "A": 0.3125,
+        "B": 0.6171875
+      },
+      "acc_percent": 46.484375,
+      "bwt_pp": 14.0625,
+      "fwt_pp": 0.78125
+    },
+    {
+      "phase": 2,
+      "task": "C",
+      "start": 1000030,
+      "t_env": 1500012,
+      "checkpoint": "models/phase0002_1500012",
+      "win_rates": {
+        "A": 0.2109375,
+        "B": 0.6171875,
+        "C": 0.421875
+      },
+      "acc_percent": 41.66666666666667,
+      "bwt_pp": 1.953125,
+      "fwt_pp": 13.671875
+    },
+    {
+      "phase": 3,
+      "task": "D",
+      "start": 1500012,
+      "t_env": 2000004,
+      "checkpoint": "models/phase0003_2000004",
+      "win_rates": {
+        "A": 0.2734375,
+        "B": 0.671875,
+        "C": 0.484375,
+        "D": 0.328125
+      },
+      "acc_percent": 43.9453125,
+      "bwt_pp": 7.291666666666667,
+      "fwt_pp": 14.0625
+    },
+    {
+      "phase": 4,
+      "task": "E",
+      "start": 2000004,
+      "t_env": 2500023,
+      "checkpoint": "models/phase0004_2500023",
+      "win_rates": {
+        "A": 0.328125,
+        "B": 0.640625,
+        "C": 0.546875,
+        "D": 0.28125,
+        "E": 0.59375
+      },
+      "acc_percent": 47.8125,
+      "bwt_pp": 6.4453125,
+      "fwt_pp": 15.234375
+    }
+  ],
+  "initial_reference": {
+    "B": 0.0,
+    "C": 0.0,
+    "D": 0.0,
+    "E": 0.015625
+  },
+  "before_first_training": {
+    "B": 0.0078125,
+    "C": 0.265625,
+    "D": 0.1484375,
+    "E": 0.203125
+  }
+}

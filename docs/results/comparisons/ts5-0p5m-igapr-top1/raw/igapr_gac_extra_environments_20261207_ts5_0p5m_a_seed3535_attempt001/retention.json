@@ -1,0 +1,26 @@
+{
+  "stages": [
+    {
+      "phase": 0,
+      "task": "A",
+      "start": 0,
+      "t_env": 500021,
+      "checkpoint": "models/phase0000_500021",
+      "win_rates": {
+        "A": 0.171875
+      },
+      "acc_percent": 17.1875,
+      "bwt_pp": null,
+      "fwt_pp": null
+    }
+  ],
+  "initial_reference": {
+    "B": 0.0,
+    "C": 0.0,
+    "D": 0.0,
+    "E": 0.015625
+  },
+  "before_first_training": {
+    "B": 0.0078125
+  }
+}

@@ -323,7 +323,7 @@
         "smacv2-task-71997f2f072c0682",
         "smacv2-task-71166defd8d9d685"
       ],
-      "actual_run_count": 96
+      "actual_run_count": 100
     },
     {
       "id": "smacv2-sequence-a214b9c0c6baef85",
@@ -2165,6 +2165,10 @@
         "docs/results/comparisons/louo-noc-0p5m-generalization-phase2/runs.csv#row=23",
         "docs/results/comparisons/louo-noc-0p5m-generalization-phase2/runs.csv#row=24",
         "docs/results/comparisons/louo-noc-0p5m-generalization-phase2/runs.csv#row=25",
+        "docs/results/comparisons/ts5-0p5m-igapr-top1/runs.csv#row=2",
+        "docs/results/comparisons/ts5-0p5m-igapr-top1/runs.csv#row=3",
+        "docs/results/comparisons/ts5-0p5m-igapr-top1/runs.csv#row=4",
+        "docs/results/comparisons/ts5-0p5m-igapr-top1/runs.csv#row=5",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:docs/results/comparisons/szc-vdn64/runs.csv#row=2",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:docs/results/comparisons/szc-vdn64/runs.csv#row=3",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:docs/results/comparisons/szc-vdn64/runs.csv#row=4",
@@ -2503,7 +2507,7 @@
         "docs/results/runtime_records.jsonl#line=927",
         "docs/results/runtime_records.jsonl#line=928"
       ],
-      "associated_run_count": 244
+      "associated_run_count": 248
     },
     {
       "id": "smacv2-task-0f4075517c64e5f8",
@@ -3101,6 +3105,10 @@
         "docs/results/comparisons/louo-noc-0p5m-generalization-phase2/runs.csv#row=23",
         "docs/results/comparisons/louo-noc-0p5m-generalization-phase2/runs.csv#row=24",
         "docs/results/comparisons/louo-noc-0p5m-generalization-phase2/runs.csv#row=25",
+        "docs/results/comparisons/ts5-0p5m-igapr-top1/runs.csv#row=2",
+        "docs/results/comparisons/ts5-0p5m-igapr-top1/runs.csv#row=3",
+        "docs/results/comparisons/ts5-0p5m-igapr-top1/runs.csv#row=4",
+        "docs/results/comparisons/ts5-0p5m-igapr-top1/runs.csv#row=5",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:docs/results/comparisons/szc-vdn64/runs.csv#row=2",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:docs/results/comparisons/szc-vdn64/runs.csv#row=3",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:docs/results/comparisons/szc-vdn64/runs.csv#row=4",
@@ -3439,7 +3447,7 @@
         "docs/results/runtime_records.jsonl#line=927",
         "docs/results/runtime_records.jsonl#line=928"
       ],
-      "associated_run_count": 252
+      "associated_run_count": 256
     },
     {
       "id": "smacv2-task-1d52a74b344b2a18",
@@ -5650,6 +5658,10 @@
         "docs/results/comparisons/louo-noc-0p5m-generalization-phase2/runs.csv#row=23",
         "docs/results/comparisons/louo-noc-0p5m-generalization-phase2/runs.csv#row=24",
         "docs/results/comparisons/louo-noc-0p5m-generalization-phase2/runs.csv#row=25",
+        "docs/results/comparisons/ts5-0p5m-igapr-top1/runs.csv#row=2",
+        "docs/results/comparisons/ts5-0p5m-igapr-top1/runs.csv#row=3",
+        "docs/results/comparisons/ts5-0p5m-igapr-top1/runs.csv#row=4",
+        "docs/results/comparisons/ts5-0p5m-igapr-top1/runs.csv#row=5",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:docs/results/comparisons/szc-vdn64/runs.csv#row=2",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:docs/results/comparisons/szc-vdn64/runs.csv#row=3",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:docs/results/comparisons/szc-vdn64/runs.csv#row=4",
@@ -5988,7 +6000,7 @@
         "docs/results/runtime_records.jsonl#line=927",
         "docs/results/runtime_records.jsonl#line=928"
       ],
-      "associated_run_count": 246
+      "associated_run_count": 250
     },
     {
       "id": "smacv2-task-6fa5123d809928da",
@@ -6195,6 +6207,10 @@
         "docs/results/comparisons/ts5-0p5m-gap-causal-phase1/runs.csv#row=33",
         "docs/results/comparisons/ts5-0p5m-gap-causal-phase1/runs.csv#row=34",
         "docs/results/comparisons/ts5-0p5m-gap-causal-phase1/runs.csv#row=35",
+        "docs/results/comparisons/ts5-0p5m-igapr-top1/runs.csv#row=2",
+        "docs/results/comparisons/ts5-0p5m-igapr-top1/runs.csv#row=3",
+        "docs/results/comparisons/ts5-0p5m-igapr-top1/runs.csv#row=4",
+        "docs/results/comparisons/ts5-0p5m-igapr-top1/runs.csv#row=5",
         "git:3726b2264615fcdfb136ca37f9490d7bd6508438:docs/results/comparisons/ts5-tkpr-refresh/runs.csv#row=2",
         "git:3726b2264615fcdfb136ca37f9490d7bd6508438:docs/results/comparisons/ts5-tkpr-refresh/runs.csv#row=3",
         "git:3726b2264615fcdfb136ca37f9490d7bd6508438:docs/results/comparisons/ts5-tkpr-refresh/runs.csv#row=4",
@@ -6296,7 +6312,7 @@
         "docs/results/runtime_records.jsonl#line=927",
         "docs/results/runtime_records.jsonl#line=928"
       ],
-      "associated_run_count": 98
+      "associated_run_count": 102
     },
     {
       "id": "smacv2-task-71997f2f072c0682",
@@ -6456,6 +6472,10 @@
         "docs/results/comparisons/louo-noc-0p5m-generalization-phase2/runs.csv#row=23",
         "docs/results/comparisons/louo-noc-0p5m-generalization-phase2/runs.csv#row=24",
         "docs/results/comparisons/louo-noc-0p5m-generalization-phase2/runs.csv#row=25",
+        "docs/results/comparisons/ts5-0p5m-igapr-top1/runs.csv#row=2",
+        "docs/results/comparisons/ts5-0p5m-igapr-top1/runs.csv#row=3",
+        "docs/results/comparisons/ts5-0p5m-igapr-top1/runs.csv#row=4",
+        "docs/results/comparisons/ts5-0p5m-igapr-top1/runs.csv#row=5",
         "git:3726b2264615fcdfb136ca37f9490d7bd6508438:docs/results/comparisons/ts5-tkpr-refresh/runs.csv#row=2",
         "git:3726b2264615fcdfb136ca37f9490d7bd6508438:docs/results/comparisons/ts5-tkpr-refresh/runs.csv#row=3",
         "git:3726b2264615fcdfb136ca37f9490d7bd6508438:docs/results/comparisons/ts5-tkpr-refresh/runs.csv#row=4",
@@ -6557,7 +6577,7 @@
         "docs/results/runtime_records.jsonl#line=927",
         "docs/results/runtime_records.jsonl#line=928"
       ],
-      "associated_run_count": 110
+      "associated_run_count": 114
     },
     {
       "id": "smacv2-task-7399d8f00fc46eb4",
@@ -11046,6 +11066,7 @@
         "ts5_p1_m2_gap00",
         "ts5_p1_m3_random_matched",
         "ts5_p1_m4_small_gap_matched",
+        "ts5_0p5m_mean",
         "ts5_cpr_shared_1m_tkpr_cpr_anchor"
       ],
       "sources": [
@@ -11161,6 +11182,10 @@
         "docs/results/comparisons/ts5-0p5m-gap-causal-phase1/runs.csv#row=33",
         "docs/results/comparisons/ts5-0p5m-gap-causal-phase1/runs.csv#row=34",
         "docs/results/comparisons/ts5-0p5m-gap-causal-phase1/runs.csv#row=35",
+        "docs/results/comparisons/ts5-0p5m-igapr-top1/runs.csv#row=2",
+        "docs/results/comparisons/ts5-0p5m-igapr-top1/runs.csv#row=3",
+        "docs/results/comparisons/ts5-0p5m-igapr-top1/runs.csv#row=4",
+        "docs/results/comparisons/ts5-0p5m-igapr-top1/runs.csv#row=5",
         "git:3726b2264615fcdfb136ca37f9490d7bd6508438:docs/results/comparisons/ts5-tkpr-refresh/runs.csv#row=2",
         "git:3726b2264615fcdfb136ca37f9490d7bd6508438:docs/results/comparisons/ts5-tkpr-refresh/runs.csv#row=3",
         "git:3726b2264615fcdfb136ca37f9490d7bd6508438:docs/results/comparisons/ts5-tkpr-refresh/runs.csv#row=4",
@@ -11263,8 +11288,8 @@
         "docs/results/runtime_records.jsonl#line=928"
       ],
       "task_sequence_id": "smacv2-sequence-95640c4b6fd20148",
-      "actual_run_count": 96,
-      "reported_complete_result_count": 84,
+      "actual_run_count": 100,
+      "reported_complete_result_count": 86,
       "evidence_level": "complete_results"
     },
     {
