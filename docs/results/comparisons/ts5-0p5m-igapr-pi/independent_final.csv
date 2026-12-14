@@ -1,0 +1,11 @@
+run_id,seed,method,parent_run_id,baseline_reused,task,wins,episodes,win_rate,matches_stage_end,matches_stage_end_outcomes,checkpoint
+ts5_pi_set_20261213_pi_seed2222_attempt001,2222,IGAPR-PI,,False,A,22,128,0.171875,True,True,models/phase0004_2500026
+ts5_pi_set_20261213_pi_seed2222_attempt001,2222,IGAPR-PI,,False,B,84,128,0.65625,True,True,models/phase0004_2500026
+ts5_pi_set_20261213_pi_seed2222_attempt001,2222,IGAPR-PI,,False,C,67,128,0.5234375,True,True,models/phase0004_2500026
+ts5_pi_set_20261213_pi_seed2222_attempt001,2222,IGAPR-PI,,False,D,41,128,0.3203125,True,True,models/phase0004_2500026
+ts5_pi_set_20261213_pi_seed2222_attempt001,2222,IGAPR-PI,,False,E,80,128,0.625,True,True,models/phase0004_2500026
+ts5_pi_set_20261213_pi_seed3535_attempt001,3535,IGAPR-PI,,False,A,41,128,0.3203125,True,True,models/phase0004_2500046
+ts5_pi_set_20261213_pi_seed3535_attempt001,3535,IGAPR-PI,,False,B,89,128,0.6953125,True,True,models/phase0004_2500046
+ts5_pi_set_20261213_pi_seed3535_attempt001,3535,IGAPR-PI,,False,C,62,128,0.484375,True,True,models/phase0004_2500046
+ts5_pi_set_20261213_pi_seed3535_attempt001,3535,IGAPR-PI,,False,D,46,128,0.359375,True,True,models/phase0004_2500046
+ts5_pi_set_20261213_pi_seed3535_attempt001,3535,IGAPR-PI,,False,E,75,128,0.5859375,True,True,models/phase0004_2500046

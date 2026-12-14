@@ -323,7 +323,7 @@
         "smacv2-task-71997f2f072c0682",
         "smacv2-task-71166defd8d9d685"
       ],
-      "actual_run_count": 84
+      "actual_run_count": 86
     },
     {
       "id": "smacv2-sequence-a214b9c0c6baef85",
@@ -2130,6 +2130,8 @@
         "docs/results/comparisons/ts5-igapr-afg/runs.csv#row=7",
         "docs/results/comparisons/ts5-igapr-afg/runs.csv#row=8",
         "docs/results/comparisons/ts5-igapr-afg/runs.csv#row=9",
+        "docs/results/comparisons/ts5-0p5m-igapr-pi/runs.csv#row=2",
+        "docs/results/comparisons/ts5-0p5m-igapr-pi/runs.csv#row=3",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:docs/results/comparisons/szc-vdn64/runs.csv#row=2",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:docs/results/comparisons/szc-vdn64/runs.csv#row=3",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:docs/results/comparisons/szc-vdn64/runs.csv#row=4",
@@ -2468,7 +2470,7 @@
         "docs/results/runtime_records.jsonl#line=927",
         "docs/results/runtime_records.jsonl#line=928"
       ],
-      "associated_run_count": 220
+      "associated_run_count": 222
     },
     {
       "id": "smacv2-task-0f4075517c64e5f8",
@@ -3030,6 +3032,8 @@
         "docs/results/comparisons/ts5-igapr-afg/runs.csv#row=7",
         "docs/results/comparisons/ts5-igapr-afg/runs.csv#row=8",
         "docs/results/comparisons/ts5-igapr-afg/runs.csv#row=9",
+        "docs/results/comparisons/ts5-0p5m-igapr-pi/runs.csv#row=2",
+        "docs/results/comparisons/ts5-0p5m-igapr-pi/runs.csv#row=3",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:docs/results/comparisons/szc-vdn64/runs.csv#row=2",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:docs/results/comparisons/szc-vdn64/runs.csv#row=3",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:docs/results/comparisons/szc-vdn64/runs.csv#row=4",
@@ -3368,7 +3372,7 @@
         "docs/results/runtime_records.jsonl#line=927",
         "docs/results/runtime_records.jsonl#line=928"
       ],
-      "associated_run_count": 216
+      "associated_run_count": 218
     },
     {
       "id": "smacv2-task-1d52a74b344b2a18",
@@ -5508,6 +5512,8 @@
         "docs/results/comparisons/ts5-igapr-afg/runs.csv#row=7",
         "docs/results/comparisons/ts5-igapr-afg/runs.csv#row=8",
         "docs/results/comparisons/ts5-igapr-afg/runs.csv#row=9",
+        "docs/results/comparisons/ts5-0p5m-igapr-pi/runs.csv#row=2",
+        "docs/results/comparisons/ts5-0p5m-igapr-pi/runs.csv#row=3",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:docs/results/comparisons/szc-vdn64/runs.csv#row=2",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:docs/results/comparisons/szc-vdn64/runs.csv#row=3",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:docs/results/comparisons/szc-vdn64/runs.csv#row=4",
@@ -5846,7 +5852,7 @@
         "docs/results/runtime_records.jsonl#line=927",
         "docs/results/runtime_records.jsonl#line=928"
       ],
-      "associated_run_count": 222
+      "associated_run_count": 224
     },
     {
       "id": "smacv2-task-6fa5123d809928da",
@@ -6041,6 +6047,8 @@
         "docs/results/comparisons/ts5-igapr-afg/runs.csv#row=7",
         "docs/results/comparisons/ts5-igapr-afg/runs.csv#row=8",
         "docs/results/comparisons/ts5-igapr-afg/runs.csv#row=9",
+        "docs/results/comparisons/ts5-0p5m-igapr-pi/runs.csv#row=2",
+        "docs/results/comparisons/ts5-0p5m-igapr-pi/runs.csv#row=3",
         "git:3726b2264615fcdfb136ca37f9490d7bd6508438:docs/results/comparisons/ts5-tkpr-refresh/runs.csv#row=2",
         "git:3726b2264615fcdfb136ca37f9490d7bd6508438:docs/results/comparisons/ts5-tkpr-refresh/runs.csv#row=3",
         "git:3726b2264615fcdfb136ca37f9490d7bd6508438:docs/results/comparisons/ts5-tkpr-refresh/runs.csv#row=4",
@@ -6142,7 +6150,7 @@
         "docs/results/runtime_records.jsonl#line=927",
         "docs/results/runtime_records.jsonl#line=928"
       ],
-      "associated_run_count": 86
+      "associated_run_count": 88
     },
     {
       "id": "smacv2-task-71997f2f072c0682",
@@ -6278,6 +6286,8 @@
         "docs/results/comparisons/ts5-igapr-afg/runs.csv#row=7",
         "docs/results/comparisons/ts5-igapr-afg/runs.csv#row=8",
         "docs/results/comparisons/ts5-igapr-afg/runs.csv#row=9",
+        "docs/results/comparisons/ts5-0p5m-igapr-pi/runs.csv#row=2",
+        "docs/results/comparisons/ts5-0p5m-igapr-pi/runs.csv#row=3",
         "git:3726b2264615fcdfb136ca37f9490d7bd6508438:docs/results/comparisons/ts5-tkpr-refresh/runs.csv#row=2",
         "git:3726b2264615fcdfb136ca37f9490d7bd6508438:docs/results/comparisons/ts5-tkpr-refresh/runs.csv#row=3",
         "git:3726b2264615fcdfb136ca37f9490d7bd6508438:docs/results/comparisons/ts5-tkpr-refresh/runs.csv#row=4",
@@ -6379,7 +6389,7 @@
         "docs/results/runtime_records.jsonl#line=927",
         "docs/results/runtime_records.jsonl#line=928"
       ],
-      "associated_run_count": 86
+      "associated_run_count": 88
     },
     {
       "id": "smacv2-task-7399d8f00fc46eb4",
@@ -10711,6 +10721,7 @@
         "ts5_igapr_afg_1m",
         "ts5_igapr_three_family_1m",
         "ts5_igapr_random_matched_1m",
+        "ts5_0p5m_igapr_pi",
         "ts5_cpr_shared_1m_tkpr_cpr_anchor"
       ],
       "sources": [
@@ -10814,6 +10825,8 @@
         "docs/results/comparisons/ts5-igapr-afg/runs.csv#row=7",
         "docs/results/comparisons/ts5-igapr-afg/runs.csv#row=8",
         "docs/results/comparisons/ts5-igapr-afg/runs.csv#row=9",
+        "docs/results/comparisons/ts5-0p5m-igapr-pi/runs.csv#row=2",
+        "docs/results/comparisons/ts5-0p5m-igapr-pi/runs.csv#row=3",
         "git:3726b2264615fcdfb136ca37f9490d7bd6508438:docs/results/comparisons/ts5-tkpr-refresh/runs.csv#row=2",
         "git:3726b2264615fcdfb136ca37f9490d7bd6508438:docs/results/comparisons/ts5-tkpr-refresh/runs.csv#row=3",
         "git:3726b2264615fcdfb136ca37f9490d7bd6508438:docs/results/comparisons/ts5-tkpr-refresh/runs.csv#row=4",
@@ -10916,8 +10929,8 @@
         "docs/results/runtime_records.jsonl#line=928"
       ],
       "task_sequence_id": "smacv2-sequence-95640c4b6fd20148",
-      "actual_run_count": 84,
-      "reported_complete_result_count": 82,
+      "actual_run_count": 86,
+      "reported_complete_result_count": 84,
       "evidence_level": "complete_results"
     },
     {

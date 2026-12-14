@@ -1992,6 +1992,36 @@
         "Two paired seeds under one TS5 1M-stage schedule.",
         "Random-Matched counts match AFG on each Random-Matched decision, with divergent histories allowed."
       ]
+    },
+    {
+      "id": "ts5-0p5m-igapr-pi",
+      "category": "comparisons",
+      "report": "comparisons/ts5-0p5m-igapr-pi/README.md",
+      "files": {
+        "runs": "comparisons/ts5-0p5m-igapr-pi/runs.csv",
+        "evaluations": "comparisons/ts5-0p5m-igapr-pi/evaluations.csv",
+        "independent_final": "comparisons/ts5-0p5m-igapr-pi/independent_final.csv",
+        "fixed_starts": "comparisons/ts5-0p5m-igapr-pi/fixed_starts.csv",
+        "stage_metrics": "comparisons/ts5-0p5m-igapr-pi/stage_metrics.csv"
+      },
+      "task_order": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "training_seeds": [
+        2222,
+        3535
+      ],
+      "final_phase": 4,
+      "comparison": {
+        "kind": "standalone"
+      },
+      "interpretation_limits": [
+        "Two seeds, no paired control. Final evaluation reuses stage-end seeds."
+      ]
     }
   ],
   "global_index": {

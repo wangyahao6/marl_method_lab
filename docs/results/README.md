@@ -8,6 +8,7 @@
 
 | 实验 | 设置 | 从哪里读起 |
 | --- | --- | --- |
+| [TS5-0.5M · IGAPR-PI](comparisons/ts5-0p5m-igapr-pi/README.md) | VDN64，种子 2222、3535 | 固定局面的最近胜局记忆、过程评估及独立终评。 |
 | [TS5-1M · IGAPR 全合格对、单对与 GAC-VDN](comparisons/ts5-igapr-single-pair-gac/README.md) | 单前馈 VDN64，种子 2222/3535，A–E 各 1M | 六条运行的生效配置、逐种子配对、阶段胜率、学习 AUC 和独立终点评价。 |
 | [TS5-1M · IGAPR 动作语义分组](comparisons/ts5-igapr-afg/README.md) | 同种子共享 A，四种动作对选择规则 | 逐阶段胜率、学习 AUC、遗忘及动作对类型。 |
 | [TS5-1M · ASPR Power-2 与 IGAPR Top-1 截断 Softplus](comparisons/ts5-aspr-top1-truncated-gap1/README.md) | 截断点 0.5、参考 min-gap 1.0，seed 2222/3535 | 四条新分支的直接配对、各自旧对照及参考 Q 更新。 |

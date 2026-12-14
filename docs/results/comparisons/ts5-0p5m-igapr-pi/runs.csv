@@ -1,0 +1,3 @@
+run_id,seed,method,parent_run_id,baseline_reused,status,exit_code,complete,commit,completed_global_steps,new_training_steps,config,min_gap,epsilon_on_switch,replay_on_switch,role,suite,algorithm
+ts5_pi_set_20261213_pi_seed2222_attempt001,2222,IGAPR-PI,,False,completed,0,True,b577f3cace6485b032b1b0a0099376151487d740,2500026,2500026,configs/ts5_pi_set_20261213_pi_seed2222_attempt001.json,0.5,per_task,ft,standalone,vdn_action_set,vdn_1ff
+ts5_pi_set_20261213_pi_seed3535_attempt001,3535,IGAPR-PI,,False,completed,0,True,b577f3cace6485b032b1b0a0099376151487d740,2500046,2500046,configs/ts5_pi_set_20261213_pi_seed3535_attempt001.json,0.5,per_task,ft,standalone,vdn_action_set,vdn_1ff
