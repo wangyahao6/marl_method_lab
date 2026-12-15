@@ -148,7 +148,11 @@ def execute(request, plan, env, out, launch):
         parent = Path(request.parent).resolve()
         registered = (parent / MANIFEST).exists()
         if registered:
-            verify(parent, spec)
+            try:
+                verify(parent, spec)
+            except ValueError:
+                legacy_parent(parent, spec, protocol)
+                registered = False
         else:
             legacy_parent(parent, spec, protocol)
         plan, env = configure_parent(plan, env, parent, spec, registered=registered)
