@@ -61,6 +61,34 @@ EVAL_DEFAULTS = dict(seeds=[91101, 91102], episodes_per_seed=16, interval=25000,
                      focus_seeds=None, focus_episodes_per_seed=None, task_seed_stride=0)
 
 
+REFERENCE_VALIDATION_DEFAULTS = dict(seeds=[97101, 97102], episodes_per_seed=32, comparison="gt")
+
+
+def reference_validation_settings(protocol, task):
+    settings = protocol["reference_validation"]
+    order = list(dict.fromkeys(stage["task"] for stage in protocol["stages"]))
+    offset = order.index(task) * protocol["evaluation"]["task_seed_stride"]
+    return dict(seeds=[seed + offset for seed in settings["seeds"]],
+                episodes_per_seed=settings["episodes_per_seed"])
+
+
+def validate_reference_validation(protocol, method, evaluation, stages):
+    if method not in CPR_SIMPLE_METHODS:
+        return {}
+    settings = settings_with_defaults(protocol.get("reference_validation", {}), REFERENCE_VALIDATION_DEFAULTS)
+    if (not valid_seeds(settings["seeds"]) or not positive_integer(settings["episodes_per_seed"])
+            or settings["comparison"] not in ("gt", "ge")):
+        raise ValueError("reference_validation requires unique seeds, a positive episode count, and gt or ge")
+    candidate = dict(reference_validation=settings, evaluation=evaluation, stages=stages)
+    tasks = list(dict.fromkeys(stage["task"] for stage in stages))
+    seeds = {seed for task in tasks for seed in reference_validation_settings(candidate, task)["seeds"]}
+    test_seeds = {seed + i * evaluation["task_seed_stride"] for i in range(len(tasks))
+                  for seed in evaluation["seeds"] + (evaluation["focus_seeds"] or [])}
+    if seeds & test_seeds or not all(0 <= seed < 2**31 for seed in seeds):
+        raise ValueError("effective reference validation seeds must be valid and disjoint from evaluation seeds")
+    return {"reference_validation": settings}
+
+
 def nonnegative(value):
     return type(value) in (int, float) and isfinite(value) and value >= 0
 
@@ -231,7 +259,8 @@ def validate(protocol, algorithm, method):
                 defaults = {key: value for key, value in anchor_base.items() if key != "k"}
                 if settings_with_defaults(protocol.get(name, {}), defaults) != defaults:
                     raise ValueError(f"{name} must use the same loss settings as TKPR-K1")
-            options = settings_with_defaults(protocol.get(name, {}), defaults)
+            optional = ("good_gap",) if name == "tkpr_cpr_simple_truncated_softplus" else ()
+            options = settings_with_defaults(protocol.get(name, {}), defaults, optional)
             for key, value in options.items():
                 if key == "k":
                     if not positive_integer(value):
@@ -306,7 +335,8 @@ def validate(protocol, algorithm, method):
     extra = {"continual_method": continual} if continual is not None else {}
     return dict(protocol, algorithm=algorithm, method=method, evaluation=evaluation,
                 periodic_seen_tasks=periodic_seen_tasks,
-                action_set=settings, epsilon_on_switch=exploration, **ranking, **extra)
+                action_set=settings, epsilon_on_switch=exploration, **ranking, **extra,
+                **validate_reference_validation(protocol, method, evaluation, stages))
 
 
 def validate_fork(protocol, role, parent):
@@ -366,7 +396,7 @@ def matching_shared_protocol(parent, branch):
         if not (parent.get("full_shared_prefix") and branch.get("full_shared_prefix")):
             return False
         def common(values):
-            ignored = {"id", "method", "rank_position_diagnostics", "replay_on_switch", *HISTORY_RANK_METHODS}
+            ignored = {"id", "method", "rank_position_diagnostics", "replay_on_switch", "reference_validation", *HISTORY_RANK_METHODS}
             result = {key: value for key, value in values.items() if key not in ignored}
             result["action_set"] = {key: value for key, value in result["action_set"].items()
                                     if key not in ("batch_episodes_per_task", "refresh_success_episodes")}
@@ -374,7 +404,7 @@ def matching_shared_protocol(parent, branch):
         return common(parent) == common(branch)
 
     def shared_settings(protocol):
-        return {"optimizer": "rmsprop", **{key: value for key, value in protocol.items() if key not in ("method", "rank_position_diagnostics")}}
+        return {"optimizer": "rmsprop", **{key: value for key, value in protocol.items() if key not in ("method", "rank_position_diagnostics", "reference_validation")}}
 
     previous, requested = shared_settings(parent), shared_settings(branch)
     # A new branch method can supply its own settings when the prefix had no such method.
@@ -403,7 +433,7 @@ def matching_fixed_reference_protocol(parent, branch):
     """Keep original FT training/environment settings; only the native K1 intervention differs."""
     ignored = {"id", "method", "pair_ablation_experiment", "fixed_reference_history", "topk_preference"}
     if branch.get("own_policy_history"):
-        ignored |= {"own_policy_history", "igapr_pair_selection", *CPR_SIMPLE_METHODS}
+        ignored |= {"own_policy_history", "igapr_pair_selection", "reference_validation", *CPR_SIMPLE_METHODS}
         branch = dict(branch, gradient_monitor_interval=parent.get("gradient_monitor_interval", 0),
                       action_set={key: value for key, value in branch["action_set"].items()
                                   if key != "batch_episodes_per_task"})

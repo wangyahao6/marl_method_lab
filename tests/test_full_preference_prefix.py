@@ -127,6 +127,9 @@ class FullPrefixTest(unittest.TestCase):
                 if method == 'baseline':
                     branch_raw['replay_on_switch'] = 'er'
                     branch_raw['save_final_replay'] = True
+
+                if method in driver.CPR_SIMPLE_METHODS:
+                    branch_raw['reference_validation'] = dict(seeds=[9], episodes_per_seed=2, comparison='ge')
                 if method == 'tkpr_refresh':
                     branch_raw['action_set'].update(batch_episodes_per_task=8, refresh_success_episodes=1)
                 branch = root/method;branch.mkdir();marker[0] = method
@@ -142,13 +145,25 @@ class FullPrefixTest(unittest.TestCase):
                 self.assertTrue((branch/'action_set_memory/phase0000/success.th').exists())
                 if method in driver.CPR_SIMPLE_METHODS:
                     own_pool = History.load(branch/'action_set_memory/phase0000/success.th')
-                    initial_win_rate = json.loads((parent/'retention.json').read_text())['stages'][0]['win_rates'][prefix_pool['task']]
-                    self.assertEqual(own_pool['reference_win_rate'], initial_win_rate)
-                    self.assertGreaterEqual(own_pool['best_win_rate'], initial_win_rate)
+                    test_win_rate = json.loads((parent/'retention.json').read_text())['stages'][0]['win_rates'][prefix_pool['task']]
+                    validation = jsonlines(branch/'reference_validation.jsonl')
+                    restored = validation[0]
+                    self.assertEqual(restored['purpose'], 'restored_reference')
+                    self.assertEqual(restored['source_phase'], 0)
+                    self.assertIn(str(parent), restored['checkpoint'])
+                    self.assertGreater(restored['interaction_steps'], 0)
+                    self.assertNotEqual(restored['win_rate'], test_win_rate)
+                    self.assertEqual(own_pool['reference_win_rate'], restored['win_rate'])
+                    self.assertGreaterEqual(own_pool['best_win_rate'], restored['win_rate'])
                     for before, after in zip(prefix_pool['episodes'], own_pool['episodes']):
                         th.testing.assert_close(before['data']['old_q_values'], after['original_q_values'])
                     rows = jsonlines(branch/f'{method}_q_updates.jsonl')
-                    self.assertTrue(any(row['pool_phase'] == 0 for row in rows))
+                    refresh = next(row for row in rows if row['pool_phase'] == 0)
+                    evaluated = next(row for row in validation if row['purpose'] == 'refresh'
+                                     and row['task'] == refresh['task'] and row['phase'] == refresh['phase'])
+                    self.assertEqual(refresh['current_win_rate'], evaluated['win_rate'])
+                    self.assertTrue(refresh['tied'])
+                    self.assertTrue(refresh['gate_passed'])
                 self.assertEqual((branch/'final_replay.th').exists(), method == 'baseline')
                 files = json.loads((branch/'final_state_manifest.json').read_text())['files']
                 self.assertEqual('final_replay.th' in files, method == 'baseline')

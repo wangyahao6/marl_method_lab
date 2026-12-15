@@ -10,9 +10,9 @@ import numpy as np
 import torch as th
 
 from test_tkpr_cpr import MAC,SCHEME,GROUPS,episode
-from action_set_protocol import validate
+from action_set_protocol import reference_validation_settings, validate
 from drivers.continual.memory import History
-from drivers.continual.memory.cpr_simple import initialize_pool,update_pool
+from drivers.continual.memory.cpr_simple import initialize_pool, initialize_validation,update_pool
 from learners.action_set_preference import batch_episodes,unroll
 from learners.ranking_preference import RankingPreference,topk_preference
 
@@ -38,6 +38,30 @@ class SimpleTest(unittest.TestCase):
             self.assertFalse(update_pool(mac,memory,SCHEME,GROUPS,2,.7,'phase2')['gate_passed'])
         self.assertEqual(memory['best_win_rate'],.8)
         self.assertEqual(memory['q_update_count'],1)
+
+    def test_recovered_reference_uses_validation_baseline_and_accepts_tied_revisit(self):
+        memory = pool()
+        memory["best_win_rate"] = 0.9  # Stale stage-end test score from an archived prefix.
+        initialize_validation(memory, 0.5, [97101, 97102], 32)
+        mac = MAC()
+        result = update_pool(mac, memory, SCHEME, GROUPS, 2, 0.5, "A-revisit", comparison="ge")
+        self.assertTrue(result["gate_passed"])
+        self.assertEqual(result["best_win_rate"], 0.5)
+        self.assertEqual(memory["reference_q_checkpoint"], "A-revisit")
+        self.assertFalse(update_pool(mac, memory, SCHEME, GROUPS, 3, 0.4, "B", comparison="ge")["gate_passed"])
+
+    def test_reference_validation_checks_effective_seed_overlap(self):
+        method = "tkpr_cpr_simple_truncated_softplus"
+        config = ROOT / "configs/continual/action_preference/ts5/cpr_simple_truncated_softplus/m05_validation_shared_prefix.json"
+        protocol = json.loads(config.read_text())
+        effective = validate(protocol, "vdn_1ff", method)
+        settings = reference_validation_settings(effective, "A")
+        self.assertEqual(len(settings["seeds"]) * settings["episodes_per_seed"], 64)
+        self.assertEqual(effective["reference_validation"]["comparison"], "ge")
+        protocol["evaluation"].update(seeds=[10], focus_seeds=[20], task_seed_stride=10)
+        protocol["reference_validation"]["seeds"] = [30]
+        with self.assertRaisesRegex(ValueError, "disjoint"):
+            validate(protocol, "vdn_1ff", method)
 
     def test_all_q_updated_including_bootstrap_order_can_flip_trajectories_fixed(self):
         memory=pool();before=copy.deepcopy(memory);mac=MAC();hidden=mac.hidden_states
