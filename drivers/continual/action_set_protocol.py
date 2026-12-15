@@ -229,7 +229,8 @@ def validate(protocol, algorithm, method):
                 defaults = {key: value for key, value in anchor_base.items() if key != "k"}
                 if settings_with_defaults(protocol.get(name, {}), defaults) != defaults:
                     raise ValueError(f"{name} must use the same loss settings as TKPR-K1")
-            options = settings_with_defaults(protocol.get(name, {}), defaults)
+            optional = ("positive_gap",) if name == method == "tkpr_cpr_simple_truncated_softplus" else ()
+            options = settings_with_defaults(protocol.get(name, {}), defaults, optional)
             for key, value in options.items():
                 if key == "k":
                     if not positive_integer(value):
@@ -245,6 +246,10 @@ def validate(protocol, algorithm, method):
                 if not nonnegative(value) or (positive and value == 0):
                     bound = "positive" if positive else "nonnegative"
                     raise ValueError(f"{name}.{key} must be finite and {bound}")
+            if "positive_gap" in options and (
+                    not 0 < options["positive_gap"] <= options["min_gap"]
+                    or protocol.get("igapr_pair_selection") is not None):
+                raise ValueError("IGAPR-Set requires 0 < positive_gap <= min_gap and no semantic selector")
             ranking[name] = options
     selection = protocol.get("igapr_pair_selection")
     if selection is not None and (
