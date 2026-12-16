@@ -1,4 +1,4 @@
-"""Strict task-win gate and full Q replacement on immutable successful episodes."""
+"""Task-win gate and full Q replacement on immutable successful episodes."""
 from time import perf_counter
 
 import torch as th
@@ -26,11 +26,25 @@ def initialize_pool(pool, initial_win_rate):
     return pool
 
 
+def initialize_validation(pool, win_rate, seeds, episodes_per_seed):
+    """Anchor the current reference Q on the independent validation block."""
+    initialize_pool(pool, win_rate)
+    pool["reference_validation"] = dict(seeds=list(seeds), episodes_per_seed=episodes_per_seed)
+    pool["reference_win_rate"] = win_rate
+    pool["best_win_rate"] = win_rate
+
+
 @th.no_grad()
-def update_pool(mac, pool, scheme, groups, phase, current_win_rate, checkpoint, *, chunk_size=8, allow_ties=False):
+def update_pool(mac, pool, scheme, groups, phase, current_win_rate, checkpoint, *, chunk_size=8, comparison="gt", allow_ties=None):
     start = perf_counter()
     previous = pool['best_win_rate']
-    gate = current_win_rate >= previous if allow_ties else current_win_rate > previous
+    if allow_ties is not None:
+        comparison = "ge" if allow_ties else "gt"
+    if comparison not in ("gt", "ge"):
+        raise ValueError("comparison must be gt or ge")
+    gate = bool(pool['episodes']) and (
+        current_win_rate > previous or (comparison == "ge" and current_win_rate == previous)
+    )
     decisions_count = changed_count = q_vectors = 0
     if gate:
         for offset in range(0, len(pool['episodes']), chunk_size):
@@ -57,7 +71,8 @@ def update_pool(mac, pool, scheme, groups, phase, current_win_rate, checkpoint, 
         pool['reference_q_checkpoint'] = checkpoint
     return dict(task=pool['task'], pool_phase=pool['phase'], phase=phase,
                 current_win_rate=current_win_rate, previous_best_win_rate=previous,
-                best_win_rate=pool['best_win_rate'], gate_passed=gate,
+                best_win_rate=pool['best_win_rate'], gate_passed=gate, comparison=comparison,
+                tied=current_win_rate == previous,
                 q_update_count=pool['q_update_count'], reevaluated_episodes=len(pool['episodes']) if gate else 0,
                 q_vectors_updated=q_vectors, decision_states=decisions_count if gate else None,
                 top1_changed_states=changed_count if gate else None,

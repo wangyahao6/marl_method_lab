@@ -197,7 +197,7 @@ def topk_pair_gap_values(current_q, reference_q, legal, decisions, settings):
     decisions = decisions & (legal.sum(-1) >= 2)
     old, scale, _, _ = reference_order(reference_q, legal, settings["q_scale_floor"])
     old_gap, _, _, pairs = full_rank_pairs(old, legal, decisions, settings)
-    pairs, _ = _filter_topk_pairs(reference_q, legal, pairs, settings["k"])
+    pairs, _ = _filter_topk_pairs(reference_q, legal, pairs, settings["k"], settings)
     if "positive_gap" in settings:
         pairs = _set_representative_pairs(current_q, reference_q, old, scale, legal, decisions, settings)
     signed = old_gap.sign() * (current_q.detach().unsqueeze(-1) - current_q.detach().unsqueeze(-2)) / scale.unsqueeze(-1)
@@ -251,7 +251,12 @@ def _topk_actions(reference_q, legal, effective_k):
     return th.zeros_like(legal).scatter(-1, order, selected)
 
 
-def _filter_topk_pairs(reference_q, legal, pairs, k):
+def _filter_topk_pairs(reference_q, legal, pairs, k, settings):
+    if "good_gap" in settings:
+        _, _, scale = reference_scale(reference_q, legal, settings["q_scale_floor"])
+        best = reference_q.masked_fill(~legal, -th.inf).amax(dim=-1, keepdim=True)
+        good = legal & ((best - reference_q) / scale <= settings["good_gap"])
+        return pairs & (good.unsqueeze(-1) ^ good.unsqueeze(-2)), good.sum(-1)
     effective_k = (legal.sum(dim=-1) - 1).clamp(min=0, max=k)
     if k < legal.size(-1) - 1:
         top = _topk_actions(reference_q, legal, effective_k)
@@ -306,7 +311,7 @@ def _full_rank_loss(current_q, reference_q, legal, decisions, settings, penalty=
     if pair_selection is not None:
         pairs = pairs & pair_selection
     if k is not None:
-        pairs, effective_k = _filter_topk_pairs(reference_q, legal, pairs, k)
+        pairs, effective_k = _filter_topk_pairs(reference_q, legal, pairs, k, settings)
         if "positive_gap" in settings:
             pairs = _set_representative_pairs(current_q, reference_q, old, scale, legal, decisions, settings)
 
@@ -339,7 +344,7 @@ def _full_rank_loss(current_q, reference_q, legal, decisions, settings, penalty=
         violations = (pairs & (inverted_gap.detach() >= 0)).sum()
         effective_k_sum = effective_k.masked_fill(~decisions, 0).sum()
         clipped = (decisions & (effective_k < k)).sum()
-        histogram = effective_k.new_zeros(min(k, action_count - 1) + 1)
+        histogram = effective_k.new_zeros(action_count + 1 if "good_gap" in settings else min(k, action_count - 1) + 1)
         histogram.scatter_add_(0, effective_k.reshape(-1), (pair_counts > 0).long().reshape(-1))
         summary = th.cat((summary, th.stack((violations, effective_k_sum, clipped)), histogram[1:]))
     if confidence_weighted:

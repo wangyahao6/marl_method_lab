@@ -35,7 +35,7 @@ from action_set_protocol import (
     ASPR_MAX_METHODS, FORK_ROLES, PAIR_METHODS, PAIR_DISTANCE, PAIR_GAP_FAR_MID,
     PREFERENCE_RANK_METHODS, HISTORY_RANK_METHODS, SELECTED_METHODS, TOPK_VARIANTS,
     CPR_SIMPLE_METHODS, RANK_POSITION_METHODS, matching_pair_reference, matching_shared_protocol,
-    matching_fixed_reference_protocol, training_protocol, validate, validate_fork,
+    matching_fixed_reference_protocol, reference_validation_settings, training_protocol, validate, validate_fork,
 )
 from common.preference_timing import capture_update
 from continual_methods import build as build_continual_method
@@ -52,7 +52,7 @@ from drivers.continual.memory.episodes import pack_episode, preference_episode_i
 from drivers.continual.memory.fixed_starts import update_pool as update_fixed_starts
 from drivers.continual.memory.fixed_reference import attach_reference_pool
 from drivers.continual.memory.cpr_simple import (
-    initialize_pool as initialize_simple_pool, update_pool as update_simple_pool,
+    initialize_validation, update_pool as update_simple_pool,
 )
 from drivers.continual.memory.cpr import (
     initialize_pool as initialize_cpr_pool, update_pool as update_cpr_pool,
@@ -568,6 +568,19 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
         def evaluate_seen(reference, tasks, curve_location):
             record_seen_tasks(tasks, lambda seen: evaluate(reference, seen, "periodic_seen", **curve_location))
 
+        def validate_reference(reference, task, purpose, checkpoint, source_phase):
+            block = reference_validation_settings(protocol, task)
+            result = evaluate_task(args, spec, expected_layout, reference, task, block)
+            base.append(out / "reference_validation.jsonl", dict(
+                phase=phase, purpose=purpose, t_env=runner.t_env, checkpoint=str(checkpoint),
+                source_phase=source_phase, **block, **result,
+                interaction_steps=sum(episode["length"] for episode in result["outcomes"])))
+            return result["win_rate"]
+
+        def seed_reference_pool(pool, reference, checkpoint, source_phase, purpose):
+            rate = validate_reference(reference, pool["task"], purpose, checkpoint, source_phase)
+            initialize_validation(pool, rate, **reference_validation_settings(protocol, pool["task"]))
+
         def save_fork_state():
             replay_file = "prefix_replay.th" if role == "shared-prefix" else "final_replay.th"
             extra = full_state_extra(learner, replay_file if save_replay else None) if full_shared else {}
@@ -681,10 +694,13 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
                 from common.prefix_registry import MANIFEST
                 manifest = json.loads((parent / MANIFEST).read_text())
                 same_protocol = manifest["fingerprint"] == managed_parent
+            elif role == "shared-branch":
+                same_protocol = matching_shared_protocol(parent_protocol, protocol)
+            elif cpr_simple:
+                same_protocol = ({k: v for k, v in parent_protocol.items() if k != "reference_validation"}
+                                 == {k: v for k, v in protocol.items() if k != "reference_validation"})
             else:
-                same_protocol = (matching_shared_protocol(parent_protocol, protocol)
-                                 if role == "shared-branch"
-                                 else training_protocol(parent_protocol) == training_protocol(protocol))
+                same_protocol = training_protocol(parent_protocol) == training_protocol(protocol)
             if state.get("fork_role", "prefix") != prefix_role or not same_protocol or state["seed"] != seed:
                 raise ValueError("preference branch must match its prefix role, protocol and seed")
             report = json.loads((parent / "retention.json").read_text())
@@ -737,9 +753,7 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
             if preference is not None:
                 preference.rng.bit_generator.state = state["preference_rng"]
                 if full_shared:
-                    full_restore.update(copy_prefix_memory(
-                        parent, out, method, preference.history,
-                        initial_win_rate=results[0]["win_rates"][stages[0]["task"]] if cpr_simple else None))
+                    full_restore.update(copy_prefix_memory(parent, out, method, preference.history))
                 elif fixed_reference:
                     shared_history.restore_success(parent, range(len(stages) - 1), require_old_q=True)
                     attach_fixed_reference_pool(0)
@@ -761,13 +775,14 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
                     preference.history.restore_success(parent, range(first_phase),
                                                        require_old_q=method in HISTORY_RANK_METHODS,
                                                        require_good=aspr, require_group=aspr_group)
-                if cpr_simple and not full_shared:
-                    # The archived own-policy branch loads only A, by the common restore path.
-                    for pool_phase, pool in preference.history.items():
-                        initialize_simple_pool(pool, results[pool_phase]["win_rates"][pool["task"]])
-                        History.save(PreferenceHistory.phase_path(out, pool_phase) / "success.th", pool)
                 if cpr_simple:
                     for pool_phase, pool in preference.history.items():
+                        source_phase = pool.get("reference_q_phase", pool_phase)
+                        checkpoint = Path(results[source_phase]["checkpoint"]) / "agent.th"
+                        reference = th.load(checkpoint, map_location="cpu")
+                        seed_reference_pool(pool, reference, checkpoint, source_phase, "restored_reference")
+                        pool["reference_q_checkpoint"] = str(checkpoint)
+                        History.save(PreferenceHistory.phase_path(out, pool_phase) / "success.th", pool)
                         base.append(out / "own_policy_memory.jsonl", dict(
                             task=pool["task"], pool_phase=pool_phase, collection_phase=pool["collection_phase"],
                             successful=len(pool["episodes"]), reference_win_rate=pool["reference_win_rate"],
@@ -1010,19 +1025,21 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
                 if not any(pool["task"] == task for pool in preference.history.values()):
                     pool = collect_memory(args, spec, expected_layout, reference, checkpoint,
                                           task, phase, settings, out)
-                    initialize_simple_pool(pool, row[task])
+                    seed_reference_pool(pool, reference, checkpoint / "agent.th", phase, "new_pool")
                     preference.history[phase] = pool
                     History.save(PreferenceHistory.phase_path(out, phase) / "success.th", pool)
                     base.append(out / "own_policy_memory.jsonl", dict(task=task, pool_phase=phase,
                                 collection_phase=phase, successful=len(pool["episodes"]),
-                                reference_win_rate=row[task], reference_checkpoint=pool["reference_checkpoint"],
+                                reference_win_rate=pool["reference_win_rate"], reference_checkpoint=pool["reference_checkpoint"],
                                 reused_own_A_prefix=False))
                 for pool_phase, pool in preference.history.items():
                     if pool_phase == phase:
                         continue  # The new task already has its initial current-policy Q.
-                    update = update_simple_pool(mac, pool, augmented, groups, phase, row[pool["task"]],
+                    rate = validate_reference(reference, pool["task"], "refresh", checkpoint / "agent.th", phase)
+                    update = update_simple_pool(mac, pool, augmented, groups, phase, rate,
                                                 str(checkpoint.relative_to(out) / "agent.th"),
-                                                chunk_size=settings["batch_episodes"])
+                                                chunk_size=settings["batch_episodes"],
+                                                comparison=protocol["reference_validation"]["comparison"])
                     if update["gate_passed"]:
                         History.save(PreferenceHistory.phase_path(out, pool_phase) / "success.th", pool)
                     base.append(out / f"{method}_q_updates.jsonl", update)
