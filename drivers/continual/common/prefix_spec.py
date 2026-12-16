@@ -156,6 +156,14 @@ def first_stage(root, kind, protocol, seed, use_cuda, effective=None):
     env = copy.deepcopy(cfg['env_args'])
     env.pop('rosters', None)
     env.pop('seed', None)
+    # Normalize the derived SMACv2 distribution fields in saved and proposed configs.
+    capability = env.get('capability_config', {})
+    for key, distribution in capability.items():
+        if isinstance(distribution, dict):
+            distribution.setdefault('env_key', key)
+            for count in ('n_units', 'n_enemies'):
+                if count in capability:
+                    distribution.setdefault(count, capability[count])
     from action_set_protocol import PREFERENCE_RANK_METHODS
     excluded = TRANSIENT | {'env_args', 'replay_on_switch', 'seed', *PREFERENCE_RANK_METHODS}
     training = {k: v for k, v in cfg.items() if k not in excluded}

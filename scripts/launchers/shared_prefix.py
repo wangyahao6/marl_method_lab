@@ -29,7 +29,8 @@ def producer_protocol(kind, protocol):
         # A fixed raw old-Q collector. With shared-prefix the existing TD loop
         # never receives a preference loss; this choice only controls memory.
         producer['topk_preference'] = dict(TOPK_DEFAULTS)
-        producer.get("tkpr_cpr_simple_truncated_softplus", {}).pop("positive_gap", None)
+        for key in ('positive_gap', 'positive_top_k', 'positive_selector'):
+            producer.get('tkpr_cpr_simple_truncated_softplus', {}).pop(key, None)
         producer['replay_on_switch'] = 'ft'
         producer['gradient_monitor_interval'] = 0
         producer.pop('rank_position_diagnostics', None)
@@ -156,7 +157,11 @@ def execute(request, plan, env, out, launch):
         parent = Path(request.parent).resolve()
         registered = (parent / MANIFEST).exists()
         if registered:
-            verify(parent, spec)
+            try:
+                verify(parent, spec)
+            except ValueError:
+                legacy_parent(parent, spec, protocol)
+                registered = False
         else:
             legacy_parent(parent, spec, protocol)
         plan, env = configure_parent(plan, env, parent, spec, registered=registered)
