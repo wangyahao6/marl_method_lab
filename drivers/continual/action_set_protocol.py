@@ -231,7 +231,8 @@ def validate(protocol, algorithm, method):
                 defaults = {key: value for key, value in anchor_base.items() if key != "k"}
                 if settings_with_defaults(protocol.get(name, {}), defaults) != defaults:
                     raise ValueError(f"{name} must use the same loss settings as TKPR-K1")
-            options = settings_with_defaults(protocol.get(name, {}), defaults)
+            optional = ("positive_gap",) if name == method == "tkpr_cpr_simple_truncated_softplus" else ()
+            options = settings_with_defaults(protocol.get(name, {}), defaults, optional)
             for key, value in options.items():
                 if key == "k":
                     if not positive_integer(value):
@@ -247,6 +248,10 @@ def validate(protocol, algorithm, method):
                 if not nonnegative(value) or (positive and value == 0):
                     bound = "positive" if positive else "nonnegative"
                     raise ValueError(f"{name}.{key} must be finite and {bound}")
+            if "positive_gap" in options and (
+                    not 0 < options["positive_gap"] <= options["min_gap"]
+                    or protocol.get("igapr_pair_selection") is not None):
+                raise ValueError("IGAPR-Set requires 0 < positive_gap <= min_gap and no semantic selector")
             ranking[name] = options
     selection = protocol.get("igapr_pair_selection")
     if selection is not None and (
@@ -287,6 +292,13 @@ def validate(protocol, algorithm, method):
                     or not valid_seeds([options["pair_seed"]])):
                 raise ValueError(f"{name} requires the fixed ablation settings and a valid pair_seed")
             ranking[name] = options
+    if "igapr_fixed_starts" in protocol:
+        if (not positive_integer(protocol["igapr_fixed_starts"])
+                or method != "tkpr_cpr_simple_truncated_softplus" or ranking[method]["k"] != 1
+                or any(protocol.get(key) for key in ("own_policy_history", "full_shared_prefix",
+                       "pair_ablation_experiment", "igapr_pair_selection"))):
+            raise ValueError("igapr_fixed_starts requires standalone Top-1 truncated Softplus and a positive count")
+        settings.pop("success_episodes")  # No win quota or truncation in fixed-start memory.
     fixed = protocol.get("fixed_reference_history", False)
     if type(fixed) is not bool or (fixed and (
             method != "topk_preference" or ranking[method]["k"] != 1
@@ -310,6 +322,8 @@ def validate(protocol, algorithm, method):
 
 
 def validate_fork(protocol, role, parent):
+    if protocol.get("igapr_fixed_starts") and role:
+        raise ValueError("IGAPR-PI builds its own fixed starts from the first stage")
     if bool(parent) != (role in ("keep", "release", "shared-branch")):
         raise ValueError("keep, release and shared-branch require --parent; other roles take no parent")
     if protocol.get("continual_method") is not None:

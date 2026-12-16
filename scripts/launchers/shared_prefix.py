@@ -29,6 +29,7 @@ def producer_protocol(kind, protocol):
         # A fixed raw old-Q collector. With shared-prefix the existing TD loop
         # never receives a preference loss; this choice only controls memory.
         producer['topk_preference'] = dict(TOPK_DEFAULTS)
+        producer.get("tkpr_cpr_simple_truncated_softplus", {}).pop("positive_gap", None)
         producer['replay_on_switch'] = 'ft'
         producer['gradient_monitor_interval'] = 0
         producer.pop('rank_position_diagnostics', None)
@@ -72,6 +73,15 @@ def legacy_parent(parent, requested, protocol):
     previous = read_json(artifact(parent, 'protocol.json'))
     config = read_json(artifact(parent, 'config.json'))
     actual = first_stage(ROOT, kind, previous, config['seed'], config.get('use_cuda'), config)
+    # SMACv2 writes derived fields into the historical environment snapshot.
+    if kind == 'action-preference' and protocol.get('id') == 'ts1_alt_set_1m_p025':
+        cap = actual['environment']['capability_config']
+        expected = requested['environment']['capability_config']
+        for key in ('team_gen', 'start_positions'):
+            derived = dict(env_key=key, n_units=cap['n_units'], n_enemies=cap['n_enemies'])
+            for field, value in derived.items():
+                if field not in expected[key] and cap[key].get(field) == value:
+                    cap[key].pop(field)
     # Preserve explicit legacy Action Preference forks under the driver's narrower
     # protocol compatibility rules. Their old FWT references cannot be rebuilt.
     if kind == 'action-preference':
