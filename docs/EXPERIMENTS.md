@@ -1,10 +1,19 @@
 # 新实验的使用方式
 
-[原版 SMAC Marines / SZ 变人数任务](SMAC_SEQUENCES.md)
+## 选择入口
+
+| --suite | 任务选择 |
+| --- | --- |
+| smac | 静态用 `--map` 和 `--steps`。原版序列用 `--task marines` 或 `--task sz`，自定义配置用 `--protocol` 替代任务简称。见 [PIA 与 Padding](SMAC_SEQUENCES.md)。 |
+| smacv2 | `--protocol` 选择 TS5、偏好、历史训练或离线相似性分析等。通用漂移与切换协议另选 `--scenario`。 |
+| lbf | 默认五阶段序列，可指定 `--protocol`。 |
+
+新计划使用这三个环境名。旧命令保留兼容，启动记录中 request.family 是环境名，request.suite 是内部驱动。用 `--dry-run` 查看解析后的命令和配置。比较模型时同时记录 algorithm、architecture、agent 和 mixer，只在架构、输入语义和训练配置相容时共享初始模型与记忆。
+
 
 ## 新实验默认设置（2026-11-29）
 
-以下为用户确定的新持续学习偏好回放实验默认值。用户在本次实验中明确指定的设置优先，命名消融方案的明确差异按指定方案执行。任务序列、阶段预算和实验主机按所选任务版本及本次指令确定。
+以下为用户确定的新持续学习偏好回放实验默认值。用户在本次实验中明确指定的设置优先，命名消融方案的明确差异按指定方案执行。任务序列、阶段预算和实验主机按所选任务版本及本次指令确定。原版 SMAC 变人数任务见 [Marines / SZ](SMAC_SEQUENCES.md)。
 
 [论文主方法 IGAPR](METHODS.md#组间动作偏好回放igapr)采用胜率门控的参考 Q 更新与跨组动作对约束。使用 [IGAPR 的 TS5-1M 协议](protocols/TS5_CPR_TRUNCATED_SOFTPLUS.md)显式选择截断 Softplus 代表配置。本节记录启动时省略选项所采用的原生 TKPR-K1 设置。
 
@@ -36,6 +45,16 @@
 
 已有完整前缀实现支持共享初始模型与记忆的独立副本，原生偏好驱动在后续阶段调用本分支的 `agent_snapshot()` 与 `collect_memory()`。`fixed_reference_history`、`pair_ablation_experiment` 等专用消融路径使用固定外部参考，需要在比较说明中标明该记忆来源。旧的双层 VDN、不同 K、gap=0 和独立起训批次以各运行保存的实际协议解读。
 
+## 持续学习过程评估
+
+新持续学习实验默认周期性评估所有已见任务，适用于各入口支持的全部骨干和方法。SMAC 和 SMACv2 默认每 25,000 环境步及阶段末按任务评估 32 局，使用固定种子块。回访按任务去重。新增训练入口应保留此行为。训练步数预算不包含评估，增加复测会延长运行时间。
+
+- `--suite smac` 的 Marines 和 SZ 在同一模型快照上记录当前任务 `periodic` 和旧任务 `periodic_seen`。阶段末直接使用同口径的 `stage_end`，每个任务只测一次。独立终评另存。
+- `history`、`hetero` 用 `periodic_seen` 保存阶段末过程评估，与正式评估分开。`continual` 沿用当前任务的 `phase_end` 标签。LBF 沿用自身间隔和成功率，读取 `periodic` 和 `stage_end`。
+
+`scripts/run.py --suite smacv2` 的偏好协议 默认启用 `periodic_seen_tasks`。每个阶段按 `evaluation.interval` 定期评估当前任务和所有已见任务，默认间隔为 25,000 环境步。每个检查点使用同一份当前策略和各任务固定的过程评估种子块。阶段结束时用同一口径复测所有已见任务。原有阶段末正式评估仍用于 ACC、BWT、FWT。协议可显式调整间隔，复现只定期评估当前任务的历史口径时可设置 `periodic_seen_tasks: false`。
+
+绘图时从 `evaluations.jsonl` 导出带有 `nominal_step` 的记录。当前任务的定期结果沿用 `periodic`，同一步的旧任务和阶段末的过程评估使用 `periodic_seen`。记录含实际步数 `t_env`、训练任务 `trained_task`、被评任务 `task`、`training_seed`、胜局数和评估局数。复用共享前缀时，从前缀运行读取其覆盖阶段的记录。附加复测失败时记录日志，其他任务的评估继续进行。
 
 ## 持续学习的 ε 调度
 
@@ -89,10 +108,14 @@ cd /home/wyh/marl_method_lab
 ## 连续任务示例（参考配置，不是已授权队列）
 
 ```sh
-.venv/bin/python scripts/run.py --suite continual --algorithm qmix --method softprotect --scenario task_switch --seed 1111 --run-id example_switch_softprotect_1111 --protocol configs/continual/task_transfer/knife_fig6.json --dry-run
+.venv/bin/python scripts/run.py --suite smacv2 --algorithm qmix --method softprotect --scenario task_switch --seed 1111 --run-id example_switch_softprotect_1111 --protocol configs/continual/task_transfer/knife_fig6.json --dry-run
 ```
 
 种子由命令显式指定，阶段和训练设置来自参考方案及驱动；需要变化时新建有名称的方案文件，不反写旧运行配置。导入参考方案清除了旧队列顺序、重试编号和计划总运行数，不会恢复旧实验。连续任务当前保留原驱动的batch/replay/lr等设置，修改训练超参数时需同步驱动读取方式，不声称可用任意JSON键覆盖。
+
+## SMAC Marines / SZ
+
+[原版 SMAC 序列和启动示例](SMAC_SEQUENCES.md)
 
 ## 记录与结果
 
@@ -171,3 +194,9 @@ T1PR、FRPR、ASPR-Max 使用 `configs/continual/action_preference/szc/szc_vdn64
 2026-11-14 追加 `full_rank_preference_relu`、`top1_max_preference` 和无干预 VDN-ER，各跑 seed 3535、2222。六条路径沿用 `szc_vdn64_ft_preferences.json` 的逐任务 ε、镜像阵容、预算和评价。两种偏好变体使用各自默认参数和 FT，VDN-ER 在同一驱动中使用 `--method baseline --replay-on-switch er`。完整计划和汇总位于 `results/szc_vdn64_ft_20261113/with_variants_er/`。
 
 SZC 的 VDN-ER + CHI 使用 `configs/continual/neuron_protection/chi/szc_vdn64_er_a2_chi.json`，保持双层 `A2_chi` 的最新名单、阈值与恢复调度，TD 池改用同入口的任务均衡回放。seed 1111 与 3535 均从头训练，沿用 SZC 的 2M/2M/2M 预算、逐任务 ε 与评估设置。调度计划和终态汇总位于 `results/szc_vdn64_er_a2_chi/`。
+
+## 训练产物存储
+
+通过 scripts/run.py 启动的运行成功退出后，将运行顶层的 experiment_metrics.jsonl 和 *_updates.jsonl 压缩为同名 .gz，校验解压内容后移除明文。失败时保留原日志。分析时优先读取明文，其次读取 gzip。来源清单中的日志散列按解压内容计算。
+
+vdn_action_set 的完整共享前缀保留 prefix_replay.th。共享分支默认省略 final_replay.th，return_state.th 中 replay_snapshot 为 null。需要保留终局经验池时在协议顶层显式设置 "save_final_replay": true。该选项不影响训练过程的经验回放。

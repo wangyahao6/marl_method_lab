@@ -3,6 +3,7 @@ import argparse
 from collections import defaultdict
 import csv
 import json
+from detail_logs import open_log, stored_path
 from pathlib import Path
 from statistics import mean,stdev
 import subprocess
@@ -18,9 +19,10 @@ DATASET='ts5-native-tkpr-k1-gap'
 
 def read(path):return json.loads(path.read_text()) if path.exists() else {}
 def records(path):
-    if path.exists():
-        with path.open() as stream:
-            for line in stream:yield json.loads(line)
+    if stored_path(path).is_file():
+        with open_log(path) as stream:
+            for line in stream:
+                yield json.loads(line)
 
 
 def summarize(plan_path):

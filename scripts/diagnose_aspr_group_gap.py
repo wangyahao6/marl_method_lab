@@ -1,5 +1,6 @@
 """Read-only 3G gap diagnostics: stage-end PVR and exact actual-sampling Q-gap distributions."""
 import argparse
+from detail_logs import open_log
 from collections import Counter, defaultdict
 import csv
 import hashlib
@@ -121,7 +122,7 @@ def diagnose(run,out):
                         loss_violation_rate=ratio(values["kept_violations"],values["gap_kept_pairs"]) if participates else None))
     write(out,"cross_group_offline",offline)
     usages=defaultdict(Counter);logged=Counter();updates=Counter();log=run/(method+"_updates.jsonl")
-    with log.open() as stream:
+    with open_log(log) as stream:
         for line in stream:
             row=json.loads(line);phase=int(row["phase"]);updates[phase]+=1;logged[phase]+=row["valid_pairs"]
             for historical in row["historical_tasks"]:

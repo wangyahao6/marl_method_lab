@@ -29,7 +29,7 @@
 
 单层配置的 Agent 路径为 Linear → ReLU → A 诊断门 → GRUCell → 线性 Q 输出头。A 门为原仓库的冻结全一门，用于采集活动值。两套配置沿用 VDN 的共享控制器、求和 Mixer、QLearner 与其他训练参数。宽度同时作用于前馈层和 GRU，因此 64 与 128 的对比涉及两处容量变化。每种结构使用各自的 checkpoint。
 
-通过 `scripts/run.py --suite smac --method baseline` 使用，`--algorithm` 指定 `vdn_1ff` 或 `vdn_1ff_128`，其余参数沿用同一入口的静态任务用法。TS5 单层基线使用 `--suite ts5 --protocol configs/continual/task_transfer/ts5.json`，按 TS7 的 A–E 双边精确阵容从头训练，每阶段 2M，使用逐任务 ε 衰减。按每 100k 步和阶段末取当前任务最近 32 局，用当前模型复算唯一前馈层 A（`agent.net[2]`）的状态加权活动。记录全宽归一化分数、top-3 和严格 >3 名单，不改变训练。
+通过 `scripts/run.py --suite smac --method baseline` 使用，`--algorithm` 指定 `vdn_1ff` 或 `vdn_1ff_128`，其余参数沿用同一入口的静态任务用法。TS5 单层基线使用 `--suite smacv2 --protocol configs/continual/task_transfer/ts5.json`，按 TS7 的 A–E 双边精确阵容从头训练，每阶段 2M，使用逐任务 ε 衰减。按每 100k 步和阶段末取当前任务最近 32 局，用当前模型复算唯一前馈层 A（`agent.net[2]`）的状态加权活动。记录全宽归一化分数、top-3 和严格 >3 名单，不改变训练。
 
 ## 组间动作偏好回放（IGAPR）
 
@@ -67,8 +67,9 @@ shapley_selected_frpr 和 random_selected_frpr 在原 FRPR 有效动作对上应
 
 ## 环境覆盖
 
-- `--suite smac`：原SMAC静态地图，调用原训练循环；支持上表配置选择。
-- `--suite continual`：SMACv2 task_drift/task_switch；目前只接入QMIX baseline/softprotect。
+- `--suite smac` 支持静态地图与[原版 Marines / SZ 序列](SMAC_SEQUENCES.md)，序列支持 VDN、QMIX 及 Padding / PIA。
+- `--suite smacv2` 按协议选择通用漂移与切换、TS5、偏好训练、历史训练及离线分析。
+- `--suite lbf` 支持五阶段协作采集序列。
 - ReBorn/ReDo/reset尚未接入连续任务驱动，未来做这些比较时必须补接阶段调度并说明口径，不能仅把静态地图入口的可用性当作连续任务支持。
 
 ## Configurable soft-protection locations (2026-10-30)
@@ -101,9 +102,11 @@ The standalone TRHR intervention uses the existing two-layer VDN Agent on static
 
 设计借鉴 SPG §3.2 中随网络变化重新评估历史任务重要性的思路。VDN 使用共享 Q 输出和各历史任务自己的固定探测集，以无梯度的响应统计评估。参见 [Parameter-Level Soft-Masking for Continual Learning](https://proceedings.mlr.press/v202/konishi23a.html)。
 
-## 方法设计参考
+## 持续学习基线
 
-[MEAL 机制参考](MEAL_DESIGN_REFERENCE.md)及[固定版本源码](../references/meal/README.md)用于自己的神经元机制和持续学习设计。EWC/MAS/A-GEM/CBP 在这里是参考材料，不是新增的可运行方法或待执行对照。方法确定并取得初步结果后再考虑对照实验。
+2026-12-09 新增 Online EWC、MAS 与标准全网络 A-GEM 三个持续学习基线，作为独立 `continual_method` 协议字段接入现有 VDN64 训练框架；默认配置为 TS5-1M 的 `vdn_ewc_1m.json`／`vdn_mas_1m.json`／`vdn_agem_1m.json` 同名路径（见[持续学习基线](CONTINUAL_BASELINES.md)）。它们与既有 IGAPR、GAC-VDN、VDN-FT、VDN-ER 的实现和结果各自独立，不改变已有方法语义。重要性按 MEAL VDN 的 Q 输出敏感度平方估计，不是策略 Fisher；A-GEM 为全部共享参数的约束，不是现有的 A2 Local GEM。
+
+[MEAL 机制参考](MEAL_DESIGN_REFERENCE.md)及[固定版本源码](../references/meal/README.md)用于自己的神经元机制和持续学习设计；三个新增基线只参考这些静态材料，不复制上游代码，也不声称完成 MEAL 复现。其余 EWC/MAS/A-GEM/CBP 材料仍作为设计参考，不自动组织对照实验。
 
 `configs/continual/neuron_protection/chi/ts5_vdn_1ff_chi.json` 为种子 3535 的 64 宽度配对实验。每套序列共享无干预 A 前缀，前缀保存固定探测集与原版阈值选择，B–E 分别运行 CHI 与原版历史并集软保护。两组严格使用层内分数 >3，各任务 2M 环境步，评价含初始未见任务、阶段末全部已见任务和下一未见任务。Windows 使用其已安装的 SC2 版本，两组在同一主机运行。
 

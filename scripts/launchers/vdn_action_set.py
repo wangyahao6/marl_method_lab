@@ -8,9 +8,8 @@ def build(a, p, out, env):
     from action_set_protocol import validate, validate_fork
 
     if (a.protocol in (DEFAULT_PROTOCOL, LEGACY_DEFAULT_PROTOCOL) or a.map or a.steps is not None or a.set
-            or a.ts3_role or a.hetero_role or a.scenario or a.ts3_group != 'N'
-            or a.ts4_group != 'N' or a.group != 'N'):
-        p.error('vdn_action_set takes its complete sequence and settings from a named --protocol JSON')
+            or a.ts3_role or a.scenario or a.ts3_group != 'N'):
+        p.error('SMACv2 preference training takes its complete sequence and settings from a named --protocol JSON')
     try:
         protocol = validate(load_protocol(a.protocol), a.algorithm, a.method)
         archived_prefix = any(protocol.get(key) for key in

@@ -7,6 +7,7 @@ import train as base
 from common.checkpoints import (continuation_state, parent_hash_fields, restore_networks_and_optimizer,
                                 save_stage_models)
 from common.evaluation import evaluate_block, fixed_seed_plan
+from common.evaluation import record_seen_tasks
 from common.metrics import Metrics, record_evaluation
 from common.records import attach_legacy_metrics
 from common.prefix_spec import ts3_base_config
@@ -58,7 +59,11 @@ def main():
             wins = 0
             idx = 0 if task == 'A' else 1
             blocks, per = fixed_seed_plan(idx, focus, stride=1000)
-            context = dict(t_env=runner.t_env, phase=phase, task=task, label=label, focus=focus)
+            context = dict(t_env=runner.t_env, phase=phase, trained_task=("A", o.task, "A")[phase], task=task, label=label, focus=focus)
+            if label == "phase_start" and not focus:
+                context.update(training_seed=o.seed, nominal_step=(0, 1000000, 1500000)[phase])
+            elif label in ("periodic", "periodic_seen"):
+                context.update(training_seed=o.seed, nominal_step=next_test)
             try:
                 for envseed in blocks:
                     rows = evaluate_block(
@@ -84,7 +89,7 @@ def main():
                                {'protected_neuron_fraction': (len(ids) if protection.active else 0) / width},
                                event='phase_start', layer=layer)
             if phase!=2:evaluate(task,False,'phase_start')
-            next_test=(runner.t_env//25000+1)*25000;next_old=(runner.t_env//100000+1)*100000
+            next_test=(runner.t_env//25000+1)*25000
             while runner.t_env<end:
                 with th.no_grad():batch=runner.run(test_mode=False)
                 if o.role=='prefix':
@@ -96,11 +101,12 @@ def main():
                 if t>=end:break
                 if t>=next_test:
                     evaluate(task,False,'periodic')
+                    record_seen_tasks(['A', o.task, 'A'][:phase+1],
+                                      lambda old: evaluate(old, False, "periodic_seen"), exclude=task)
                     while next_test<=t:next_test+=25000
-                if phase==1 and t>=next_old:
-                    evaluate('A',False,'retention')
-                    while next_old<=t:next_old+=100000
                 if episode%100==0:status()
+            next_test = end
+            record_seen_tasks(['A', o.task, 'A'][:phase+1], lambda seen: evaluate(seen, False, "periodic_seen"))
             base.log_task_epsilon(runner, out, phase, task, 'end')
             log_phase_end(out, phase, task, begin, end, runner.t_env)
             save_stage_models(learner, out/'models'/f'phase{phase}_{runner.t_env}',

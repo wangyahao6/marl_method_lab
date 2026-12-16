@@ -16,18 +16,20 @@ PROTOCOL = json.loads(Path(os.environ['MARL_PROTOCOL']).read_text())
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / 'src'))
 sys.path.insert(0, str(ROOT / 'vendor/smacv2'))
-from sc2_runtime import CONTINUAL_SC2PATH
-os.environ['SC2PATH'] = str(CONTINUAL_SC2PATH)
+from sc2_runtime import CONTINUAL_SC2PATH as _CONTINUAL_SC2PATH
+os.environ['SC2PATH'] = str(_CONTINUAL_SC2PATH)  # single source: drivers/continual/sc2_runtime.py
 import numpy as np
 import torch as th
 import yaml
 from common.checkpoints import parameter_hash, save_models
+from common.evaluation import evaluate_block, fixed_seed_plan, record_seen_tasks
+from common.runtime import rng_state, restore_rng
 from common.metrics import Metrics, record_evaluation
 from common.records import append, attach_legacy_metrics, write
 from common.exploration import epsilon_on_switch
 from common.runtime import begin_environment_audit, episode_spec, log_task_epsilon, td_sample
 from protection import SoftProtection, NullProtection
-# Load SMACv2 lazily to avoid duplicate PySC2 map names with original SMAC.
+# Load the selected registry lazily. SMAC and SMACv2 share PySC2 map names.
 environment_module = ModuleType('envs')
 environment_module.REGISTRY = {}
 sys.modules['envs'] = environment_module
@@ -77,7 +79,7 @@ def main():
         cfg.update(seed=o.seed, device='cuda:0', env='sequential_protoss',
                    batch_size=32, buffer_size=5000, lr=.0005,
                    target_update_interval=200, hypernet_embed=64,
-                   test_interval=10000, test_nepisode=32,
+                   test_interval=25000, test_nepisode=32,
                    t_max=PROTOCOL['scenarios'][o.scenario][-1][0],
                    local_results_path=str(out), unique_token=out.name, save_model=False)
         cfg['env_args'].update(seed=o.seed, game_version='4.10')
@@ -146,21 +148,28 @@ def main():
                    end=end, model_hash=before, buffer_episodes=int(buffer.episodes_in_buffer),
                    updates=updates, last_target_update_episode=learner.last_target_update_episode,
                    optimizer_state_entries=len(learner.optimiser.state)))
-            def evaluate(label):
-                runner.env.remaining = None
-                # Collect per-episode outcomes; evaluate before any training on
-                # the new phase, and at the exact endpoint of the old phase.
+
+            seen = list(dict.fromkeys(name for _, name in phases[:phase+1]))
+
+            def evaluate(label, task=unit):
+                saved = rng_state()
+                context = dict(t_env=runner.t_env, phase=phase, unit=task, task=task,
+                               trained_task=unit, training_seed=o.seed, evaluation=label,
+                               label=label, nominal_step=runner.t_env if label == 'phase_start' else next_test)
+                blocks, _ = fixed_seed_plan(seen.index(task), False)
                 wins = 0
-                with th.no_grad():
-                    for j in range(args.test_nepisode):
-                        runner.run(test_mode=True)
-                        won = bool(runner.env.last_info.get('battle_won', False))
-                        wins += int(won)
-                        append(out / 'test_episodes.jsonl', dict(t_env=runner.t_env, phase=phase,
-                               unit=unit, evaluation=label, episode=j, won=won, length=runner.t))
-                record_evaluation(out, metrics, dict(t_env=runner.t_env, phase=phase, unit=unit,
-                       evaluation=label, wins=wins, episodes=args.test_nepisode,
-                       win_rate=wins/args.test_nepisode, wall_seconds=time.time()-started))
+                try:
+                    for env_seed in blocks:
+                        rows = evaluate_block(
+                            args, (scheme, groups, preprocess), buffer.scheme, mac.agent.state_dict(),
+                            task, env_seed, args.test_nepisode // len(blocks),
+                            make_controller=controllers[args.mac], make_runner=EpisodeRunner, make_logger=Logger,
+                            record=lambda row: append(out / 'test_episodes.jsonl', dict(context, **row)))
+                        wins += sum(row['won'] for row in rows)
+                finally:
+                    restore_rng(saved)
+                record_evaluation(out, metrics, dict(context, wins=wins, episodes=args.test_nepisode,
+                                  win_rate=wins/args.test_nepisode, wall_seconds=time.time()-started))
                 write(out / 'status.json', dict(status='running', pid=os.getpid(), started=started,
                       t_env=runner.t_env, phase=phase, unit=unit, updates=updates,
                       elapsed_seconds=time.time()-started))
@@ -182,6 +191,7 @@ def main():
                 t_env = runner.t_env
                 if runner.t_env >= next_test:
                     evaluate('phase_end' if runner.t_env == end else 'periodic')
+                    record_seen_tasks(seen, lambda old: evaluate('periodic_seen', old), exclude=unit)
                     next_test = min(next_test + args.test_interval, end)
             log_task_epsilon(runner, out, phase, unit, 'end')
             save_model(f'phase{phase}_{end}')

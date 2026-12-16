@@ -6,6 +6,7 @@ from types import SimpleNamespace
 import hetero_train as h
 from common.checkpoints import cpu_snapshot, save_stage_models
 from common.evaluation import evaluate_block, fixed_seed_plan
+from common.evaluation import record_seen_tasks
 from common.metrics import Metrics, record_evaluation
 from common.records import attach_legacy_metrics
 from memory import History
@@ -76,6 +77,10 @@ def main():
             idx = ['stalker', 'zealot', 'colossus'].index(task)
             blocks, per = fixed_seed_plan(idx, focus)
             context = dict(t_env=runner.t_env, phase=phase, trained_task=P['order'][phase], task=task, label=label, focus=focus)
+            if label == "phase_start" and not focus:
+                context.update(training_seed=o.seed, nominal_step=P['thresholds'][phase-1] if phase else 0)
+            elif label in ("periodic", "periodic_seen"):
+                context.update(training_seed=o.seed, nominal_step=next_test)
             try:
                 for envseed in blocks:
                     rows = evaluate_block(
@@ -122,7 +127,7 @@ def main():
             if schedule is not None:
                 metrics.protection(phase, task, begin, schedule)
             begin_environment_audit(runner, out, phase)
-            status();evaluate(task,False,'phase_start');next_test=(runner.t_env//25000+1)*25000;next_old=(runner.t_env//100000+1)*100000;early_done=False
+            status();evaluate(task,False,'phase_start');next_test=(runner.t_env//25000+1)*25000;early_done=False
             if phase>0:
                 for old_task in dict.fromkeys(P['order'][:phase]):
                     evaluate(old_task,True,'switch_before_training')
@@ -138,15 +143,15 @@ def main():
                 episode+=1
                 if phase>0 and len(fifo)==P['screen_episodes'] and not early_done:
                     diagnose('first32_new_task');early_done=True
-                if phase>0 and runner.t_env>=next_old and runner.t_env<end:
-                    for old_task in dict.fromkeys(P['order'][:phase]):
-                        if old_task!=task:evaluate(old_task,False,'retention')
-                    while next_old<=runner.t_env:next_old+=100000
                 if episode%25==0:status()
                 if runner.t_env>=end:break
                 if runner.t_env>=next_test:
                     evaluate(task,False,'periodic')
+                    record_seen_tasks(P['order'][:phase+1],
+                                      lambda old: evaluate(old, False, "periodic_seen"), exclude=task)
                     while next_test<=runner.t_env:next_test+=25000
+            next_test = end
+            record_seen_tasks(P['order'][:phase+1], lambda seen: evaluate(seen, False, "periodic_seen"))
             base.log_task_epsilon(runner, out, phase, task, 'end')
             log_phase_end(out, phase, task, begin, end, runner.t_env)
             dest = out/'models'/f'phase{phase}_{task}_{runner.t_env}'

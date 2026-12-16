@@ -274,6 +274,7 @@ map_param_registry = {
         "map_type": "colossus",
         "map_name": "2c_vs_64zg",
     },
+
 }
 
 

@@ -94,7 +94,7 @@ class TS3DriverTest(unittest.TestCase):
             out = Path(tmp)
             rows = jsonlines(out / 'evaluations.jsonl')
             self.assertEqual([(row['label'], row['episodes']) for row in rows],
-                             [('phase_start', 32), ('stage_end', 128)])
+                             [('phase_start', 32), ('periodic_seen', 32), ('stage_end', 128)])
             normalized = jsonlines(out / 'experiment_metrics.jsonl')
             self.assertEqual([row['value'] for row in normalized], [row['win_rate'] for row in rows])
             self.assertTrue((out / 'models/phase0_A_0/targets.th').is_file())

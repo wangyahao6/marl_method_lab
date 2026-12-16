@@ -2,6 +2,7 @@
 from math import isfinite
 
 from common.exploration import epsilon_on_switch
+from continual_methods import validate_continual_method
 
 CPR_MARGIN_METHODS = ("tkpr_cpr_simple_hinge", "tkpr_cpr_simple_truncated_softplus")
 CPR_SIMPLE_METHODS = ("tkpr_cpr_simple", *CPR_MARGIN_METHODS)
@@ -79,9 +80,25 @@ def validate(protocol, algorithm, method):
         raise ValueError("vdn_action_set requires shared recurrent VDN and a supported preference method or baseline")
     if not isinstance(protocol, dict):
         raise ValueError("protocol must be a JSON object")
+    if type(protocol.get("save_final_replay", False)) is not bool:
+        raise ValueError("save_final_replay must be a boolean")
     replay = protocol.get("replay_on_switch", "ft")
     if replay != "ft" and (replay != "er" or method != "baseline"):
         raise ValueError("vdn_action_set uses FT replay, with ER supported for the baseline")
+    continual = protocol.get("continual_method")
+    if continual is not None:
+        continual = validate_continual_method(continual)
+        if replay != "ft":
+            raise ValueError("continual_method baselines require replay_on_switch=ft")
+        if algorithm not in ("vdn", "vdn_1ff", "vdn_1ff_128"):
+            raise ValueError("continual_method baselines are implemented for the shared VDN "
+                             "agent only (vdn/vdn_1ff/vdn_1ff_128)")
+        if method != "baseline" and not protocol.get("full_shared_prefix"):
+            raise ValueError("continual_method is an independent baseline and requires "
+                             "--method baseline; action-preference methods cannot be combined with it")
+        if any(protocol.get(key) for key in
+               ("pair_ablation_experiment", "fixed_reference_history", "own_policy_history")):
+            raise ValueError("continual_method cannot be combined with pair/fixed-reference protocols")
     if protocol.get("optimizer", "rmsprop") not in ("rmsprop", "adam"):
         raise ValueError("optimizer must be rmsprop or adam")
     interval = protocol.get("gradient_monitor_interval", 0)
@@ -109,6 +126,9 @@ def validate(protocol, algorithm, method):
         raise ValueError("phase_boundary must be relative or cumulative")
     exploration = epsilon_on_switch(protocol)
 
+    periodic_seen_tasks = protocol.get("periodic_seen_tasks", True)
+    if type(periodic_seen_tasks) is not bool:
+        raise ValueError("periodic_seen_tasks must be a boolean")
     evaluation = settings_with_defaults(protocol.get("evaluation", {}), EVAL_DEFAULTS)
     if (not valid_seeds(evaluation["seeds"]) or not positive_integer(evaluation["episodes_per_seed"])
             or type(evaluation["interval"]) is not int or evaluation["interval"] < 0):
@@ -283,13 +303,22 @@ def validate(protocol, algorithm, method):
         missing = {stage["task"] for stage in stages} - deltas.keys()
         if missing:
             raise ValueError(f"action_set.delta_by_task is missing {sorted(missing)}")
+    extra = {"continual_method": continual} if continual is not None else {}
     return dict(protocol, algorithm=algorithm, method=method, evaluation=evaluation,
-                action_set=settings, epsilon_on_switch=exploration, **ranking)
+                periodic_seen_tasks=periodic_seen_tasks,
+                action_set=settings, epsilon_on_switch=exploration, **ranking, **extra)
 
 
 def validate_fork(protocol, role, parent):
     if bool(parent) != (role in ("keep", "release", "shared-branch")):
         raise ValueError("keep, release and shared-branch require --parent; other roles take no parent")
+    if protocol.get("continual_method") is not None:
+        if role in ("keep", "release", "pair-reference"):
+            raise ValueError("continual_method baselines use full shared-prefix branches only")
+        if role in ("shared-prefix", "shared-branch") and not protocol.get("full_shared_prefix"):
+            raise ValueError("continual_method shared prefixes require full_shared_prefix")
+        if role == "shared-branch" and protocol["method"] != "baseline":
+            raise ValueError("continual_method branches require --method baseline")
     method = protocol["method"]
     if protocol.get("fixed_reference_history") and role != "shared-branch":
         raise ValueError("fixed native K1 history requires a shared branch with its reference parent")
@@ -326,7 +355,13 @@ def validate_fork(protocol, role, parent):
             raise ValueError("the final stage of a preference fork must revisit a trained task")
 
 
+def training_protocol(protocol):
+    """Exclude recording options that do not affect a saved training state."""
+    return {key: value for key, value in protocol.items() if key not in ("periodic_seen_tasks", "save_final_replay")}
+
+
 def matching_shared_protocol(parent, branch):
+    parent, branch = training_protocol(parent), training_protocol(branch)
     if parent.get("full_shared_prefix") or branch.get("full_shared_prefix"):
         if not (parent.get("full_shared_prefix") and branch.get("full_shared_prefix")):
             return False
@@ -360,8 +395,8 @@ def valid_seeds(seeds):
 def matching_pair_reference(parent, branch):
     """Compare the TD, environment and history settings across the two ablation protocols."""
     ignored = {"id", "method", "pair_ablation_experiment", "tc_mask_root", *PAIR_METHODS}
-    return ({key: value for key, value in parent.items() if key not in ignored}
-            == {key: value for key, value in branch.items() if key not in ignored})
+    return ({key: value for key, value in training_protocol(parent).items() if key not in ignored}
+            == {key: value for key, value in training_protocol(branch).items() if key not in ignored})
 
 
 def matching_fixed_reference_protocol(parent, branch):
@@ -374,5 +409,5 @@ def matching_fixed_reference_protocol(parent, branch):
                                   if key != "batch_episodes_per_task"})
 
     def common(protocol):
-        return {"optimizer": "rmsprop", **{k: v for k, v in protocol.items() if k not in ignored}}
+        return {"optimizer": "rmsprop", **{k: v for k, v in training_protocol(protocol).items() if k not in ignored}}
     return common(parent) == common(branch)

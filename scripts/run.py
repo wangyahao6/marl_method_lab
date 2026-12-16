@@ -1,7 +1,8 @@
 """Explicit single-run launcher. No automatic training or implicit queue."""
 import argparse, datetime, hashlib, json, os, re, subprocess, sys, tarfile
 from pathlib import Path
-from launchers import continual, hetero, history, smac_sequence, network_similarity, smac, vdn_action_set, vdn_transfer
+from detail_logs import archive_logs
+from launchers import continual, suites, history, lbf, smac_sequence, network_similarity, smac, vdn_action_set, vdn_transfer
 from launchers.common import DEFAULT_PROTOCOL, ROOT, save
 
 
@@ -34,6 +35,8 @@ def launch_run(plan, env, out):
     except BaseException as e:
         save(out/'launcher_status.json',dict(status,state='interrupted',error=repr(e)));raise
     save(out/'launcher_status.json',dict(status,state='exited' if code==0 else 'failed',exit_code=code,ended=datetime.datetime.now(datetime.timezone.utc).isoformat()))
+    if code == 0:
+        archive_logs(out)
     return code
 
 
@@ -44,11 +47,14 @@ def main():
     from launchers import shared_prefix
     preference_methods = (*ASPR_MAX_METHODS, *PREFERENCE_RANK_METHODS)
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--suite',choices=['smac','continual','smac_sequence','ts4','ts5','history','network_similarity','vdn_action_set'],required=True, help='ts4 is a legacy suite name for SZC CHI only')
+    p.add_argument('--suite', required=True, metavar='{smac,smacv2,lbf}',
+                   help='SMAC: --map or --task. SMACv2: --protocol. LBF: built-in or --protocol.')
+    p.add_argument('--task', choices=('marines', 'sz'), type=str.lower)
+    p.add_argument('--architecture', choices=('padding','pia'), help='SMAC sequence agent (default: padding)')
     p.add_argument('--algorithm',choices=['qmix','qplex','dmix','rmix','vdn','vdn_1ff','vdn_1ff_128'],
-                   help='vdn_action_set defaults to vdn_1ff; other suites require an explicit algorithm')
-    p.add_argument('--method',choices=['baseline','reborn','redo','reset','softprotect','gem','trhr','softprotect_trhr','softprotect_chi','softprotect_chi_trhr',*preference_methods],
-                   help='vdn_action_set defaults to topk_preference; other suites require an explicit method')
+                   help='SMAC sequences, SMACv2 preferences and LBF default to vdn_1ff')
+    p.add_argument('--method',choices=['baseline','reborn','redo','reset','softprotect','trhr','softprotect_chi',*preference_methods],
+                   help='SMAC sequences and SMACv2 preferences default to topk_preference')
     p.add_argument('--seed',required=True,type=int)
     p.add_argument('--run-id',required=True)
     p.add_argument('--map')
@@ -58,22 +64,22 @@ def main():
     p.add_argument('--replay-on-switch', choices=('retain', 'ft', 'er'),
                    help='Replay mode for VDN continual training (ER supports baseline and CHI)')
     p.add_argument('--set',action='append',default=[],metavar='KEY=YAML_VALUE')
-    p.add_argument('--hetero-role',choices=['prefix','branch'])
     p.add_argument('--parent')
     p.add_argument('--preference-role', choices=FORK_ROLES)
     p.add_argument('--capture-timing', action='store_true')
-    p.add_argument('--branch-task',choices=['R','M'],default='R')
-    p.add_argument('--group',choices=['N','T1','G1','R1','T2','G2','R2','T12','G12','R12'],default='N')
-    p.add_argument('--ts3-role',choices=['prefix','branch','eval_fwt','resume','full'])
-    p.add_argument('--ts3-group',choices=['N','A1_linear','A1_union','A2_linear','A2_union','GEM_high','GEM_middle','GEM_low','GEM_gt3','A_union','TRHR','A_union_TRHR','A_equal_union','A_union_input','A_chi','A1_chi','A2_chi',
-                                             'A_chi_union','A_chi_input','A_chi_union_input','A2_chi_union'])
-    p.add_argument('--ts4-group',choices=['N','A1_linear','A2_linear'],default='N')
+    p.add_argument('--transfer-role', '--ts3-role', dest='ts3_role', choices=['prefix','branch','full'])
+    p.add_argument('--transfer-group', '--ts3-group', dest='ts3_group', metavar='GROUP')
     p.add_argument('--dry-run',action='store_true')
     p.add_argument('--experiment-metadata', help='JSON object with conversation and branch metadata')
     a=p.parse_args()
-    if a.suite in ('vdn_action_set','smac_sequence'):
+    suites.route(a, p)
+    if a.suite in ('vdn_action_set', 'smac_sequence'):
         a.algorithm = a.algorithm or 'vdn_1ff'
         a.method = a.method or 'topk_preference'
+    elif a.suite == 'lbf':
+        a.algorithm = a.algorithm or 'vdn_1ff'
+        if a.method is None:
+            p.error('--method is required for lbf')
     elif a.algorithm is None or a.method is None:
         p.error('--algorithm and --method are required for this suite')
     if a.ts3_group is None:
@@ -94,6 +100,8 @@ def main():
             p.error(str(exc))
     if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]*',a.run_id): p.error('run-id must be a simple directory name')
     out=ROOT/'runs'/a.run_id
+    if a.suite == 'lbf':
+        out = out.parent / 'lbf' / out.name
     env=os.environ.copy();env['MARL_RUN_DIR']=str(out)
     env.pop('MARL_MANAGED_PREFIX', None)
     env.pop('MARL_PREFIX_FINGERPRINT', None)
@@ -103,21 +111,20 @@ def main():
             'vdn_action_set', 'topk_preference', 'shared-branch'):
         p.error('--capture-timing requires a shared TKPR-K1 branch')
     if a.preference_role and a.suite != 'vdn_action_set':
-        p.error('--preference-role requires --suite vdn_action_set')
-    if a.method in preference_methods and a.suite not in ('vdn_action_set','smac_sequence'):
-        p.error(f'{a.method} requires --suite vdn_action_set or smac_sequence')
-    if a.method=='gem' and a.suite!='ts3':p.error('gem currently supports TS3 only')
-    chi, chi_trhr, chi_control, factorial, trhr, trhr_overrides = vdn_transfer.method_options(a, p)
+        p.error('--preference-role requires an SMACv2 preference protocol')
+    if a.method in preference_methods and a.suite not in ('vdn_action_set', 'smac_sequence', 'lbf'):
+        p.error(f'{a.method} requires a preference protocol for smacv2, smac or lbf')
+    trhr, trhr_overrides = vdn_transfer.method_options(a, p)
     if a.suite == 'smac':
         spec = smac.build(a, p, out, env, trhr, trhr_overrides)
     elif a.suite in ('ts4', 'ts5'):
-        spec = vdn_transfer.build(a, p, out, env, chi, chi_trhr, chi_control, factorial, trhr)
+        spec = vdn_transfer.build(a, p, out, env)
     else:
         builders = {
             'continual': continual.build,
-            'smac_sequence': smac_sequence.build,
-            'hetero': hetero.build,
             'history': history.build,
+            'lbf': lbf.build,
+            'smac_sequence': smac_sequence.build,
             'network_similarity': network_similarity.build,
             'vdn_action_set': vdn_action_set.build,
         }
@@ -133,9 +140,8 @@ def main():
             protocol['epsilon_on_switch'] = epsilon_on_switch(protocol)
         except ValueError as exc:
             p.error(str(exc))
-    configurable_replay = (a.suite in ('ts3', 'ts4', 'ts5', 'smac_sequence', 'history')
-                           and a.algorithm in ('vdn', 'vdn_1ff', 'vdn_1ff_128')
-                           and a.ts3_role != 'eval_fwt')
+    configurable_replay = (a.suite == 'smac_sequence' or
+                           (a.suite in ('ts4', 'ts5', 'history') and a.algorithm.startswith('vdn')))
     replay = a.replay_on_switch
     if replay is None and 'protocol' in details and a.suite != 'network_similarity':
         replay = protocol.get('replay_on_switch')
@@ -147,20 +153,16 @@ def main():
         except ValueError as exc:
             p.error(str(exc))
         details['protocol'] = protocol
-    elif replay is not None:
+    elif replay is not None and a.suite != 'lbf':
         if replay not in ('retain', 'ft', 'er'):
             p.error('replay_on_switch must be retain, ft or er')
         if not configurable_replay:
             p.error('replay_on_switch is supported for VDN continual training')
         if replay == 'er' and a.method not in ('baseline', 'softprotect_chi'):
             p.error('VDN-ER is supported for VDN continual baselines and CHI')
-        if replay == 'er' and a.ts3_role == 'resume':
-            p.error('VDN-ER requires historical replay; the TS6 weight-only resume has none')
         protocol['replay_on_switch'] = replay
     plan={'request':vars(a),'command':command,'output':str(out),'details':details}
     prefix_mode = shared_prefix.mode(a, protocol)
-    if a.suite == 'ts3' and a.ts3_role == 'branch' and not a.parent and not prefix_mode:
-        p.error('this TS3 continuation requires --parent')
     if prefix_mode:
         plan['prefix'] = dict(type=prefix_mode[0],
                               resolution='explicit-parent' if a.parent else 'registry-or-train')
@@ -168,10 +170,16 @@ def main():
         plan['metadata']=metadata
     if a.dry_run:
         print(json.dumps(plan,ensure_ascii=False,indent=2));return
+    if a.suite == 'smac_sequence':
+        print(f"[smac_sequence] SC2PATH:   {details['sc2path']}")
+        print(f"[smac_sequence] SMAC maps: {details['maps_dir']}")
+        if details['missing_maps']:
+            print(f"[smac_sequence] missing maps: {', '.join(details['missing_maps'])} "
+                  "(run: python scripts/install_smac_sequence_maps.py --apply)")
     if (ROOT/'runtime/scheduler/enabled').exists():
         sys.path.insert(0,str(ROOT/'scheduler'))
         from service import forward_run
-        task_type='evaluation' if a.ts3_role=='eval_fwt' or a.suite=='network_similarity' else 'training'
+        task_type='evaluation' if a.suite=='network_similarity' else 'training'
         scheduled=forward_run(a.run_id,[sys.executable,'scripts/run.py']+sys.argv[1:],ROOT,out,task_type,metadata)
         if scheduled or metadata:
             plan['metadata']=dict(metadata,**scheduled)

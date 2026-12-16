@@ -35,11 +35,14 @@ from action_set_protocol import (
     ASPR_MAX_METHODS, FORK_ROLES, PAIR_METHODS, PAIR_DISTANCE, PAIR_GAP_FAR_MID,
     PREFERENCE_RANK_METHODS, HISTORY_RANK_METHODS, SELECTED_METHODS, TOPK_VARIANTS,
     CPR_SIMPLE_METHODS, RANK_POSITION_METHODS, matching_pair_reference, matching_shared_protocol,
-    matching_fixed_reference_protocol, validate, validate_fork,
+    matching_fixed_reference_protocol, training_protocol, validate, validate_fork,
 )
 from common.preference_timing import capture_update
+from continual_methods import build as build_continual_method
+from continual_methods.base import scalar_diagnostics
 from common.checkpoints import cpu_snapshot, parent_hash_fields, save_models, restore_networks_and_optimizer
 from common.preference_prefix import copy_prefix_memory, file_sha256, full_state_extra
+from common.evaluation import record_seen_tasks
 from common.metrics import Metrics, record_evaluation
 from common.records import attach_legacy_metrics
 from common.exploration import epsilon_on_switch
@@ -83,6 +86,8 @@ def config(protocol, seed, out):
         cfg["own_policy_history"] = True
     if protocol.get("rank_position_diagnostics"):
         cfg["rank_position_diagnostics"] = True
+    if protocol.get("continual_method"):
+        cfg["continual_method"] = protocol["continual_method"]
     if protocol["method"] in PREFERENCE_RANK_METHODS:
         cfg[protocol["method"]] = protocol[protocol["method"]]
     cfg["env_args"].update(seed=seed, game_version=protocol.get("sc2_game_version", "4.10"),
@@ -384,6 +389,7 @@ def evaluate_task(args, spec, expected_layout, reference, task, evaluation, epis
 def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=False):
     validate_fork(protocol, role, parent)
     full_shared = bool(protocol.get("full_shared_prefix"))
+    save_replay = role == "shared-prefix" or protocol.get("save_final_replay", False)
     if full_shared and role not in ("shared-prefix", "shared-branch"):
         raise ValueError("full_shared_prefix requires shared-prefix or shared-branch")
     started_at = perf_counter()
@@ -437,6 +443,10 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
         mac = base.controllers[args.mac](augmented, groups, args)
         runner.setup(*spec, mac)
         learner = base.learners[args.learner](mac, augmented, logger, args)
+        continual = build_continual_method(protocol.get("continual_method"), args,
+                                           scheme=augmented, groups=groups, seed=seed)
+        if continual is not None:
+            learner.continual_method = continual
         for network in (mac.agent, learner.target_mac.agent):
             for module in network.modules():
                 module._forward_hooks.clear()  # No activation instrumentation in this driver.
@@ -531,6 +541,7 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
 
         stages = protocol["stages"]
         evaluation = protocol["evaluation"]
+        periodic_seen_tasks = protocol.get("periodic_seen_tasks", True)
         initial, before, latest, results = {}, {}, {}, []
         probes = History()
         nominal_end = 0
@@ -541,18 +552,24 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
         def probe_error(task, error):
             base.append(out / "action_set_probe_errors.jsonl", dict(phase=phase, task=task, error=error))
 
-        def evaluate(reference, task, label, probe_records=None):
+        def evaluate(reference, task, label, probe_records=None, **curve_location):
             focus = label in ("stage_end", "initial_reference", "next_unseen")
             row = evaluate_task(args, spec, expected_layout, reference, task,
                                 evaluation_settings(protocol, task, focus), probe_records=probe_records,
                                 probe_limit=settings["probe_episodes_per_seed"],
                                 log_probe_error=lambda error: probe_error(task, error))
-            record_evaluation(out, metrics, dict(phase=phase, label=label, t_env=runner.t_env, **row))
+            record_evaluation(out, metrics, dict(phase=phase, label=label, t_env=runner.t_env,
+                                                 **row, **curve_location))
             return row["win_rate"]
+
+        def evaluate_seen(reference, tasks, curve_location):
+            record_seen_tasks(tasks, lambda seen: evaluate(reference, seen, "periodic_seen", **curve_location))
 
         def save_fork_state():
             replay_file = "prefix_replay.th" if role == "shared-prefix" else "final_replay.th"
-            extra = full_state_extra(learner, replay_file) if full_shared else {}
+            extra = full_state_extra(learner, replay_file if save_replay else None) if full_shared else {}
+            if continual is not None:
+                extra["continual_state"] = continual.state_dict()
             th.save(dict(
                 fork_role=role, protocol=protocol, seed=seed, t_env=runner.t_env, episode=episode, updates=updates,
                 target_agent=learner.target_mac.agent.state_dict(),
@@ -566,14 +583,16 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
                 **extra,
             ), out / "return_state.th")
             if full_shared:
-                files = [out / "return_state.th", out / replay_file,
+                files = [out / "return_state.th",
                          out / results[-1]["checkpoint"] / "agent.th",
                          PreferenceHistory.phase_path(out, 0) / "success.th"]
+                if save_replay:
+                    files.append(out / replay_file)
                 manifest_name = "prefix_state_manifest.json" if role == "shared-prefix" else "final_state_manifest.json"
                 base.write(out / manifest_name, dict(
                     prefix_id=parent.name if parent else out.name, run_id=out.name,
                     seed=seed, checkpoint=results[-1]["checkpoint"],
-                    checkpoint_sha256=file_sha256(files[2]),
+                    checkpoint_sha256=file_sha256(files[1]),
                     files={str(path.relative_to(out)): file_sha256(path) for path in files}))
 
         def attach_fixed_reference_pool(source_phase):
@@ -661,7 +680,8 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
                 same_protocol = manifest["fingerprint"] == managed_parent
             else:
                 same_protocol = (matching_shared_protocol(parent_protocol, protocol)
-                                 if role == "shared-branch" else parent_protocol == protocol)
+                                 if role == "shared-branch"
+                                 else training_protocol(parent_protocol) == training_protocol(protocol))
             if state.get("fork_role", "prefix") != prefix_role or not same_protocol or state["seed"] != seed:
                 raise ValueError("preference branch must match its prefix role, protocol and seed")
             report = json.loads((parent / "retention.json").read_text())
@@ -687,6 +707,17 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
                 for controller, key in ((mac, "online_hidden"), (learner.target_mac, "target_hidden")):
                     value = state[key]
                     controller.hidden_states = value.to(args.device) if value is not None else None
+            if continual is not None:
+                # The strict checkpoint restore above already brought the state;
+                # the prefix snapshot is re-checked so a state-less prefix cannot
+                # silently continue as a plain network.
+                if full_shared:
+                    if "continual_state" not in state:
+                        raise ValueError("shared prefix is missing continual_method state; "
+                                         "rebuild the prefix with the current implementation")
+                    continual.load_state_dict(state["continual_state"])
+                elif continual.tasks_seen == 0:
+                    raise ValueError("parent checkpoint did not restore continual method state")
             learner.target_mac.agent.load_state_dict(state["target_agent"])
             learner.last_target_update_episode = state["last_target_update_episode"]
             learner.log_stats_t = state["learner_log_t"]
@@ -753,6 +784,8 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
                 last_target_update_episode=learner.last_target_update_episode,
                 model_hash=base.parameter_hash(learner), **parent_hash,
                 **full_restore,
+                **({"continual_state_tasks": continual.tasks_seen}
+                   if continual is not None else {}),
                 engine="new SC2 process, distribution RNG restored"))
             if managed_parent:
                 def eval_inputs(p):
@@ -799,11 +832,13 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
         for phase in range(first_phase, stop_phase):
             stage = stages[phase]
             task = stage["task"]
+            seen_tasks = dict.fromkeys(item["task"] for item in stages[:phase + 1])
             if selected_frpr and training_preference is not None:
                 prepare_selected_history(task)
             begin = runner.t_env
             phase_started = perf_counter()
             phase_initial_updates, phase_initial_episodes = updates, episode
+            nominal_start = nominal_end
             nominal_end += stage["steps"]
             end = nominal_end if protocol.get("phase_boundary") == "cumulative" else begin + stage["steps"]
             buffer = er_buffer
@@ -813,11 +848,19 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
             replay_state = start_replay_task(buffer, task)
             runner.env.set_task(task)
             base.log_task_epsilon(runner, out, phase, task, "start")
+            if continual is not None:
+                start_row = continual.on_task_start(learner, task, phase)
+                row = dict(start_row, phase=phase, task=task, t_env=runner.t_env,
+                           event="task_start")
+                base.append(out / "continual_task_updates.jsonl", row)
+                metrics.record("Mechanism", phase, task, runner.t_env,
+                               scalar_diagnostics(start_row), event="continual_task_start")
             if preference is not None:
                 preference.phase, preference.task = phase, task
             base.append(out / "transitions.jsonl", dict(phase=phase, task=task, start=begin, target=end, **replay_state))
             status("running")
-            evaluate(agent_snapshot(), task, "phase_start")
+            evaluate(agent_snapshot(), task, "phase_start", trained_task=task,
+                     training_seed=seed, nominal_step=nominal_start)
             interval = evaluation["interval"]
             next_eval = begin + interval
             timing_points = ([(part, begin + (end - begin) * part // 4) for part in (1, 2, 3)]
@@ -840,6 +883,11 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
                             logging.getLogger(out.name).exception("Could not capture a timing sample")
                     learner.train(sample, runner.t_env, episode, preference=training_preference, **diagnostics)
                     updates += 1
+                    if continual is not None and continual.latest_update_stats:
+                        base.append(out / "continual_method_updates.jsonl",
+                                    dict(phase=phase, task=task, t_env=runner.t_env,
+                                         update=updates, method=continual.name,
+                                         **continual.latest_update_stats))
                     if replay_state:
                         log_first_replay_batch(buffer, base.append, out, phase, task, runner.t_env)
                         replay_state = {}
@@ -847,9 +895,26 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
                 if episode % 25 == 0:
                     status("running")
                 if interval and next_eval <= runner.t_env < end:
-                    evaluate(agent_snapshot(), task, "periodic")
-                    next_eval = begin + ((runner.t_env - begin) // interval + 1) * interval
-            if full_shared and ((role == "shared-prefix" and phase == 0) or phase + 1 == stop_phase):
+                    completed_intervals = (runner.t_env - begin) // interval
+                    reference = agent_snapshot()
+                    if periodic_seen_tasks:
+                        curve_location = dict(trained_task=task, training_seed=seed,
+                                              nominal_step=nominal_start + completed_intervals * interval)
+                        # Keep the current task's existing event for reporting scripts.
+                        evaluate(reference, task, "periodic", **curve_location)
+                        evaluate_seen(reference, (seen for seen in seen_tasks if seen != task), curve_location)
+                    else:
+                        evaluate(reference, task, "periodic")
+                    next_eval = begin + (completed_intervals + 1) * interval
+            task_update = {}
+            if continual is not None:
+                # Importance collection (EWC/MAS) and episode memory (A-GEM) use
+                # the completed task's own FT buffer before it is discarded.
+                task_update = continual.on_task_end(learner, task, phase, buffer)
+                row = dict(task_update, phase=phase, task=task, t_env=runner.t_env,
+                           event="task_end")
+                base.append(out / "continual_task_updates.jsonl", row)
+            if full_shared and save_replay and ((role == "shared-prefix" and phase == 0) or phase + 1 == stop_phase):
                 History.save(out / ("prefix_replay.th" if role == "shared-prefix" else "final_replay.th"), buffer)
             if full_shared:
                 replay_counts = (buffer.counts() if hasattr(buffer, "counts")
@@ -863,7 +928,11 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
                                                "aspr_4g_preference") and preference is not None
                              and settings["probe_episodes_per_seed"] else None)
             row = {seen: evaluate(reference, seen, "stage_end", probe_records if seen == task else None)
-                   for seen in dict.fromkeys(stage["task"] for stage in stages[:phase + 1])}
+                   for seen in seen_tasks}
+            if periodic_seen_tasks:
+                # Use the same periodic evaluation settings on both sides of a switch.
+                evaluate_seen(reference, seen_tasks, dict(trained_task=task, training_seed=seed,
+                                                           nominal_step=nominal_end))
             latest[task] = row[task]
             bwt = [value - latest[seen] for seen, value in row.items() if seen != task]
             fwt = [before[seen] - initial[seen] for seen in row if seen in before]
@@ -873,6 +942,9 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
                                 bwt_pp=100 * np.mean(bwt) if bwt else None,
                                 fwt_pp=100 * np.mean(fwt) if fwt else None))
             metrics.retention(phase, task, runner.t_env, results[-1])
+            if continual is not None and task_update:
+                metrics.record("Mechanism", phase, task, runner.t_env,
+                               scalar_diagnostics(task_update), event="continual_task_end")
             if phase + 1 < len(stages):
                 next_task = stages[phase + 1]["task"]
                 if next_task not in row:

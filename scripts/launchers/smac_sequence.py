@@ -10,12 +10,14 @@ def build(a, p, out, env):
 
     if a.protocol in (DEFAULT_PROTOCOL, LEGACY_DEFAULT_PROTOCOL):
         p.error('smac_sequence requires --protocol configs/continual/smac_sequence/{marines,sz}.json')
-    if (a.map or a.steps is not None or a.set or a.ts3_role or a.hetero_role or a.scenario
-            or a.ts3_group != 'N' or a.ts4_group != 'N' or a.group != 'N'
+    if (a.map or a.steps is not None or a.set or a.ts3_role or a.scenario
+            or a.ts3_group != 'N'
             or a.parent or a.preference_role or a.capture_timing):
-        p.error('smac_sequence takes its complete sequence and settings from a named --protocol JSON')
+        p.error('SMAC sequence takes its complete sequence and settings from a named --protocol JSON')
     try:
         raw = load_protocol(a.protocol)
+        if getattr(a, "architecture", None):
+            raw["architecture"] = a.architecture
         if a.replay_on_switch is not None:
             raw["replay_on_switch"] = a.replay_on_switch
         protocol = validate(raw, a.algorithm, a.method)

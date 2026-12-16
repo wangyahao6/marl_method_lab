@@ -1,5 +1,6 @@
 """VDN continual learning on original SMAC with variable team sizes."""
 import argparse
+import shutil
 import copy
 import json
 import logging
@@ -15,6 +16,8 @@ import numpy as np
 import torch as th
 
 import train as base
+from common.runtime import rng_state, restore_rng
+from common.checkpoints import restore_networks_and_optimizer, parameter_hash
 from smac_sequence_environment import SequenceSMAC
 import smac_sequence_maps
 import sc2_runtime
@@ -57,6 +60,11 @@ def config(protocol, seed, out):
     # The SMACSequence suites build their environment explicitly per task; never reuse
     # the SMACv2 generated-team env_args from the shared preset file.
     cfg["env_args"] = {}
+    cfg["architecture"] = protocol.get("architecture", "padding")
+    if cfg["architecture"] == "pia":
+        cfg.update(agent="pia", obs_agent_id=False, obs_last_action=True)
+    if cfg["mixer"] == "qmix":
+        cfg["population_mixer"] = True
     return cfg
 
 
@@ -65,6 +73,8 @@ def task_env_args(args, protocol, task, seed):
     sizes = protocol["sizes"]
     env_args = dict(smac_sequence_maps.SMAC_ENV_ARGS)
     env_args.update(map_name=task, seed=seed,
+                    architecture=protocol.get("architecture", "padding"),
+                    entity_state=protocol.get("algorithm") == "qmix",
                     max_agents=sizes["max_agents"], max_enemies=sizes["max_enemies"],
                     episode_limit=info["limit"],
                     game_version=protocol.get("sc2_game_version", "4.10"))
@@ -131,7 +141,9 @@ def build_units(args, protocol, logger):
         units[task] = dict(args=task_args, runner=runner, info=info, layout=layout, spec=spec,
                            scheme=scheme, groups=groups, preprocess=preprocess,
                            augmented=augmented_scheme(spec))
-    # Only the padded widths must agree; roster rows and the (unused) global
+    if getattr(args, "architecture", "padding") == "pia":
+        return units
+    # Only the padded widths must agree; roster rows and the global
     # state size stay per task.
     def signature(unit):
         layout = unit["layout"]
@@ -297,12 +309,11 @@ def setup_training(args, protocol, logger):
 
 
 def apply_protocol_args(args, protocol):
-    """Fixed group widths used by the Agent and learner for every task."""
+    """Group maxima for the legacy interface. PIA reads the actual batch sizes."""
     args.n_agents = protocol["sizes"]["max_agents"]
     args.agent_id_dim = protocol["sizes"]["max_agents"]
     args.n_actions = protocol["sizes"]["n_actions"]
-    if getattr(args, "mixer", None) != "vdn":
-        raise ValueError("SMACSequence sequences pad observations/actions across tasks and only support mixer=vdn")
+    # Each batch supplies its actual roster; these maxima are for legacy padding.
     return args
 
 
@@ -378,11 +389,38 @@ def train_sequence(protocol, seed, out):
 
         status("running")
         initial, before, latest, results = {}, {}, {}, []
-        reference = agent_snapshot()
-        for task in protocol["tasks"][1:]:
-            initial[task] = evaluate(reference, task, "initial_reference")
+        parent = protocol.get("fork_from")
+        if parent:
+            source = Path(parent)
+            state = History.load(source / "fork.th")
+            restore_networks_and_optimizer(learner, state)
+            learner.last_target_update_episode = state["target_episode"]
+            learner.log_stats_t = state["log_stats_t"]
+            mac.action_selector.epsilon = state["epsilon"]
+            episode, updates, t_env = state["counters"]
+            initial, before, latest, results = state["records"]
+            for name in ("task_evaluations.jsonl", "transitions.jsonl", "models"):
+                if (source / name).is_dir():
+                    shutil.copytree(source / name, out / name, dirs_exist_ok=True)
+                else:
+                    shutil.copy2(source / name, out / name)
+            if preferences is not None:
+                pool = History.load(PreferenceHistory.phase_path(source, 0) / "success.th")
+                preferences.history[0] = pool
+                preferences.rng.bit_generator.state = state["preference_rng"]
+                History.save(PreferenceHistory.phase_path(out, 0) / "success.th", pool)
+            write(out / "parent.json", dict(parent=parent, original=state["model_hash"],
+                                            restored=parameter_hash(learner)))
+            restore_rng(state["rng"])
+            del state
+        else:
+            reference = agent_snapshot()
+            for task in protocol["tasks"][1:]:
+                initial[task] = evaluate(reference, task, "initial_reference")
 
         for phase, stage in enumerate(protocol["stages"]):
+            if parent and phase == 0:
+                continue
             task = stage["task"]
             unit = units[task]
             runner = unit["runner"]
@@ -482,7 +520,16 @@ def train_sequence(protocol, seed, out):
                 pool = collect_memory(args, protocol, unit, reference, checkpoint, preferences, out)
                 preferences.history[phase] = pool
                 if args.method == IGAPR_METHOD:
-                    initialize_pool(pool, row[task])
+                    validation = protocol.get("pear_validation")
+                    scores = row
+                    if validation:
+                        scores = {}
+                        for seen in row:
+                            result = evaluation_rows(args, dict(protocol, evaluation=validation),
+                                                     units[seen], reference, seen)
+                            scores[seen] = result["win_rate"]
+                            append(out / "validation.jsonl", dict(phase=phase, **result))
+                    initialize_pool(pool, scores[task])
                     History.save(PreferenceHistory.phase_path(out, phase) / "success.th", pool)
                     for pool_phase, historical_pool in preferences.history.items():
                         if pool_phase == phase:
@@ -491,12 +538,22 @@ def train_sequence(protocol, seed, out):
                         old_unit = units[old_task]
                         update = update_pool(
                             mac, historical_pool, old_unit["augmented"], old_unit["groups"],
-                            phase, row[old_task], pool["reference_checkpoint"],
+                            phase, scores[old_task], pool["reference_checkpoint"], allow_ties=bool(validation),
                             chunk_size=protocol["action_set"]["batch_episodes"])
                         if update["gate_passed"]:
                             History.save(PreferenceHistory.phase_path(out, pool_phase) / "success.th",
                                          historical_pool)
                         append(out / f"{args.method}_q_updates.jsonl", update)
+            if protocol.get("prefix_only"):
+                History.save(out / "fork.th", dict(
+                    agent=mac.agent.state_dict(), target_agent=learner.target_mac.agent.state_dict(),
+                    mixer=learner.mixer.state_dict(), target_mixer=learner.target_mixer.state_dict(),
+                    optimizer=learner.optimiser.state_dict(), target_episode=learner.last_target_update_episode,
+                    log_stats_t=learner.log_stats_t, epsilon=mac.action_selector.epsilon,
+                    counters=(episode, updates, t_env), records=(initial, before, latest, results),
+                    rng=rng_state(), preference_rng=preferences.rng.bit_generator.state,
+                    model_hash=parameter_hash(learner)))
+                break
             status("running")
         write(out / "retention.json", dict(stages=results, initial_reference=initial,
                                            before_first_training=before))
@@ -515,6 +572,8 @@ def evaluate_final(run, protocol, out, episodes):
     seed = json.loads((run / "config.json").read_text())["seed"]
     args = apply_protocol_args(SimpleNamespace(**config(protocol, seed, out)), protocol)
     th.set_num_threads(1)
+    if protocol.get("final_seeds"):
+        protocol["evaluation"]["seeds"] = protocol["final_seeds"]
     retention = json.loads((run / "retention.json").read_text())["stages"]
     checkpoint = run / retention[-1]["checkpoint"]
     state = th.load(checkpoint / "agent.th", map_location="cpu")

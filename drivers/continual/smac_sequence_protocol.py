@@ -6,7 +6,7 @@ from action_set_protocol import CPR_MARGIN_DEFAULTS, TOPK_DEFAULTS
 from common.exploration import epsilon_on_switch
 from continual_methods import validate_continual_method
 
-ALGORITHMS = ("vdn", "vdn_1ff", "vdn_1ff_128")
+ALGORITHMS = ("qmix", "vdn", "vdn_1ff", "vdn_1ff_128")
 IGAPR_METHOD = "tkpr_cpr_simple_truncated_softplus"
 PREFERENCE_METHODS = ("topk_preference", IGAPR_METHOD)
 METHODS = ("baseline", *PREFERENCE_METHODS)
@@ -20,7 +20,7 @@ ACTION_SET_DEFAULTS = dict(batch_episodes=8, batch_episodes_per_task=8, success_
 
 PREFERENCE_DEFAULTS = {"topk_preference": TOPK_DEFAULTS, IGAPR_METHOD: CPR_MARGIN_DEFAULTS}
 
-SUPPORTED_KEYS = {"id", "group", "tasks", "stages", "epsilon_on_switch",
+SUPPORTED_KEYS = {"fork_from", "prefix_only", "pear_validation", "final_seeds", "architecture", "id", "group", "tasks", "stages", "epsilon_on_switch",
                   "replay_on_switch", "sc2_game_version", "evaluation", "action_set",
                   *PREFERENCE_METHODS, "continual_method", "buffer_size", "description"}
 
@@ -48,6 +48,8 @@ def validate(protocol, algorithm, method):
     unknown = set(protocol) - SUPPORTED_KEYS
     if unknown:
         raise ValueError(f"unknown SMACSequence protocol keys: {sorted(unknown)}")
+    if protocol.get("architecture", "padding") not in ("padding", "pia"):
+        raise ValueError("architecture must be padding or pia")
     group = protocol.get("group")
     if group not in smac_sequence_maps.SEQUENCES:
         raise ValueError(f"group must be one of {sorted(smac_sequence_maps.SEQUENCES)}")
@@ -80,6 +82,8 @@ def validate(protocol, algorithm, method):
         continual = validate_continual_method(continual)
     if (continual or replay == "er") and method != "baseline":
         raise ValueError("SMACSequence continual baselines require --method baseline")
+    if algorithm == "qmix" and (continual or replay == "er"):
+        raise ValueError("The ER and continual regularizer helpers use VDN TD sums. Use QMIX FT or IGAPR.")
     if continual and replay != "ft":
         raise ValueError("EWC, MAS and A-GEM require FT replay")
     exploration = epsilon_on_switch(protocol)
@@ -107,7 +111,10 @@ def validate(protocol, algorithm, method):
     for name, defaults in PREFERENCE_DEFAULTS.items():
         if name not in protocol and method != name:
             continue
-        options = _settings(protocol.get(name, {}), defaults)
+        raw = dict(protocol.get(name, {}))
+        selector = raw.pop("positive_selector", "max")
+        gap = raw.pop("positive_gap", None)
+        options = _settings(raw, defaults)
         if method != name:
             continue
         if not _positive_integer(options["k"]) or options["k"] >= sizes["n_actions"] - 1:
@@ -117,6 +124,10 @@ def validate(protocol, algorithm, method):
                 raise ValueError(f"{name}.{key} must be finite and nonnegative")
         if options["temperature"] == 0 or options["q_scale_floor"] == 0:
             raise ValueError(f"{name} temperature and q_scale_floor must be positive")
+        if gap is not None:
+            if name != IGAPR_METHOD or not 0 < gap <= options["min_gap"] or selector not in ("max", "hysteresis"):
+                raise ValueError("invalid Set parameters")
+            options.update(positive_gap=gap, positive_selector=selector)
         ranking[name] = options
 
     buffer_size = protocol.get("buffer_size", 5000)
@@ -128,7 +139,7 @@ def validate(protocol, algorithm, method):
     if continual:
         ranking["continual_method"] = continual
 
-    return dict(protocol, algorithm=algorithm, method=method, tasks=tasks, stages=stages,
+    return dict(protocol, architecture=protocol.get("architecture", "padding"), algorithm=algorithm, method=method, tasks=tasks, stages=stages,
                 group=group, sizes=sizes, evaluation=evaluation, action_set=action_set,
                 epsilon_on_switch=exploration, replay_on_switch=replay, buffer_size=buffer_size,
                 **ranking)

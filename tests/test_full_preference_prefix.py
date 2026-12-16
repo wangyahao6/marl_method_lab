@@ -126,6 +126,7 @@ class FullPrefixTest(unittest.TestCase):
                 branch_raw['id'] = 'different_method_id_' + method
                 if method == 'baseline':
                     branch_raw['replay_on_switch'] = 'er'
+                    branch_raw['save_final_replay'] = True
                 if method == 'tkpr_refresh':
                     branch_raw['action_set'].update(batch_episodes_per_task=8, refresh_success_episodes=1)
                 branch = root/method;branch.mkdir();marker[0] = method
@@ -148,11 +149,13 @@ class FullPrefixTest(unittest.TestCase):
                         th.testing.assert_close(before['data']['old_q_values'], after['original_q_values'])
                     rows = jsonlines(branch/f'{method}_q_updates.jsonl')
                     self.assertTrue(any(row['pool_phase'] == 0 for row in rows))
-                self.assertTrue((branch/'final_replay.th').exists())
+                self.assertEqual((branch/'final_replay.th').exists(), method == 'baseline')
+                files = json.loads((branch/'final_state_manifest.json').read_text())['files']
+                self.assertEqual('final_replay.th' in files, method == 'baseline')
                 final_state = th.load(branch/'return_state.th', map_location='cpu')
                 self.assertIn('target_agent', final_state)
                 self.assertIn('optimizer', final_state)
-                self.assertEqual(final_state['replay_snapshot'], 'final_replay.th')
+                self.assertEqual(final_state['replay_snapshot'], 'final_replay.th' if method == 'baseline' else None)
                 self.assertFalse(any(r['phase']==0 for r in jsonlines(branch/'evaluations.jsonl')))
                 if method == 'baseline':
                     replay = th.load(branch/'final_replay.th', map_location='cpu')
