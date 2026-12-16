@@ -1,4 +1,4 @@
-"""Launch plans for TS3–TS8, including CHI and TRHR protocols."""
+"""Launch plans for VDN transfer, including legacy SZC CHI protocols."""
 from pathlib import Path
 import sys
 import yaml
@@ -52,6 +52,9 @@ def method_options(a, p):
 
 
 def build(a, p, out, env, chi, chi_trhr, chi_control, factorial, trhr):
+    # SZC CHI protocols use the historical ts4 environment registration.
+    if a.suite == 'ts4' and (not chi or chi_trhr):
+        p.error('TS4 retired. This suite is retained for SZC CHI only.')
     if chi or chi_control:
         if chi_trhr and ((a.suite, a.algorithm, a.ts3_group) != ('ts4', 'vdn_1ff_128', 'A_chi_union')
                          or a.ts3_role not in ('branch', 'full')):
@@ -77,8 +80,8 @@ def build(a, p, out, env, chi, chi_trhr, chi_control, factorial, trhr):
                 protocol['shared_prefix'] = False
                 protocol.pop('chi_prefix_probe', None)
         protocol_id = protocol.get('id', '')
-        if not (protocol_id == a.suite or (a.suite == 'ts3' and protocol_id.startswith('ts3_'))
-                or (a.suite == 'ts4' and protocol.get('suite') == 'ts4'
+        if not ((a.suite != 'ts4' and protocol_id == a.suite) or (a.suite == 'ts3' and protocol_id.startswith('ts3_'))
+                or (a.suite == 'ts4' and protocol_id.startswith('szc_') and protocol.get('suite') == 'ts4'
                     and protocol.get('algorithm') == a.algorithm and a.ts3_group in protocol['groups'])):
             p.error('suite must match named protocol')
         if a.suite == 'ts8' and (protocol.get('algorithm') != a.algorithm
@@ -115,12 +118,6 @@ def build(a, p, out, env, chi, chi_trhr, chi_control, factorial, trhr):
         steps = {'prefix': thresholds[0], 'branch': thresholds[-1]-thresholds[0],
                  'full': thresholds[-1]}[a.ts3_role]
         details = dict(protocol=protocol, parent=a.parent, group=a.ts3_group, steps=steps)
-    elif a.suite=='ts4' and a.algorithm=='vdn' and a.ts3_role != 'full':
-        if a.algorithm!='vdn' or a.method!=('baseline' if a.ts4_group=='N' else 'softprotect'):p.error('ts4 requires VDN and matching group/method')
-        protocol=load_protocol(a.protocol)
-        prepare_smacv2(env, out)
-        command=[sys.executable,str(ROOT/'drivers/continual/ts4_train.py'),'--seed',str(a.seed),'--group',a.ts4_group]
-        details={'protocol':protocol,'group':a.ts4_group,'steps':protocol['thresholds'][-1]}
     elif (a.suite in ('ts5', 'ts6', 'ts7', 'ts8')
           or (a.suite == 'ts4' and a.algorithm in ('vdn', 'vdn_1ff'))
           or (a.suite == 'ts3' and a.algorithm == 'vdn_1ff')):

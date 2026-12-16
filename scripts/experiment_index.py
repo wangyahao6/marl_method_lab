@@ -94,7 +94,10 @@ class Source:
                     meta, path = item.split(b'\t',1)
                     self.tree[path.decode()] = meta.decode().split()[2]
     def paths(self):
-        if self.commit: return sorted(self.tree)
+        if self.commit:
+            # Retire protocol and result paths even in read-only branch snapshots.
+            return sorted(path for path in self.tree
+                          if not re.search(r'^configs/.*/ts[34]_|^docs/results/return-ablations/ts4-', path))
         return sorted(str(p.relative_to(self.root)) for folder in ('configs','docs/results','src','vendor/smacv2/smacv2/env/starcraft2/maps') for p in (self.root/folder).rglob('*') if p.is_file() and '.git' not in p.parts)
     def exists(self, path): return path in self.tree if self.commit else (self.root/path).is_file()
     def text(self, path):
@@ -382,6 +385,8 @@ class Builder:
             catalog=src.json('docs/results/catalog.json')
             experiments=catalog.get('experiments',[])
             covered=set()
+            # Historical branch snapshots also contain retired protocols and reports.
+            experiments = [e for e in experiments if e['id'] != 'ts4-vdn64-ranking']
             for exp in experiments:
                 eid=exp['id'];files=exp.get('files',{});self.catalogs.append((src,exp))
                 for rel in [exp.get('report')]+list(files.values()):

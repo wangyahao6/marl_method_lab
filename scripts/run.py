@@ -44,7 +44,7 @@ def main():
     from launchers import shared_prefix
     preference_methods = (*ASPR_MAX_METHODS, *PREFERENCE_RANK_METHODS)
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--suite',choices=['smac','continual','ts3','ts4','ts5','history','network_similarity','vdn_action_set'],required=True)
+    p.add_argument('--suite',choices=['smac','continual','ts4','ts5','history','network_similarity','vdn_action_set'],required=True, help='ts4 is a legacy suite name for SZC CHI only')
     p.add_argument('--algorithm',choices=['qmix','qplex','dmix','rmix','vdn','vdn_1ff','vdn_1ff_128'],
                    help='vdn_action_set defaults to vdn_1ff; other suites require an explicit algorithm')
     p.add_argument('--method',choices=['baseline','reborn','redo','reset','softprotect','gem','trhr','softprotect_trhr','softprotect_chi','softprotect_chi_trhr',*preference_methods],
@@ -110,7 +110,7 @@ def main():
     chi, chi_trhr, chi_control, factorial, trhr, trhr_overrides = vdn_transfer.method_options(a, p)
     if a.suite == 'smac':
         spec = smac.build(a, p, out, env, trhr, trhr_overrides)
-    elif a.suite in ('ts3', 'ts4', 'ts5',   'ts8'):
+    elif a.suite in ('ts4', 'ts5'):
         spec = vdn_transfer.build(a, p, out, env, chi, chi_trhr, chi_control, factorial, trhr)
     else:
         builders = {
