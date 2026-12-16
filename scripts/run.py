@@ -2,7 +2,7 @@
 import argparse, datetime, hashlib, json, os, re, subprocess, sys, tarfile
 from pathlib import Path
 from detail_logs import archive_logs
-from launchers import continual, hetero, history, lbf, macpro, network_similarity, smac, vdn_action_set, vdn_transfer
+from launchers import continual, hetero, history, lbf, smac_sequence, network_similarity, smac, vdn_action_set, vdn_transfer
 from launchers.common import DEFAULT_PROTOCOL, ROOT, save
 
 
@@ -47,7 +47,7 @@ def main():
     from launchers import shared_prefix
     preference_methods = (*ASPR_MAX_METHODS, *PREFERENCE_RANK_METHODS)
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--suite',choices=['smac','continual','macpro','lbf','ts4','ts5','history','network_similarity','vdn_action_set'],required=True, help='ts4 is a legacy suite name for SZC CHI only')
+    p.add_argument('--suite',choices=['smac','continual','smac_sequence','lbf','ts4','ts5','history','network_similarity','vdn_action_set'],required=True, help='ts4 is a legacy suite name for SZC CHI only')
     p.add_argument('--algorithm',choices=['qmix','qplex','dmix','rmix','vdn','vdn_1ff','vdn_1ff_128'],
                    help='vdn_action_set and lbf default to vdn_1ff')
     p.add_argument('--method',choices=['baseline','reborn','redo','reset','softprotect','gem','trhr','softprotect_trhr','softprotect_chi','softprotect_chi_trhr',*preference_methods],
@@ -74,7 +74,7 @@ def main():
     p.add_argument('--dry-run',action='store_true')
     p.add_argument('--experiment-metadata', help='JSON object with conversation and branch metadata')
     a=p.parse_args()
-    if a.suite == 'vdn_action_set':
+    if a.suite in ('vdn_action_set', 'smac_sequence'):
         a.algorithm = a.algorithm or 'vdn_1ff'
         a.method = a.method or 'topk_preference'
     elif a.suite == 'lbf':
@@ -113,8 +113,8 @@ def main():
         p.error('--capture-timing requires a shared TKPR-K1 branch')
     if a.preference_role and a.suite != 'vdn_action_set':
         p.error('--preference-role requires --suite vdn_action_set')
-    if a.method in preference_methods and a.suite not in ('vdn_action_set', 'macpro', 'lbf'):
-        p.error(f'{a.method} requires --suite vdn_action_set, --suite macpro, or --suite lbf')
+    if a.method in preference_methods and a.suite not in ('vdn_action_set', 'smac_sequence', 'lbf'):
+        p.error(f'{a.method} requires --suite vdn_action_set, --suite smac_sequence, or --suite lbf')
     if a.method=='gem' and a.suite!='ts3':p.error('gem currently supports TS3 only')
     chi, chi_trhr, chi_control, factorial, trhr, trhr_overrides = vdn_transfer.method_options(a, p)
     if a.suite == 'smac':
@@ -127,7 +127,7 @@ def main():
             'hetero': hetero.build,
             'history': history.build,
             'lbf': lbf.build,
-            'macpro': macpro.build,
+            'smac_sequence': smac_sequence.build,
             'network_similarity': network_similarity.build,
             'vdn_action_set': vdn_action_set.build,
         }
@@ -143,7 +143,7 @@ def main():
             protocol['epsilon_on_switch'] = epsilon_on_switch(protocol)
         except ValueError as exc:
             p.error(str(exc))
-    configurable_replay = ((a.suite in ('ts3', 'ts4', 'ts5', 'history', 'macpro'))
+    configurable_replay = ((a.suite in ('ts3', 'ts4', 'ts5', 'history', 'smac_sequence'))
                            and a.algorithm in ('vdn', 'vdn_1ff', 'vdn_1ff_128')
                            and a.ts3_role != 'eval_fwt')
     replay = a.replay_on_switch
@@ -178,12 +178,12 @@ def main():
         plan['metadata']=metadata
     if a.dry_run:
         print(json.dumps(plan,ensure_ascii=False,indent=2));return
-    if a.suite == 'macpro':
-        print(f"[macpro] SC2PATH:   {details['sc2path']}")
-        print(f"[macpro] SMAC maps: {details['maps_dir']}")
+    if a.suite == 'smac_sequence':
+        print(f"[smac_sequence] SC2PATH:   {details['sc2path']}")
+        print(f"[smac_sequence] SMAC maps: {details['maps_dir']}")
         if details['missing_maps']:
-            print(f"[macpro] missing maps: {', '.join(details['missing_maps'])} "
-                  "(run: python scripts/install_macpro_maps.py --apply)")
+            print(f"[smac_sequence] missing maps: {', '.join(details['missing_maps'])} "
+                  "(run: python scripts/install_smac_sequence_maps.py --apply)")
     if (ROOT/'runtime/scheduler/enabled').exists():
         sys.path.insert(0,str(ROOT/'scheduler'))
         from service import forward_run

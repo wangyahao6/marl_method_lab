@@ -1,11 +1,11 @@
-"""Fixed-width observation/action padding for the MACPro task groups.
+"""Fixed-width observation/action padding for the SMACSequence task groups.
 
 Pure layout arithmetic (no StarCraft II import) so it can be tested offline and
 so the environment wrapper and its checks share one implementation.
 """
 import numpy as np
 
-import macpro_maps
+import smac_sequence_maps
 
 
 class PaddingSpec:
@@ -22,7 +22,7 @@ class PaddingSpec:
         self.obs_dim = (self.move_dim + self.max_enemies * self.enemy_features
                         + self.max_agents * self.ally_features + self.own_dim
                         + self.max_enemies + self.max_agents)
-        self.n_actions = macpro_maps.N_ACTIONS_NO_ATTACK + self.max_enemies
+        self.n_actions = smac_sequence_maps.N_ACTIONS_NO_ATTACK + self.max_enemies
 
     def blocks(self):
         return dict(move=self.move_dim, enemy_features=self.enemy_features,

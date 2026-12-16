@@ -1,6 +1,6 @@
 {
-  "id": "macpro_sz_igapr_top1_truncated_softplus",
-  "description": "MACPro sz with project IGAPR Top-1, truncated Softplus and win-gated reference Q updates.",
+  "id": "smac_sequence_sz_agem",
+  "description": "Original SMAC sz sequence, four 500k-step stages.",
   "group": "sz",
   "tasks": [
     "2s1z_vs_3z",
@@ -50,15 +50,18 @@
     ],
     "attempts_per_seed": 125,
     "probe_episodes_per_seed": 0,
-    "margin": 0.0,
-    "batch_episodes_per_task": 8
+    "margin": 0.0
   },
-  "tkpr_cpr_simple_truncated_softplus": {
-    "k": 1,
+  "topk_preference": {
     "weight": 1.0,
     "temperature": 1.0,
     "min_gap": 0.5,
     "q_scale_floor": 0.1,
-    "margin": 0.5
+    "k": 1
+  },
+  "continual_method": {
+    "name": "agem",
+    "memory_episodes_per_task": 8,
+    "sample_episodes_per_task": 2
   }
 }

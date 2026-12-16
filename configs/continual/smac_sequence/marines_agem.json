@@ -1,28 +1,28 @@
 {
-  "id": "macpro_sz_agem",
-  "description": "MACPro sz fixed sequence, VDN AGEM baseline.",
-  "group": "sz",
+  "id": "smac_sequence_marines_agem",
+  "description": "Original SMAC marines sequence, four 500k-step stages.",
+  "group": "marines",
   "tasks": [
-    "2s1z_vs_3z",
-    "2s3z",
-    "3s5z",
-    "2s2z_vs_4s"
+    "5m_vs_6m",
+    "13m",
+    "4m",
+    "8m_vs_9m"
   ],
   "stages": [
     {
-      "task": "2s1z_vs_3z",
+      "task": "5m_vs_6m",
       "steps": 500000
     },
     {
-      "task": "2s3z",
+      "task": "13m",
       "steps": 500000
     },
     {
-      "task": "3s5z",
+      "task": "4m",
       "steps": 500000
     },
     {
-      "task": "2s2z_vs_4s",
+      "task": "8m_vs_9m",
       "steps": 500000
     }
   ],

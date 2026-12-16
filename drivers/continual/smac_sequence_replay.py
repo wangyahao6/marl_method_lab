@@ -4,7 +4,7 @@ from a2_local_gem import td_loss_terms
 from components.task_replay import balanced_sample_counts, sample_episode_indices
 
 
-class MACProReplay:
+class SMACSequenceReplay:
     def __init__(self, capacity):
         self.capacity = capacity
         self.history = {}

@@ -1,15 +1,4 @@
-"""Single StarCraft II runtime and SMAC map-directory resolver for continual runs.
-
-The continual drivers pin ``SC2PATH`` to the project's existing SMACv2 runtime
-(see ``drivers/continual/train.py``), so MACPro Marines/SZ experiments must use
-that same installation and its ``Maps/SMAC_Maps`` directory. Helper scripts
-(install/check/smoke) resolve the path through this module instead of keeping
-their own defaults, so a map cannot be installed into one directory while the
-trainer loads it from another.
-
-Nothing here downloads or installs StarCraft II, and no path is created
-implicitly; a missing runtime is reported, not repaired.
-"""
+"""Separate SC2 roots for static SMAC, sequence SMAC and SMACv2."""
 import hashlib
 from pathlib import Path
 
@@ -20,17 +9,18 @@ CONTINUAL_SC2PATH = ROOT / "runtime" / "SMACv2StarCraftII"
 # Static ``--suite smac`` runs keep the runtime default of scripts/run.py.
 STATIC_SC2PATH = ROOT / "runtime" / "StarCraftII"
 
+SEQUENCE_SC2PATH = ROOT / "runtime" / "SequenceStarCraftII"
 MAP_SUBDIR = Path("Maps") / "SMAC_Maps"
 REPO_MAP_DIR = ROOT / "vendor/smacv2/smacv2/env/starcraft2/maps/SMAC_Maps"
 
 
 def resolve_sc2path(explicit=None):
-    """Absolute SC2 root used by continual (SMACv2 and MACPro) training.
+    """Absolute SC2 root used by original SMAC sequences.
 
     The path is returned as configured (symlinks kept) so the printed value
     matches what ``SC2PATH`` carries; comparisons may resolve it separately.
     """
-    path = Path(explicit) if explicit is not None else CONTINUAL_SC2PATH
+    path = Path(explicit) if explicit is not None else SEQUENCE_SC2PATH
     return path.expanduser().absolute()
 
 

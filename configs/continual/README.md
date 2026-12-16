@@ -16,7 +16,7 @@
 | [neuron_protection/softprotect](neuron_protection/softprotect) | A/W/V 软保护位置对照。 |
 | [neuron_protection/chi](neuron_protection/chi) | SZC 与 TS5 的 CHI 协议。 |
 | [task_transfer](task_transfer) | 通用 continual 协议、TS5 和任务历史训练。 |
-| [macpro](macpro) | MACPro Marines / SZ 传统 SMAC 序列（`marines.json`、`sz.json`），VDN-FT 与 IGAPR 共用。 |
+| [smac_sequence](smac_sequence) | 原版 SMAC Marines / SZ 序列（`marines.json`、`sz.json`），VDN-FT 与 IGAPR 共用。 |
 | [analysis](analysis) | 使用冻结检查点的网络相似性分析。 |
 
 新实验按研究方向选择协议，向 `scripts/run.py --protocol` 传入仓库相对的新路径。用 `--dry-run` 核对生效值与实际驱动。默认连续学习协议为 `task_transfer/knife_fig6.json`。项目标准探索调度为 `epsilon_on_switch: per_task`，历史协议可显式使用 `cumulative_no_restart`。共享前缀与分支使用同一协议版本。
@@ -25,9 +25,9 @@
 
 [方法说明](../../docs/METHODS.md) · [实验用法](../../docs/EXPERIMENTS.md)
 
-## MACPro
+## SMAC Marines / SZ
 
-`macpro/marines.json` 与 `macpro/sz.json` 是 MACPro 原版任务序列的迁移协议：任务顺序、地图与阵容取自 MACPro 官方代码，episode limit 优先使用仓库既有 SMACv2 地图配置（四个仓库无配置的地图取 MACPro 值并注明依据），每任务 500000 环境步（4 × 500000 = 2M）。任务切换时我方/敌方数量、观测结构与动作数量变化，由 `drivers/continual/macpro_*` 在组内固定宽度处理。VDN-FT 用 `--method baseline`，VDN-IGAPR 用 `--method topk_preference`，两者读同一协议文件。启动命令、填充口径与验证状态见 [MACPro 协议](../../docs/MACPRO_SMAC.md)。
+[原版 SMAC 变人数任务](../../docs/SMAC_SEQUENCES.md)
 
 ## SZC-1M
 

@@ -1,6 +1,6 @@
 {
-  "id": "macpro_marines_agem",
-  "description": "MACPro marines fixed sequence, VDN AGEM baseline.",
+  "id": "smac_sequence_marines_ewc",
+  "description": "Original SMAC marines sequence, four 500k-step stages.",
   "group": "marines",
   "tasks": [
     "5m_vs_6m",
@@ -60,8 +60,13 @@
     "k": 1
   },
   "continual_method": {
-    "name": "agem",
-    "memory_episodes_per_task": 8,
-    "sample_episodes_per_task": 2
+    "name": "ewc",
+    "coef": 10000.0,
+    "importance_mode": "online",
+    "importance_decay": 0.9,
+    "importance_episodes": 5,
+    "importance_steps": 101,
+    "importance_stride": 5,
+    "normalize_importance": false
   }
 }

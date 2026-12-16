@@ -1,7 +1,7 @@
-"""Protocol schema for the MACPro Marines / SZ continual sequences."""
+"""Protocol schema for the SMACSequence Marines / SZ continual sequences."""
 from math import isfinite
 
-import macpro_maps
+import smac_sequence_maps
 from action_set_protocol import CPR_MARGIN_DEFAULTS, TOPK_DEFAULTS
 from common.exploration import epsilon_on_switch
 from continual_methods import validate_continual_method
@@ -37,7 +37,7 @@ def _valid_seeds(seeds):
 
 def _settings(values, defaults, required=()):
     if not isinstance(values, dict) or values.keys() - (defaults.keys() | set(required)):
-        raise ValueError("unknown or malformed MACPro protocol setting")
+        raise ValueError("unknown or malformed SMACSequence protocol setting")
     return {**defaults, **values}
 
 
@@ -47,19 +47,19 @@ def validate(protocol, algorithm, method):
         raise ValueError("protocol must be a JSON object")
     unknown = set(protocol) - SUPPORTED_KEYS
     if unknown:
-        raise ValueError(f"unknown MACPro protocol keys: {sorted(unknown)}")
+        raise ValueError(f"unknown SMACSequence protocol keys: {sorted(unknown)}")
     group = protocol.get("group")
-    if group not in macpro_maps.SEQUENCES:
-        raise ValueError(f"group must be one of {sorted(macpro_maps.SEQUENCES)}")
+    if group not in smac_sequence_maps.SEQUENCES:
+        raise ValueError(f"group must be one of {sorted(smac_sequence_maps.SEQUENCES)}")
     if algorithm not in ALGORITHMS:
         raise ValueError(f"algorithm must be one of {ALGORITHMS}")
     if method not in METHODS:
         raise ValueError(f"method must be one of {METHODS}")
 
-    expected = macpro_maps.sequence(group)
+    expected = smac_sequence_maps.sequence(group)
     tasks = protocol.get("tasks")
     if not isinstance(tasks, list) or tuple(tasks) != expected:
-        raise ValueError(f"MACPro {group} tasks must be exactly {list(expected)} in that order")
+        raise ValueError(f"SMACSequence {group} tasks must be exactly {list(expected)} in that order")
     stages = protocol.get("stages")
     if not isinstance(stages, list) or len(stages) != len(tasks):
         raise ValueError("stages must contain exactly one entry per task")
@@ -67,19 +67,19 @@ def validate(protocol, algorithm, method):
         if not isinstance(stage, dict) or set(stage) != {"task", "steps"}:
             raise ValueError("each stage needs only a task and a positive integer step budget")
         if stage["task"] != task:
-            raise ValueError("stages must follow the MACPro task order")
+            raise ValueError("stages must follow the SMACSequence task order")
         if not _positive_integer(stage["steps"]):
             raise ValueError("stage steps must be a positive integer")
-    sizes = macpro_maps.check_group(tasks)
+    sizes = smac_sequence_maps.check_group(tasks)
 
     replay = protocol.get("replay_on_switch", "ft")
     if replay not in ("ft", "er"):
-        raise ValueError("MACPro sequences support FT or task-balanced ER")
+        raise ValueError("SMACSequence sequences support FT or task-balanced ER")
     continual = protocol.get("continual_method")
     if continual is not None:
         continual = validate_continual_method(continual)
     if (continual or replay == "er") and method != "baseline":
-        raise ValueError("MACPro continual baselines require --method baseline")
+        raise ValueError("SMACSequence continual baselines require --method baseline")
     if continual and replay != "ft":
         raise ValueError("EWC, MAS and A-GEM require FT replay")
     exploration = epsilon_on_switch(protocol)
@@ -124,7 +124,7 @@ def validate(protocol, algorithm, method):
         raise ValueError("buffer_size must be an integer of at least one batch (32)")
 
     if replay == "er" and buffer_size // len(tasks) < 16:
-        raise ValueError("MACPro ER needs capacity for half a batch per task")
+        raise ValueError("SMACSequence ER needs capacity for half a batch per task")
     if continual:
         ranking["continual_method"] = continual
 

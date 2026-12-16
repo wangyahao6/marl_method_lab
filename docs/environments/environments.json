@@ -71,15 +71,15 @@
       "evidence_level": "complete_results"
     },
     {
-      "id": "macpro_smac",
-      "name": "MACPro traditional SMAC",
+      "id": "smac_sequence",
+      "name": "Original SMAC sequences",
       "implementation_paths": [
-        "drivers/continual/macpro_environment.py",
-        "drivers/continual/macpro_maps.py",
+        "drivers/continual/smac_sequence_environment.py",
+        "drivers/continual/smac_sequence_maps.py",
         "drivers/continual/sc2_runtime.py",
-        "vendor/smacv2/smacv2/env/starcraft2"
+        "drivers/continual/smac_sequence_padding.py"
       ],
-      "support_notes": "Traditional SMAC maps loaded through the vendored StarCraft2Env; each task keeps its real agent count while observations/actions are padded to the experiment-group width. Environment launch is pending host verification (scripts/macpro_env_check.py).",
+      "support_notes": "Original smac.env.StarCraft2Env with variable team sizes and padded agent inputs and actions.",
       "actual_run_count": 0,
       "reported_complete_result_count": 0,
       "evidence_level": "code_only"

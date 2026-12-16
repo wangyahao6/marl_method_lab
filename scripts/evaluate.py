@@ -22,10 +22,10 @@ elif suite=='vdn_action_set':
     env['MARL_PROTOCOL']=str(run/'protocol.json')
     env['SC2PATH']=str(ROOT/'runtime/SMACv2StarCraftII')
     cmd=[sys.executable,str(ROOT/'drivers/continual/action_set_train.py'),'--evaluate-run',str(run),'--episodes',str(a.episodes)]
-elif suite=='macpro':
-    if a.step:p.error('MACPro evaluation uses the final checkpoint')
+elif suite=='smac_sequence':
+    if a.step:p.error('SMACSequence evaluation uses the final checkpoint')
     env['MARL_PROTOCOL']=str(run/'protocol.json')
-    cmd=[sys.executable,str(ROOT/'drivers/continual/macpro_train.py'),
+    cmd=[sys.executable,str(ROOT/'drivers/continual/smac_sequence_train.py'),
          '--evaluate-run',str(run),'--episodes',str(a.episodes)]
 else:
     if a.step:p.error('continual evaluator currently evaluates its final checkpoint only')

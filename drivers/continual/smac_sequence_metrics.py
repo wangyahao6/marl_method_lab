@@ -1,4 +1,4 @@
-"""ACC / BWT / FWT definitions for the MACPro continual sequences.
+"""ACC / BWT / FWT definitions for the SMACSequence continual sequences.
 
 Pure arithmetic so the reported numbers can be checked against the project's
 metric definitions (docs/实验管理「持续学习评测」) without running a driver.

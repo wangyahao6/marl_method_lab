@@ -1,6 +1,6 @@
 {
-  "id": "macpro_sz",
-  "description": "MACPro SZ (Stalkers and Zealots) continual sequence on traditional SMAC maps. Task order, maps, rosters and episode limits follow lilh76/MACPro at main (src/config/tasks/sz.yaml, src/envs/smac/.../smac_maps.py); 500000 environment steps per task as MACPro change_task_interval. Both VDN-FT (--method baseline) and VDN-IGAPR (--method topk_preference) read this one file so the sequence, budgets, seeds and evaluation settings cannot drift.",
+  "id": "smac_sequence_sz",
+  "description": "Original SMAC sz sequence, four 500k-step stages.",
   "group": "sz",
   "tasks": ["2s1z_vs_3z", "2s3z", "3s5z", "2s2z_vs_4s"],
   "stages": [

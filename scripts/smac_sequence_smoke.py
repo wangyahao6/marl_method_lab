@@ -1,7 +1,7 @@
-"""Short real StarCraft II + IGAPR smoke test for the MACPro suites.
+"""Short real StarCraft II + IGAPR smoke test for the SMACSequence suites.
 
 Runs on the SC2 host and exercises the *real* environment and training path
-(there is no fake environment here) for the two task switches the MACPro design
+(there is no fake environment here) for the two task switches the SMACSequence design
 needs:
 
     marines: 5m_vs_6m (5 agents) -> 13m (13 agents)
@@ -17,11 +17,11 @@ Checks performed
 6. per-task agent counts are the map rosters (5/13 and 3/8).
 
 This is not a training run: it plays a handful of episodes and performs a few
-learner updates. It needs the four MACPro map files installed (see
-scripts/install_macpro_maps.py) and prints the resolved SC2PATH.
+learner updates. It needs the four SMACSequence map files installed (see
+scripts/install_smac_sequence_maps.py) and prints the resolved SC2PATH.
 
-    python scripts/macpro_smoke.py
-    python scripts/macpro_smoke.py --suite marines --episodes 2
+    python scripts/smac_sequence_smoke.py
+    python scripts/smac_sequence_smoke.py --suite marines --episodes 2
 """
 import argparse
 import copy
@@ -40,14 +40,14 @@ sys.path.insert(0, str(ROOT / "drivers/continual"))
 
 # ``drivers/continual/train.py`` reads MARL_PROTOCOL at import time; the smoke
 # builds its own protocol objects, so a valid file only satisfies that import.
-os.environ.setdefault("MARL_PROTOCOL", str(ROOT / "configs/continual/macpro/marines.json"))
+os.environ.setdefault("MARL_PROTOCOL", str(ROOT / "configs/continual/smac_sequence/marines.json"))
 
 import numpy as np  # noqa: E402
 import torch as th  # noqa: E402
 
-import macpro_maps  # noqa: E402
-import macpro_protocol  # noqa: E402
-import macpro_train  # noqa: E402
+import smac_sequence_maps  # noqa: E402
+import smac_sequence_protocol  # noqa: E402
+import smac_sequence_train  # noqa: E402
 import sc2_runtime  # noqa: E402
 import train as base  # noqa: E402
 from components.task_replay import start_replay_task  # noqa: E402
@@ -55,9 +55,9 @@ from common.runtime import td_sample  # noqa: E402
 from drivers.continual.memory import History, PreferenceHistory  # noqa: E402
 from drivers.continual.memory.episodes import pack_episode  # noqa: E402
 from learners.ranking_preference import RankingPreference  # noqa: E402
-from macpro_environment import MACProSMAC  # noqa: E402
+from smac_sequence_environment import SequenceSMAC  # noqa: E402
 
-# The switch pairs required by the MACPro task design: narrow -> wide roster.
+# The switch pairs required by the SMACSequence task design: narrow -> wide roster.
 SWITCHES = {
     "marines": ("5m_vs_6m", "13m"),
     "sz": ("2s1z_vs_3z", "3s5z"),
@@ -66,19 +66,19 @@ SWITCHES = {
 
 def smoke_protocol(group, seed):
     """The group's real protocol restricted to the two switch tasks."""
-    protocol = macpro_protocol.validate(
-        json.loads((ROOT / "configs/continual/macpro" / f"{group}.json").read_text()),
+    protocol = smac_sequence_protocol.validate(
+        json.loads((ROOT / "configs/continual/smac_sequence" / f"{group}.json").read_text()),
         "vdn_1ff", "topk_preference")
     tasks = list(SWITCHES[group])
     stages = [dict(task=task, steps=protocol["stages"][0]["steps"]) for task in tasks]
-    sizes = macpro_maps.check_group(tasks)
+    sizes = smac_sequence_maps.check_group(tasks)
     return dict(protocol, group=group, tasks=tasks, stages=stages, sizes=sizes, seed=seed)
 
 
 def smoke_args(protocol, seed, out):
     """Small real-environment settings: few episodes, CPU learner."""
-    args = macpro_train.apply_protocol_args(
-        SimpleNamespace(**macpro_train.config(protocol, seed, out)), protocol)
+    args = smac_sequence_train.apply_protocol_args(
+        SimpleNamespace(**smac_sequence_train.config(protocol, seed, out)), protocol)
     args.batch_size = 2
     args.buffer_size = 8
     args.use_cuda = False
@@ -98,21 +98,21 @@ class Smoke:
     def run(self):
         protocol = smoke_protocol(self.group, self.seed)
         n1, n2 = SWITCHES[self.group]
-        expected = {n1: macpro_maps.map_info(n1)["n_agents"],
-                    n2: macpro_maps.map_info(n2)["n_agents"]}
+        expected = {n1: smac_sequence_maps.map_info(n1)["n_agents"],
+                    n2: smac_sequence_maps.map_info(n2)["n_agents"]}
         output = self.out_dir / self.group
         output.mkdir(parents=True, exist_ok=True)
         self.out_dir.mkdir(parents=True, exist_ok=True)
-        runtime = macpro_train.runtime_report(protocol)
+        runtime = smac_sequence_train.runtime_report(protocol)
         self.report.update(sc2path=runtime["sc2path"], maps_dir=runtime["maps_dir"],
                            parameters=runtime["parameters"], output=str(output))
         if runtime["missing"]:
             raise RuntimeError(f"missing map files: {runtime['missing']}; run "
-                               "python scripts/install_macpro_maps.py --apply")
-        logger = base.Logger(logging.getLogger(f"macpro_smoke_{self.group}"))
+                               "python scripts/install_smac_sequence_maps.py --apply")
+        logger = base.Logger(logging.getLogger(f"smac_sequence_smoke_{self.group}"))
         args = smoke_args(protocol, self.seed, output)
-        base.environments["macpro_smac"] = MACProSMAC
-        units, mac, learner = macpro_train.setup_training(args, protocol, logger)
+        base.environments["smac_sequence"] = SequenceSMAC
+        units, mac, learner = smac_sequence_train.setup_training(args, protocol, logger)
         try:
             counts = {task: unit["info"]["n_agents"] for task, unit in units.items()}
             self.check("rosters", counts == expected, dict(expected=expected, observed=counts))
@@ -140,7 +140,7 @@ class Smoke:
 
         hook = mac.agent.register_forward_hook(capture_q)
         episodes, outcomes = [], []
-        buffer = macpro_train.make_task_buffer(args, unit)
+        buffer = smac_sequence_train.make_task_buffer(args, unit)
         try:
             for index in range(self.history_attempts):
                 q_steps.clear()
@@ -188,7 +188,7 @@ class Smoke:
         # 3) second task: its own scheme/runner/buffer; the first buffer is untouched.
         runner2 = unit2["runner"]
         runner2.t_env = unit1["runner"].t_env
-        buffer2 = macpro_train.make_task_buffer(args, unit2)
+        buffer2 = smac_sequence_train.make_task_buffer(args, unit2)
         replay_state = start_replay_task(buffer2, second)
         episodes_before = buffer1.episodes_in_buffer
         trained = 0
@@ -200,7 +200,7 @@ class Smoke:
         self.check("buffer_switch",
                    buffer2.episodes_in_buffer == args.batch_size
                    and buffer1.episodes_in_buffer == episodes_before
-                   and unit2["info"]["n_agents"] == macpro_maps.map_info(second)["n_agents"],
+                   and unit2["info"]["n_agents"] == smac_sequence_maps.map_info(second)["n_agents"],
                    dict(second=second, second_episodes=buffer2.episodes_in_buffer,
                         first_episodes=buffer1.episodes_in_buffer,
                         first_n_agents=unit1["info"]["n_agents"],
@@ -270,16 +270,16 @@ def main():
                         help="episodes recorded for the first task's history")
     parser.add_argument("--history-attempts", type=int, default=None,
                         help="history rollouts (default: --episodes)")
-    parser.add_argument("--out", type=Path, default=ROOT / "runtime/macpro_smoke")
+    parser.add_argument("--out", type=Path, default=ROOT / "runtime/smac_sequence_smoke")
     arguments = parser.parse_args()
     groups = arguments.suite or sorted(SWITCHES)
     history_attempts = arguments.history_attempts or arguments.episodes
-    runtime = sc2_runtime.runtime_report(names=macpro_maps.all_tasks())
-    print(f"[macpro] SC2PATH:   {runtime['sc2path']}")
-    print(f"[macpro] SMAC maps: {runtime['maps_dir']}")
+    runtime = sc2_runtime.runtime_report(names=smac_sequence_maps.all_tasks())
+    print(f"[smac_sequence] SC2PATH:   {runtime['sc2path']}")
+    print(f"[smac_sequence] SMAC maps: {runtime['maps_dir']}")
     if runtime["missing"]:
         raise SystemExit(f"missing map files: {runtime['missing']}; run "
-                         "python scripts/install_macpro_maps.py --apply")
+                         "python scripts/install_smac_sequence_maps.py --apply")
     results, failed = {}, False
     for group in groups:
         smoke = Smoke(group, arguments.seed, arguments.episodes, history_attempts, arguments.out)

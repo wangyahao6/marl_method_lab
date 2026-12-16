@@ -1,28 +1,28 @@
 {
-  "id": "macpro_marines_igapr_top1_truncated_softplus",
-  "description": "MACPro marines with project IGAPR Top-1, truncated Softplus and win-gated reference Q updates.",
-  "group": "marines",
+  "id": "smac_sequence_sz_ewc",
+  "description": "Original SMAC sz sequence, four 500k-step stages.",
+  "group": "sz",
   "tasks": [
-    "5m_vs_6m",
-    "13m",
-    "4m",
-    "8m_vs_9m"
+    "2s1z_vs_3z",
+    "2s3z",
+    "3s5z",
+    "2s2z_vs_4s"
   ],
   "stages": [
     {
-      "task": "5m_vs_6m",
+      "task": "2s1z_vs_3z",
       "steps": 500000
     },
     {
-      "task": "13m",
+      "task": "2s3z",
       "steps": 500000
     },
     {
-      "task": "4m",
+      "task": "3s5z",
       "steps": 500000
     },
     {
-      "task": "8m_vs_9m",
+      "task": "2s2z_vs_4s",
       "steps": 500000
     }
   ],
@@ -50,15 +50,23 @@
     ],
     "attempts_per_seed": 125,
     "probe_episodes_per_seed": 0,
-    "margin": 0.0,
-    "batch_episodes_per_task": 8
+    "margin": 0.0
   },
-  "tkpr_cpr_simple_truncated_softplus": {
-    "k": 1,
+  "topk_preference": {
     "weight": 1.0,
     "temperature": 1.0,
     "min_gap": 0.5,
     "q_scale_floor": 0.1,
-    "margin": 0.5
+    "k": 1
+  },
+  "continual_method": {
+    "name": "ewc",
+    "coef": 10000.0,
+    "importance_mode": "online",
+    "importance_decay": 0.9,
+    "importance_episodes": 5,
+    "importance_steps": 101,
+    "importance_stride": 5,
+    "normalize_importance": false
   }
 }

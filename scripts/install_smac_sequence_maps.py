@@ -1,4 +1,4 @@
-"""Check, and optionally copy, the traditional SMAC maps used by the MACPro suites.
+"""Check, and optionally copy, the traditional SMAC maps used by the SMACSequence suites.
 
 pysc2 loads traditional SMAC maps from ``$SC2PATH/Maps/SMAC_Maps``. The path is
 resolved through ``drivers/continual/sc2_runtime.py``, i.e. the same runtime the
@@ -9,9 +9,9 @@ The script only copies files that already exist in this repository's
 ``vendor/smacv2/.../SMAC_Maps`` directory. It never downloads or installs
 StarCraft II, and it never overwrites an existing map file.
 
-    python scripts/install_macpro_maps.py            # report only
-    python scripts/install_macpro_maps.py --check    # report, exit 1 if a map is missing
-    python scripts/install_macpro_maps.py --apply    # copy the missing maps
+    python scripts/install_smac_sequence_maps.py            # report only
+    python scripts/install_smac_sequence_maps.py --check    # report, exit 1 if a map is missing
+    python scripts/install_smac_sequence_maps.py --apply    # copy the missing maps
 """
 import argparse
 import shutil
@@ -21,13 +21,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "drivers/continual"))
 
-import macpro_maps  # noqa: E402
+import smac_sequence_maps  # noqa: E402
 import sc2_runtime  # noqa: E402
 
 
 def inventory(names=None):
-    """Repository and installed-map inventory for the MACPro task maps."""
-    names = list(names or macpro_maps.all_tasks())
+    """Repository and installed-map inventory for the SMACSequence task maps."""
+    names = list(names or smac_sequence_maps.all_tasks())
     runtime = sc2_runtime.runtime_report(names=names)
     missing = runtime["missing"]
     report = dict(sc2path=runtime["sc2path"], sc2path_exists=runtime["sc2path_exists"],
@@ -92,7 +92,7 @@ def print_report(report):
         print(f"copied: {', '.join(report['copied'])}")
     if report["missing"]:
         print(f"missing after run: {', '.join(report['missing'])}")
-        print("run `python scripts/install_macpro_maps.py --apply` to copy them from the repository")
+        print("run `python scripts/install_smac_sequence_maps.py --apply` to copy them from the repository")
 
 
 def main():
@@ -101,6 +101,13 @@ def main():
     parser.add_argument("--apply", action="store_true", help="copy the missing map files")
     parser.add_argument("--check", action="store_true", help="exit non-zero when a map is missing")
     arguments = parser.parse_args()
+    root = sc2_runtime.resolve_sc2path()
+    if arguments.apply and not root.exists() and sc2_runtime.STATIC_SC2PATH.is_dir():
+        root.mkdir(parents=True)
+        for item in sc2_runtime.STATIC_SC2PATH.iterdir():
+            if item.name not in ("Maps", "Replays"):
+                (root / item.name).symlink_to(item.resolve())
+        (root / "Replays").mkdir()
     report = install_missing(apply=arguments.apply)
     print_report(report)
     if report.get("error"):

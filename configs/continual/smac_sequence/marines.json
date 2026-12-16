@@ -1,6 +1,6 @@
 {
-  "id": "macpro_marines",
-  "description": "MACPro Marines continual sequence on traditional SMAC maps. Task order, maps, rosters and episode limits follow lilh76/MACPro at main (src/config/tasks/marines.yaml, src/envs/smac/.../smac_maps.py); 500000 environment steps per task as MACPro change_task_interval. Both VDN-FT (--method baseline) and VDN-IGAPR (--method topk_preference) read this one file so the sequence, budgets, seeds and evaluation settings cannot drift.",
+  "id": "smac_sequence_marines",
+  "description": "Original SMAC marines sequence, four 500k-step stages.",
   "group": "marines",
   "tasks": ["5m_vs_6m", "13m", "4m", "8m_vs_9m"],
   "stages": [

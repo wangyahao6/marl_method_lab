@@ -1,33 +1,33 @@
 {
-  "id": "macpro_sz_er",
-  "description": "MACPro sz fixed sequence, VDN ER baseline.",
-  "group": "sz",
+  "id": "smac_sequence_marines_mas",
+  "description": "Original SMAC marines sequence, four 500k-step stages.",
+  "group": "marines",
   "tasks": [
-    "2s1z_vs_3z",
-    "2s3z",
-    "3s5z",
-    "2s2z_vs_4s"
+    "5m_vs_6m",
+    "13m",
+    "4m",
+    "8m_vs_9m"
   ],
   "stages": [
     {
-      "task": "2s1z_vs_3z",
+      "task": "5m_vs_6m",
       "steps": 500000
     },
     {
-      "task": "2s3z",
+      "task": "13m",
       "steps": 500000
     },
     {
-      "task": "3s5z",
+      "task": "4m",
       "steps": 500000
     },
     {
-      "task": "2s2z_vs_4s",
+      "task": "8m_vs_9m",
       "steps": 500000
     }
   ],
   "epsilon_on_switch": "per_task",
-  "replay_on_switch": "er",
+  "replay_on_switch": "ft",
   "sc2_game_version": "4.10",
   "buffer_size": 5000,
   "evaluation": {
@@ -58,5 +58,16 @@
     "min_gap": 0.5,
     "q_scale_floor": 0.1,
     "k": 1
+  },
+  "continual_method": {
+    "name": "mas",
+    "coef": 10000.0,
+    "importance_mode": "online",
+    "importance_decay": 0.9,
+    "importance_episodes": 5,
+    "importance_steps": 101,
+    "importance_stride": 5,
+    "normalize_importance": false,
+    "normalize_task": true
   }
 }

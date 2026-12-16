@@ -1,16 +1,4 @@
-"""VDN-FT and VDN-IGAPR on the MACPro Marines / SZ traditional-SMAC sequences.
-
-Design mirrors the MACPro reference controller (one environment, one runner,
-one scheme and one freshly initialised replay buffer per task, with a single
-shared Agent and learner) while reusing this repository's VDN64 Agent,
-QLearner, ReplayBuffer, evaluation/records helpers and the existing IGAPR
-ranking preference implementation.
-
-Per task the environment is a real traditional SMAC map (``map_name``) wrapped
-by ``MACProSMAC``: observations and actions are padded to the experiment
-group's maximum width, ``n_agents`` stays the map's real roster size, and the
-recurrent Agent runs at the batch's own agent count.
-"""
+"""VDN continual learning on original SMAC with variable team sizes."""
 import argparse
 import copy
 import json
@@ -27,14 +15,14 @@ import numpy as np
 import torch as th
 
 import train as base
-from macpro_environment import MACProSMAC
-import macpro_maps
+from smac_sequence_environment import SequenceSMAC
+import smac_sequence_maps
 import sc2_runtime
 from continual_methods import build as build_continual_method
 from continual_methods.base import scalar_diagnostics
-from macpro_replay import MACProReplay
-from macpro_metrics import retention_row
-from macpro_protocol import IGAPR_METHOD, PREFERENCE_METHODS
+from smac_sequence_replay import SMACSequenceReplay
+from smac_sequence_metrics import retention_row
+from smac_sequence_protocol import IGAPR_METHOD, PREFERENCE_METHODS
 from common.checkpoints import cpu_snapshot, save_models
 from common.evaluation import record_seen_tasks
 from common.metrics import Metrics, record_evaluation
@@ -46,14 +34,15 @@ from drivers.continual.memory.episodes import pack_episode
 from drivers.continual.memory.cpr_simple import initialize_pool, update_pool
 from learners.ranking_preference import RankingPreference
 
-base.environments["macpro_smac"] = MACProSMAC
+os.environ["SC2PATH"] = str(sc2_runtime.resolve_sc2path())
+base.environments["smac_sequence"] = SequenceSMAC
 ROOT = base.ROOT
 
 
 def config(protocol, seed, out):
     cfg = baseline_config(ROOT, protocol["algorithm"])
     use_cuda = th.cuda.is_available()
-    cfg.update(env="macpro_smac", seed=seed, use_cuda=use_cuda,
+    cfg.update(env="smac_sequence", seed=seed, use_cuda=use_cuda,
                device="cuda:0" if use_cuda else "cpu", local_results_path=str(out),
                algorithm=protocol["algorithm"], method=protocol["method"],
                t_max=sum(stage["steps"] for stage in protocol["stages"]),
@@ -65,16 +54,16 @@ def config(protocol, seed, out):
         cfg["continual_method"] = protocol["continual_method"]
     if protocol["method"] in PREFERENCE_METHODS:
         cfg[protocol["method"]] = protocol[protocol["method"]]
-    # The MACPro suites build their environment explicitly per task; never reuse
+    # The SMACSequence suites build their environment explicitly per task; never reuse
     # the SMACv2 generated-team env_args from the shared preset file.
     cfg["env_args"] = {}
     return cfg
 
 
 def task_env_args(args, protocol, task, seed):
-    info = macpro_maps.map_info(task)
+    info = smac_sequence_maps.map_info(task)
     sizes = protocol["sizes"]
-    env_args = dict(macpro_maps.SMAC_ENV_ARGS)
+    env_args = dict(smac_sequence_maps.SMAC_ENV_ARGS)
     env_args.update(map_name=task, seed=seed,
                     max_agents=sizes["max_agents"], max_enemies=sizes["max_enemies"],
                     episode_limit=info["limit"],
@@ -108,21 +97,21 @@ def isolated_rollouts():
 def runtime_report(protocol):
     """Resolved SC2 runtime, map files and final parameter table for one run."""
     report = sc2_runtime.runtime_report(names=protocol["tasks"])
-    report["parameters"] = macpro_maps.parameter_table(protocol["tasks"])
-    report["groups"] = dict((group, list(tasks)) for group, tasks in macpro_maps.SEQUENCES.items())
+    report["parameters"] = smac_sequence_maps.parameter_table(protocol["tasks"])
+    report["groups"] = dict((group, list(tasks)) for group, tasks in smac_sequence_maps.SEQUENCES.items())
     return report
 
 
 def log_runtime(protocol):
     """Print the SC2 path and map directory actually used (and any missing maps)."""
     report = runtime_report(protocol)
-    print(f"[macpro] SC2PATH:     {report['sc2path']}")
-    print(f"[macpro] SMAC maps:   {report['maps_dir']}")
+    print(f"[smac_sequence] SC2PATH:     {report['sc2path']}")
+    print(f"[smac_sequence] SMAC maps:   {report['maps_dir']}")
     if report["missing"]:
-        print(f"[macpro] missing maps: {', '.join(report['missing'])} "
-              "(run: python scripts/install_macpro_maps.py --apply)")
+        print(f"[smac_sequence] missing maps: {', '.join(report['missing'])} "
+              "(run: python scripts/install_smac_sequence_maps.py --apply)")
     for row in report["parameters"]:
-        print(f"[macpro] {row['task']}: {row['n_agents']}v{row['n_enemies']} "
+        print(f"[smac_sequence] {row['task']}: {row['n_agents']}v{row['n_enemies']} "
               f"episode_limit={row['episode_limit']} ({row['limit_source']})")
     return report
 
@@ -152,7 +141,7 @@ def build_units(args, protocol, logger):
 
     signatures = {task: signature(unit) for task, unit in units.items()}
     if len({json.dumps(value, sort_keys=True) for value in signatures.values()}) != 1:
-        raise ValueError(f"task layouts inside one MACPro group are not padded to one width: {signatures}")
+        raise ValueError(f"task layouts inside one SMACSequence group are not padded to one width: {signatures}")
     return units
 
 
@@ -178,7 +167,7 @@ def evaluate_task(args, unit, agent_state, seed, episodes):
     random.seed(seed)
     np.random.seed(seed)
     th.random.default_generator.manual_seed(seed)
-    runner = base.EpisodeRunner(eval_args, base.Logger(logging.getLogger("macpro_eval")))
+    runner = base.EpisodeRunner(eval_args, base.Logger(logging.getLogger("smac_sequence_eval")))
     mac = unit_mac(eval_args, unit, agent_state)
     runner.setup(unit["scheme"], unit["groups"], unit["preprocess"], mac)
     rows = []
@@ -221,7 +210,7 @@ def greedy_rollouts(args, unit, agent_state, seed, q_steps=None):
     random.seed(seed)
     np.random.seed(seed)
     th.random.default_generator.manual_seed(seed)
-    runner = base.EpisodeRunner(eval_args, base.Logger(logging.getLogger("macpro_memory")))
+    runner = base.EpisodeRunner(eval_args, base.Logger(logging.getLogger("smac_sequence_memory")))
     mac = unit_mac(eval_args, unit, agent_state)
     runner.setup(unit["scheme"], unit["groups"], unit["preprocess"], mac)
     hook = None
@@ -313,7 +302,7 @@ def apply_protocol_args(args, protocol):
     args.agent_id_dim = protocol["sizes"]["max_agents"]
     args.n_actions = protocol["sizes"]["n_actions"]
     if getattr(args, "mixer", None) != "vdn":
-        raise ValueError("MACPro sequences pad observations/actions across tasks and only support mixer=vdn")
+        raise ValueError("SMACSequence sequences pad observations/actions across tasks and only support mixer=vdn")
     return args
 
 
@@ -341,7 +330,7 @@ def train_sequence(protocol, seed, out):
         if continual is not None and continual.name == "agem":
             continual.task_layouts = {
                 task: (unit["augmented"], unit["groups"]) for task, unit in units.items()}
-        replay = MACProReplay(args.buffer_size) if args.replay_on_switch == "er" else None
+        replay = SMACSequenceReplay(args.buffer_size) if args.replay_on_switch == "er" else None
         write(out / "env_info.json", dict(
             sizes=protocol["sizes"],
             parameters={row["task"]: row for row in runtime["parameters"]},
@@ -529,7 +518,7 @@ def evaluate_final(run, protocol, out, episodes):
     retention = json.loads((run / "retention.json").read_text())["stages"]
     checkpoint = run / retention[-1]["checkpoint"]
     state = th.load(checkpoint / "agent.th", map_location="cpu")
-    units = build_units(args, protocol, base.Logger(logging.getLogger("macpro_final")))
+    units = build_units(args, protocol, base.Logger(logging.getLogger("smac_sequence_final")))
     try:
         rows = [evaluation_rows(args, protocol, units[task], state, task, episodes)
                 for task in protocol["tasks"]]
@@ -556,7 +545,7 @@ def main():
     if protocol.get("method") in PREFERENCE_METHODS and protocol["method"] not in protocol:
         missing.append(protocol["method"])
     if missing:
-        raise SystemExit(f"protocol is not a launcher-resolved macpro protocol: missing {missing}")
+        raise SystemExit(f"protocol is not a launcher-resolved smac_sequence protocol: missing {missing}")
     logging.basicConfig(level=logging.INFO)
     if options.evaluate_run is not None:
         if not options.episodes or options.episodes < 1:

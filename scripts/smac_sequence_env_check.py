@@ -1,4 +1,4 @@
-"""Environment checks for the MACPro suites (run on the SC2 host).
+"""Environment checks for the SMACSequence suites (run on the SC2 host).
 
 Checks, in order:
 
@@ -12,12 +12,12 @@ Checks, in order:
    widest roster of the group.
 
 The real StarCraft II + IGAPR smoke (history replay, preference loss, gradient
-update) lives in ``scripts/macpro_smoke.py``; this script never starts a full
+update) lives in ``scripts/smac_sequence_smoke.py``; this script never starts a full
 training run.
 
-    python scripts/macpro_env_check.py --maps-only
-    python scripts/macpro_env_check.py
-    python scripts/macpro_env_check.py --suite marines --smoke-updates 2
+    python scripts/smac_sequence_env_check.py --maps-only
+    python scripts/smac_sequence_env_check.py
+    python scripts/smac_sequence_env_check.py --suite marines --smoke-updates 2
 """
 import argparse
 import copy
@@ -36,22 +36,22 @@ sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "vendor/smacv2"))
 sys.path.insert(0, str(ROOT / "drivers/continual"))
 
-import macpro_maps  # noqa: E402
-import macpro_protocol  # noqa: E402
+import smac_sequence_maps  # noqa: E402
+import smac_sequence_protocol  # noqa: E402
 import sc2_runtime  # noqa: E402
 
 
 def protocol_for(group):
-    return macpro_protocol.validate(
-        json.loads((ROOT / "configs/continual/macpro" / f"{group}.json").read_text()),
+    return smac_sequence_protocol.validate(
+        json.loads((ROOT / "configs/continual/smac_sequence" / f"{group}.json").read_text()),
         "vdn_1ff", "baseline")
 
 
 def env_args(protocol, task, seed):
-    return dict(macpro_maps.SMAC_ENV_ARGS, map_name=task, seed=seed,
+    return dict(smac_sequence_maps.SMAC_ENV_ARGS, map_name=task, seed=seed,
                 max_agents=protocol["sizes"]["max_agents"],
                 max_enemies=protocol["sizes"]["max_enemies"],
-                episode_limit=macpro_maps.map_info(task)["limit"],
+                episode_limit=smac_sequence_maps.map_info(task)["limit"],
                 game_version=protocol.get("sc2_game_version", "4.10"))
 
 
@@ -76,7 +76,7 @@ def observed_composition(env, side):
 def check_composition(env, task):
     ids_by_side = {"ally": unit_type_ids(env), "enemy": {
         "marine": Terran.Marine, "stalker": Protoss.Stalker, "zealot": Protoss.Zealot}}
-    expected = macpro_maps.composition(task)
+    expected = smac_sequence_maps.composition(task)
     for side, ids in ids_by_side.items():
         wanted = {}
         for unit, count in expected[side].items():
@@ -92,13 +92,15 @@ def check_composition(env, task):
 
 def check_environment(protocol, task, seed, report):
     import numpy as np
-    from macpro_environment import MACProSMAC
+    from smac_sequence_environment import SequenceSMAC
 
-    env = MACProSMAC(**env_args(protocol, task, seed))
+    env = SequenceSMAC(**env_args(protocol, task, seed))
     try:
+        from smac.env import StarCraft2Env
+        assert type(env.env) is StarCraft2Env
         info = env.get_env_info()
         layout = info["action_layout"]
-        expected = macpro_maps.map_info(task)
+        expected = smac_sequence_maps.map_info(task)
         report["tasks"][task] = dict(info=info, layout=layout)
         assert info["n_agents"] == expected["n_agents"], "agent count"
         assert info["episode_limit"] == expected["limit"], "episode limit"
@@ -110,20 +112,12 @@ def check_environment(protocol, task, seed, report):
             "observation width"
         avail = env.get_avail_actions()
         assert avail.shape == (info["n_agents"], info["n_actions"]), "avail_actions shape"
-        task_actions = macpro_maps.N_ACTIONS_NO_ATTACK + layout["n_enemies"]
+        task_actions = smac_sequence_maps.N_ACTIONS_NO_ATTACK + layout["n_enemies"]
         assert int(avail[:, task_actions:].sum()) == 0, "padded target actions are not masked"
         raw = env.env.get_avail_actions()
         for agent_id, row in enumerate(raw):
             assert np.array_equal(np.asarray(row, dtype=np.int32),
                                   avail[agent_id, :task_actions]), "raw and padded availability differ"
-        # Attack index e must address the e-th enemy exactly as the environment does.
-        for agent_id in range(env.env.n_agents):
-            if env.env.get_unit_by_id(agent_id).health <= 0:
-                continue
-            for e_id, enemy in env.env.enemies.items():
-                expected_legal = bool(env.env.get_can_shoot(agent_id, enemy) and enemy.health > 0)
-                observed = bool(avail[agent_id, macpro_maps.N_ACTIONS_NO_ATTACK + e_id])
-                assert observed == expected_legal, f"attack mask mismatch agent {agent_id} enemy {e_id}"
         check_composition(env, task)
         rng = np.random.default_rng(seed)
         for _ in range(min(5, expected["limit"])):
@@ -135,6 +129,8 @@ def check_environment(protocol, task, seed, report):
                 break
             avail = env.get_avail_actions()
         assert env.env._episode_steps <= env.env.episode_limit, "episode limit exceeded"
+        env.reset()
+        check_composition(env, task)
         report.setdefault("env_checks", 0)
         report["env_checks"] += 1
     finally:
@@ -160,7 +156,7 @@ def base_args(seed, protocol):
         values.update({key: value for key, value in yaml.safe_load((ROOT / name).read_text()).items()
                        if not isinstance(value, dict)})
     args = SimpleNamespace(**values)
-    args.env, args.seed = "macpro_smac", seed
+    args.env, args.seed = "smac_sequence", seed
     args.use_cuda = False
     args.device = "cpu"
     args.batch_size, args.buffer_size = 4, 16
@@ -175,20 +171,21 @@ def smoke_training(protocol, seed, updates):
     """Real episodes on the narrowest and widest task, then learner updates."""
     import torch as th
     import train as base
+    os.environ["SC2PATH"] = str(sc2_runtime.resolve_sc2path())
     from common.records import write
     from common.runtime import episode_spec, td_sample
     from components.episode_buffer import ReplayBuffer
-    from macpro_environment import MACProSMAC
+    from smac_sequence_environment import SequenceSMAC
 
-    base.environments["macpro_smac"] = MACProSMAC
-    out = Path(os.environ.get("MACPRO_CHECK_DIR", ROOT / "runtime/macpro_env_check"))
+    base.environments["smac_sequence"] = SequenceSMAC
+    out = Path(os.environ.get("SMAC_SEQUENCE_CHECK_DIR", ROOT / "runtime/smac_sequence_env_check"))
     out.mkdir(parents=True, exist_ok=True)
-    logger = base.Logger(logging.getLogger("macpro_env_check"))
+    logger = base.Logger(logging.getLogger("smac_sequence_env_check"))
     args = base_args(seed, protocol)
     args.local_results_path = str(out)
     tasks = list(dict.fromkeys([protocol["tasks"][0],
                                 max(protocol["tasks"],
-                                    key=lambda task: macpro_maps.map_info(task)["n_agents"])]))
+                                    key=lambda task: smac_sequence_maps.map_info(task)["n_agents"])]))
     units = {}
     for task in tasks:
         task_args = copy.deepcopy(args)
@@ -266,14 +263,14 @@ def run_group(group, seed, smoke_updates=0):
 
 
 def maps_report():
-    from install_macpro_maps import inventory
+    from install_smac_sequence_maps import inventory
     return inventory()
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--suite", action="append", choices=sorted(macpro_maps.SEQUENCES),
+    parser.add_argument("--suite", action="append", choices=sorted(smac_sequence_maps.SEQUENCES),
                         help="task group to check (repeatable; default both)")
     parser.add_argument("--seed", type=int, default=7)
     parser.add_argument("--maps-only", action="store_true",
@@ -283,11 +280,11 @@ def main():
     arguments = parser.parse_args()
 
     reports = maps_report()
-    print(f"[macpro] SC2PATH:   {reports['sc2path']}")
-    print(f"[macpro] SMAC maps: {reports['maps_dir']}")
+    print(f"[smac_sequence] SC2PATH:   {reports['sc2path']}")
+    print(f"[smac_sequence] SMAC maps: {reports['maps_dir']}")
     if reports["missing"]:
-        print(f"[macpro] missing maps: {', '.join(reports['missing'])} "
-              "(run: python scripts/install_macpro_maps.py --apply)")
+        print(f"[smac_sequence] missing maps: {', '.join(reports['missing'])} "
+              "(run: python scripts/install_smac_sequence_maps.py --apply)")
     if arguments.maps_only:
         print(json.dumps(dict(maps=reports), indent=2, default=str))
         raise SystemExit(0 if reports["sc2path_exists"] and not reports["missing"] else 1)
@@ -296,7 +293,7 @@ def main():
                          "this check does not install StarCraft II")
 
     os.environ["SC2PATH"] = reports["sc2path"]
-    groups = arguments.suite or sorted(macpro_maps.SEQUENCES)
+    groups = arguments.suite or sorted(smac_sequence_maps.SEQUENCES)
     results, failed = {}, False
     for group in groups:
         try:

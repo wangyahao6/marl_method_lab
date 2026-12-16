@@ -1,4 +1,4 @@
-"""Deterministic checks of the ACC / BWT / FWT definitions used by the MACPro driver."""
+"""Deterministic checks of the ACC / BWT / FWT definitions used by the SMACSequence driver."""
 import sys
 import unittest
 from pathlib import Path
@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "drivers/continual"))
 
-from macpro_metrics import mean_or_none, retention_row, win_rate  # noqa: E402
+from smac_sequence_metrics import mean_or_none, retention_row, win_rate  # noqa: E402
 
 
 class RetentionMetricTest(unittest.TestCase):

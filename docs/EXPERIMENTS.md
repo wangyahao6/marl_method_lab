@@ -2,7 +2,7 @@
 
 ## 新实验默认设置（2026-11-29）
 
-以下为用户确定的新持续学习偏好回放实验默认值。用户在本次实验中明确指定的设置优先，命名消融方案的明确差异按指定方案执行。任务序列、阶段预算和实验主机按所选任务版本及本次指令确定。MACPro Marines / SZ 的任务表、官方 episode limit 与启动入口见 [MACPro 协议](MACPRO_SMAC.md)。
+以下为用户确定的新持续学习偏好回放实验默认值。用户在本次实验中明确指定的设置优先，命名消融方案的明确差异按指定方案执行。任务序列、阶段预算和实验主机按所选任务版本及本次指令确定。原版 SMAC 变人数任务见 [Marines / SZ](SMAC_SEQUENCES.md)。
 
 [论文主方法 IGAPR](METHODS.md#组间动作偏好回放igapr)采用胜率门控的参考 Q 更新与跨组动作对约束。使用 [IGAPR 的 TS5-1M 协议](protocols/TS5_CPR_TRUNCATED_SOFTPLUS.md)显式选择截断 Softplus 代表配置。本节记录启动时省略选项所采用的原生 TKPR-K1 设置。
 
@@ -38,7 +38,7 @@
 
 新持续学习实验默认周期性评估所有已见任务，适用于各入口支持的全部骨干和方法。SMAC 和 SMACv2 默认每 25,000 环境步及阶段末按任务评估 32 局，使用固定种子块。回访按任务去重。新增训练入口应保留此行为。训练步数预算不包含评估，增加复测会延长运行时间。
 
-- `--suite macpro` 的 Marines 和 SZ 在同一模型快照上记录当前任务 `periodic` 和旧任务 `periodic_seen`。阶段末直接使用同口径的 `stage_end`，每个任务只测一次。独立终评另存。
+- `--suite smac_sequence` 的 Marines 和 SZ 在同一模型快照上记录当前任务 `periodic` 和旧任务 `periodic_seen`。阶段末直接使用同口径的 `stage_end`，每个任务只测一次。独立终评另存。
 - `history`、`hetero` 用 `periodic_seen` 保存阶段末过程评估，与正式评估分开。`continual` 沿用当前任务的 `phase_end` 标签。LBF 沿用自身间隔和成功率，读取 `periodic` 和 `stage_end`。
 
 `scripts/run.py --suite vdn_action_set` 默认启用 `periodic_seen_tasks`。每个阶段按 `evaluation.interval` 定期评估当前任务和所有已见任务，默认间隔为 25,000 环境步。每个检查点使用同一份当前策略和各任务固定的过程评估种子块。阶段结束时用同一口径复测所有已见任务。原有阶段末正式评估仍用于 ACC、BWT、FWT。协议可显式调整间隔，复现只定期评估当前任务的历史口径时可设置 `periodic_seen_tasks: false`。
@@ -102,26 +102,9 @@ cd /home/wyh/marl_method_lab
 
 种子由命令显式指定，阶段和训练设置来自参考方案及驱动；需要变化时新建有名称的方案文件，不反写旧运行配置。导入参考方案清除了旧队列顺序、重试编号和计划总运行数，不会恢复旧实验。连续任务当前保留原驱动的batch/replay/lr等设置，修改训练超参数时需同步驱动读取方式，不声称可用任意JSON键覆盖。
 
-## MACPro Marines / SZ（参考配置，不是已授权队列）
+## SMAC Marines / SZ
 
-MACPro 两组传统 SMAC 持续学习序列用 `--suite macpro` 启动。任务顺序、地图与阵容取自 MACPro 官方代码；episode limit 优先采用仓库既有 SMACv2 地图配置，四个仓库原本没有配置的地图用 MACPro 地图表值（依据见 [MACPro 协议](MACPRO_SMAC.md)）。任务切换时我方/敌方数量、观测结构与动作数量变化，由驱动在组内固定宽度处理。VDN-FT 用 `--method baseline`，VDN-IGAPR（TKPR-K1）用 `--method topk_preference`，两者读同一协议文件，因此任务序列、网络结构、步数、种子、环境参数和评估设置不会漂移。
-
-```sh
-# 地图与运行目录（只补缺失文件，不覆盖、不下载 SC2）
-python scripts/install_macpro_maps.py
-python scripts/install_macpro_maps.py --apply
-# 环境检查与真实 SC2 + IGAPR 短冒烟（不启动正式训练）
-python scripts/macpro_env_check.py --maps-only
-python scripts/macpro_env_check.py
-python scripts/macpro_smoke.py
-# 正式训练（Marines；SZ 换 --protocol configs/continual/macpro/sz.json）
-.venv/bin/python scripts/run.py --suite macpro --algorithm vdn_1ff --method baseline \
-  --seed 2222 --run-id macpro_marines_ft_2222 --protocol configs/continual/macpro/marines.json --dry-run
-.venv/bin/python scripts/run.py --suite macpro --algorithm vdn_1ff --method topk_preference \
-  --seed 2222 --run-id macpro_marines_igapr_2222 --protocol configs/continual/macpro/marines.json --dry-run
-```
-
-去掉 `--dry-run` 才会启动。所有脚本通过 `drivers/continual/sc2_runtime.py` 解析同一个 `SC2PATH`（`runtime/SMACv2StarCraftII`）并打印实际路径；`--replay-on-switch` 只支持 `ft`，其他值会被拒绝。
+[原版 SMAC 序列和启动示例](SMAC_SEQUENCES.md)
 
 ## 记录与结果
 

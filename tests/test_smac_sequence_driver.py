@@ -1,12 +1,12 @@
-"""End-to-end driver check for the MACPro suites with a scripted environment.
+"""End-to-end driver check for the SMACSequence suites with a scripted environment.
 
-Runs ``macpro_train.train_sequence`` on two tasks with different real agent
+Runs ``smac_sequence_train.train_sequence`` on two tasks with different real agent
 counts (5 and 13) for a few hundred environment steps. The StarCraft II maps are
-replaced by ``FakeMACProEnv``, so the check exercises the driver itself: one
+replaced by ``FakeSMACSequenceEnv``, so the check exercises the driver itself: one
 runner/scheme/buffer per task, shared MAC and learner, per-task agent counts,
 VDN-FT and IGAPR memory collection plus the ACC/BWT/FWT records.
 
-The real maps are checked on the SC2 host by ``scripts/macpro_env_check.py``.
+The real maps are checked on the SC2 host by ``scripts/smac_sequence_env_check.py``.
 """
 import json
 import os
@@ -26,10 +26,10 @@ sys.path.insert(0, str(ROOT / "drivers/continual"))
 
 
 with patch.dict(os.environ, {"MARL_PROTOCOL": str(ROOT / "configs/continual/task_transfer/ts5.json")}):
-    import macpro_train as driver  # noqa: E402
+    import smac_sequence_train as driver  # noqa: E402
 
 from continual_methods import validate_continual_method  # noqa: E402
-import macpro_maps  # noqa: E402
+import smac_sequence_maps  # noqa: E402
 
 MAX_AGENTS, MAX_ENEMIES = 13, 13
 OBS_DIM = 30
@@ -37,12 +37,12 @@ STATE_DIM = 12
 FAKE_LIMIT = 6
 
 
-class FakeMACProEnv:
+class FakeSMACSequenceEnv:
     """Minimal traditional-SMAC shaped environment for driver plumbing tests."""
 
     def __init__(self, **kwargs):
         self.map_name = kwargs["map_name"]
-        info = macpro_maps.map_info(self.map_name)
+        info = smac_sequence_maps.map_info(self.map_name)
         self.max_agents = kwargs["max_agents"]
         self.max_enemies = kwargs["max_enemies"]
         self.n_agents = info["n_agents"]
@@ -107,7 +107,7 @@ class FakeMACProEnv:
 
 def protocol_steps(steps=260):
     return dict(
-        id="macpro_driver_check", group="marines", algorithm="vdn_1ff",
+        id="smac_sequence_driver_check", group="marines", algorithm="vdn_1ff",
         method="topk_preference", tasks=["5m_vs_6m", "13m"],
         stages=[dict(task="5m_vs_6m", steps=steps), dict(task="13m", steps=steps)],
         sizes=dict(max_agents=MAX_AGENTS, max_enemies=MAX_ENEMIES, n_actions=6 + MAX_ENEMIES),
@@ -128,13 +128,13 @@ class DriverSequenceTest(unittest.TestCase):
         self.addCleanup(shutil.rmtree, temporary, True)
         out = temporary / "run"
         out.mkdir()
-        previous = driver.base.environments["macpro_smac"]
-        driver.base.environments["macpro_smac"] = FakeMACProEnv
+        previous = driver.base.environments["smac_sequence"]
+        driver.base.environments["smac_sequence"] = FakeSMACSequenceEnv
         try:
             with patch.dict(os.environ, {"SC2PATH": str(ROOT / "runtime/StarCraftII")}):
                 driver.train_sequence(protocol, 2222, out)
         finally:
-            driver.base.environments["macpro_smac"] = previous
+            driver.base.environments["smac_sequence"] = previous
         return out, protocol
 
     def test_periodic_seen_tasks(self):
@@ -209,7 +209,7 @@ class DriverSequenceTest(unittest.TestCase):
         out, protocol = self.run_driver("baseline")
         evaluation = out / "independent_final"
         evaluation.mkdir()
-        with patch.dict(driver.base.environments, {"macpro_smac": FakeMACProEnv}):
+        with patch.dict(driver.base.environments, {"smac_sequence": FakeSMACSequenceEnv}):
             driver.evaluate_final(out, protocol, evaluation, episodes=3)
         result = json.loads((evaluation / "result.json").read_text())
         self.assertEqual(set(result["tasks"]), set(protocol["tasks"]))

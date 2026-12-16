@@ -1,4 +1,4 @@
-"""Offline checks for the MACPro task groups (no StarCraft II needed).
+"""Offline checks for the SMACSequence task groups (no StarCraft II needed).
 
 Covers the three behaviours that change with the roster:
 * fixed-width observation/action padding inside one experiment group,
@@ -6,7 +6,7 @@ Covers the three behaviours that change with the roster:
 * IGAPR replay of a historical task at that task's own agent count.
 
 The environment launch itself is checked on the SC2 host by
-``scripts/macpro_env_check.py``.
+``scripts/smac_sequence_env_check.py``.
 """
 import copy
 import json
@@ -24,15 +24,15 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "drivers/continual"))
 
-import macpro_maps  # noqa: E402
-import macpro_protocol  # noqa: E402
+import smac_sequence_maps  # noqa: E402
+import smac_sequence_protocol  # noqa: E402
 from common.runtime import episode_spec  # noqa: E402
 from components.episode_buffer import EpisodeBatch, ReplayBuffer  # noqa: E402
 from controllers.basic_controller import BasicMAC  # noqa: E402
 from learners.action_set_preference import decision_masks, historical_groups  # noqa: E402
 from learners.q_learner import QLearner  # noqa: E402
 from learners.ranking_preference import RankingPreference, topk_preference  # noqa: E402
-from macpro_padding import PaddingSpec  # noqa: E402
+from smac_sequence_padding import PaddingSpec  # noqa: E402
 from utils.logging import Logger  # noqa: E402
 
 MARINES_OBS_BLOCKS = dict(move=4, enemy_features=5, ally_features=5, own=1)
@@ -114,7 +114,7 @@ def training_args(n_actions, max_agents, seed=7):
 def make_learner(args, scheme):
     groups = {"agents": args.n_agents}
     mac = BasicMAC(scheme, groups, args)
-    learner = QLearner(mac, scheme, Logger(logging.getLogger("macpro_test")), args)
+    learner = QLearner(mac, scheme, Logger(logging.getLogger("smac_sequence_test")), args)
     for network in (mac.agent, learner.target_mac.agent):
         for module in network.modules():
             module._forward_hooks.clear()
@@ -210,22 +210,22 @@ class PaddingTest(unittest.TestCase):
 
 class ProtocolTest(unittest.TestCase):
     def load(self, name):
-        return json.loads((ROOT / "configs/continual/macpro" / name).read_text())
+        return json.loads((ROOT / "configs/continual/smac_sequence" / name).read_text())
 
     def test_both_groups_and_methods_validate(self):
         for name, group in (("marines.json", "marines"), ("sz.json", "sz")):
-            for method in macpro_protocol.METHODS:
-                protocol = macpro_protocol.validate(self.load(name), "vdn_1ff", method)
-                self.assertEqual(tuple(protocol["tasks"]), macpro_maps.sequence(group))
+            for method in smac_sequence_protocol.METHODS:
+                protocol = smac_sequence_protocol.validate(self.load(name), "vdn_1ff", method)
+                self.assertEqual(tuple(protocol["tasks"]), smac_sequence_maps.sequence(group))
                 self.assertEqual([stage["steps"] for stage in protocol["stages"]],
                                  [500000] * len(protocol["tasks"]))
                 self.assertEqual(protocol["replay_on_switch"], "ft")
                 self.assertEqual(protocol["epsilon_on_switch"], "per_task")
                 self.assertEqual(protocol["sizes"]["max_agents"],
-                                 max(macpro_maps.map_info(task)["n_agents"]
+                                 max(smac_sequence_maps.map_info(task)["n_agents"]
                                      for task in protocol["tasks"]))
-        marines = macpro_protocol.validate(self.load("marines.json"), "vdn_1ff", "baseline")
-        sz = macpro_protocol.validate(self.load("sz.json"), "vdn_1ff", "baseline")
+        marines = smac_sequence_protocol.validate(self.load("marines.json"), "vdn_1ff", "baseline")
+        sz = smac_sequence_protocol.validate(self.load("sz.json"), "vdn_1ff", "baseline")
         self.assertEqual((marines["sizes"]["max_agents"], marines["sizes"]["n_actions"]), (13, 19))
         self.assertEqual((sz["sizes"]["max_agents"], sz["sizes"]["n_actions"]), (8, 14))
 
@@ -233,34 +233,26 @@ class ProtocolTest(unittest.TestCase):
         protocol = self.load("sz.json")
         protocol["tasks"] = ["2s3z", "2s1z_vs_3z", "3s5z", "2s2z_vs_4s"]
         with self.assertRaises(ValueError):
-            macpro_protocol.validate(protocol, "vdn_1ff", "baseline")
+            smac_sequence_protocol.validate(protocol, "vdn_1ff", "baseline")
 
     def test_episode_limits_prefer_existing_project_configuration(self):
-        expected = {"5m_vs_6m": (5, 6, 70, "vendored_smacv2"),
-                    "13m": (13, 13, 150, "macpro_registry"),
-                    "4m": (4, 4, 70, "macpro_registry"),
-                    "8m_vs_9m": (8, 9, 120, "vendored_smacv2"),
-                    "2s1z_vs_3z": (3, 3, 100, "macpro_registry"),
-                    "2s3z": (5, 5, 120, "vendored_smacv2"),
-                    "3s5z": (8, 8, 150, "vendored_smacv2"),
-                    "2s2z_vs_4s": (4, 4, 100, "macpro_registry")}
+        expected = {"5m_vs_6m": (5, 6, 70, "smac_registry"),
+                    "13m": (13, 13, 150, "local_extension"),
+                    "4m": (4, 4, 70, "local_extension"),
+                    "8m_vs_9m": (8, 9, 120, "smac_registry"),
+                    "2s1z_vs_3z": (3, 3, 100, "local_extension"),
+                    "2s3z": (5, 5, 120, "smac_registry"),
+                    "3s5z": (8, 8, 150, "smac_registry"),
+                    "2s2z_vs_4s": (4, 4, 100, "local_extension")}
         for task, (agents, enemies, limit, source) in expected.items():
-            info = macpro_maps.map_info(task)
+            info = smac_sequence_maps.map_info(task)
             self.assertEqual((info["n_agents"], info["n_enemies"], info["limit"],
                               info["limit_source"]), (agents, enemies, limit, source))
-        # The vendored registry is the source for four task maps and was only
-        # extended (never rewritten) for the four MACPro-only maps.
-        registry = self.vendored_registry()
-        self.assertEqual(registry["8m_vs_9m"]["limit"], 120)
-        self.assertEqual(registry["3s5z"]["limit"], 150)
-        self.assertEqual(registry["13m"]["n_agents"], 13)
-        self.assertEqual(registry["2s2z_vs_4s"]["limit"], 100)
-
     def test_both_methods_share_one_protocol(self):
         ignored = {"method", "topk_preference"}
         for name in ("marines.json", "sz.json"):
-            baseline = macpro_protocol.validate(self.load(name), "vdn_1ff", "baseline")
-            igapr = macpro_protocol.validate(self.load(name), "vdn_1ff", "topk_preference")
+            baseline = smac_sequence_protocol.validate(self.load(name), "vdn_1ff", "baseline")
+            igapr = smac_sequence_protocol.validate(self.load(name), "vdn_1ff", "topk_preference")
             left = {key: value for key, value in baseline.items() if key not in ignored}
             right = {key: value for key, value in igapr.items() if key not in ignored}
             self.assertEqual(left, right, name)
@@ -272,19 +264,6 @@ class ProtocolTest(unittest.TestCase):
             # The shared file keeps the IGAPR block for both; only the IGAPR
             # method validates and uses it.
             self.assertIn("topk_preference", baseline)
-
-    @staticmethod
-    def vendored_registry():
-        import ast
-        source = (ROOT / "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py").read_text()
-        tree = ast.parse(source)
-        for node in ast.walk(tree):
-            if isinstance(node, ast.Assign) and any(
-                    isinstance(target, ast.Name) and target.id == "map_param_registry"
-                    for target in node.targets):
-                return ast.literal_eval(node.value)
-        raise AssertionError("map_param_registry not found")
-
 
 class VariableAgentTrainingTest(unittest.TestCase):
     """VDN forward/backward with 5-agent and 13-agent tasks in one group."""
