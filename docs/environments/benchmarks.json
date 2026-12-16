@@ -96,6 +96,18 @@
       "actual_run_count": 3
     },
     {
+      "id": "smacv2-sequence-138a647991591734",
+      "environment_id": "smacv2",
+      "task_ids": [
+        "smacv2-task-cccc5b330caa512c",
+        "smacv2-task-2feb61a0fb42cdf0",
+        "smacv2-task-4ebeae3333d0e7f0",
+        "smacv2-task-013639f4de5b23bc",
+        "smacv2-task-5892da716b812dd1"
+      ],
+      "actual_run_count": 0
+    },
+    {
       "id": "smacv2-sequence-15453ee17032230e",
       "environment_id": "smacv2",
       "task_ids": [
@@ -193,6 +205,21 @@
         "smacv2-task-cb1d3829e67d4b3f"
       ],
       "actual_run_count": 1
+    },
+    {
+      "id": "smacv2-sequence-7850050a106a6dc7",
+      "environment_id": "smacv2",
+      "task_ids": [
+        "smacv2-task-813b7e89edee4f2c",
+        "smacv2-task-03fbf4ba0bfbac7a",
+        "smacv2-task-813b7e89edee4f2c",
+        "smacv2-task-03fbf4ba0bfbac7a",
+        "smacv2-task-813b7e89edee4f2c",
+        "smacv2-task-03fbf4ba0bfbac7a",
+        "smacv2-task-813b7e89edee4f2c",
+        "smacv2-task-03fbf4ba0bfbac7a"
+      ],
+      "actual_run_count": 0
     },
     {
       "id": "smacv2-sequence-7a245ec286e12a99",
@@ -848,6 +875,21 @@
       "associated_run_count": 0
     },
     {
+      "id": "smacv2-task-013639f4de5b23bc",
+      "environment_id": "smacv2",
+      "map": "unknown",
+      "definition": "right",
+      "shape": {},
+      "environment_settings": {},
+      "labels": [
+        "right"
+      ],
+      "sources": [
+        "configs/continual/action_preference/lbf/lbf_2m.json"
+      ],
+      "associated_run_count": 0
+    },
+    {
       "id": "smacv2-task-03fbf4ba0bfbac7a",
       "environment_id": "smacv2",
       "map": "unknown",
@@ -871,9 +913,20 @@
       ],
       "sources": [
         "configs/continual/action_preference/alternating/sz_alt_1m.json",
+        "configs/continual/action_preference/alternating/ts1_alt_0p5m_set_0p25.json",
+        "configs/continual/action_preference/alternating/ts1_alt_0p5m_set_hyst.json",
+        "configs/continual/action_preference/alternating/ts1_alt_0p5m_set_hyst_top2.json",
+        "configs/continual/action_preference/alternating/ts1_alt_0p5m_set_top2.json",
+        "configs/continual/action_preference/alternating/ts1_alt_0p5m_top1.json",
+        "configs/continual/action_preference/alternating/ts1_alt_0p5m_vdn_er.json",
+        "configs/continual/action_preference/alternating/ts1_alt_0p5m_vdn_ft.json",
+        "configs/continual/action_preference/alternating/ts1_alt_1m_igapr_pi.json",
         "configs/continual/action_preference/examples/vdn_action_set_example.json",
         "configs/continual/action_preference/historical/history_szc_aspr.json",
         "configs/continual/action_preference/historical/szc_vdn64_t1pr.json",
+        "configs/continual/action_preference/igapr_pi_set/ts1_alt_pi_set.json",
+        "configs/continual/action_preference/igapr_pi_set/ts1_alt_set.json",
+        "configs/continual/action_preference/igapr_pi_set/ts5_pi_set.json",
         "configs/continual/action_preference/pair_distance/szc_vdn64_pair_distance_1m.json",
         "configs/continual/action_preference/pair_gap_far_mid/szc_vdn64_pair_gap_far_mid_1m.json",
         "configs/continual/action_preference/pair_gap_matched/szc_vdn64_pair_gap_matched_1m.json",
@@ -935,7 +988,9 @@
         "configs/continual/action_preference/ts5/cpr_simple_hinge/m1_seed3535.json",
         "configs/continual/action_preference/ts5/cpr_simple_truncated_softplus/m05_archived_prefix.json",
         "configs/continual/action_preference/ts5/cpr_simple_truncated_softplus/m05_shared_prefix.json",
+        "configs/continual/action_preference/ts5/cpr_simple_truncated_softplus/m05_validation_shared_prefix.json",
         "configs/continual/action_preference/ts5/cross_task_gap/B.json",
+        "configs/continual/action_preference/ts5/good1.json",
         "configs/continual/action_preference/ts5/igapr_afg/afg.json",
         "configs/continual/action_preference/ts5/igapr_afg/random_matched.json",
         "configs/continual/action_preference/ts5/igapr_afg/three_family.json",
@@ -945,6 +1000,11 @@
         "configs/continual/action_preference/ts5/native_k1_gap/gap0_seed3535.json",
         "configs/continual/action_preference/ts5/own_policy/tkpr_cpr_simple_seed2222.json",
         "configs/continual/action_preference/ts5/own_policy/tkpr_cpr_simple_seed3535.json",
+        "configs/continual/action_preference/ts5/pi.json",
+        "configs/continual/action_preference/ts5/set.json",
+        "configs/continual/action_preference/ts5/set_hyst.json",
+        "configs/continual/action_preference/ts5/set_hyst_top2.json",
+        "configs/continual/action_preference/ts5/set_top2.json",
         "configs/continual/action_preference/ts5/tkpr_cpr.json",
         "configs/continual/action_preference/ts5/tkpr_cpr_1m.json",
         "configs/continual/action_preference/ts5/tkpr_k1.json",
@@ -953,12 +1013,18 @@
         "configs/continual/action_preference/ts5/tkpr_refresh.json",
         "configs/continual/action_preference/ts5/tkpr_refresh_0p5m.json",
         "configs/continual/action_preference/ts5/tkpr_refresh_1m.json",
+        "configs/continual/action_preference/ts5/vdn_agem_0p5m.json",
+        "configs/continual/action_preference/ts5/vdn_agem_1m.json",
         "configs/continual/action_preference/ts5/vdn_er.json",
         "configs/continual/action_preference/ts5/vdn_er_0p5m.json",
         "configs/continual/action_preference/ts5/vdn_er_1m.json",
+        "configs/continual/action_preference/ts5/vdn_ewc_0p5m.json",
+        "configs/continual/action_preference/ts5/vdn_ewc_1m.json",
         "configs/continual/action_preference/ts5/vdn_ft.json",
         "configs/continual/action_preference/ts5/vdn_ft_0p5m.json",
         "configs/continual/action_preference/ts5/vdn_ft_1m.json",
+        "configs/continual/action_preference/ts5/vdn_mas_0p5m.json",
+        "configs/continual/action_preference/ts5/vdn_mas_1m.json",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:configs/continual/action_preference/examples/vdn_action_set_example.json",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:configs/continual/action_preference/historical/history_szc_aspr.json",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:configs/continual/action_preference/historical/szc_vdn64_t1pr.json",
@@ -1327,6 +1393,7 @@
         "configs/continual/action_preference/examples/vdn_action_set_example.json",
         "configs/continual/action_preference/historical/history_szc_aspr.json",
         "configs/continual/action_preference/historical/szc_vdn64_t1pr.json",
+        "configs/continual/action_preference/igapr_pi_set/ts5_pi_set.json",
         "configs/continual/action_preference/pair_distance/szc_vdn64_pair_distance_1m.json",
         "configs/continual/action_preference/pair_gap_far_mid/szc_vdn64_pair_gap_far_mid_1m.json",
         "configs/continual/action_preference/pair_gap_matched/szc_vdn64_pair_gap_matched_1m.json",
@@ -1388,7 +1455,9 @@
         "configs/continual/action_preference/ts5/cpr_simple_hinge/m1_seed3535.json",
         "configs/continual/action_preference/ts5/cpr_simple_truncated_softplus/m05_archived_prefix.json",
         "configs/continual/action_preference/ts5/cpr_simple_truncated_softplus/m05_shared_prefix.json",
+        "configs/continual/action_preference/ts5/cpr_simple_truncated_softplus/m05_validation_shared_prefix.json",
         "configs/continual/action_preference/ts5/cross_task_gap/C.json",
+        "configs/continual/action_preference/ts5/good1.json",
         "configs/continual/action_preference/ts5/igapr_afg/afg.json",
         "configs/continual/action_preference/ts5/igapr_afg/random_matched.json",
         "configs/continual/action_preference/ts5/igapr_afg/three_family.json",
@@ -1398,6 +1467,11 @@
         "configs/continual/action_preference/ts5/native_k1_gap/gap0_seed3535.json",
         "configs/continual/action_preference/ts5/own_policy/tkpr_cpr_simple_seed2222.json",
         "configs/continual/action_preference/ts5/own_policy/tkpr_cpr_simple_seed3535.json",
+        "configs/continual/action_preference/ts5/pi.json",
+        "configs/continual/action_preference/ts5/set.json",
+        "configs/continual/action_preference/ts5/set_hyst.json",
+        "configs/continual/action_preference/ts5/set_hyst_top2.json",
+        "configs/continual/action_preference/ts5/set_top2.json",
         "configs/continual/action_preference/ts5/tkpr_cpr.json",
         "configs/continual/action_preference/ts5/tkpr_cpr_1m.json",
         "configs/continual/action_preference/ts5/tkpr_k1.json",
@@ -1406,12 +1480,18 @@
         "configs/continual/action_preference/ts5/tkpr_refresh.json",
         "configs/continual/action_preference/ts5/tkpr_refresh_0p5m.json",
         "configs/continual/action_preference/ts5/tkpr_refresh_1m.json",
+        "configs/continual/action_preference/ts5/vdn_agem_0p5m.json",
+        "configs/continual/action_preference/ts5/vdn_agem_1m.json",
         "configs/continual/action_preference/ts5/vdn_er.json",
         "configs/continual/action_preference/ts5/vdn_er_0p5m.json",
         "configs/continual/action_preference/ts5/vdn_er_1m.json",
+        "configs/continual/action_preference/ts5/vdn_ewc_0p5m.json",
+        "configs/continual/action_preference/ts5/vdn_ewc_1m.json",
         "configs/continual/action_preference/ts5/vdn_ft.json",
         "configs/continual/action_preference/ts5/vdn_ft_0p5m.json",
         "configs/continual/action_preference/ts5/vdn_ft_1m.json",
+        "configs/continual/action_preference/ts5/vdn_mas_0p5m.json",
+        "configs/continual/action_preference/ts5/vdn_mas_1m.json",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:configs/continual/action_preference/examples/vdn_action_set_example.json",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:configs/continual/action_preference/historical/history_szc_aspr.json",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:configs/continual/action_preference/historical/szc_vdn64_t1pr.json",
@@ -1844,7 +1924,8 @@
         "8m"
       ],
       "sources": [
-        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
+        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry",
+        "git:1e6212585d35124e2c488f81948fbe7dfbeac741:vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
       ],
       "associated_run_count": 0
     },
@@ -3392,7 +3473,8 @@
         "5m_vs_6m"
       ],
       "sources": [
-        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
+        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry",
+        "git:1e6212585d35124e2c488f81948fbe7dfbeac741:vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
       ],
       "associated_run_count": 0
     },
@@ -3468,6 +3550,7 @@
         "E"
       ],
       "sources": [
+        "configs/continual/action_preference/igapr_pi_set/ts5_pi_set.json",
         "configs/continual/action_preference/tc_coverage/gap_extension/gap05_high_seed2222.json",
         "configs/continual/action_preference/tc_coverage/gap_extension/gap05_high_seed3535.json",
         "configs/continual/action_preference/tc_coverage/gap_extension/gap05_k1_seed2222.json",
@@ -3493,7 +3576,9 @@
         "configs/continual/action_preference/ts5/cpr_simple_hinge/m1_seed3535.json",
         "configs/continual/action_preference/ts5/cpr_simple_truncated_softplus/m05_archived_prefix.json",
         "configs/continual/action_preference/ts5/cpr_simple_truncated_softplus/m05_shared_prefix.json",
+        "configs/continual/action_preference/ts5/cpr_simple_truncated_softplus/m05_validation_shared_prefix.json",
         "configs/continual/action_preference/ts5/cross_task_gap/E.json",
+        "configs/continual/action_preference/ts5/good1.json",
         "configs/continual/action_preference/ts5/igapr_afg/afg.json",
         "configs/continual/action_preference/ts5/igapr_afg/random_matched.json",
         "configs/continual/action_preference/ts5/igapr_afg/three_family.json",
@@ -3503,6 +3588,11 @@
         "configs/continual/action_preference/ts5/native_k1_gap/gap0_seed3535.json",
         "configs/continual/action_preference/ts5/own_policy/tkpr_cpr_simple_seed2222.json",
         "configs/continual/action_preference/ts5/own_policy/tkpr_cpr_simple_seed3535.json",
+        "configs/continual/action_preference/ts5/pi.json",
+        "configs/continual/action_preference/ts5/set.json",
+        "configs/continual/action_preference/ts5/set_hyst.json",
+        "configs/continual/action_preference/ts5/set_hyst_top2.json",
+        "configs/continual/action_preference/ts5/set_top2.json",
         "configs/continual/action_preference/ts5/tkpr_cpr.json",
         "configs/continual/action_preference/ts5/tkpr_cpr_1m.json",
         "configs/continual/action_preference/ts5/tkpr_k1.json",
@@ -3511,12 +3601,18 @@
         "configs/continual/action_preference/ts5/tkpr_refresh.json",
         "configs/continual/action_preference/ts5/tkpr_refresh_0p5m.json",
         "configs/continual/action_preference/ts5/tkpr_refresh_1m.json",
+        "configs/continual/action_preference/ts5/vdn_agem_0p5m.json",
+        "configs/continual/action_preference/ts5/vdn_agem_1m.json",
         "configs/continual/action_preference/ts5/vdn_er.json",
         "configs/continual/action_preference/ts5/vdn_er_0p5m.json",
         "configs/continual/action_preference/ts5/vdn_er_1m.json",
+        "configs/continual/action_preference/ts5/vdn_ewc_0p5m.json",
+        "configs/continual/action_preference/ts5/vdn_ewc_1m.json",
         "configs/continual/action_preference/ts5/vdn_ft.json",
         "configs/continual/action_preference/ts5/vdn_ft_0p5m.json",
         "configs/continual/action_preference/ts5/vdn_ft_1m.json",
+        "configs/continual/action_preference/ts5/vdn_mas_0p5m.json",
+        "configs/continual/action_preference/ts5/vdn_mas_1m.json",
         "git:3726b2264615fcdfb136ca37f9490d7bd6508438:configs/continual/action_preference/tc_coverage/ts5_vdn64_tc_1m.json",
         "git:3726b2264615fcdfb136ca37f9490d7bd6508438:configs/continual/action_preference/ts5/cpr_shared_1m/prefix.json",
         "git:3726b2264615fcdfb136ca37f9490d7bd6508438:configs/continual/action_preference/ts5/cpr_shared_1m/tkpr_cpr.json",
@@ -3648,7 +3744,8 @@
         "MMM2"
       ],
       "sources": [
-        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
+        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry",
+        "git:1e6212585d35124e2c488f81948fbe7dfbeac741:vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
       ],
       "associated_run_count": 0
     },
@@ -3707,7 +3804,23 @@
         "3s_vs_5z"
       ],
       "sources": [
-        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
+        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry",
+        "git:1e6212585d35124e2c488f81948fbe7dfbeac741:vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
+      ],
+      "associated_run_count": 0
+    },
+    {
+      "id": "smacv2-task-2feb61a0fb42cdf0",
+      "environment_id": "smacv2",
+      "map": "unknown",
+      "definition": "bottomleft",
+      "shape": {},
+      "environment_settings": {},
+      "labels": [
+        "bottomleft"
+      ],
+      "sources": [
+        "configs/continual/action_preference/lbf/lbf_2m.json"
       ],
       "associated_run_count": 0
     },
@@ -3731,7 +3844,8 @@
         "25m"
       ],
       "sources": [
-        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
+        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry",
+        "git:1e6212585d35124e2c488f81948fbe7dfbeac741:vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
       ],
       "associated_run_count": 0
     },
@@ -3814,7 +3928,8 @@
         "corridor"
       ],
       "sources": [
-        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
+        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry",
+        "git:1e6212585d35124e2c488f81948fbe7dfbeac741:vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
       ],
       "associated_run_count": 0
     },
@@ -4099,7 +4214,8 @@
         "3s5z"
       ],
       "sources": [
-        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
+        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry",
+        "git:1e6212585d35124e2c488f81948fbe7dfbeac741:vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
       ],
       "associated_run_count": 0
     },
@@ -4123,7 +4239,8 @@
         "8m_vs_9m"
       ],
       "sources": [
-        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
+        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry",
+        "git:1e6212585d35124e2c488f81948fbe7dfbeac741:vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
       ],
       "associated_run_count": 0
     },
@@ -4163,6 +4280,21 @@
       "associated_run_count": 0
     },
     {
+      "id": "smacv2-task-4ebeae3333d0e7f0",
+      "environment_id": "smacv2",
+      "map": "unknown",
+      "definition": "bottomright",
+      "shape": {},
+      "environment_settings": {},
+      "labels": [
+        "bottomright"
+      ],
+      "sources": [
+        "configs/continual/action_preference/lbf/lbf_2m.json"
+      ],
+      "associated_run_count": 0
+    },
+    {
       "id": "smacv2-task-4f9b3924fee8b5e0",
       "environment_id": "smacv2",
       "map": "unknown",
@@ -4184,6 +4316,7 @@
         "D"
       ],
       "sources": [
+        "configs/continual/action_preference/igapr_pi_set/ts5_pi_set.json",
         "configs/continual/action_preference/tc_coverage/gap_extension/gap05_high_seed2222.json",
         "configs/continual/action_preference/tc_coverage/gap_extension/gap05_high_seed3535.json",
         "configs/continual/action_preference/tc_coverage/gap_extension/gap05_k1_seed2222.json",
@@ -4209,7 +4342,9 @@
         "configs/continual/action_preference/ts5/cpr_simple_hinge/m1_seed3535.json",
         "configs/continual/action_preference/ts5/cpr_simple_truncated_softplus/m05_archived_prefix.json",
         "configs/continual/action_preference/ts5/cpr_simple_truncated_softplus/m05_shared_prefix.json",
+        "configs/continual/action_preference/ts5/cpr_simple_truncated_softplus/m05_validation_shared_prefix.json",
         "configs/continual/action_preference/ts5/cross_task_gap/D.json",
+        "configs/continual/action_preference/ts5/good1.json",
         "configs/continual/action_preference/ts5/igapr_afg/afg.json",
         "configs/continual/action_preference/ts5/igapr_afg/random_matched.json",
         "configs/continual/action_preference/ts5/igapr_afg/three_family.json",
@@ -4219,6 +4354,11 @@
         "configs/continual/action_preference/ts5/native_k1_gap/gap0_seed3535.json",
         "configs/continual/action_preference/ts5/own_policy/tkpr_cpr_simple_seed2222.json",
         "configs/continual/action_preference/ts5/own_policy/tkpr_cpr_simple_seed3535.json",
+        "configs/continual/action_preference/ts5/pi.json",
+        "configs/continual/action_preference/ts5/set.json",
+        "configs/continual/action_preference/ts5/set_hyst.json",
+        "configs/continual/action_preference/ts5/set_hyst_top2.json",
+        "configs/continual/action_preference/ts5/set_top2.json",
         "configs/continual/action_preference/ts5/tkpr_cpr.json",
         "configs/continual/action_preference/ts5/tkpr_cpr_1m.json",
         "configs/continual/action_preference/ts5/tkpr_k1.json",
@@ -4227,12 +4367,18 @@
         "configs/continual/action_preference/ts5/tkpr_refresh.json",
         "configs/continual/action_preference/ts5/tkpr_refresh_0p5m.json",
         "configs/continual/action_preference/ts5/tkpr_refresh_1m.json",
+        "configs/continual/action_preference/ts5/vdn_agem_0p5m.json",
+        "configs/continual/action_preference/ts5/vdn_agem_1m.json",
         "configs/continual/action_preference/ts5/vdn_er.json",
         "configs/continual/action_preference/ts5/vdn_er_0p5m.json",
         "configs/continual/action_preference/ts5/vdn_er_1m.json",
+        "configs/continual/action_preference/ts5/vdn_ewc_0p5m.json",
+        "configs/continual/action_preference/ts5/vdn_ewc_1m.json",
         "configs/continual/action_preference/ts5/vdn_ft.json",
         "configs/continual/action_preference/ts5/vdn_ft_0p5m.json",
         "configs/continual/action_preference/ts5/vdn_ft_1m.json",
+        "configs/continual/action_preference/ts5/vdn_mas_0p5m.json",
+        "configs/continual/action_preference/ts5/vdn_mas_1m.json",
         "git:3726b2264615fcdfb136ca37f9490d7bd6508438:configs/continual/action_preference/tc_coverage/ts5_vdn64_tc_1m.json",
         "git:3726b2264615fcdfb136ca37f9490d7bd6508438:configs/continual/action_preference/ts5/cpr_shared_1m/prefix.json",
         "git:3726b2264615fcdfb136ca37f9490d7bd6508438:configs/continual/action_preference/ts5/cpr_shared_1m/tkpr_cpr.json",
@@ -4305,7 +4451,8 @@
         "so_many_baneling"
       ],
       "sources": [
-        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
+        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry",
+        "git:1e6212585d35124e2c488f81948fbe7dfbeac741:vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
       ],
       "associated_run_count": 0
     },
@@ -4465,6 +4612,21 @@
         "git:3bb47ae8bcabc63746ddc8081f76c34a19087618:configs/continual/neuron_protection/chi/ts8_vdn_1ff_chi_comparison.json",
         "git:d93b5e1d316d52a9342d6bf5a4daa58cb82b587a:configs/continual/neuron_protection/chi/ts8_vdn_1ff_chi_comparison.json",
         "git:2f0dea0734cfab543cd10a30b3979db72cd7df30:configs/continual/neuron_protection/chi/ts8_vdn_1ff_chi_comparison.json"
+      ],
+      "associated_run_count": 0
+    },
+    {
+      "id": "smacv2-task-5892da716b812dd1",
+      "environment_id": "smacv2",
+      "map": "unknown",
+      "definition": "topright",
+      "shape": {},
+      "environment_settings": {},
+      "labels": [
+        "topright"
+      ],
+      "sources": [
+        "configs/continual/action_preference/lbf/lbf_2m.json"
       ],
       "associated_run_count": 0
     },
@@ -4656,7 +4818,8 @@
         "1c3s5z"
       ],
       "sources": [
-        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
+        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry",
+        "git:1e6212585d35124e2c488f81948fbe7dfbeac741:vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
       ],
       "associated_run_count": 0
     },
@@ -4680,7 +4843,8 @@
         "2s3z"
       ],
       "sources": [
-        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
+        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry",
+        "git:1e6212585d35124e2c488f81948fbe7dfbeac741:vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
       ],
       "associated_run_count": 0
     },
@@ -4746,7 +4910,8 @@
         "2c_vs_64zg"
       ],
       "sources": [
-        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
+        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry",
+        "git:1e6212585d35124e2c488f81948fbe7dfbeac741:vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
       ],
       "associated_run_count": 0
     },
@@ -5367,7 +5532,8 @@
         "3s_vs_3z"
       ],
       "sources": [
-        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
+        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry",
+        "git:1e6212585d35124e2c488f81948fbe7dfbeac741:vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
       ],
       "associated_run_count": 0
     },
@@ -5976,7 +6142,8 @@
         "3m"
       ],
       "sources": [
-        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
+        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry",
+        "git:1e6212585d35124e2c488f81948fbe7dfbeac741:vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
       ],
       "associated_run_count": 0
     },
@@ -6000,7 +6167,8 @@
         "6h_vs_8z"
       ],
       "sources": [
-        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
+        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry",
+        "git:1e6212585d35124e2c488f81948fbe7dfbeac741:vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
       ],
       "associated_run_count": 0
     },
@@ -6075,9 +6243,20 @@
       ],
       "sources": [
         "configs/continual/action_preference/alternating/sz_alt_1m.json",
+        "configs/continual/action_preference/alternating/ts1_alt_0p5m_set_0p25.json",
+        "configs/continual/action_preference/alternating/ts1_alt_0p5m_set_hyst.json",
+        "configs/continual/action_preference/alternating/ts1_alt_0p5m_set_hyst_top2.json",
+        "configs/continual/action_preference/alternating/ts1_alt_0p5m_set_top2.json",
+        "configs/continual/action_preference/alternating/ts1_alt_0p5m_top1.json",
+        "configs/continual/action_preference/alternating/ts1_alt_0p5m_vdn_er.json",
+        "configs/continual/action_preference/alternating/ts1_alt_0p5m_vdn_ft.json",
+        "configs/continual/action_preference/alternating/ts1_alt_1m_igapr_pi.json",
         "configs/continual/action_preference/examples/vdn_action_set_example.json",
         "configs/continual/action_preference/historical/history_szc_aspr.json",
         "configs/continual/action_preference/historical/szc_vdn64_t1pr.json",
+        "configs/continual/action_preference/igapr_pi_set/ts1_alt_pi_set.json",
+        "configs/continual/action_preference/igapr_pi_set/ts1_alt_set.json",
+        "configs/continual/action_preference/igapr_pi_set/ts5_pi_set.json",
         "configs/continual/action_preference/pair_distance/szc_vdn64_pair_distance_1m.json",
         "configs/continual/action_preference/pair_gap_far_mid/szc_vdn64_pair_gap_far_mid_1m.json",
         "configs/continual/action_preference/pair_gap_matched/szc_vdn64_pair_gap_matched_1m.json",
@@ -6139,6 +6318,8 @@
         "configs/continual/action_preference/ts5/cpr_simple_hinge/m1_seed3535.json",
         "configs/continual/action_preference/ts5/cpr_simple_truncated_softplus/m05_archived_prefix.json",
         "configs/continual/action_preference/ts5/cpr_simple_truncated_softplus/m05_shared_prefix.json",
+        "configs/continual/action_preference/ts5/cpr_simple_truncated_softplus/m05_validation_shared_prefix.json",
+        "configs/continual/action_preference/ts5/good1.json",
         "configs/continual/action_preference/ts5/igapr_afg/afg.json",
         "configs/continual/action_preference/ts5/igapr_afg/random_matched.json",
         "configs/continual/action_preference/ts5/igapr_afg/three_family.json",
@@ -6148,6 +6329,11 @@
         "configs/continual/action_preference/ts5/native_k1_gap/gap0_seed3535.json",
         "configs/continual/action_preference/ts5/own_policy/tkpr_cpr_simple_seed2222.json",
         "configs/continual/action_preference/ts5/own_policy/tkpr_cpr_simple_seed3535.json",
+        "configs/continual/action_preference/ts5/pi.json",
+        "configs/continual/action_preference/ts5/set.json",
+        "configs/continual/action_preference/ts5/set_hyst.json",
+        "configs/continual/action_preference/ts5/set_hyst_top2.json",
+        "configs/continual/action_preference/ts5/set_top2.json",
         "configs/continual/action_preference/ts5/tkpr_cpr.json",
         "configs/continual/action_preference/ts5/tkpr_cpr_1m.json",
         "configs/continual/action_preference/ts5/tkpr_k1.json",
@@ -6156,12 +6342,18 @@
         "configs/continual/action_preference/ts5/tkpr_refresh.json",
         "configs/continual/action_preference/ts5/tkpr_refresh_0p5m.json",
         "configs/continual/action_preference/ts5/tkpr_refresh_1m.json",
+        "configs/continual/action_preference/ts5/vdn_agem_0p5m.json",
+        "configs/continual/action_preference/ts5/vdn_agem_1m.json",
         "configs/continual/action_preference/ts5/vdn_er.json",
         "configs/continual/action_preference/ts5/vdn_er_0p5m.json",
         "configs/continual/action_preference/ts5/vdn_er_1m.json",
+        "configs/continual/action_preference/ts5/vdn_ewc_0p5m.json",
+        "configs/continual/action_preference/ts5/vdn_ewc_1m.json",
         "configs/continual/action_preference/ts5/vdn_ft.json",
         "configs/continual/action_preference/ts5/vdn_ft_0p5m.json",
         "configs/continual/action_preference/ts5/vdn_ft_1m.json",
+        "configs/continual/action_preference/ts5/vdn_mas_0p5m.json",
+        "configs/continual/action_preference/ts5/vdn_mas_1m.json",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:configs/continual/action_preference/examples/vdn_action_set_example.json",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:configs/continual/action_preference/historical/history_szc_aspr.json",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:configs/continual/action_preference/historical/szc_vdn64_t1pr.json",
@@ -6583,7 +6775,8 @@
         "10gen_terran"
       ],
       "sources": [
-        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
+        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry",
+        "git:1e6212585d35124e2c488f81948fbe7dfbeac741:vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
       ],
       "associated_run_count": 0
     },
@@ -6679,7 +6872,8 @@
         "2m_vs_1z"
       ],
       "sources": [
-        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
+        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry",
+        "git:1e6212585d35124e2c488f81948fbe7dfbeac741:vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
       ],
       "associated_run_count": 0
     },
@@ -6740,7 +6934,8 @@
         "3s5z_vs_3s6z"
       ],
       "sources": [
-        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
+        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry",
+        "git:1e6212585d35124e2c488f81948fbe7dfbeac741:vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
       ],
       "associated_run_count": 0
     },
@@ -6788,7 +6983,8 @@
         "bane_vs_bane"
       ],
       "sources": [
-        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
+        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry",
+        "git:1e6212585d35124e2c488f81948fbe7dfbeac741:vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
       ],
       "associated_run_count": 0
     },
@@ -6836,7 +7032,8 @@
         "MMM"
       ],
       "sources": [
-        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
+        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry",
+        "git:1e6212585d35124e2c488f81948fbe7dfbeac741:vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
       ],
       "associated_run_count": 0
     },
@@ -6860,7 +7057,8 @@
         "27m_vs_30m"
       ],
       "sources": [
-        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
+        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry",
+        "git:1e6212585d35124e2c488f81948fbe7dfbeac741:vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
       ],
       "associated_run_count": 0
     },
@@ -6884,7 +7082,8 @@
         "10gen_zerg"
       ],
       "sources": [
-        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
+        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry",
+        "git:1e6212585d35124e2c488f81948fbe7dfbeac741:vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
       ],
       "associated_run_count": 0
     },
@@ -6908,7 +7107,8 @@
         "2s_vs_1sc"
       ],
       "sources": [
-        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
+        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry",
+        "git:1e6212585d35124e2c488f81948fbe7dfbeac741:vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
       ],
       "associated_run_count": 0
     },
@@ -6969,7 +7169,8 @@
         "10gen_protoss"
       ],
       "sources": [
-        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
+        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry",
+        "git:1e6212585d35124e2c488f81948fbe7dfbeac741:vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
       ],
       "associated_run_count": 0
     },
@@ -7201,6 +7402,21 @@
       "associated_run_count": 4
     },
     {
+      "id": "smacv2-task-cccc5b330caa512c",
+      "environment_id": "smacv2",
+      "map": "unknown",
+      "definition": "bottom",
+      "shape": {},
+      "environment_settings": {},
+      "labels": [
+        "bottom"
+      ],
+      "sources": [
+        "configs/continual/action_preference/lbf/lbf_2m.json"
+      ],
+      "associated_run_count": 0
+    },
+    {
       "id": "smacv2-task-d004c29acda91609",
       "environment_id": "smacv2",
       "map": "unknown",
@@ -7422,7 +7638,8 @@
         "10m_vs_11m"
       ],
       "sources": [
-        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
+        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry",
+        "git:1e6212585d35124e2c488f81948fbe7dfbeac741:vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
       ],
       "associated_run_count": 0
     },
@@ -7540,7 +7757,8 @@
         "3s_vs_4z"
       ],
       "sources": [
-        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
+        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry",
+        "git:1e6212585d35124e2c488f81948fbe7dfbeac741:vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
       ],
       "associated_run_count": 0
     },
@@ -7992,7 +8210,8 @@
       "name": "10gen_terran",
       "protocol_ids": [],
       "sources": [
-        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
+        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry",
+        "git:1e6212585d35124e2c488f81948fbe7dfbeac741:vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
       ],
       "actual_run_count": 0,
       "reported_complete_result_count": 0,
@@ -8008,7 +8227,8 @@
       "name": "10gen_zerg",
       "protocol_ids": [],
       "sources": [
-        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
+        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry",
+        "git:1e6212585d35124e2c488f81948fbe7dfbeac741:vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
       ],
       "actual_run_count": 0,
       "reported_complete_result_count": 0,
@@ -8024,7 +8244,8 @@
       "name": "2s_vs_1sc",
       "protocol_ids": [],
       "sources": [
-        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
+        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry",
+        "git:1e6212585d35124e2c488f81948fbe7dfbeac741:vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
       ],
       "actual_run_count": 0,
       "reported_complete_result_count": 0,
@@ -8059,7 +8280,8 @@
       "name": "bane_vs_bane",
       "protocol_ids": [],
       "sources": [
-        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
+        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry",
+        "git:1e6212585d35124e2c488f81948fbe7dfbeac741:vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
       ],
       "actual_run_count": 0,
       "reported_complete_result_count": 0,
@@ -8095,7 +8317,8 @@
       "name": "8m_vs_9m",
       "protocol_ids": [],
       "sources": [
-        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
+        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry",
+        "git:1e6212585d35124e2c488f81948fbe7dfbeac741:vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
       ],
       "actual_run_count": 0,
       "reported_complete_result_count": 0,
@@ -8149,7 +8372,8 @@
       "name": "3s5z",
       "protocol_ids": [],
       "sources": [
-        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
+        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry",
+        "git:1e6212585d35124e2c488f81948fbe7dfbeac741:vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
       ],
       "actual_run_count": 0,
       "reported_complete_result_count": 0,
@@ -8165,7 +8389,8 @@
       "name": "8m",
       "protocol_ids": [],
       "sources": [
-        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
+        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry",
+        "git:1e6212585d35124e2c488f81948fbe7dfbeac741:vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
       ],
       "actual_run_count": 0,
       "reported_complete_result_count": 0,
@@ -8181,7 +8406,8 @@
       "name": "MMM",
       "protocol_ids": [],
       "sources": [
-        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
+        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry",
+        "git:1e6212585d35124e2c488f81948fbe7dfbeac741:vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
       ],
       "actual_run_count": 0,
       "reported_complete_result_count": 0,
@@ -8197,7 +8423,8 @@
       "name": "3m",
       "protocol_ids": [],
       "sources": [
-        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
+        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry",
+        "git:1e6212585d35124e2c488f81948fbe7dfbeac741:vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
       ],
       "actual_run_count": 0,
       "reported_complete_result_count": 0,
@@ -8231,7 +8458,8 @@
       "name": "corridor",
       "protocol_ids": [],
       "sources": [
-        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
+        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry",
+        "git:1e6212585d35124e2c488f81948fbe7dfbeac741:vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
       ],
       "actual_run_count": 0,
       "reported_complete_result_count": 0,
@@ -8247,7 +8475,8 @@
       "name": "3s_vs_5z",
       "protocol_ids": [],
       "sources": [
-        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
+        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry",
+        "git:1e6212585d35124e2c488f81948fbe7dfbeac741:vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
       ],
       "actual_run_count": 0,
       "reported_complete_result_count": 0,
@@ -8263,7 +8492,8 @@
       "name": "25m",
       "protocol_ids": [],
       "sources": [
-        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
+        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry",
+        "git:1e6212585d35124e2c488f81948fbe7dfbeac741:vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
       ],
       "actual_run_count": 0,
       "reported_complete_result_count": 0,
@@ -8279,7 +8509,8 @@
       "name": "27m_vs_30m",
       "protocol_ids": [],
       "sources": [
-        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
+        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry",
+        "git:1e6212585d35124e2c488f81948fbe7dfbeac741:vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
       ],
       "actual_run_count": 0,
       "reported_complete_result_count": 0,
@@ -8356,7 +8587,8 @@
       "name": "MMM2",
       "protocol_ids": [],
       "sources": [
-        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
+        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry",
+        "git:1e6212585d35124e2c488f81948fbe7dfbeac741:vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
       ],
       "actual_run_count": 0,
       "reported_complete_result_count": 0,
@@ -8411,7 +8643,8 @@
       "name": "2s3z",
       "protocol_ids": [],
       "sources": [
-        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
+        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry",
+        "git:1e6212585d35124e2c488f81948fbe7dfbeac741:vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
       ],
       "actual_run_count": 0,
       "reported_complete_result_count": 0,
@@ -8427,7 +8660,8 @@
       "name": "2m_vs_1z",
       "protocol_ids": [],
       "sources": [
-        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
+        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry",
+        "git:1e6212585d35124e2c488f81948fbe7dfbeac741:vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
       ],
       "actual_run_count": 0,
       "reported_complete_result_count": 0,
@@ -8443,7 +8677,8 @@
       "name": "2c_vs_64zg",
       "protocol_ids": [],
       "sources": [
-        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
+        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry",
+        "git:1e6212585d35124e2c488f81948fbe7dfbeac741:vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
       ],
       "actual_run_count": 0,
       "reported_complete_result_count": 0,
@@ -8459,7 +8694,8 @@
       "name": "1c3s5z",
       "protocol_ids": [],
       "sources": [
-        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
+        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry",
+        "git:1e6212585d35124e2c488f81948fbe7dfbeac741:vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
       ],
       "actual_run_count": 0,
       "reported_complete_result_count": 0,
@@ -8475,7 +8711,8 @@
       "name": "3s_vs_4z",
       "protocol_ids": [],
       "sources": [
-        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
+        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry",
+        "git:1e6212585d35124e2c488f81948fbe7dfbeac741:vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
       ],
       "actual_run_count": 0,
       "reported_complete_result_count": 0,
@@ -8491,7 +8728,8 @@
       "name": "so_many_baneling",
       "protocol_ids": [],
       "sources": [
-        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
+        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry",
+        "git:1e6212585d35124e2c488f81948fbe7dfbeac741:vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
       ],
       "actual_run_count": 0,
       "reported_complete_result_count": 0,
@@ -8547,7 +8785,8 @@
       "name": "3s_vs_3z",
       "protocol_ids": [],
       "sources": [
-        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
+        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry",
+        "git:1e6212585d35124e2c488f81948fbe7dfbeac741:vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
       ],
       "actual_run_count": 0,
       "reported_complete_result_count": 0,
@@ -8563,7 +8802,8 @@
       "name": "3s5z_vs_3s6z",
       "protocol_ids": [],
       "sources": [
-        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
+        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry",
+        "git:1e6212585d35124e2c488f81948fbe7dfbeac741:vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
       ],
       "actual_run_count": 0,
       "reported_complete_result_count": 0,
@@ -8598,7 +8838,8 @@
       "name": "10gen_protoss",
       "protocol_ids": [],
       "sources": [
-        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
+        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry",
+        "git:1e6212585d35124e2c488f81948fbe7dfbeac741:vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
       ],
       "actual_run_count": 0,
       "reported_complete_result_count": 0,
@@ -8614,7 +8855,8 @@
       "name": "5m_vs_6m",
       "protocol_ids": [],
       "sources": [
-        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
+        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry",
+        "git:1e6212585d35124e2c488f81948fbe7dfbeac741:vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
       ],
       "actual_run_count": 0,
       "reported_complete_result_count": 0,
@@ -8630,7 +8872,8 @@
       "name": "6h_vs_8z",
       "protocol_ids": [],
       "sources": [
-        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
+        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry",
+        "git:1e6212585d35124e2c488f81948fbe7dfbeac741:vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
       ],
       "actual_run_count": 0,
       "reported_complete_result_count": 0,
@@ -8704,7 +8947,8 @@
       "name": "10m_vs_11m",
       "protocol_ids": [],
       "sources": [
-        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
+        "vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry",
+        "git:1e6212585d35124e2c488f81948fbe7dfbeac741:vendor/smacv2/smacv2/env/starcraft2/maps/smac_maps.py#map_param_registry"
       ],
       "actual_run_count": 0,
       "reported_complete_result_count": 0,
@@ -8774,6 +9018,7 @@
       ],
       "name": "A → B → C → D → E",
       "protocol_ids": [
+        "ts5_pi_set_0p5m_p025",
         "ts5_tc_gap_extension_20261125_gap05_high_seed2222",
         "ts5_tc_gap_extension_20261125_gap05_high_seed3535",
         "ts5_tc_gap_extension_20261125_gap05_k1_seed2222",
@@ -8799,6 +9044,8 @@
         "ts5_cpr_simple_hinge_m1_seed3535",
         "ts5_cpr_simple_truncated_softplus_m05_archived_prefix",
         "ts5_cpr_simple_truncated_softplus_m05_1m",
+        "ts5_igapr_truncated_m05_validation_1m",
+        "ts5_0p5m_igapr_good1",
         "ts5_igapr_afg_1m",
         "ts5_igapr_random_matched_1m",
         "ts5_igapr_three_family_1m",
@@ -8808,6 +9055,11 @@
         "ts5_native_tkpr_k1_gap_20261126_gap0_seed3535",
         "ts5_tkpr_cpr_simple_seed2222",
         "ts5_tkpr_cpr_simple_seed3535",
+        "ts5_0p5m_igapr_pi",
+        "ts5_0p5m_igapr_set_p025",
+        "ts5_0p5m_igapr_set_hyst",
+        "ts5_0p5m_igapr_set_hyst_top2",
+        "ts5_0p5m_igapr_set_top2",
         "ts5_vdn_1ff_tkpr_cpr_seed3535",
         "ts5_vdn_1ff_tkpr_cpr_seed3535_1m",
         "ts5_vdn_1ff_tkpr_k1_seed3535",
@@ -8816,17 +9068,24 @@
         "ts5_vdn_1ff_tkpr_refresh_seed3535",
         "ts5_vdn_1ff_tkpr_refresh_seed3535_0p5m",
         "ts5_vdn_1ff_tkpr_refresh_seed3535_1m",
+        "ts5_vdn_1ff_vdn_agem_0p5m",
+        "ts5_vdn_1ff_vdn_agem_1m",
         "ts5_vdn_1ff_vdn_er_seed3535",
         "ts5_vdn_1ff_vdn_er_seed3535_0p5m",
         "ts5_vdn_1ff_vdn_er_seed3535_1m",
+        "ts5_vdn_1ff_vdn_ewc_0p5m",
+        "ts5_vdn_1ff_vdn_ewc_1m",
         "ts5_vdn_1ff_vdn_ft_seed3535",
         "ts5_vdn_1ff_vdn_ft_seed3535_0p5m",
         "ts5_vdn_1ff_vdn_ft_seed3535_1m",
+        "ts5_vdn_1ff_vdn_mas_0p5m",
+        "ts5_vdn_1ff_vdn_mas_1m",
         "ts5_cpr_shared_1m_tkpr_cpr_anchor",
         "ts5_vdn_1ff_tkpr_cpr_anchor_seed3535",
         "ts5_vdn_1ff_tkpr_cpr_anchor_seed3535_1m"
       ],
       "sources": [
+        "configs/continual/action_preference/igapr_pi_set/ts5_pi_set.json",
         "configs/continual/action_preference/tc_coverage/gap_extension/gap05_high_seed2222.json",
         "configs/continual/action_preference/tc_coverage/gap_extension/gap05_high_seed3535.json",
         "configs/continual/action_preference/tc_coverage/gap_extension/gap05_k1_seed2222.json",
@@ -8852,6 +9111,8 @@
         "configs/continual/action_preference/ts5/cpr_simple_hinge/m1_seed3535.json",
         "configs/continual/action_preference/ts5/cpr_simple_truncated_softplus/m05_archived_prefix.json",
         "configs/continual/action_preference/ts5/cpr_simple_truncated_softplus/m05_shared_prefix.json",
+        "configs/continual/action_preference/ts5/cpr_simple_truncated_softplus/m05_validation_shared_prefix.json",
+        "configs/continual/action_preference/ts5/good1.json",
         "configs/continual/action_preference/ts5/igapr_afg/afg.json",
         "configs/continual/action_preference/ts5/igapr_afg/random_matched.json",
         "configs/continual/action_preference/ts5/igapr_afg/three_family.json",
@@ -8861,6 +9122,11 @@
         "configs/continual/action_preference/ts5/native_k1_gap/gap0_seed3535.json",
         "configs/continual/action_preference/ts5/own_policy/tkpr_cpr_simple_seed2222.json",
         "configs/continual/action_preference/ts5/own_policy/tkpr_cpr_simple_seed3535.json",
+        "configs/continual/action_preference/ts5/pi.json",
+        "configs/continual/action_preference/ts5/set.json",
+        "configs/continual/action_preference/ts5/set_hyst.json",
+        "configs/continual/action_preference/ts5/set_hyst_top2.json",
+        "configs/continual/action_preference/ts5/set_top2.json",
         "configs/continual/action_preference/ts5/tkpr_cpr.json",
         "configs/continual/action_preference/ts5/tkpr_cpr_1m.json",
         "configs/continual/action_preference/ts5/tkpr_k1.json",
@@ -8869,12 +9135,18 @@
         "configs/continual/action_preference/ts5/tkpr_refresh.json",
         "configs/continual/action_preference/ts5/tkpr_refresh_0p5m.json",
         "configs/continual/action_preference/ts5/tkpr_refresh_1m.json",
+        "configs/continual/action_preference/ts5/vdn_agem_0p5m.json",
+        "configs/continual/action_preference/ts5/vdn_agem_1m.json",
         "configs/continual/action_preference/ts5/vdn_er.json",
         "configs/continual/action_preference/ts5/vdn_er_0p5m.json",
         "configs/continual/action_preference/ts5/vdn_er_1m.json",
+        "configs/continual/action_preference/ts5/vdn_ewc_0p5m.json",
+        "configs/continual/action_preference/ts5/vdn_ewc_1m.json",
         "configs/continual/action_preference/ts5/vdn_ft.json",
         "configs/continual/action_preference/ts5/vdn_ft_0p5m.json",
         "configs/continual/action_preference/ts5/vdn_ft_1m.json",
+        "configs/continual/action_preference/ts5/vdn_mas_0p5m.json",
+        "configs/continual/action_preference/ts5/vdn_mas_1m.json",
         "git:3726b2264615fcdfb136ca37f9490d7bd6508438:configs/continual/action_preference/tc_coverage/ts5_vdn64_tc_1m.json",
         "git:3726b2264615fcdfb136ca37f9490d7bd6508438:configs/continual/action_preference/ts5/cpr_shared_1m/prefix.json",
         "git:3726b2264615fcdfb136ca37f9490d7bd6508438:configs/continual/action_preference/ts5/cpr_shared_1m/tkpr_cpr.json",
@@ -8989,6 +9261,27 @@
       "evidence_level": "actual_runs"
     },
     {
+      "id": "smacv2-task_sequence-138a647991591734",
+      "environment_id": "smacv2",
+      "kind": "task_sequence",
+      "task_ids": [
+        "smacv2-task-cccc5b330caa512c",
+        "smacv2-task-2feb61a0fb42cdf0",
+        "smacv2-task-4ebeae3333d0e7f0",
+        "smacv2-task-013639f4de5b23bc",
+        "smacv2-task-5892da716b812dd1"
+      ],
+      "name": "bottom → bottomleft → bottomright → right → topright",
+      "protocol_ids": [],
+      "sources": [
+        "configs/continual/action_preference/lbf/lbf_2m.json"
+      ],
+      "task_sequence_id": "smacv2-sequence-138a647991591734",
+      "actual_run_count": 0,
+      "reported_complete_result_count": 0,
+      "evidence_level": "code_only"
+    },
+    {
       "id": "smacv2-task_sequence-15453ee17032230e",
       "environment_id": "smacv2",
       "kind": "task_sequence",
@@ -9002,10 +9295,16 @@
       ],
       "name": "stalker → zealot → stalker → zealot → stalker → zealot",
       "protocol_ids": [
-        "sz_alt_1m"
+        "sz_alt_1m",
+        "ts1_alt_1m_igapr_pi",
+        "ts1_alt_pi_set_1m_p025",
+        "ts1_alt_set_1m_p025"
       ],
       "sources": [
-        "configs/continual/action_preference/alternating/sz_alt_1m.json"
+        "configs/continual/action_preference/alternating/sz_alt_1m.json",
+        "configs/continual/action_preference/alternating/ts1_alt_1m_igapr_pi.json",
+        "configs/continual/action_preference/igapr_pi_set/ts1_alt_pi_set.json",
+        "configs/continual/action_preference/igapr_pi_set/ts1_alt_set.json"
       ],
       "task_sequence_id": "smacv2-sequence-15453ee17032230e",
       "actual_run_count": 0,
@@ -9236,6 +9535,44 @@
       "actual_run_count": 1,
       "reported_complete_result_count": 0,
       "evidence_level": "actual_runs"
+    },
+    {
+      "id": "smacv2-task_sequence-7850050a106a6dc7",
+      "environment_id": "smacv2",
+      "kind": "task_sequence",
+      "task_ids": [
+        "smacv2-task-813b7e89edee4f2c",
+        "smacv2-task-03fbf4ba0bfbac7a",
+        "smacv2-task-813b7e89edee4f2c",
+        "smacv2-task-03fbf4ba0bfbac7a",
+        "smacv2-task-813b7e89edee4f2c",
+        "smacv2-task-03fbf4ba0bfbac7a",
+        "smacv2-task-813b7e89edee4f2c",
+        "smacv2-task-03fbf4ba0bfbac7a"
+      ],
+      "name": "stalker → zealot → stalker → zealot → stalker → zealot → stalker → zealot",
+      "protocol_ids": [
+        "ts1_alt_0p5m_igapr_set_0p25",
+        "ts1_alt_0p5m_igapr_set_hyst",
+        "ts1_alt_0p5m_igapr_set_hyst_top2",
+        "ts1_alt_0p5m_igapr_set_top2",
+        "ts1_alt_0p5m_igapr_top1",
+        "ts1_alt_0p5m_vdn_er",
+        "ts1_alt_0p5m_vdn_ft"
+      ],
+      "sources": [
+        "configs/continual/action_preference/alternating/ts1_alt_0p5m_set_0p25.json",
+        "configs/continual/action_preference/alternating/ts1_alt_0p5m_set_hyst.json",
+        "configs/continual/action_preference/alternating/ts1_alt_0p5m_set_hyst_top2.json",
+        "configs/continual/action_preference/alternating/ts1_alt_0p5m_set_top2.json",
+        "configs/continual/action_preference/alternating/ts1_alt_0p5m_top1.json",
+        "configs/continual/action_preference/alternating/ts1_alt_0p5m_vdn_er.json",
+        "configs/continual/action_preference/alternating/ts1_alt_0p5m_vdn_ft.json"
+      ],
+      "task_sequence_id": "smacv2-sequence-7850050a106a6dc7",
+      "actual_run_count": 0,
+      "reported_complete_result_count": 0,
+      "evidence_level": "code_only"
     },
     {
       "id": "smacv2-task_sequence-7a245ec286e12a99",
@@ -10744,6 +11081,54 @@
       "benchmark_id": "smacv2-task_sequence-15453ee17032230e"
     },
     {
+      "path": "configs/continual/action_preference/alternating/ts1_alt_0p5m_set_0p25.json",
+      "protocol_id": "ts1_alt_0p5m_igapr_set_0p25",
+      "environment_id": "smacv2",
+      "benchmark_id": "smacv2-task_sequence-7850050a106a6dc7"
+    },
+    {
+      "path": "configs/continual/action_preference/alternating/ts1_alt_0p5m_set_hyst.json",
+      "protocol_id": "ts1_alt_0p5m_igapr_set_hyst",
+      "environment_id": "smacv2",
+      "benchmark_id": "smacv2-task_sequence-7850050a106a6dc7"
+    },
+    {
+      "path": "configs/continual/action_preference/alternating/ts1_alt_0p5m_set_hyst_top2.json",
+      "protocol_id": "ts1_alt_0p5m_igapr_set_hyst_top2",
+      "environment_id": "smacv2",
+      "benchmark_id": "smacv2-task_sequence-7850050a106a6dc7"
+    },
+    {
+      "path": "configs/continual/action_preference/alternating/ts1_alt_0p5m_set_top2.json",
+      "protocol_id": "ts1_alt_0p5m_igapr_set_top2",
+      "environment_id": "smacv2",
+      "benchmark_id": "smacv2-task_sequence-7850050a106a6dc7"
+    },
+    {
+      "path": "configs/continual/action_preference/alternating/ts1_alt_0p5m_top1.json",
+      "protocol_id": "ts1_alt_0p5m_igapr_top1",
+      "environment_id": "smacv2",
+      "benchmark_id": "smacv2-task_sequence-7850050a106a6dc7"
+    },
+    {
+      "path": "configs/continual/action_preference/alternating/ts1_alt_0p5m_vdn_er.json",
+      "protocol_id": "ts1_alt_0p5m_vdn_er",
+      "environment_id": "smacv2",
+      "benchmark_id": "smacv2-task_sequence-7850050a106a6dc7"
+    },
+    {
+      "path": "configs/continual/action_preference/alternating/ts1_alt_0p5m_vdn_ft.json",
+      "protocol_id": "ts1_alt_0p5m_vdn_ft",
+      "environment_id": "smacv2",
+      "benchmark_id": "smacv2-task_sequence-7850050a106a6dc7"
+    },
+    {
+      "path": "configs/continual/action_preference/alternating/ts1_alt_1m_igapr_pi.json",
+      "protocol_id": "ts1_alt_1m_igapr_pi",
+      "environment_id": "smacv2",
+      "benchmark_id": "smacv2-task_sequence-15453ee17032230e"
+    },
+    {
       "path": "configs/continual/action_preference/examples/vdn_action_set_example.json",
       "protocol_id": "vdn_action_set_example",
       "environment_id": "smacv2",
@@ -10760,6 +11145,30 @@
       "protocol_id": "szc_vdn64_t1pr",
       "environment_id": "smacv2",
       "benchmark_id": "smacv2-task_sequence-7a245ec286e12a99"
+    },
+    {
+      "path": "configs/continual/action_preference/igapr_pi_set/ts1_alt_pi_set.json",
+      "protocol_id": "ts1_alt_pi_set_1m_p025",
+      "environment_id": "smacv2",
+      "benchmark_id": "smacv2-task_sequence-15453ee17032230e"
+    },
+    {
+      "path": "configs/continual/action_preference/igapr_pi_set/ts1_alt_set.json",
+      "protocol_id": "ts1_alt_set_1m_p025",
+      "environment_id": "smacv2",
+      "benchmark_id": "smacv2-task_sequence-15453ee17032230e"
+    },
+    {
+      "path": "configs/continual/action_preference/igapr_pi_set/ts5_pi_set.json",
+      "protocol_id": "ts5_pi_set_0p5m_p025",
+      "environment_id": "smacv2",
+      "benchmark_id": "smacv2-task_sequence-0a75ceaa72fc5ec6"
+    },
+    {
+      "path": "configs/continual/action_preference/lbf/lbf_2m.json",
+      "protocol_id": "unknown",
+      "environment_id": "smacv2",
+      "benchmark_id": "smacv2-task_sequence-138a647991591734"
     },
     {
       "path": "configs/continual/action_preference/pair_distance/szc_vdn64_pair_distance_1m.json",
@@ -11128,6 +11537,12 @@
       "benchmark_id": "smacv2-task_sequence-0a75ceaa72fc5ec6"
     },
     {
+      "path": "configs/continual/action_preference/ts5/cpr_simple_truncated_softplus/m05_validation_shared_prefix.json",
+      "protocol_id": "ts5_igapr_truncated_m05_validation_1m",
+      "environment_id": "smacv2",
+      "benchmark_id": "smacv2-task_sequence-0a75ceaa72fc5ec6"
+    },
+    {
       "path": "configs/continual/action_preference/ts5/cross_task_gap/B.json",
       "protocol_id": "ts5_cross_task_gap_b_vdn_ft_1m",
       "environment_id": "smacv2",
@@ -11150,6 +11565,12 @@
       "protocol_id": "ts5_cross_task_gap_e_vdn_ft_1m",
       "environment_id": "smacv2",
       "benchmark_id": "smacv2-task-6b9c42a065fde1ad"
+    },
+    {
+      "path": "configs/continual/action_preference/ts5/good1.json",
+      "protocol_id": "ts5_0p5m_igapr_good1",
+      "environment_id": "smacv2",
+      "benchmark_id": "smacv2-task_sequence-0a75ceaa72fc5ec6"
     },
     {
       "path": "configs/continual/action_preference/ts5/igapr_afg/afg.json",
@@ -11206,6 +11627,36 @@
       "benchmark_id": "smacv2-task_sequence-0a75ceaa72fc5ec6"
     },
     {
+      "path": "configs/continual/action_preference/ts5/pi.json",
+      "protocol_id": "ts5_0p5m_igapr_pi",
+      "environment_id": "smacv2",
+      "benchmark_id": "smacv2-task_sequence-0a75ceaa72fc5ec6"
+    },
+    {
+      "path": "configs/continual/action_preference/ts5/set.json",
+      "protocol_id": "ts5_0p5m_igapr_set_p025",
+      "environment_id": "smacv2",
+      "benchmark_id": "smacv2-task_sequence-0a75ceaa72fc5ec6"
+    },
+    {
+      "path": "configs/continual/action_preference/ts5/set_hyst.json",
+      "protocol_id": "ts5_0p5m_igapr_set_hyst",
+      "environment_id": "smacv2",
+      "benchmark_id": "smacv2-task_sequence-0a75ceaa72fc5ec6"
+    },
+    {
+      "path": "configs/continual/action_preference/ts5/set_hyst_top2.json",
+      "protocol_id": "ts5_0p5m_igapr_set_hyst_top2",
+      "environment_id": "smacv2",
+      "benchmark_id": "smacv2-task_sequence-0a75ceaa72fc5ec6"
+    },
+    {
+      "path": "configs/continual/action_preference/ts5/set_top2.json",
+      "protocol_id": "ts5_0p5m_igapr_set_top2",
+      "environment_id": "smacv2",
+      "benchmark_id": "smacv2-task_sequence-0a75ceaa72fc5ec6"
+    },
+    {
       "path": "configs/continual/action_preference/ts5/tkpr_cpr.json",
       "protocol_id": "ts5_vdn_1ff_tkpr_cpr_seed3535",
       "environment_id": "smacv2",
@@ -11254,6 +11705,18 @@
       "benchmark_id": "smacv2-task_sequence-0a75ceaa72fc5ec6"
     },
     {
+      "path": "configs/continual/action_preference/ts5/vdn_agem_0p5m.json",
+      "protocol_id": "ts5_vdn_1ff_vdn_agem_0p5m",
+      "environment_id": "smacv2",
+      "benchmark_id": "smacv2-task_sequence-0a75ceaa72fc5ec6"
+    },
+    {
+      "path": "configs/continual/action_preference/ts5/vdn_agem_1m.json",
+      "protocol_id": "ts5_vdn_1ff_vdn_agem_1m",
+      "environment_id": "smacv2",
+      "benchmark_id": "smacv2-task_sequence-0a75ceaa72fc5ec6"
+    },
+    {
       "path": "configs/continual/action_preference/ts5/vdn_er.json",
       "protocol_id": "ts5_vdn_1ff_vdn_er_seed3535",
       "environment_id": "smacv2",
@@ -11272,6 +11735,18 @@
       "benchmark_id": "smacv2-task_sequence-0a75ceaa72fc5ec6"
     },
     {
+      "path": "configs/continual/action_preference/ts5/vdn_ewc_0p5m.json",
+      "protocol_id": "ts5_vdn_1ff_vdn_ewc_0p5m",
+      "environment_id": "smacv2",
+      "benchmark_id": "smacv2-task_sequence-0a75ceaa72fc5ec6"
+    },
+    {
+      "path": "configs/continual/action_preference/ts5/vdn_ewc_1m.json",
+      "protocol_id": "ts5_vdn_1ff_vdn_ewc_1m",
+      "environment_id": "smacv2",
+      "benchmark_id": "smacv2-task_sequence-0a75ceaa72fc5ec6"
+    },
+    {
       "path": "configs/continual/action_preference/ts5/vdn_ft.json",
       "protocol_id": "ts5_vdn_1ff_vdn_ft_seed3535",
       "environment_id": "smacv2",
@@ -11286,6 +11761,18 @@
     {
       "path": "configs/continual/action_preference/ts5/vdn_ft_1m.json",
       "protocol_id": "ts5_vdn_1ff_vdn_ft_seed3535_1m",
+      "environment_id": "smacv2",
+      "benchmark_id": "smacv2-task_sequence-0a75ceaa72fc5ec6"
+    },
+    {
+      "path": "configs/continual/action_preference/ts5/vdn_mas_0p5m.json",
+      "protocol_id": "ts5_vdn_1ff_vdn_mas_0p5m",
+      "environment_id": "smacv2",
+      "benchmark_id": "smacv2-task_sequence-0a75ceaa72fc5ec6"
+    },
+    {
+      "path": "configs/continual/action_preference/ts5/vdn_mas_1m.json",
+      "protocol_id": "ts5_vdn_1ff_vdn_mas_1m",
       "environment_id": "smacv2",
       "benchmark_id": "smacv2-task_sequence-0a75ceaa72fc5ec6"
     },

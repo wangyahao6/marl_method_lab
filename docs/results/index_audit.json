@@ -2,8 +2,8 @@
   "run_count": 354,
   "analysis_count": 264,
   "architecture_counts": {
-    "vdn_1ff_h64": 161,
-    "unknown": 19,
+    "vdn_1ff_h64": 163,
+    "unknown": 17,
     "vdn_2ff_h64": 174
   },
   "environment_counts": {
@@ -26,7 +26,6 @@
   "issue_counts": {
     "scheduler_without_runtime_evidence": 34,
     "unresolved_run_fields": 78,
-    "unresolved_vdn_architecture": 2,
     "unresolved_analysis_inputs": 160
   },
   "issues": [
@@ -429,30 +428,6 @@
       "fields": [
         "parent_run_id"
       ]
-    },
-    {
-      "kind": "unresolved_vdn_architecture",
-      "run_id": "ts5_pi_set_20261213_pi_seed2222_attempt001",
-      "source": {
-        "config": "docs/results/comparisons/ts5-0p5m-igapr-pi/configs/ts5_pi_set_20261213_pi_seed2222_attempt001.json",
-        "code_commit": "b577f3cace6485b032b1b0a0099376151487d740",
-        "basis": "resolved_config_and_git_backbone",
-        "source_verification": "not_checked",
-        "reason": "unavailable_code_version",
-        "implementations": []
-      }
-    },
-    {
-      "kind": "unresolved_vdn_architecture",
-      "run_id": "ts5_pi_set_20261213_pi_seed3535_attempt001",
-      "source": {
-        "config": "docs/results/comparisons/ts5-0p5m-igapr-pi/configs/ts5_pi_set_20261213_pi_seed3535_attempt001.json",
-        "code_commit": "b577f3cace6485b032b1b0a0099376151487d740",
-        "basis": "resolved_config_and_git_backbone",
-        "source_verification": "not_checked",
-        "reason": "unavailable_code_version",
-        "implementations": []
-      }
     },
     {
       "kind": "unresolved_run_fields",
