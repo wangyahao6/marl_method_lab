@@ -16,7 +16,7 @@
 | [neuron_protection/softprotect](neuron_protection/softprotect) | A/W/V 软保护位置对照。 |
 | [neuron_protection/chi](neuron_protection/chi) | SZC 与 TS5 的 CHI 协议。 |
 | [task_transfer](task_transfer) | 通用 continual 协议、TS5 和任务历史训练。 |
-| [smac_sequence](smac_sequence) | 原版 SMAC Marines / SZ 序列（`marines.json`、`sz.json`），VDN-FT 与 IGAPR 共用。 |
+| [smac_sequence](smac_sequence) | 原版 SMAC Marines / SZ 序列（`marines.json`、`sz.json`），VDN / QMIX，见 [Padding 与 PIA](../../docs/SMAC_SEQUENCES.md)。 |
 | [analysis](analysis) | 使用冻结检查点的网络相似性分析。 |
 
 新实验按研究方向选择协议，向 `scripts/run.py --protocol` 传入仓库相对的新路径。用 `--dry-run` 核对生效值与实际驱动。默认连续学习协议为 `task_transfer/knife_fig6.json`。项目标准探索调度为 `epsilon_on_switch: per_task`，历史协议可显式使用 `cumulative_no_restart`。共享前缀与分支使用同一协议版本。
@@ -31,7 +31,7 @@
 
 ## SZC-1M
 
-TS3、TS4 已撤销。历史 SZC 的 CHI 协议沿用 `--suite ts4` 驱动名，`--ts3-role` 仍为共享驱动的阶段参数。
+TS3、TS4 已撤销。历史 SZC 的 CHI 协议通过 `--suite smacv2` 选择，阶段参数使用 `--transfer-role`。
 
 2026-11-19 新增每任务 1M 的 S→Z→C 版本，累计阈值为 1M/2M/3M，完整路径名义 3M 训练环境步，在阈值后的完整回合结束切换。
 
@@ -69,7 +69,7 @@ TS5-1M CPR四组共同前缀协议见[执行与数据审计说明](../../docs/TS
 统一入口的配置预览如下。seed 是入口核对示例。
 
 ```sh
-.venv/bin/python scripts/run.py --suite vdn_action_set --algorithm vdn_1ff \
+.venv/bin/python scripts/run.py --suite smacv2 --algorithm vdn_1ff \
   --method topk_preference --seed 2222 --run-id preview_sz_alt_1m \
   --protocol configs/continual/action_preference/alternating/sz_alt_1m.json --dry-run
 ```
@@ -92,4 +92,4 @@ python3 scripts/make_alternating_protocol.py --tasks stalker colossus \
 
 2026-12-09 另新增三份持续学习基线 0.5M 配置，由 `vdn_ft_0p5m.json` 派生且仅 `id` 与 `continual_method` 不同：`vdn_ewc_0p5m.json`、`vdn_mas_0p5m.json`、`vdn_agem_0p5m.json`。它们沿用五阶段各 500k、共 2.5M 的 TS5-0.5M 预算和 FT 回放，说明见[持续学习基线](../../docs/CONTINUAL_BASELINES.md)。
 
-基础配置通过 `scripts/run.py --suite ts5 --algorithm vdn_1ff --method baseline --ts3-role full --protocol configs/continual/task_transfer/ts5_0p5m.json` 使用。偏好及回放配置通过 `--suite vdn_action_set` 选择相应方法。启动预览使用 `--seed`、唯一 `--run-id` 和 `--dry-run`，训练按明确运行指令提交。
+基础配置通过 `scripts/run.py --suite smacv2 --algorithm vdn_1ff --method baseline --transfer-role full --protocol configs/continual/task_transfer/ts5_0p5m.json` 使用。偏好及回放配置通过 `--suite smacv2` 选择相应方法。启动预览使用 `--seed`、唯一 `--run-id` 和 `--dry-run`，训练按明确运行指令提交。

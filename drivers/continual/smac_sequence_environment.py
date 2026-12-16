@@ -1,4 +1,5 @@
-"""Original SMAC with group-width observations and legal action masks."""
+"""Original SMAC with padded or entity observations and legal action masks."""
+import smac_entities
 import smac_sequence_maps
 import sc2_runtime
 from smac_sequence_padding import PaddingSpec
@@ -36,9 +37,11 @@ def _check_map_file(map_name, sc2path=None):
 
 
 class SequenceSMAC:
-    """One traditional SMAC map, padded to its group's maximum roster width."""
+    """One SMAC map with real rosters and an optional fixed-width interface."""
 
     def __init__(self, **kwargs):
+        self.pia = kwargs.pop("architecture", "padding") == "pia"
+        self.entity_state = kwargs.pop("entity_state", False)
         unknown = set(kwargs) - set(smac_sequence_maps.SMAC_ENV_ARGS) - set(CONTROL_KEYS)
         if unknown:
             raise ValueError(f"unknown SMACSequence environment arguments: {sorted(unknown)}")
@@ -72,6 +75,9 @@ class SequenceSMAC:
         self.obs_dim = self.spec.obs_dim
         self.n_actions = smac_sequence_maps.N_ACTIONS_NO_ATTACK + self.env.n_enemies
         self.max_actions = self.spec.n_actions
+        if self.pia:
+            self.obs_dim = 9 * (self.env.n_agents + self.env.n_enemies)
+            self.max_actions = self.n_actions
 
     # -- construction checks ------------------------------------------------
     def _validate_roster(self, info):
@@ -109,10 +115,15 @@ class SequenceSMAC:
                                  ally_rows=self.ally_rows, map_name=self.map_name)
 
     def get_obs(self):
+        if self.pia:
+            return smac_entities.observations(self.env.get_obs(), self.env.n_agents,
+                                              self.env.n_enemies, self.env.unit_type_bits != 0)
         return [self._pad_obs(obs, agent_id)
                 for agent_id, obs in enumerate(self.env.get_obs())]
 
     def get_avail_actions(self):
+        if self.pia:
+            return self.env.get_avail_actions()
         return self.spec.pad_avail_actions(self.env.get_avail_actions(),
                                            n_agents=self.env.n_agents,
                                            n_actions=self.n_actions, map_name=self.map_name)
@@ -136,9 +147,14 @@ class SequenceSMAC:
         return reward, done, info
 
     def get_state(self):
+        if self.entity_state:
+            return smac_entities.global_state(self.env.get_state_dict())
         return self.env.get_state()
 
     def get_state_size(self):
+        if self.entity_state:
+            n, e = self.env.n_agents, self.env.n_enemies
+            return 8*n + 7*e + n*(6+e)
         return self.env.get_state_size()
 
     def get_obs_size(self):
@@ -151,22 +167,24 @@ class SequenceSMAC:
         return dict(n_agents=self.env.n_agents,
                     n_actions=self.max_actions,
                     obs_shape=self.obs_dim,
-                    state_shape=self.env.get_state_size(),
+                    state_shape=self.get_state_size(),
                     episode_limit=self.episode_limit,
                     episode_limit_source=smac_sequence_maps.map_info(self.map_name)["limit_source"],
                     map_file=str(sc2_runtime.map_path(self.map_name)),
                     action_layout=self.layout())
 
     def layout(self):
-        return dict(map_name=self.map_name,
+        blocks = (dict(entity_width=9, order=["own", "allies", "enemies"])
+                  if self.pia else self.spec.blocks())
+        return dict(map_name=self.map_name, architecture="pia" if self.pia else "padding",
                     n_agents=self.env.n_agents, n_enemies=self.env.n_enemies,
                     max_agents=self.max_agents, max_enemies=self.max_enemies,
                     n_actions_task=self.n_actions, n_actions=self.max_actions,
                     attack_offset=smac_sequence_maps.N_ACTIONS_NO_ATTACK,
                     obs_shape=self.obs_dim, raw_obs_shape=int(self.env.get_obs_size()),
-                    obs_blocks=dict(self.spec.blocks(), **{
+                    obs_blocks=dict(blocks, **{
                         "enemy_rows": self.enemy_rows, "ally_rows": self.ally_rows}),
-                    state_shape=self.env.get_state_size(),
+                    state_shape=self.get_state_size(),
                     episode_limit=self.episode_limit,
                     episode_limit_source=smac_sequence_maps.map_info(self.map_name)["limit_source"],
                     map_file=str(sc2_runtime.map_path(self.map_name)),

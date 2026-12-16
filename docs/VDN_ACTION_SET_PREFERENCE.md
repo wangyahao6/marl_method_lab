@@ -10,7 +10,7 @@ Action-Set Preference Replay（ASPR）对应 IGAPR 的 Q 差阈值两组形式�
 
 ```sh
 cd /home/wyh/marl_method_lab
-.venv/bin/python scripts/run.py --suite vdn_action_set --algorithm vdn \
+.venv/bin/python scripts/run.py --suite smacv2 --algorithm vdn \
   --method aspr_preference --seed 3535 --run-id szc_vdn64_aspr_seed3535_attempt001 \
   --protocol configs/continual/action_preference/szc/szc_vdn64_aspr.json --dry-run
 ```
@@ -125,13 +125,13 @@ ASPR 写入 `aspr_preference_updates.jsonl` 和 `aspr_preference_probes.jsonl`�
 
 ```sh
 cd /home/wyh/marl_method_lab
-.venv/bin/python scripts/run.py --suite vdn_action_set --algorithm vdn \
+.venv/bin/python scripts/run.py --suite smacv2 --algorithm vdn \
   --method full_rank_preference --seed 3535 --run-id vdn_full_rank_example_3535 \
   --protocol configs/continual/action_preference/examples/vdn_action_set_example.json --dry-run
-.venv/bin/python scripts/run.py --suite vdn_action_set --algorithm vdn \
+.venv/bin/python scripts/run.py --suite smacv2 --algorithm vdn \
   --method full_rank_preference_relu --seed 3535 --run-id vdn_full_rank_relu_example_3535 \
   --protocol configs/continual/action_preference/examples/vdn_action_set_example.json --dry-run
-.venv/bin/python scripts/run.py --suite vdn_action_set --algorithm vdn \
+.venv/bin/python scripts/run.py --suite smacv2 --algorithm vdn \
   --method top1_preference --seed 3535 --run-id vdn_top1_example_3535 \
   --protocol configs/continual/action_preference/examples/vdn_action_set_example.json --dry-run
 ```
@@ -155,10 +155,10 @@ cd /home/wyh/marl_method_lab
 `configs/continual/action_preference/szc/szc_vdn64_t1pr_max.json` 沿用第一版 SZC 协议的任务顺序、预算和评估设置，使用项目标准的逐任务 ε 退火。用同一协议及训练种子预览两种方法。
 
 ```sh
-.venv/bin/python scripts/run.py --suite vdn_action_set --algorithm vdn \
+.venv/bin/python scripts/run.py --suite smacv2 --algorithm vdn \
   --method top1_max_preference --seed 3535 --run-id szc_t1pr_max_3535 \
   --protocol configs/continual/action_preference/szc/szc_vdn64_t1pr_max.json --dry-run
-.venv/bin/python scripts/run.py --suite vdn_action_set --algorithm vdn \
+.venv/bin/python scripts/run.py --suite smacv2 --algorithm vdn \
   --method top1_preference --seed 3535 --run-id szc_t1pr_3535 \
   --protocol configs/continual/action_preference/szc/szc_vdn64_t1pr_max.json --dry-run
 ```
@@ -168,7 +168,7 @@ cd /home/wyh/marl_method_lab
 `configs/continual/action_preference/szc/szc_vdn64_t1pr_unfiltered.json` 使用第一版 SZC 协议的任务顺序、步数和评估设置，使用逐任务 ε 退火。方法配置接受 `weight`、`temperature` 和 `q_scale_floor`，默认分别为 1.0、1.0 和 0.1。
 
 ```sh
-.venv/bin/python scripts/run.py --suite vdn_action_set --algorithm vdn \
+.venv/bin/python scripts/run.py --suite smacv2 --algorithm vdn \
   --method top1_unfiltered_preference --seed 3535 --run-id szc_t1pr_unfiltered_3535 \
   --protocol configs/continual/action_preference/szc/szc_vdn64_t1pr_unfiltered.json --dry-run
 ```
@@ -194,7 +194,7 @@ TKPR K=1 仍按动作对筛选和均值聚合。原版 T1PR 按旧 Top-1 与 Top
 - Top-1 翻转率沿用 FRPR 的口径，分母为旧模型有唯一首选动作的有效决策。上述比例在分母为零时在方法日志中记 null。
 
 ```sh
-.venv/bin/python scripts/run.py --suite vdn_action_set --algorithm vdn \
+.venv/bin/python scripts/run.py --suite smacv2 --algorithm vdn \
   --method topk_preference --seed 3535 --run-id szc_tkpr_3535 \
   --protocol configs/continual/action_preference/szc/szc_vdn64_tkpr.json --dry-run
 ```
@@ -231,10 +231,10 @@ Raw 直接使用冻结旧 Q 和当前 Q，跳过旧均值和标准差计算。`m
 两份示例协议沿用 `szc_vdn64_frpr.json` 的 SZC 任务序列、预算、回放与评估设置。以下命令只预览生效配置。
 
 ```sh
-.venv/bin/python scripts/run.py --suite vdn_action_set --algorithm vdn \
+.venv/bin/python scripts/run.py --suite smacv2 --algorithm vdn \
   --method full_rank_preference_raw --seed 3535 --run-id szc_frpr_raw_example \
   --protocol configs/continual/action_preference/szc/szc_vdn64_frpr_raw.json --dry-run
-.venv/bin/python scripts/run.py --suite vdn_action_set --algorithm vdn \
+.venv/bin/python scripts/run.py --suite smacv2 --algorithm vdn \
   --method full_rank_preference_raw_loss --seed 3535 --run-id szc_frpr_raw_loss_example \
   --protocol configs/continual/action_preference/szc/szc_vdn64_frpr_raw_loss.json --dry-run
 ```
@@ -256,7 +256,7 @@ FRPR Softplus、FRPR-Unfiltered、FRPR-Raw 和 FRPR-RawLoss 每次更新都在�
 跨任务比率由合计数量计算。没有合格动作对时，`pair_filter_rate` 记 0，`pair_keep_rate` 记 null。FRPR-Unfiltered 的 `filtered_pairs` 和 `pair_filter_rate` 始终为 0。
 
 ```sh
-.venv/bin/python scripts/run.py --suite vdn_action_set --algorithm vdn \
+.venv/bin/python scripts/run.py --suite smacv2 --algorithm vdn \
   --method full_rank_preference_unfiltered --seed 3535 \
   --run-id szc_frpr_unfiltered_3535 \
   --protocol configs/continual/action_preference/szc/szc_vdn64_frpr_unfiltered.json --dry-run

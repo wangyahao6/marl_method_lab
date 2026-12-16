@@ -57,6 +57,11 @@ def config(protocol, seed, out):
     # The SMACSequence suites build their environment explicitly per task; never reuse
     # the SMACv2 generated-team env_args from the shared preset file.
     cfg["env_args"] = {}
+    cfg["architecture"] = protocol.get("architecture", "padding")
+    if cfg["architecture"] == "pia":
+        cfg.update(agent="pia", obs_agent_id=False, obs_last_action=True)
+    if cfg["mixer"] == "qmix":
+        cfg["population_mixer"] = True
     return cfg
 
 
@@ -65,6 +70,8 @@ def task_env_args(args, protocol, task, seed):
     sizes = protocol["sizes"]
     env_args = dict(smac_sequence_maps.SMAC_ENV_ARGS)
     env_args.update(map_name=task, seed=seed,
+                    architecture=protocol.get("architecture", "padding"),
+                    entity_state=protocol.get("algorithm") == "qmix",
                     max_agents=sizes["max_agents"], max_enemies=sizes["max_enemies"],
                     episode_limit=info["limit"],
                     game_version=protocol.get("sc2_game_version", "4.10"))
@@ -131,7 +138,9 @@ def build_units(args, protocol, logger):
         units[task] = dict(args=task_args, runner=runner, info=info, layout=layout, spec=spec,
                            scheme=scheme, groups=groups, preprocess=preprocess,
                            augmented=augmented_scheme(spec))
-    # Only the padded widths must agree; roster rows and the (unused) global
+    if getattr(args, "architecture", "padding") == "pia":
+        return units
+    # Only the padded widths must agree; roster rows and the global
     # state size stay per task.
     def signature(unit):
         layout = unit["layout"]
@@ -297,12 +306,11 @@ def setup_training(args, protocol, logger):
 
 
 def apply_protocol_args(args, protocol):
-    """Fixed group widths used by the Agent and learner for every task."""
+    """Group maxima for the legacy interface. PIA reads the actual batch sizes."""
     args.n_agents = protocol["sizes"]["max_agents"]
     args.agent_id_dim = protocol["sizes"]["max_agents"]
     args.n_actions = protocol["sizes"]["n_actions"]
-    if getattr(args, "mixer", None) != "vdn":
-        raise ValueError("SMACSequence sequences pad observations/actions across tasks and only support mixer=vdn")
+    # Each batch supplies its actual roster; these maxima are for legacy padding.
     return args
 
 

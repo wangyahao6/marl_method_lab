@@ -71,7 +71,11 @@ class QLearner:
             if args.mixer == "vdn":
                 self.mixer = VDNMixer()
             elif args.mixer == "qmix":
-                self.mixer = QMixer(args)
+                if getattr(args, "population_mixer", False):
+                    from modules.mixers.population_qmix import PopulationQMixer
+                    self.mixer = PopulationQMixer(args)
+                else:
+                    self.mixer = QMixer(args)
             else:
                 raise ValueError("Mixer {} not recognised.".format(args.mixer))
             self.params += list(self.mixer.parameters())

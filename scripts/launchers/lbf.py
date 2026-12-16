@@ -12,8 +12,7 @@ def build(args, parser, out, env):
     if args.algorithm != "vdn_1ff" or args.method not in ("baseline", IGAPR):
         parser.error(f"lbf requires vdn_1ff and baseline or {IGAPR}")
     if (args.map or args.steps is not None or args.set or args.parent or args.scenario
-            or args.ts3_role or args.hetero_role or args.ts3_group != "N"
-            or args.ts4_group != "N" or args.group != "N"):
+            or args.ts3_role or args.ts3_group != "N"):
         parser.error("lbf takes its sequence and settings from --protocol")
     path = LBF_PROTOCOL if args.protocol in (DEFAULT_PROTOCOL, LEGACY_DEFAULT_PROTOCOL) else args.protocol
     try:

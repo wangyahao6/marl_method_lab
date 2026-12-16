@@ -10,11 +10,14 @@ from components.episode_buffer import EpisodeBatch
 
 def unroll(mac, batch, steps):
     previous_hidden = mac.hidden_states
+    roster = {key: getattr(mac, key) for key in ("_hidden_agents", "current_agents") if hasattr(mac, key)}
     mac.init_hidden(batch.batch_size)
     try:
         return th.stack([mac.forward(batch, t=t) for t in range(steps)], dim=1)
     finally:
         mac.hidden_states = previous_hidden
+        for key, value in roster.items():
+            setattr(mac, key, value)
 
 
 def decision_masks(batch):
@@ -126,6 +129,13 @@ def historical_groups(scheme, groups, pool):
 
 
 def batch_episodes(episodes, scheme, groups, device, *, pool=None, include_good=True, include_old_q=False):
+    layout = (pool or {}).get("layout") or {}
+    if layout.get("architecture") == "pia":
+        # The first task's scheme is only a template. Never resize or reorder old Qs.
+        scheme = dict(scheme)
+        for field in ("obs", "actions_onehot", "avail_actions"):
+            width = layout["obs_shape" if field == "obs" else "n_actions"]
+            scheme[field] = dict(scheme[field], vshape=(width,))
     groups = historical_groups(scheme, groups, pool)
     fields = ("obs", "actions_onehot", "avail_actions", "terminated", "filled")
     batch_scheme = {key: scheme[key] for key in fields}

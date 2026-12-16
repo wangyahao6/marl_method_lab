@@ -108,12 +108,12 @@
 启动前先 `--dry-run` 核对生效配置（不建目录、不训练）：
 
 ```sh
-.venv/bin/python scripts/run.py --suite vdn_action_set --algorithm vdn_1ff --method baseline \
+.venv/bin/python scripts/run.py --suite smacv2 --algorithm vdn_1ff --method baseline \
   --protocol configs/continual/action_preference/ts5/vdn_ewc_1m.json \
   --seed 2222 --run-id ts5_ewc_1m_2222 --dry-run
 
 # TS5-0.5M 版本
-.venv/bin/python scripts/run.py --suite vdn_action_set --algorithm vdn_1ff --method baseline \
+.venv/bin/python scripts/run.py --suite smacv2 --algorithm vdn_1ff --method baseline \
   --protocol configs/continual/action_preference/ts5/vdn_ewc_0p5m.json \
   --seed 2222 --run-id ts5_ewc_0p5m_2222 --dry-run
 ```

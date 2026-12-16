@@ -29,7 +29,7 @@
 
 单层配置的 Agent 路径为 Linear → ReLU → A 诊断门 → GRUCell → 线性 Q 输出头。A 门为原仓库的冻结全一门，用于采集活动值。两套配置沿用 VDN 的共享控制器、求和 Mixer、QLearner 与其他训练参数。宽度同时作用于前馈层和 GRU，因此 64 与 128 的对比涉及两处容量变化。每种结构使用各自的 checkpoint。
 
-通过 `scripts/run.py --suite smac --method baseline` 使用，`--algorithm` 指定 `vdn_1ff` 或 `vdn_1ff_128`，其余参数沿用同一入口的静态任务用法。TS5 单层基线使用 `--suite ts5 --protocol configs/continual/task_transfer/ts5.json`，按 TS7 的 A–E 双边精确阵容从头训练，每阶段 2M，使用逐任务 ε 衰减。按每 100k 步和阶段末取当前任务最近 32 局，用当前模型复算唯一前馈层 A（`agent.net[2]`）的状态加权活动。记录全宽归一化分数、top-3 和严格 >3 名单，不改变训练。
+通过 `scripts/run.py --suite smac --method baseline` 使用，`--algorithm` 指定 `vdn_1ff` 或 `vdn_1ff_128`，其余参数沿用同一入口的静态任务用法。TS5 单层基线使用 `--suite smacv2 --protocol configs/continual/task_transfer/ts5.json`，按 TS7 的 A–E 双边精确阵容从头训练，每阶段 2M，使用逐任务 ε 衰减。按每 100k 步和阶段末取当前任务最近 32 局，用当前模型复算唯一前馈层 A（`agent.net[2]`）的状态加权活动。记录全宽归一化分数、top-3 和严格 >3 名单，不改变训练。
 
 ## 组间动作偏好回放（IGAPR）
 
@@ -67,9 +67,9 @@ shapley_selected_frpr 和 random_selected_frpr 在原 FRPR 有效动作对上应
 
 ## 环境覆盖
 
-- `--suite smac`：原SMAC静态地图，调用原训练循环；支持上表配置选择。
-- `--suite smac_sequence`：原版 SMAC Marines / SZ 任务序列，每任务真实我方/敌方数量、组内固定观测与动作宽度；支持 VDN基线（FT）与 IGAPR/TKPR-K1。协议、填充与验证范围见 [SMAC 序列协议](SMAC_SEQUENCES.md)。
-- `--suite continual`：SMACv2 task_drift/task_switch；目前只接入QMIX baseline/softprotect。
+- `--suite smac` 支持静态地图与[原版 Marines / SZ 序列](SMAC_SEQUENCES.md)，序列支持 VDN、QMIX 及 Padding / PIA。
+- `--suite smacv2` 按协议选择通用漂移与切换、TS5、偏好训练、历史训练及离线分析。
+- `--suite lbf` 支持五阶段协作采集序列。
 - ReBorn/ReDo/reset尚未接入连续任务驱动，未来做这些比较时必须补接阶段调度并说明口径，不能仅把静态地图入口的可用性当作连续任务支持。
 
 ## Configurable soft-protection locations (2026-10-30)
