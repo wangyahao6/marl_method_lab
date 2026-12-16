@@ -68,7 +68,7 @@ class SelectedFRPR(ActionSetPreference):
         seen = set()
         task = pool["task"]
         for episode in pool["episodes"]:
-            batch, _ = batch_episodes([episode], self.scheme, self.groups, "cpu",
+            batch, _ = batch_episodes([episode], self.scheme, self.groups, "cpu", pool=pool,
                                       include_good=False, include_old_q=True)
             episode_id = preference_episode_id(task, episode)
             if episode_id in seen or episode.get("episode_id", episode_id) != episode_id:
@@ -100,7 +100,7 @@ class SelectedFRPR(ActionSetPreference):
 
     def task_loss(self, mac, pool, episodes):
         device = mac.args.device
-        batch, _ = batch_episodes(episodes, self.scheme, self.groups, device,
+        batch, _ = batch_episodes(episodes, self.scheme, self.groups, device, pool=pool,
                                   include_good=False, include_old_q=True)
         legal, decisions = decision_masks(batch)
         mask = pad_sequence([ep["shapley_pair_mask"] for ep in episodes], batch_first=True).to(device)

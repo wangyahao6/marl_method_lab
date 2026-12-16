@@ -2,6 +2,7 @@ from components.optimizer_checkpoint import load_optimizer_state
 import copy
 from contextlib import nullcontext
 from math import isfinite
+import os
 
 import torch
 from components.episode_buffer import EpisodeBatch
@@ -81,12 +82,18 @@ class QLearner:
         self.neu_avg = {}
         self.mask = {}
 
+        # The number of agents can change between continual tasks; the hook reads
+        # the count of the batch currently being trained instead of a fixed value.
+        self.active_agents = args.n_agents
         for (name, module) in self.mac.agent.named_modules():  # time need to be added
             if isinstance(module, ActivateLayer):
                 self.mask[module.name] = th.ones_like(module.weight, device=args.device,dtype=th.int)
                 self.neu_data[module.name] = th.zeros_like(module.weight, device=args.device)
                 def hook(module, fea_in, fea_out):
-                    fea_out = fea_out.reshape(-1, args.n_agents, fea_out.shape[1]) # t(batch*agent, dim)  avg of each time
+                    n_agents = getattr(self.mac, "current_agents", self.active_agents)
+                    if fea_out.shape[0] % n_agents:
+                        raise ValueError("activation batch is not divisible by the agent count")
+                    fea_out = fea_out.reshape(-1, n_agents, fea_out.shape[1]) # t(batch*agent, dim)  avg of each time
                     self.neu_data[module.name] = self.neu_data[module.name] + th.mean(fea_out, dim=0)
                     return None
                 module.register_forward_hook(hook=hook)
@@ -112,6 +119,11 @@ class QLearner:
         self.target_mac = copy.deepcopy(mac)
 
         self.log_stats_t = -self.args.learner_log_interval - 1
+        # Optional independent continual-learning baseline.  The driver attaches
+        # the method object before training; None keeps the original FT/ER and
+        # action-preference behaviour untouched.
+        self.continual_method = None
+        self.continual_last_stats = None
         self.a2_trace = None
         if getattr(args, "a2_trace", False) and not getattr(args, "evaluate", False):
             window = args.trhr["window_updates"] if self.trhr is not None else 100
@@ -120,10 +132,12 @@ class QLearner:
                                     single_ff=single_ff, stages=getattr(args, "trace_stages", 0))
 
     def train(self, batch: EpisodeBatch, t_env: int, episode_num: int, check=False, preference=None,
-              *, gradient_monitor=None):
+              *, gradient_monitor=None, replay_td_terms=None):
         if preference is not None and not check:
             preference.begin_update()
         # Get the relevant quantities
+        n_agents = batch["obs"].shape[2]
+        self.active_agents = n_agents
         rewards = batch["reward"][:, :-1]
         actions = batch["actions"][:, :-1]
         terminated = batch["terminated"][:, :-1].float()
@@ -189,7 +203,12 @@ class QLearner:
         masked_td_error = td_error * mask
 
         # Normal L2 loss, take mean over actual data
-        loss = (masked_td_error ** 2).sum() / mask.sum()
+        error_sum, transition_count = (masked_td_error ** 2).sum(), mask.sum()
+        if replay_td_terms is not None:
+            replay_error, replay_count = replay_td_terms
+            error_sum = error_sum + replay_error
+            transition_count = transition_count + replay_count
+        loss = error_sum / transition_count
 
         if check:
             self.find(t_env)
@@ -202,12 +221,31 @@ class QLearner:
         if pref_loss is not None:
             weighted_pref_loss = preference.settings["weight"] * pref_loss
             loss = td_loss + weighted_pref_loss
+        continual = getattr(self, "continual_method", None)
+        continual_loss = None
+        if continual is not None:
+            continual_loss = continual.regularization_loss(self)
+            if continual_loss is not None:
+                loss = loss + continual_loss
         if gradient_monitor is not None:
             gradient_metrics = agent_gradient_metrics(self.mac.agent, td_loss, weighted_pref_loss)
 
         # Optimise
         self.optimiser.zero_grad()
         loss.backward()
+        continual_stats = {}
+        if continual is not None:
+            continual_stats = continual.after_backward(self) or {}
+            if continual_loss is not None:
+                continual_stats["cl_regularization_loss"] = float(continual_loss.detach().item())
+                td_value = float(td_loss.detach().item())
+                continual_stats["cl_td_loss"] = td_value
+                if td_value > 0.0:
+                    continual_stats["cl_reg_td_loss_ratio"] = float(
+                        continual_loss.detach().item()) / td_value
+            continual_stats.update(continual.diagnostics(self))
+            continual.latest_update_stats = dict(continual_stats)
+            self.continual_last_stats = dict(continual_stats)
         grad_norm = th.nn.utils.clip_grad_norm_(self.params, self.args.grad_norm_clip)
         snapshot = self.a2_trace.before_step() if self.a2_trace is not None else None
         self.optimiser.step()
@@ -229,8 +267,11 @@ class QLearner:
             self.logger.log_stat("grad_norm", grad_norm, t_env)
             mask_elems = mask.sum().item()
             self.logger.log_stat("td_error_abs", (masked_td_error.abs().sum().item()/mask_elems), t_env)
-            self.logger.log_stat("q_taken_mean", (chosen_action_qvals * mask).sum().item()/(mask_elems * self.args.n_agents), t_env)
-            self.logger.log_stat("target_mean", (targets * mask).sum().item()/(mask_elems * self.args.n_agents), t_env)
+            self.logger.log_stat("q_taken_mean", (chosen_action_qvals * mask).sum().item()/(mask_elems * n_agents), t_env)
+            self.logger.log_stat("target_mean", (targets * mask).sum().item()/(mask_elems * n_agents), t_env)
+            for name, value in (self.continual_last_stats or {}).items():
+                if isinstance(value, (int, float)) and isfinite(float(value)):
+                    self.logger.log_stat(name, float(value), t_env)
             self.log_stats_t = t_env
 
     def find(self, t_env):
@@ -384,8 +425,11 @@ class QLearner:
         if self.mixer is not None:
             th.save(self.mixer.state_dict(), "{}/mixer.th".format(path))
         th.save(self.optimiser.state_dict(), "{}/opt.th".format(path))
+        continual = getattr(self, "continual_method", None)
+        if continual is not None:
+            th.save(continual.state_dict(), "{}/continual_method.th".format(path))
 
-    def load_models(self, path):
+    def load_models(self, path, *, require_continual=True):
         self.mac.load_models(path)
         # Not quite right but I don't want to save target networks
         self.target_mac.load_models(path)
@@ -393,3 +437,12 @@ class QLearner:
             self.mixer.load_state_dict(th.load("{}/mixer.th".format(path), map_location=lambda storage, loc: storage))
         state = th.load("{}/opt.th".format(path), map_location="cpu")
         load_optimizer_state(self.optimiser, state, self.mac.agent)
+        continual = getattr(self, "continual_method", None)
+        if continual is not None:
+            saved = "{}/continual_method.th".format(path)
+            if os.path.isfile(saved):
+                continual.load_state_dict(th.load(saved, map_location="cpu"))
+            elif require_continual:
+                raise FileNotFoundError(
+                    "checkpoint has no continual method state but the run selects "
+                    f"{continual.name}; refusing to restore only the network parameters")

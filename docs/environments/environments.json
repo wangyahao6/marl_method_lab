@@ -69,6 +69,20 @@
       "actual_run_count": 4,
       "reported_complete_result_count": 4,
       "evidence_level": "complete_results"
+    },
+    {
+      "id": "smac_sequence",
+      "name": "Original SMAC sequences",
+      "implementation_paths": [
+        "drivers/continual/smac_sequence_environment.py",
+        "drivers/continual/smac_sequence_maps.py",
+        "drivers/continual/sc2_runtime.py",
+        "drivers/continual/smac_sequence_padding.py"
+      ],
+      "support_notes": "Original smac.env.StarCraft2Env with variable team sizes and padded agent inputs and actions.",
+      "actual_run_count": 0,
+      "reported_complete_result_count": 0,
+      "evidence_level": "code_only"
     }
   ]
 }

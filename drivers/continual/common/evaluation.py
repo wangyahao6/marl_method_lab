@@ -39,3 +39,14 @@ def evaluate_block(args, spec, controller_scheme, agent_state, task, seed, count
     finally:
         runner.close_env()
     return rows
+
+
+def record_seen_tasks(order, evaluate, *, exclude=None):
+    """Record supplementary evaluations once per task without blocking training."""
+    for task in dict.fromkeys(order):
+        if task == exclude:
+            continue
+        try:
+            evaluate(task)
+        except Exception:
+            logging.exception("Could not record supplementary evaluation for %s", task)

@@ -407,7 +407,7 @@ class RankPositionPreference(ActionSetPreference):
                                   action_count=scheme["avail_actions"]["vshape"][0])
 
     def task_loss(self, mac, pool, episodes):
-        batch, _ = batch_episodes(episodes, self.scheme, self.groups, mac.args.device,
+        batch, _ = batch_episodes(episodes, self.scheme, self.groups, mac.args.device, pool=pool,
                                   include_good=False, include_old_q=True)
         legal, decisions = decision_masks(batch)
         current_q = unroll(mac, batch, batch.max_seq_length - 1)
@@ -697,7 +697,7 @@ class RankingPreference(ActionSetPreference):
             self.statistics = topk_high_regret_statistics
 
     def task_loss(self, mac, pool, episodes):
-        batch, good = batch_episodes(episodes, self.scheme, self.groups, mac.args.device,
+        batch, good = batch_episodes(episodes, self.scheme, self.groups, mac.args.device, pool=pool,
                                      include_good=self.use_good_mask, include_old_q=True)
         legal, decisions = decision_masks(batch)
         if self.use_reference_valid_mask:

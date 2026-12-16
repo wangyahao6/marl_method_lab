@@ -173,5 +173,18 @@
     "smacv2/examples/rllib/model.py": "4c8eba48f1837a2a90f8237f4d1f026a1e794a037b88eacea10f22af3324f739",
     "smacv2/examples/rllib/run_ppo.py": "4bc18a3ceeab16ad4958f5211a6b0d4861f433d17cf8c2d0971db5af5ab2990b",
     "smacv2/examples/rllib/run_qmix.py": "3f6b423fde03ee4333600406c6eb116d9fe3563de1b95595644c03c9e4af0cf4"
+  },
+  "macpro_smac_maps_added": {
+    "source": "https://github.com/lilh76/MACPro",
+    "ref": "main",
+    "source_path": "src/envs/smac/smac/env/starcraft2/maps/SMAC_Maps",
+    "added_to": "vendor/smacv2/smacv2/env/starcraft2/maps/SMAC_Maps",
+    "note": "Four traditional SMAC maps added for the MACPro Marines/SZ sequences; existing SMACv2 maps and registry entries are unchanged.",
+    "sha256": {
+      "13m.SC2Map": "a00eb53a01f32c266b1ff25f55e929a9d6777acc0ea5ef54b4e4c5c0f088d340",
+      "4m.SC2Map": "21157831df957b44fc12a72746dc37ae78d19d466c12e9463273d5c5d6152057",
+      "2s1z_vs_3z.SC2Map": "935598ac20d185f7dbd6a5bc08ebbea2cff990f00856e0f3b52b64297edbba72",
+      "2s2z_vs_4s.SC2Map": "ff99cb8a086c6214e58a8fac66ed75eca67a5241f776807c3f7f1bebedef280d"
+    }
   }
 }

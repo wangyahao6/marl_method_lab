@@ -26,6 +26,28 @@
       "actual_run_count": 2
     },
     {
+      "id": "smac_sequence-sequence-b1318446a76706ff",
+      "environment_id": "smac_sequence",
+      "task_ids": [
+        "smac_sequence-task-437573d1f2cdce4f",
+        "smac_sequence-task-7b2eb0d1e6a34d4d",
+        "smac_sequence-task-648dddbf7c1f59b9",
+        "smac_sequence-task-51ae1caa42527925"
+      ],
+      "actual_run_count": 0
+    },
+    {
+      "id": "smac_sequence-sequence-e70e7df0926506b2",
+      "environment_id": "smac_sequence",
+      "task_ids": [
+        "smac_sequence-task-943dedddcd576122",
+        "smac_sequence-task-b38210df7750f07e",
+        "smac_sequence-task-eae915f152819fc9",
+        "smac_sequence-task-668d3f9c78facb0e"
+      ],
+      "actual_run_count": 0
+    },
+    {
       "id": "smacv2-sequence-0579b45f24497b26",
       "environment_id": "smacv2",
       "task_ids": [
@@ -560,6 +582,270 @@
         "docs/results/runtime_records.jsonl#line=159"
       ],
       "associated_run_count": 2
+    },
+    {
+      "id": "smac_sequence-task-437573d1f2cdce4f",
+      "environment_id": "smac_sequence",
+      "map": "5m_vs_6m",
+      "definition": {
+        "map": "5m_vs_6m",
+        "n_agents": 5,
+        "n_enemies": 6,
+        "limit": 70,
+        "a_race": "T",
+        "b_race": "T",
+        "unit_type_bits": 0,
+        "map_type": "marines"
+      },
+      "shape": {},
+      "environment_settings": {
+        "difficulty": "7",
+        "step_mul": 8,
+        "game_version": "4.10"
+      },
+      "labels": [
+        "5m_vs_6m"
+      ],
+      "sources": [
+        "configs/continual/smac_sequence/marines.json",
+        "configs/continual/smac_sequence/marines_agem.json",
+        "configs/continual/smac_sequence/marines_er.json",
+        "configs/continual/smac_sequence/marines_ewc.json",
+        "configs/continual/smac_sequence/marines_igapr.json",
+        "configs/continual/smac_sequence/marines_mas.json"
+      ],
+      "associated_run_count": 0
+    },
+    {
+      "id": "smac_sequence-task-51ae1caa42527925",
+      "environment_id": "smac_sequence",
+      "map": "8m_vs_9m",
+      "definition": {
+        "map": "8m_vs_9m",
+        "n_agents": 8,
+        "n_enemies": 9,
+        "limit": 120,
+        "a_race": "T",
+        "b_race": "T",
+        "unit_type_bits": 0,
+        "map_type": "marines"
+      },
+      "shape": {},
+      "environment_settings": {
+        "difficulty": "7",
+        "step_mul": 8,
+        "game_version": "4.10"
+      },
+      "labels": [
+        "8m_vs_9m"
+      ],
+      "sources": [
+        "configs/continual/smac_sequence/marines.json",
+        "configs/continual/smac_sequence/marines_agem.json",
+        "configs/continual/smac_sequence/marines_er.json",
+        "configs/continual/smac_sequence/marines_ewc.json",
+        "configs/continual/smac_sequence/marines_igapr.json",
+        "configs/continual/smac_sequence/marines_mas.json"
+      ],
+      "associated_run_count": 0
+    },
+    {
+      "id": "smac_sequence-task-648dddbf7c1f59b9",
+      "environment_id": "smac_sequence",
+      "map": "4m",
+      "definition": {
+        "map": "4m",
+        "n_agents": 4,
+        "n_enemies": 4,
+        "limit": 70,
+        "a_race": "T",
+        "b_race": "T",
+        "unit_type_bits": 0,
+        "map_type": "marines"
+      },
+      "shape": {},
+      "environment_settings": {
+        "difficulty": "7",
+        "step_mul": 8,
+        "game_version": "4.10"
+      },
+      "labels": [
+        "4m"
+      ],
+      "sources": [
+        "configs/continual/smac_sequence/marines.json",
+        "configs/continual/smac_sequence/marines_agem.json",
+        "configs/continual/smac_sequence/marines_er.json",
+        "configs/continual/smac_sequence/marines_ewc.json",
+        "configs/continual/smac_sequence/marines_igapr.json",
+        "configs/continual/smac_sequence/marines_mas.json"
+      ],
+      "associated_run_count": 0
+    },
+    {
+      "id": "smac_sequence-task-668d3f9c78facb0e",
+      "environment_id": "smac_sequence",
+      "map": "2s2z_vs_4s",
+      "definition": {
+        "map": "2s2z_vs_4s",
+        "n_agents": 4,
+        "n_enemies": 4,
+        "limit": 100,
+        "a_race": "P",
+        "b_race": "P",
+        "unit_type_bits": 2,
+        "map_type": "stalkers_and_zealots"
+      },
+      "shape": {},
+      "environment_settings": {
+        "difficulty": "7",
+        "step_mul": 8,
+        "game_version": "4.10"
+      },
+      "labels": [
+        "2s2z_vs_4s"
+      ],
+      "sources": [
+        "configs/continual/smac_sequence/sz.json",
+        "configs/continual/smac_sequence/sz_agem.json",
+        "configs/continual/smac_sequence/sz_er.json",
+        "configs/continual/smac_sequence/sz_ewc.json",
+        "configs/continual/smac_sequence/sz_igapr.json",
+        "configs/continual/smac_sequence/sz_mas.json"
+      ],
+      "associated_run_count": 0
+    },
+    {
+      "id": "smac_sequence-task-7b2eb0d1e6a34d4d",
+      "environment_id": "smac_sequence",
+      "map": "13m",
+      "definition": {
+        "map": "13m",
+        "n_agents": 13,
+        "n_enemies": 13,
+        "limit": 150,
+        "a_race": "T",
+        "b_race": "T",
+        "unit_type_bits": 0,
+        "map_type": "marines"
+      },
+      "shape": {},
+      "environment_settings": {
+        "difficulty": "7",
+        "step_mul": 8,
+        "game_version": "4.10"
+      },
+      "labels": [
+        "13m"
+      ],
+      "sources": [
+        "configs/continual/smac_sequence/marines.json",
+        "configs/continual/smac_sequence/marines_agem.json",
+        "configs/continual/smac_sequence/marines_er.json",
+        "configs/continual/smac_sequence/marines_ewc.json",
+        "configs/continual/smac_sequence/marines_igapr.json",
+        "configs/continual/smac_sequence/marines_mas.json"
+      ],
+      "associated_run_count": 0
+    },
+    {
+      "id": "smac_sequence-task-943dedddcd576122",
+      "environment_id": "smac_sequence",
+      "map": "2s1z_vs_3z",
+      "definition": {
+        "map": "2s1z_vs_3z",
+        "n_agents": 3,
+        "n_enemies": 3,
+        "limit": 100,
+        "a_race": "P",
+        "b_race": "P",
+        "unit_type_bits": 2,
+        "map_type": "stalkers_and_zealots"
+      },
+      "shape": {},
+      "environment_settings": {
+        "difficulty": "7",
+        "step_mul": 8,
+        "game_version": "4.10"
+      },
+      "labels": [
+        "2s1z_vs_3z"
+      ],
+      "sources": [
+        "configs/continual/smac_sequence/sz.json",
+        "configs/continual/smac_sequence/sz_agem.json",
+        "configs/continual/smac_sequence/sz_er.json",
+        "configs/continual/smac_sequence/sz_ewc.json",
+        "configs/continual/smac_sequence/sz_igapr.json",
+        "configs/continual/smac_sequence/sz_mas.json"
+      ],
+      "associated_run_count": 0
+    },
+    {
+      "id": "smac_sequence-task-b38210df7750f07e",
+      "environment_id": "smac_sequence",
+      "map": "2s3z",
+      "definition": {
+        "map": "2s3z",
+        "n_agents": 5,
+        "n_enemies": 5,
+        "limit": 120,
+        "a_race": "P",
+        "b_race": "P",
+        "unit_type_bits": 2,
+        "map_type": "stalkers_and_zealots"
+      },
+      "shape": {},
+      "environment_settings": {
+        "difficulty": "7",
+        "step_mul": 8,
+        "game_version": "4.10"
+      },
+      "labels": [
+        "2s3z"
+      ],
+      "sources": [
+        "configs/continual/smac_sequence/sz.json",
+        "configs/continual/smac_sequence/sz_agem.json",
+        "configs/continual/smac_sequence/sz_er.json",
+        "configs/continual/smac_sequence/sz_ewc.json",
+        "configs/continual/smac_sequence/sz_igapr.json",
+        "configs/continual/smac_sequence/sz_mas.json"
+      ],
+      "associated_run_count": 0
+    },
+    {
+      "id": "smac_sequence-task-eae915f152819fc9",
+      "environment_id": "smac_sequence",
+      "map": "3s5z",
+      "definition": {
+        "map": "3s5z",
+        "n_agents": 8,
+        "n_enemies": 8,
+        "limit": 150,
+        "a_race": "P",
+        "b_race": "P",
+        "unit_type_bits": 2,
+        "map_type": "stalkers_and_zealots"
+      },
+      "shape": {},
+      "environment_settings": {
+        "difficulty": "7",
+        "step_mul": 8,
+        "game_version": "4.10"
+      },
+      "labels": [
+        "3s5z"
+      ],
+      "sources": [
+        "configs/continual/smac_sequence/sz.json",
+        "configs/continual/smac_sequence/sz_agem.json",
+        "configs/continual/smac_sequence/sz_er.json",
+        "configs/continual/smac_sequence/sz_ewc.json",
+        "configs/continual/smac_sequence/sz_igapr.json",
+        "configs/continual/smac_sequence/sz_mas.json"
+      ],
+      "associated_run_count": 0
     },
     {
       "id": "smacv2-task-03fbf4ba0bfbac7a",
@@ -7633,6 +7919,70 @@
       "evidence_level": "actual_runs"
     },
     {
+      "id": "smac_sequence-task_sequence-b1318446a76706ff",
+      "environment_id": "smac_sequence",
+      "kind": "task_sequence",
+      "task_ids": [
+        "smac_sequence-task-437573d1f2cdce4f",
+        "smac_sequence-task-7b2eb0d1e6a34d4d",
+        "smac_sequence-task-648dddbf7c1f59b9",
+        "smac_sequence-task-51ae1caa42527925"
+      ],
+      "name": "5m_vs_6m → 13m → 4m → 8m_vs_9m",
+      "protocol_ids": [
+        "smac_sequence_marines",
+        "smac_sequence_marines_agem",
+        "smac_sequence_marines_er",
+        "smac_sequence_marines_ewc",
+        "smac_sequence_marines_igapr_top1_truncated_softplus",
+        "smac_sequence_marines_mas"
+      ],
+      "sources": [
+        "configs/continual/smac_sequence/marines.json",
+        "configs/continual/smac_sequence/marines_agem.json",
+        "configs/continual/smac_sequence/marines_er.json",
+        "configs/continual/smac_sequence/marines_ewc.json",
+        "configs/continual/smac_sequence/marines_igapr.json",
+        "configs/continual/smac_sequence/marines_mas.json"
+      ],
+      "task_sequence_id": "smac_sequence-sequence-b1318446a76706ff",
+      "actual_run_count": 0,
+      "reported_complete_result_count": 0,
+      "evidence_level": "code_only"
+    },
+    {
+      "id": "smac_sequence-task_sequence-e70e7df0926506b2",
+      "environment_id": "smac_sequence",
+      "kind": "task_sequence",
+      "task_ids": [
+        "smac_sequence-task-943dedddcd576122",
+        "smac_sequence-task-b38210df7750f07e",
+        "smac_sequence-task-eae915f152819fc9",
+        "smac_sequence-task-668d3f9c78facb0e"
+      ],
+      "name": "2s1z_vs_3z → 2s3z → 3s5z → 2s2z_vs_4s",
+      "protocol_ids": [
+        "smac_sequence_sz",
+        "smac_sequence_sz_agem",
+        "smac_sequence_sz_er",
+        "smac_sequence_sz_ewc",
+        "smac_sequence_sz_igapr_top1_truncated_softplus",
+        "smac_sequence_sz_mas"
+      ],
+      "sources": [
+        "configs/continual/smac_sequence/sz.json",
+        "configs/continual/smac_sequence/sz_agem.json",
+        "configs/continual/smac_sequence/sz_er.json",
+        "configs/continual/smac_sequence/sz_ewc.json",
+        "configs/continual/smac_sequence/sz_igapr.json",
+        "configs/continual/smac_sequence/sz_mas.json"
+      ],
+      "task_sequence_id": "smac_sequence-sequence-e70e7df0926506b2",
+      "actual_run_count": 0,
+      "reported_complete_result_count": 0,
+      "evidence_level": "code_only"
+    },
+    {
       "id": "smacv2-task-035571da58912746",
       "environment_id": "smacv2",
       "kind": "task",
@@ -10998,6 +11348,78 @@
       "protocol_id": "unknown",
       "environment_id": "smacv2",
       "benchmark_id": "unknown"
+    },
+    {
+      "path": "configs/continual/smac_sequence/marines.json",
+      "protocol_id": "smac_sequence_marines",
+      "environment_id": "smac_sequence",
+      "benchmark_id": "smac_sequence-task_sequence-b1318446a76706ff"
+    },
+    {
+      "path": "configs/continual/smac_sequence/marines_agem.json",
+      "protocol_id": "smac_sequence_marines_agem",
+      "environment_id": "smac_sequence",
+      "benchmark_id": "smac_sequence-task_sequence-b1318446a76706ff"
+    },
+    {
+      "path": "configs/continual/smac_sequence/marines_er.json",
+      "protocol_id": "smac_sequence_marines_er",
+      "environment_id": "smac_sequence",
+      "benchmark_id": "smac_sequence-task_sequence-b1318446a76706ff"
+    },
+    {
+      "path": "configs/continual/smac_sequence/marines_ewc.json",
+      "protocol_id": "smac_sequence_marines_ewc",
+      "environment_id": "smac_sequence",
+      "benchmark_id": "smac_sequence-task_sequence-b1318446a76706ff"
+    },
+    {
+      "path": "configs/continual/smac_sequence/marines_igapr.json",
+      "protocol_id": "smac_sequence_marines_igapr_top1_truncated_softplus",
+      "environment_id": "smac_sequence",
+      "benchmark_id": "smac_sequence-task_sequence-b1318446a76706ff"
+    },
+    {
+      "path": "configs/continual/smac_sequence/marines_mas.json",
+      "protocol_id": "smac_sequence_marines_mas",
+      "environment_id": "smac_sequence",
+      "benchmark_id": "smac_sequence-task_sequence-b1318446a76706ff"
+    },
+    {
+      "path": "configs/continual/smac_sequence/sz.json",
+      "protocol_id": "smac_sequence_sz",
+      "environment_id": "smac_sequence",
+      "benchmark_id": "smac_sequence-task_sequence-e70e7df0926506b2"
+    },
+    {
+      "path": "configs/continual/smac_sequence/sz_agem.json",
+      "protocol_id": "smac_sequence_sz_agem",
+      "environment_id": "smac_sequence",
+      "benchmark_id": "smac_sequence-task_sequence-e70e7df0926506b2"
+    },
+    {
+      "path": "configs/continual/smac_sequence/sz_er.json",
+      "protocol_id": "smac_sequence_sz_er",
+      "environment_id": "smac_sequence",
+      "benchmark_id": "smac_sequence-task_sequence-e70e7df0926506b2"
+    },
+    {
+      "path": "configs/continual/smac_sequence/sz_ewc.json",
+      "protocol_id": "smac_sequence_sz_ewc",
+      "environment_id": "smac_sequence",
+      "benchmark_id": "smac_sequence-task_sequence-e70e7df0926506b2"
+    },
+    {
+      "path": "configs/continual/smac_sequence/sz_igapr.json",
+      "protocol_id": "smac_sequence_sz_igapr_top1_truncated_softplus",
+      "environment_id": "smac_sequence",
+      "benchmark_id": "smac_sequence-task_sequence-e70e7df0926506b2"
+    },
+    {
+      "path": "configs/continual/smac_sequence/sz_mas.json",
+      "protocol_id": "smac_sequence_sz_mas",
+      "environment_id": "smac_sequence",
+      "benchmark_id": "smac_sequence-task_sequence-e70e7df0926506b2"
     },
     {
       "path": "configs/continual/task_transfer/history.json",

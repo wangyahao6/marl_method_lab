@@ -7,6 +7,10 @@ import torch as th
 class BasicMAC:
     def __init__(self, scheme, groups, args):
         self.n_agents = args.n_agents
+        # Width of the agent-id one-hot. A continual sequence may change the real
+        # agent count per task, but the encoding width (and therefore the Agent
+        # input width) stays fixed inside one experiment group.
+        self.agent_id_dim = getattr(args, "agent_id_dim", None) or args.n_agents
         self.args = args
         input_shape = self._get_input_shape(scheme)
         self._build_agents(input_shape)
@@ -15,6 +19,12 @@ class BasicMAC:
         self.action_selector = action_REGISTRY[args.action_selector](args)
 
         self.hidden_states = None
+        self._hidden_agents = None
+        self.current_agents = self.n_agents
+
+    @staticmethod
+    def _agent_count(ep_batch):
+        return ep_batch["obs"].shape[2]
 
     def select_actions(self, ep_batch, t_ep, t_env, bs=slice(None), test_mode=False):
         # Only select actions for the selected batch elements in bs
@@ -24,6 +34,13 @@ class BasicMAC:
         return chosen_actions
 
     def forward(self, ep_batch, t, test_mode=False):
+        n_agents = self._agent_count(ep_batch)
+        self.current_agents = n_agents
+        # ``hidden_states`` keeps the historical (batch*agents, hidden) layout;
+        # remember which agent count produced it instead of reshaping the stored
+        # tensor, so saved continuation state keeps its existing format.
+        if self.hidden_states is None or self._hidden_agents != n_agents:
+            self.init_hidden(ep_batch.batch_size, n_agents)
         agent_inputs = self._build_inputs(ep_batch, t)
         avail_actions = ep_batch["avail_actions"][:, t]
         agent_outs, self.hidden_states = self.agent(agent_inputs, self.hidden_states)
@@ -33,7 +50,7 @@ class BasicMAC:
 
             if getattr(self.args, "mask_before_softmax", True):
                 # Make the logits for unavailable actions very negative to minimise their affect on the softmax
-                reshaped_avail_actions = avail_actions.reshape(ep_batch.batch_size * self.n_agents, -1)
+                reshaped_avail_actions = avail_actions.reshape(ep_batch.batch_size * n_agents, -1)
                 agent_outs[reshaped_avail_actions == 0] = -1e10
 
             agent_outs = th.nn.functional.softmax(agent_outs, dim=-1)
@@ -51,10 +68,14 @@ class BasicMAC:
                     # Zero out the unavailable actions
                     agent_outs[reshaped_avail_actions == 0] = 0.0
 
-        return agent_outs.view(ep_batch.batch_size, self.n_agents, -1)
+        return agent_outs.view(ep_batch.batch_size, n_agents, -1)
 
-    def init_hidden(self, batch_size):
-        self.hidden_states = self.agent.init_hidden().unsqueeze(0).expand(batch_size, self.n_agents, -1)  # bav
+    def init_hidden(self, batch_size, n_agents=None):
+        # The optional count keeps the state aligned with a task whose roster
+        # differs from ``args.n_agents``; ``forward`` also re-checks it per batch.
+        agents = self.n_agents if n_agents is None else n_agents
+        self._hidden_agents = agents
+        self.hidden_states = self.agent.init_hidden().unsqueeze(0).expand(batch_size, agents, -1)  # bav
 
     def parameters(self):
         return self.agent.parameters()
@@ -78,6 +99,7 @@ class BasicMAC:
         # Assumes homogenous agents with flat observations.
         # Other MACs might want to e.g. delegate building inputs to each agent
         bs = batch.batch_size
+        n_agents = self._agent_count(batch)
         inputs = []
         inputs.append(batch["obs"][:, t])  # b1av
         if self.args.obs_last_action:
@@ -86,9 +108,10 @@ class BasicMAC:
             else:
                 inputs.append(batch["actions_onehot"][:, t-1])
         if self.args.obs_agent_id:
-            inputs.append(th.eye(self.n_agents, device=batch.device).unsqueeze(0).expand(bs, -1, -1))
+            ids = th.eye(self.agent_id_dim, device=batch.device)[:n_agents]
+            inputs.append(ids.unsqueeze(0).expand(bs, -1, -1))
 
-        inputs = th.cat([x.reshape(bs*self.n_agents, -1) for x in inputs], dim=1)
+        inputs = th.cat([x.reshape(bs*n_agents, -1) for x in inputs], dim=1)
         return inputs
 
     def _get_input_shape(self, scheme):
@@ -96,6 +119,6 @@ class BasicMAC:
         if self.args.obs_last_action:
             input_shape += scheme["actions_onehot"]["vshape"][0]
         if self.args.obs_agent_id:
-            input_shape += self.n_agents
+            input_shape += self.agent_id_dim
 
         return input_shape

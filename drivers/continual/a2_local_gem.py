@@ -73,7 +73,18 @@ def td_loss(mac,target_mac,batch,args):
 
     The detached Double-Q target is fixed within this loss evaluation. Recurrent
     histories start at episode0; targets are never differentiated through.
+
+    This loss is defined for one batch.  A-GEM aggregates memory tasks by
+    calling it once per historical task and summing the task gradients with
+    equal weight; merging tasks into one batch would instead weight tasks by
+    their valid-transition counts.
     """
+    error_sum, count = td_loss_terms(mac, target_mac, batch, args)
+    return error_sum / count
+
+
+def td_loss_terms(mac, target_mac, batch, args):
+    """Return the squared VDN TD error sum and valid transition count."""
     rewards=batch['reward'][:,:-1];actions=batch['actions'][:,:-1]
     terminated=batch['terminated'][:,:-1].float();mask=batch['filled'][:,:-1].float().clone()
     mask[:,1:]*=1-terminated[:,:-1];avail=batch['avail_actions']
@@ -90,8 +101,7 @@ def td_loss(mac,target_mac,batch,args):
             nxt=th.gather(tq,3,aq).squeeze(3)
         else:nxt=tq.max(3)[0]
         targets=rewards+args.gamma*(1-terminated)*nxt.sum(2,keepdim=True)
-    loss=(((chosen-targets)*mask)**2).sum()/mask.sum()
-    return loss
+    return (((chosen-targets)*mask)**2).sum(), mask.sum()
 
 
 class A2LocalGEM:

@@ -1,0 +1,50 @@
+"""Task-balanced replay for VDN tasks with different episode layouts."""
+
+from a2_local_gem import td_loss_terms
+from components.task_replay import balanced_sample_counts, sample_episode_indices
+
+
+class SMACSequenceReplay:
+    def __init__(self, capacity):
+        self.capacity = capacity
+        self.history = {}
+        self.current_capacity = capacity
+
+    def start(self):
+        share, extra = divmod(self.capacity, len(self.history) + 1)
+        for index, task in enumerate(self.history):
+            episodes = self.history[task]
+            quota = share + (index < extra)
+            if episodes.batch_size > quota:
+                self.history[task] = episodes[list(range(episodes.batch_size - quota,
+                                                         episodes.batch_size))]
+        self.current_capacity = share
+
+    def finish(self, task, buffer):
+        count = buffer.episodes_in_buffer
+        if count:
+            start = buffer.buffer_index if count == buffer.buffer_size else 0
+            indices = list(range(start, count)) + list(range(start))
+            share, extra = divmod(self.capacity, len(self.history) + 2)
+            quota = share + (len(self.history) < extra)
+            self.history[task] = buffer[indices[-quota:]]
+
+    def current_count(self, batch_size):
+        return batch_size // 2 if self.history else batch_size
+
+    def reference_terms(self, learner, task, batch_size):
+        if not self.history:
+            return None, {task: batch_size}
+        counts = balanced_sample_counts(task, list(self.history), batch_size)
+        error_sum = count = 0
+        for owner, episodes in self.history.items():
+            if owner not in counts:
+                continue
+            indices = sample_episode_indices(episodes.batch_size, counts[owner])
+            batch = episodes[indices]
+            batch = batch[:, :int(batch.max_t_filled())]
+            batch.to(learner.args.device)
+            error, transitions = td_loss_terms(learner.mac, learner.target_mac, batch, learner.args)
+            error_sum = error_sum + error
+            count = count + transitions
+        return (error_sum, count), counts

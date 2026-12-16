@@ -16,7 +16,8 @@ PROTOCOL = json.loads(Path(os.environ['MARL_PROTOCOL']).read_text())
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / 'src'))
 sys.path.insert(0, str(ROOT / 'vendor/smacv2'))
-os.environ['SC2PATH'] = str(ROOT / 'runtime/SMACv2StarCraftII')
+from sc2_runtime import CONTINUAL_SC2PATH
+os.environ['SC2PATH'] = str(CONTINUAL_SC2PATH)
 import numpy as np
 import torch as th
 import yaml
@@ -25,13 +26,10 @@ from common.metrics import Metrics, record_evaluation
 from common.records import append, attach_legacy_metrics, write
 from common.exploration import epsilon_on_switch
 from common.runtime import begin_environment_audit, episode_spec, log_task_epsilon, td_sample
-from environment import SequentialProtoss
 from protection import SoftProtection, NullProtection
-# ReBorn envs/__init__.py imports original SMAC unconditionally. Importing both
-# SMAC registries creates duplicate PySC2 map names. Supply only the SMACv2
-# registry to the unchanged runner in this dedicated process.
+# Load SMACv2 lazily to avoid duplicate PySC2 map names with original SMAC.
 environment_module = ModuleType('envs')
-environment_module.REGISTRY = {'sequential_protoss': SequentialProtoss}
+environment_module.REGISTRY = {}
 sys.modules['envs'] = environment_module
 from components.episode_buffer import ReplayBuffer
 from components.transforms import OneHot  # Legacy import used by offline scripts.
@@ -105,6 +103,7 @@ def main():
         logger = Logger(logging.getLogger(out.name))
         attach_legacy_metrics(logger, out)
         metrics = Metrics(out, o.algorithm, o.condition, o.seed)
+        from environment import SequentialProtoss
         environments['sequential_protoss'] = SequentialProtoss
         runner = EpisodeRunner(args, logger)
         info = runner.get_env_info()

@@ -164,6 +164,63 @@ class ExperimentIndexTest(unittest.TestCase):
         with patch.object(index.ast, 'parse', return_value=tree):
             self.assertEqual(index.backbone_signature(text, 'RNNAgent', True), expected)
 
+    def smac_sequence_protocol(self, tasks=None):
+        tasks = tasks or ['5m_vs_6m', '13m', '4m', '8m_vs_9m']
+        return {'id': 'smac_sequence_marines', 'group': 'marines', 'tasks': tasks,
+                'stages': [{'task': name, 'steps': 500000} for name in tasks],
+                'evaluation': {'seeds': [91101, 91102], 'episodes_per_seed': 16},
+                'action_set': {'batch_episodes': 8},
+                'topk_preference': {'weight': 1.0, 'k': 1, 'min_gap': 0.5}}
+
+    def test_smac_sequence_protocols_use_their_own_suite_environment_and_sequence(self):
+        protocol = self.smac_sequence_protocol()
+        directory = self.root / 'configs/continual/smac_sequence'
+        directory.mkdir(parents=True)
+        (directory / 'marines.json').write_text(json.dumps(protocol))
+        with patch.object(index.Builder, 'local_runtime'):
+            b = self.builder().build()
+        smac_sequence = [bench for bench in b.benchmarks.values()
+                  if bench['environment_id'] == 'smac_sequence']
+        self.assertEqual(len(smac_sequence), 1)
+        bench = smac_sequence[0]
+        self.assertEqual(bench['kind'], 'task_sequence')
+        self.assertEqual(bench['name'], '5m_vs_6m → 13m → 4m → 8m_vs_9m')
+        self.assertIn('smac_sequence_marines', bench['protocol_ids'])
+        self.assertTrue(all(task.startswith('smac_sequence-task-') for task in bench['task_ids']))
+        protocol_sources = [row for row in b.protocols if row['protocol_id'] == 'smac_sequence_marines']
+        self.assertEqual(len(protocol_sources), 1)
+        self.assertEqual(protocol_sources[0]['environment_id'], 'smac_sequence')
+        # No smacv2 sequence claims the same ordered task labels.
+        self.assertFalse([bench for bench in b.benchmarks.values()
+                          if bench['environment_id'] == 'smacv2'
+                          and bench['kind'] == 'task_sequence'
+                          and '5m_vs_6m' in bench['name']])
+        # A run on the smac_sequence suite lands in the smac_sequence environment.
+        b.candidate('smac_sequence_attempt001', dict(status='completed'),
+                    {'env': 'smac_sequence', 'algorithm': 'vdn_1ff', 'method': 'baseline',
+                     'seed': 2222}, protocol, {'suite': 'smac_sequence'},
+                    'runs.csv#row=2', 'experiment', [])
+        self.assertEqual(b.runs['smac_sequence_attempt001'][0]['environment_id'], 'smac_sequence')
+
+    def test_smac_sequence_task_identity_ignores_budget_but_keeps_environment_definition(self):
+        protocol = self.smac_sequence_protocol()
+        short = dict(protocol, stages=[{'task': stage['task'], 'steps': 1}
+                                       for stage in protocol['stages']])
+        long = index.task_spec({}, protocol, 'smac_sequence', root=self.root)
+        brief = index.task_spec({}, short, 'smac_sequence', root=self.root)
+        self.assertEqual(long['definitions'], brief['definitions'])
+        self.assertEqual(long['kind'], 'task_sequence')
+        first = long['definitions'][0]
+        self.assertEqual(first['environment_id'], 'smac_sequence')
+        self.assertEqual(first['map'], '5m_vs_6m')
+        self.assertEqual(first['definition']['n_agents'], 5)
+        self.assertEqual(first['definition']['limit'], 70)
+        self.assertEqual(first['environment_settings'],
+                         {'difficulty': '7', 'game_version': '4.10', 'step_mul': 8})
+        reordered = self.smac_sequence_protocol(['13m', '5m_vs_6m', '4m', '8m_vs_9m'])
+        self.assertNotEqual(long['definitions'],
+                            index.task_spec({}, reordered, 'smac_sequence', root=self.root)['definitions'])
+
     def test_registry_keys_and_signatures_normalize_legacy_index_nodes(self):
         target = ast.parse('REGISTRY["rnn"] = RNNAgent').body[0].targets[0]
         self.assertEqual(index.registry_key(target), 'rnn')
