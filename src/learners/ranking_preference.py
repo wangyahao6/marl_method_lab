@@ -174,12 +174,32 @@ def _topk_margin_loss(current_q, reference_q, legal, decisions, settings, penalt
 
 
 @th.no_grad()
+def _set_representative_pairs(current_q, reference_q, old, scale, legal, decisions, settings):
+    """IGAPR-Set: select good/bad sets relative to historical best, with optional Top-k cap and hysteresis."""
+    gap = old.masked_fill(~legal, -th.inf).amax(dim=-1, keepdim=True) - old
+    good = legal & (gap < settings["positive_gap"])
+    if "positive_top_k" in settings:
+        cap = legal.sum(dim=-1).clamp(max=settings["positive_top_k"])
+        good = good & _topk_actions(reference_q, legal, cap)
+    bad = legal & (gap >= settings["min_gap"]) & decisions.unsqueeze(-1)
+    selector = settings.get("positive_selector", "max")
+    score = current_q / scale - gap if selector == "hysteresis" else current_q
+    winner = score.masked_fill(~good, -th.inf).argmax(dim=-1, keepdim=True)
+    positive = th.zeros_like(legal).scatter_(-1, winner, True) & good
+    # Native loss uses the reference sign and a single upper-triangular entry per pair.
+    directed = positive.unsqueeze(-1) & bad.unsqueeze(-2)
+    return (directed | directed.transpose(-1, -2)).triu(1)
+
+
+@th.no_grad()
 def topk_pair_gap_values(current_q, reference_q, legal, decisions, settings):
     """Diagnostic values on exactly the native filtered K1 pairs; no gradient effect."""
     decisions = decisions & (legal.sum(-1) >= 2)
     old, scale, _, _ = reference_order(reference_q, legal, settings["q_scale_floor"])
     old_gap, _, _, pairs = full_rank_pairs(old, legal, decisions, settings)
     pairs, _ = _filter_topk_pairs(reference_q, legal, pairs, settings["k"])
+    if "positive_gap" in settings:
+        pairs = _set_representative_pairs(current_q, reference_q, old, scale, legal, decisions, settings)
     signed = old_gap.sign() * (current_q.detach().unsqueeze(-1) - current_q.detach().unsqueeze(-2)) / scale.unsqueeze(-1)
     counts = pairs.sum((-2, -1))
     state_means = signed.masked_fill(~pairs, 0).sum((-2, -1)) / counts.clamp_min(1)
@@ -287,6 +307,8 @@ def _full_rank_loss(current_q, reference_q, legal, decisions, settings, penalty=
         pairs = pairs & pair_selection
     if k is not None:
         pairs, effective_k = _filter_topk_pairs(reference_q, legal, pairs, k)
+        if "positive_gap" in settings:
+            pairs = _set_representative_pairs(current_q, reference_q, old, scale, legal, decisions, settings)
 
     if pair_selector is not None:
         pairs, selected_stats = pair_selector(pairs)

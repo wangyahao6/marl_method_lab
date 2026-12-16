@@ -20,7 +20,7 @@ ACTION_SET_DEFAULTS = dict(batch_episodes=8, batch_episodes_per_task=8, success_
 
 PREFERENCE_DEFAULTS = {"topk_preference": TOPK_DEFAULTS, IGAPR_METHOD: CPR_MARGIN_DEFAULTS}
 
-SUPPORTED_KEYS = {"architecture", "id", "group", "tasks", "stages", "epsilon_on_switch",
+SUPPORTED_KEYS = {"fork_from", "prefix_only", "pear_validation", "final_seeds", "architecture", "id", "group", "tasks", "stages", "epsilon_on_switch",
                   "replay_on_switch", "sc2_game_version", "evaluation", "action_set",
                   *PREFERENCE_METHODS, "continual_method", "buffer_size", "description"}
 
@@ -111,7 +111,10 @@ def validate(protocol, algorithm, method):
     for name, defaults in PREFERENCE_DEFAULTS.items():
         if name not in protocol and method != name:
             continue
-        options = _settings(protocol.get(name, {}), defaults)
+        raw = dict(protocol.get(name, {}))
+        selector = raw.pop("positive_selector", "max")
+        gap = raw.pop("positive_gap", None)
+        options = _settings(raw, defaults)
         if method != name:
             continue
         if not _positive_integer(options["k"]) or options["k"] >= sizes["n_actions"] - 1:
@@ -121,6 +124,10 @@ def validate(protocol, algorithm, method):
                 raise ValueError(f"{name}.{key} must be finite and nonnegative")
         if options["temperature"] == 0 or options["q_scale_floor"] == 0:
             raise ValueError(f"{name} temperature and q_scale_floor must be positive")
+        if gap is not None:
+            if name != IGAPR_METHOD or not 0 < gap <= options["min_gap"] or selector not in ("max", "hysteresis"):
+                raise ValueError("invalid Set parameters")
+            options.update(positive_gap=gap, positive_selector=selector)
         ranking[name] = options
 
     buffer_size = protocol.get("buffer_size", 5000)

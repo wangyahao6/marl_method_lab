@@ -27,10 +27,10 @@ def initialize_pool(pool, initial_win_rate):
 
 
 @th.no_grad()
-def update_pool(mac, pool, scheme, groups, phase, current_win_rate, checkpoint, *, chunk_size=8):
+def update_pool(mac, pool, scheme, groups, phase, current_win_rate, checkpoint, *, chunk_size=8, allow_ties=False):
     start = perf_counter()
     previous = pool['best_win_rate']
-    gate = current_win_rate > previous
+    gate = current_win_rate >= previous if allow_ties else current_win_rate > previous
     decisions_count = changed_count = q_vectors = 0
     if gate:
         for offset in range(0, len(pool['episodes']), chunk_size):

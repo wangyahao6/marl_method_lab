@@ -28,3 +28,10 @@ python scripts/run.py --suite smac --task sz --architecture pia --algorithm qmix
 - 参考 [MACPro](https://github.com/lilh76/MACPro/blob/950b7a259eb5fe171dcc8f3e24f5fd1448b92466/src/modules/agents/attn_agent.py) 的自身查询与分组聚合，以及 [COMAD](https://github.com/yuchen2003/comad-icml26/blob/206556b0245416aaa96d8bb2a986ece0958e5efd/src/modules/agents/transfer/tr_agent.py) 的逐目标动作头。当前实现只使用局部观测做决策。每行 9 维，顺序为自身、队友、敌人。自身前四维为移动可行性，其他实体为可见或可攻击标记、距离和相对坐标。后五维为生命、护盾和 Marine / Stalker / Zealot。敌我类型位统一。不可见及死亡行不参与聚合。
 - 自身与上一步动作类别产生查询，分别聚合队友与敌人，再送入 GRU。敌人行附带上一步目标标记。共享攻击头按环境索引产生每名敌人的分数，共 6 + 敌人数个动作，沿用环境合法动作掩码。IGAPR 按历史 layout 重建人数和观测、动作宽度，保存和比较原始合法动作 Q，沿用原来的排序、刷新和损失。
 - VDN 仍对真实人数求和。两种 Agent 的序列 QMIX 共用变人数 Mixer，按全局状态编码双方实体和上一步动作，由状态超网络生成非负混合权重，加上状态偏置和价值项。支持 FT、TKPR-K1 与 IGAPR。ER、EWC、MAS、A-GEM 的辅助 TD 实现依赖 VDN 求和，只用于 VDN。其他环境继续使用原 Mixer。
+
+## PIA QMIX comparison
+Use prefix_only to stop after the first FT stage and save fork.th, then fork_from
+to restore networks, optimizer, counters, RNGs and (except FT) the initial pool.
+The per-task TD buffer is cleared at switch. pear_validation supplies separate
+validation seeds and enables ties. final_seeds are reserved for final evaluation.
+Set uses positive_gap 0.25 with positive_selector max or hysteresis, without a cap.
