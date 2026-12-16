@@ -260,50 +260,6 @@
       ]
     },
     {
-      "id": "ts4-vdn64-ranking",
-      "category": "return-ablations",
-      "report": "return-ablations/ts4-vdn64-ranking/README.md",
-      "files": {
-        "runs": "return-ablations/ts4-vdn64-ranking/runs.csv",
-        "stage_metrics": "return-ablations/ts4-vdn64-ranking/stage_metrics.csv",
-        "evaluations": "return-ablations/ts4-vdn64-ranking/evaluations.csv",
-        "preference_diagnostics": "return-ablations/ts4-vdn64-ranking/preference_diagnostics.csv"
-      },
-      "task_order": [
-        "stalker",
-        "zealot",
-        "colossus",
-        "stalker"
-      ],
-      "training_seeds": [
-        3535
-      ],
-      "final_phase": 3,
-      "comparison": {
-        "kind": "paired_branches",
-        "match_on": [
-          "method",
-          "seed",
-          "parent_run_id"
-        ],
-        "treatment": {
-          "role": "keep"
-        },
-        "primary_control": {
-          "role": "release"
-        },
-        "independent_reference": {
-          "method": "VDN-FT",
-          "role": "independent"
-        }
-      },
-      "interpretation_limits": [
-        "只有 seed 3535。FRPR 和 T1PR 各自以其 C 末父运行作为共同起点，跨方法 C 末状态不同。",
-        "独立 VDN-FT 的 C 末状态和源码提交与偏好分支不同，它提供从头训练的参考。",
-        "A₂ 再访 stalker 沿用同一任务 ID。分支只存新增阶段，重算时沿 parent_run_id 找前三阶段；A₂ 的 32 局定期评估与 128 局阶段末评估都进入报告的 AUC。"
-      ]
-    },
-    {
       "id": "szc-vdn64-tkpr-k",
       "category": "parameter-ablations",
       "report": "parameter-ablations/szc-vdn64-tkpr-k/README.md",

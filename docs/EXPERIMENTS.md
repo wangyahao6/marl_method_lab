@@ -39,7 +39,7 @@
 新持续学习实验默认周期性评估所有已见任务，适用于各入口支持的全部骨干和方法。SMAC 和 SMACv2 默认每 25,000 环境步及阶段末按任务评估 32 局，使用固定种子块。回访按任务去重。新增训练入口应保留此行为。训练步数预算不包含评估，增加复测会延长运行时间。
 
 - `--suite macpro` 的 Marines 和 SZ 在同一模型快照上记录当前任务 `periodic` 和旧任务 `periodic_seen`。阶段末直接使用同口径的 `stage_end`，每个任务只测一次。独立终评另存。
-- `ts3`、`ts4`、`history`、`hetero` 用 `periodic_seen` 保存阶段末过程评估，与正式评估分开。`continual` 沿用当前任务的 `phase_end` 标签。LBF 沿用自身间隔和成功率，读取 `periodic` 和 `stage_end`。
+- `history`、`hetero` 用 `periodic_seen` 保存阶段末过程评估，与正式评估分开。`continual` 沿用当前任务的 `phase_end` 标签。LBF 沿用自身间隔和成功率，读取 `periodic` 和 `stage_end`。
 
 `scripts/run.py --suite vdn_action_set` 默认启用 `periodic_seen_tasks`。每个阶段按 `evaluation.interval` 定期评估当前任务和所有已见任务，默认间隔为 25,000 环境步。每个检查点使用同一份当前策略和各任务固定的过程评估种子块。阶段结束时用同一口径复测所有已见任务。原有阶段末正式评估仍用于 ACC、BWT、FWT。协议可显式调整间隔，复现只定期评估当前任务的历史口径时可设置 `periodic_seen_tasks: false`。
 
@@ -75,17 +75,6 @@
   须能容纳半个训练批次。
 - ER 的跨进程分支沿用带任务索引的回放快照，也支持能确定来源的单任务旧前缀。
 
-例如用 TS4 双层 VDN 基线协议生成两份启动预览。实际执行时去掉
-`--dry-run`，并使用各自的唯一运行编号。
-
-```sh
-.venv/bin/python scripts/run.py --suite ts4 --algorithm vdn --method baseline \
-  --protocol configs/continual/neuron_protection/softprotect/ts4_vdn_4242.json --seed 4242 \
-  --run-id ts4_vdn_ft_4242 --replay-on-switch ft --dry-run
-.venv/bin/python scripts/run.py --suite ts4 --algorithm vdn --method baseline \
-  --protocol configs/continual/neuron_protection/softprotect/ts4_vdn_4242.json --seed 4242 \
-  --run-id ts4_vdn_er_4242 --replay-on-switch er --dry-run
-```
 
 `transitions.jsonl` 的 `replay_task_episodes` 记录切换完成后的各任务库存。
 `replay_samples.jsonl` 记录每阶段首个更新批次的任务计数。检查 FT 切换后库存为零，
@@ -199,13 +188,6 @@ New runs from scratch: QMIX baseline and W+V soft protection for each seed 3535,
 Protocol: `configs/continual/neuron_protection/softprotect/aba_WV_A2_1M_3535_2222.json`. Queue: `.venv/bin/python scripts/run_aba_two_seeds.py`; maximum two concurrent runs, paired methods for 3535 then 2222. Single-run failures do not cancel the remaining requested runs; no automatic retries. Unique IDs: `qmix_ABA_A2_1M_{baseline,softprotect}_seed{3535,2222}_20261031`.
 
 Results/status: `results/aba_WV_A2_1M_seeds3535_2222_20261031/`. After training, independent final A evaluation (32 episodes/run) and per-seed curves/CSV/reports are generated under seed3535/ and seed2222/. The seed1111 2M schedule remains separate. Reusable run_aba.summarize now reads the seed and final phase budget from actual run config, rather than hardcoding the previous schedule. Direct checks: syntax and dry-run protocol; training/method code unchanged. No extra verification training or chat notification.
-
-## Authorized TS4 VDN seed4242 (2026-11-02)
-
-VDN baseline, A1_linear, A2_linear; three full TS4 paths, 1M/500k/500k/1M each, single new training process at a time. User delegated seed choice and specified separate A1/A2 arms and old-task win-rate retests. See [TS4 protocol](TS4_VDN_PROTOCOL.md). Queue: .venv/bin/python scripts/run_ts4_vdn.py through scripts/run.py --suite ts4. Results: results/ts4_vdn_agent_4242_20261102/. No chat wakeup configured. Offline arithmetic/RMSprop and pure-team environment reset checks passed without validation training.
-
-
-2026-11-02 21:50 +08:00 scheduling update: user authorized parallel execution. Resource check: GPU 1402/12053MiB, available RAM116GiB, CPU load0.93. Max concurrency changed from1 to3. Existing baseline training/launcher preserved and adopted by replacement supervisor; A1/A2 each starts its own original full3M path. Seed4242, threshold>3, training, screening, protection and evaluation unchanged. Original run snapshots remain immutable; results/ts4_vdn_agent_4242_20261102/parallel_transition_20261102.json records handover.
 
 ## SZC 双层 VDN64 四方法重跑
 

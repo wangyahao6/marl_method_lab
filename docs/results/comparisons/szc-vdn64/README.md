@@ -41,7 +41,6 @@ TKPR-K1/K2/K3/K5 与原 FRPR 的同批对照，以及 K 有效分布和梯度定
 2. [阶段指标](stage_metrics.csv)包含逐种子 S/Z/C 末矩阵和 ACC、BWT、FWT。 [同种子终点差](paired_final.csv)提供实际对照运行 ID 和以百分点计的差值。
 3. [评估记录](evaluations.csv)包含所有训练期曲线采样点、阶段末、初始和首次训练前评估的胜局数、局数及累计步数。
 4. [偏好诊断](preference_diagnostics.csv)、[Agent 梯度](gradient_diagnostics.csv)、[有效 K](effective_k_histogram.csv)、[ER + CHI 阶段首批回放](replay_samples.csv)与 [CHI 保护名单](chi_selection.json)可按 `run_id` 关联。空字段表示该指标缺失或不适用。
-5. [TS4 偏好回访](../../return-ablations/ts4-vdn64-ranking/README.md)包含继续与取消约束的配对分支。按其父运行配对。[策略行为分析](../../README.md#策略行为分析)提供同一批 SZC 检查点的动作一致率、价值损失与纠正干预。
 
 ## 首批九组对照
 

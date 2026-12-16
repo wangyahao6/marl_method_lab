@@ -49,7 +49,6 @@ IGAPR（Inter-Group Action Preference Replay）在旧任务的成功轨迹上回
 | **IGAPR-3G／IGAPR-4G** | 确定性一维 K-means 得到至多三组／四组，相同参考 Q 不拆组。使用通过筛选的跨组对。 | 历史 ASPR-3G／ASPR-4G 对应固定参考版本 `aspr_3g_preference`／`aspr_4g_preference`。 |
 | **IGAPR-3G-Adjacent** | 沿用三组划分，仅约束相邻组之间的入选动作对。 | 历史 ASPR-3G-Adjacent，`aspr_3g_adjacent_preference`。 |
 
-
 同一套 VDN 驱动也支持[完整动作排序与 Top-1 偏好保持](VDN_ACTION_SET_PREFERENCE.md#完整动作排序与-top-1-偏好保持)。全排序可选 `--method full_rank_preference`（Softplus）、`--method full_rank_preference_unfiltered`（无间隔筛选的 Softplus）或 `--method full_rank_preference_relu`（无 margin 的 ReLU）。首选动作偏好可选 `--method top1_preference`（成对 Softplus）、`--method top1_max_preference`（最强竞争动作的平方 hinge）或 `--method top1_unfiltered_preference`（取消置信度硬筛选的加权 Softplus）。[TKPR](VDN_ACTION_SET_PREFERENCE.md#top-k-偏好回放tkpr) 使用 `--method topk_preference` 选择，由 K 限定参与 FRPR Softplus 的动作对；`--method tkpr_refresh` 复用 TKPR-K1 损失，按历史任务分别采样并在阶段末刷新成功轨迹池。[FRPR-Raw 与 FRPR-RawLoss](VDN_ACTION_SET_PREFERENCE.md#frpr-raw-与-frpr-rawloss) 分别移除全部 Q 值标准化和仅移除损失中的当前 Q 缩放。
 
 [TKPR-CPR](VDN_ACTION_SET_PREFERENCE.md#当前策略重评估偏好回放tkpr-cpr) 使用 `--method tkpr_cpr`，保持 K1 总8条历史采样，通过阶段末任务性能门控和状态置信度选择更新保存轨迹的参考 Q；保留原始 Q 与逐状态来源。
@@ -89,13 +88,13 @@ Continual soft protection accepts zero-based `method.active_phases` and `method.
 
 ## TRHR A2
 
-The standalone TRHR intervention uses the existing two-layer VDN Agent on static SMAC and TS3 VDN branches. It adds bounded per-unit bias compensation at the second ReLU based on sustained low activation in training replay. See [TRHR A2](TRHR.md) for the update rule, conditional screening, checkpoint behavior and launcher options.
+The standalone TRHR intervention uses the existing two-layer VDN Agent on static SMAC. It adds bounded per-unit bias compensation at the second ReLU based on sustained low activation in training replay. See [TRHR A2](TRHR.md) for the update rule, conditional screening, checkpoint behavior and launcher options.
 
 ## VDN 历史探测集重评估（CHI）
 
 项目默认采用原版 CHI。用当前网络重评估历史探测集，按层内归一化分数严格大于 3 选出本轮名单，再用它替换保护名单。后续实验以单层 VDN 为主，使用 `--algorithm vdn_1ff`（64 单元）或按实验指定宽度，保护唯一前馈层 A。两层 VDN 对应 A2。
 
-通过 `scripts/run.py --method softprotect_chi` 启用。`--ts3-role full` 或 `branch` 省略分组时，单层 VDN 默认使用 `A_chi`，两层 VDN 使用 `A2_chi`。单层参考协议为 `configs/continual/neuron_protection/chi/ts4_vdn_1ff_chi_comparison.json`。使用 `--ts3-role prefix` 保存无保护 A 前缀和固定探测集，再以 `--ts3-role branch --parent <prefix目录>` 续训。
+通过 `scripts/run.py --method softprotect_chi` 启用。`--ts3-role full` 或 `branch` 省略分组时，单层 VDN 默认使用 `A_chi`，两层 VDN 使用 `A2_chi`。单层参考协议为 `configs/continual/neuron_protection/chi/ts5_vdn_1ff_chi.json`。使用 `--ts3-role prefix` 保存无保护 A 前缀和固定探测集，再以 `--ts3-role branch --parent <prefix目录>` 续训。
 
 每个阶段保留最近至多 32 局完整训练轨迹。阶段末用在线 Agent 计算 VDN 单智能体替换动作的最大 Q 差，在有效存活智能体间取均值作为状态协作敏感度 `c`，再按该探测集的有效状态均值计算 `omega = c / mean(c)`。将轨迹及对齐的权重保存为 `chi_probes/phase*.th`，与训练 replay 分离。重评估时逐局从零隐状态开始，按时序重放观测、动作历史和 agent ID，复用固定权重。排除死亡智能体、无效动作、padding 和仅用于 bootstrap 的末状态。
 
@@ -103,30 +102,14 @@ The standalone TRHR intervention uses the existing two-layer VDN Agent on static
 
 设计借鉴 SPG §3.2 中随网络变化重新评估历史任务重要性的思路。VDN 使用共享 Q 输出和各历史任务自己的固定探测集，以无梯度的响应统计评估。参见 [Parameter-Level Soft-Masking for Continual Learning](https://proceedings.mlr.press/v202/konishi23a.html)。
 
-## TS4 VDN (2026-11-02)
-
---suite ts4 --algorithm vdn supports baseline and A1/A2 single-layer soft protection; additive-VDN sensitivity replaces QMIX hypernetwork calculation. Other continual suite restrictions remain unchanged. See [protocol](TS4_VDN_PROTOCOL.md).
-
-
 ## 持续学习基线
 
 2026-12-09 新增 Online EWC、MAS 与标准全网络 A-GEM 三个持续学习基线，作为独立 `continual_method` 协议字段接入现有 VDN64 训练框架；默认配置为 TS5-1M 的 `vdn_ewc_1m.json`／`vdn_mas_1m.json`／`vdn_agem_1m.json` 同名路径（见[持续学习基线](CONTINUAL_BASELINES.md)）。它们与既有 IGAPR、GAC-VDN、VDN-FT、VDN-ER 的实现和结果各自独立，不改变已有方法语义。重要性按 MEAL VDN 的 Q 输出敏感度平方估计，不是策略 Fisher；A-GEM 为全部共享参数的约束，不是现有的 A2 Local GEM。
 
 [MEAL 机制参考](MEAL_DESIGN_REFERENCE.md)及[固定版本源码](../references/meal/README.md)用于自己的神经元机制和持续学习设计；三个新增基线只参考这些静态材料，不复制上游代码，也不声称完成 MEAL 复现。其余 EWC/MAS/A-GEM/CBP 材料仍作为设计参考，不自动组织对照实验。
 
-`configs/continual/neuron_protection/chi/ts3_vdn_1ff_chi.json` 与 `ts5_vdn_1ff_chi.json` 为种子 3535 的 64 宽度配对实验。每套序列共享无干预 A 前缀，前缀保存固定探测集与原版阈值选择，B–E 分别运行 CHI 与原版历史并集软保护。两组严格使用层内分数 >3，各任务 2M 环境步，评价含初始未见任务、阶段末全部已见任务和下一未见任务。Windows 使用其已安装的 SC2 版本，两组在同一主机运行。
+`configs/continual/neuron_protection/chi/ts5_vdn_1ff_chi.json` 为种子 3535 的 64 宽度配对实验。每套序列共享无干预 A 前缀，前缀保存固定探测集与原版阈值选择，B–E 分别运行 CHI 与原版历史并集软保护。两组严格使用层内分数 >3，各任务 2M 环境步，评价含初始未见任务、阶段末全部已见任务和下一未见任务。Windows 使用其已安装的 SC2 版本，两组在同一主机运行。
 
-TS3 的 64 宽单前馈基线使用 `--suite ts3 --algorithm vdn_1ff --method baseline --ts3-role full --protocol configs/continual/neuron_protection/chi/ts3_vdn_1ff_chi.json`。沿用该协议的任务表、预算、探索和评估，从 A 训练到 E。每 100k 步及阶段末记录 Agent A 的状态加权活动、top-3 和严格阈值名单。
+Windows 启动器为每次运行设置独立的 `runs/<run-id>/tmp`，并将 TEMP/TMP 传给训练与评估子进程，隔离 SC2 的 `StarCraft II/TempLaunchMap.SC2Map`。共享驱动的评估重试覆盖协议断连、启动连接失败与创建地图的 InvalidMapData。重试仍使用同一环境种子，并恢复该种子块起始 RNG。周期评估重试耗尽时记录错误并跳过该次评估，正式阶段评估仍按原规则报告失败。
 
-Windows 启动器为每次运行设置独立的 `runs/<run-id>/tmp`，并将 TEMP/TMP 传给训练与评估子进程，隔离 SC2 的 `StarCraft II/TempLaunchMap.SC2Map`。TS3 共享驱动的评估重试覆盖协议断连、启动连接失败与创建地图的 InvalidMapData。重试仍使用同一环境种子，并恢复该种子块起始 RNG。周期评估重试耗尽时记录错误并跳过该次评估，正式阶段评估仍按原规则报告失败。
-
-2026-11-11 Windows 配对实验的 attempt001 前缀分别在 TS3 的 525002 步和 TS5 的 800013 步因上述评估异常失败，四条方法分支尚未开始。阶段内未保存训练检查点，修复后以新 attempt002 从 A 重新训练，失败产物保留。
-
-TS4 的 `ts4_vdn_1ff_128_chi.json` 使用同一个种子 3535 的 A₁ 前缀比较四组。所有组按当前网络重新评估固定探测集，使用严格 `>3`。`A_chi` 和 `A_chi_input` 替换保护名单并对退出单元线性恢复。`A_chi_union` 和 `A_chi_union_input` 将每轮入选单元加入永久保护并集。带 `_input` 的组缩放前馈层输入权重行和偏置，其他两组同时缩放对应的 GRU 输入列。保护中的实际 RMSprop 增量系数均为 0.1。A₁ 探测集从已有前缀的最后 32 局及其阶段末模型离线生成，与前缀原始产物分别保存。
-
-TS4 等数量筛选对照在 `results/ts4_chi_selection_matched_3535_20261111/plan.json`。从已有 A₁ 前缀按普通软保护复跑一次 B 并保存完整续训状态，三组从同一 B 末状态训练 C。保护名单在 C 内固定，分别使用普通 5 单元、CHI 7 单元及普通排序补足的 7 单元。主要比较 C 末 stalker 和 zealot 相对 B 末的胜率变化，同时记录 C 的胜率。
-
-TS4 的64单元配对实验使用 `ts4_vdn_1ff_chi_comparison.json`。共享无保护A₁前缀，普通软保护与CHI采用严格大于3阈值、历史并集及全参数范围保护。TS4证据见 `results/ts4_vdn_1ff_softprotect_3535_20261111/`。
-
-
-双层 64 单元 VDN 的 TS4 A2 CHI 对照使用 `ts4_vdn64_a2_chi_3535.json`。种子 3535，从 A₁ 开始，累计阶段阈值与现有双层无保护基线相同。每阶段固定最近 32 局，按层内归一化分数严格大于 3 更新历史保护并集。保护 A2 的输入权重行、偏置和通往 GRU 的输入权重列。
+2026-11-11 Windows 配对实验的 attempt001 前缀在 TS5 的 800013 步因上述评估异常失败，对应方法分支尚未开始。阶段内未保存训练检查点，修复后以新 attempt002 从 A 重新训练，失败产物保留。

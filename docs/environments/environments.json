@@ -21,8 +21,8 @@
         "drivers/continual/environment.py"
       ],
       "support_notes": "Vendored implementation and custom continual adapters.",
-      "actual_run_count": 301,
-      "reported_complete_result_count": 210,
+      "actual_run_count": 271,
+      "reported_complete_result_count": 205,
       "evidence_level": "complete_results"
     },
     {
