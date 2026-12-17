@@ -34,6 +34,7 @@ def producer_protocol(kind, protocol):
         producer['replay_on_switch'] = 'ft'
         producer['gradient_monitor_interval'] = 0
         producer.pop('rank_position_diagnostics', None)
+        producer.pop('reference_validation', None)
         for key in ('batch_episodes_per_task', 'refresh_success_episodes'):
             producer['action_set'].pop(key, None)
         return validate(producer, producer['algorithm'], 'topk_preference')

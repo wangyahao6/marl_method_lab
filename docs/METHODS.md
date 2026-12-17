@@ -1,5 +1,9 @@
 # 方法与实现范围
 
+[持续学习组合配置与参考更新规则](../configs/continual/components/README.md)
+
+QMIX 的预设分别选择 Agent 和 Mixer。qmix 使用双层 rnn 和 QMixer，qmix_1ff 使用 single_ff_rnn 和 QMixer，qmix_padded 与 qmix_attn 分别换用 PaddedQMixer 和 AttentionQMixer。原版 SMAC 中 PIA 负责智能体侧的实体编码，可搭配 VDN 求和或 PopulationQMixer。
+
 算法与神经元干预是两个维度：例如QMIX是算法，ReBorn/ReDo是附加干预。以下为代码存在性与入口整理，不表示已逐项复现或验证论文效果。
 
 | 算法 | baseline | ReBorn | ReDo回收 | 周期重置 |

@@ -76,3 +76,17 @@ def write_sequence_status(out, state, t_env, phase, task, updates, episode, star
     write(out / 'status.json', dict(
         status=state, pid=os.getpid(), t_env=t_env, phase=phase, task=task,
         updates=updates, episode=episode, elapsed_seconds=time.time()-started, **extra))
+
+
+def stage_bounds(stages, phase, actual_start, *, cumulative=False):
+    """Keep the nominal curve axis separate from whole-episode overshoot."""
+    nominal_start = sum(stage["steps"] for stage in stages[:phase])
+    steps = stages[phase]["steps"]
+    nominal_end = nominal_start + steps
+    return nominal_start, nominal_end, nominal_end if cumulative else actual_start + steps
+
+
+def enter_stage(out, preference, phase, task, begin, end, **details):
+    if preference is not None:
+        preference.phase, preference.task = phase, task
+    append(out / "transitions.jsonl", dict(phase=phase, task=task, start=begin, target=end, **details))

@@ -40,7 +40,11 @@ TS3_CODE = (
     'drivers/continual/detection_common.py',
     'scripts/launchers/vdn_transfer.py',
 )
-AP_CODE = ('drivers/continual/action_set_train.py', 'drivers/continual/action_set_protocol.py',
+AP_CODE = ('drivers/continual/action_set_rollouts.py', 'drivers/continual/action_set_evaluation.py',
+           'drivers/continual/common/evaluation.py', 'drivers/continual/memory/action_set.py',
+           'drivers/continual/memory/collection.py', 'drivers/continual/memory/cpr_simple.py',
+           'drivers/continual/common/pear.py', 'src/learners/pear.py',
+           'drivers/continual/memory/fixed_starts.py', 'drivers/continual/action_set_train.py', 'drivers/continual/action_set_protocol.py',
            'drivers/continual/common/preference_prefix.py', 'scripts/launchers/vdn_action_set.py',
            'drivers/continual/continual_methods/__init__.py',
            'drivers/continual/continual_methods/config.py',
@@ -179,8 +183,9 @@ def first_stage(root, kind, protocol, seed, use_cuda, effective=None):
 def implementation(root, spec, sc2path):
     cfg = spec['training']
     agent = {'rnn': 'rnn_agent', 'single_ff_rnn': 'single_ff_rnn_agent'}[cfg['agent']]
+    mixer_file = "qmix" if cfg["mixer"] in ("qmix_padded", "qmix_attn") else cfg["mixer"]
     paths = {*BASE_CODE, *MEMORY_CODE, f'src/modules/agents/{agent}.py',
-             f"src/modules/mixers/{cfg['mixer']}.py",
+             f"src/modules/mixers/{mixer_file}.py",
              *(AP_CODE if spec['type'] == 'action-preference' else TS3_CODE)}
     # TRHR is imported by both agents and the learner; A2Trace is also used by TS3 factorial.
     paths.update(('src/modules/layers/trhr.py', 'src/utils/a2_trace.py'))

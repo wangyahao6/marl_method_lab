@@ -71,3 +71,43 @@ def restore_networks_and_optimizer(learner, state):
                          (learner.target_mixer, 'target_mixer')):
         network.load_state_dict(state[key])
     load_optimizer_state(learner.optimiser, state['optimizer'], learner.mac.agent)
+
+
+def restore_eval_agent(agent, state, *, freeze=False):
+    agent.load_state_dict(state)
+    agent.eval()
+    if freeze:
+        agent.requires_grad_(False)
+
+
+def restore_preference_state(learner, runner, checkpoint, state, *, full_shared, continual, device):
+    """Restore the learner and rollout counters before history and RNG restoration."""
+    mac = learner.mac
+    learner.load_models(checkpoint)
+    if full_shared:
+        restore_networks_and_optimizer(learner, state)
+        for controller, key in ((mac, "online_hidden"), (learner.target_mac, "target_hidden")):
+            value = state[key]
+            controller.hidden_states = value.to(device) if value is not None else None
+    if continual is not None:
+        # The strict checkpoint restore above already brought the state;
+        # the prefix snapshot is re-checked so a state-less prefix cannot
+        # silently continue as a plain network.
+        if full_shared:
+            if "continual_state" not in state:
+                raise ValueError("shared prefix is missing continual_method state; "
+                                 "rebuild the prefix with the current implementation")
+            continual.load_state_dict(state["continual_state"])
+        elif continual.tasks_seen == 0:
+            raise ValueError("parent checkpoint did not restore continual method state")
+    learner.target_mac.agent.load_state_dict(state["target_agent"])
+    learner.last_target_update_episode = state["last_target_update_episode"]
+    learner.log_stats_t = state["learner_log_t"]
+    runner.t_env, episode, updates = state["t_env"], state["episode"], state["updates"]
+    runner.train_returns = state["train_returns"]
+    runner.train_stats = state["train_stats"]
+    runner.log_train_stats_t = state["runner_log_t"]
+    mac.action_selector.exploration_start = state["exploration_start"]
+    mac.action_selector.epsilon = state["epsilon"]
+    runner.env.restore_distribution(state["environment_distributions"])
+    return episode, updates

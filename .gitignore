@@ -4,6 +4,7 @@ runs/
 results/
 !/docs/results/
 evaluation/
+!/configs/continual/components/evaluation/
 __pycache__/
 *.pyc
 .DS_Store

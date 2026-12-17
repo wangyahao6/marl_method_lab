@@ -2,12 +2,13 @@
 from math import isfinite
 
 import smac_sequence_maps
-from action_set_protocol import CPR_MARGIN_DEFAULTS, TOPK_DEFAULTS
+from common.pear import CPR_MARGIN_DEFAULTS, TOPK_DEFAULTS
+from common.pear import METHOD as IGAPR_METHOD, pear_settings, evaluation_policy
 from common.exploration import epsilon_on_switch
 from continual_methods import validate_continual_method
 
 ALGORITHMS = ("qmix", "vdn", "vdn_1ff", "vdn_1ff_128")
-IGAPR_METHOD = "tkpr_cpr_simple_truncated_softplus"
+
 PREFERENCE_METHODS = ("topk_preference", IGAPR_METHOD)
 METHODS = ("baseline", *PREFERENCE_METHODS)
 
@@ -20,7 +21,7 @@ ACTION_SET_DEFAULTS = dict(batch_episodes=8, batch_episodes_per_task=8, success_
 
 PREFERENCE_DEFAULTS = {"topk_preference": TOPK_DEFAULTS, IGAPR_METHOD: CPR_MARGIN_DEFAULTS}
 
-SUPPORTED_KEYS = {"fork_from", "prefix_only", "pear_validation", "final_seeds", "architecture", "id", "group", "tasks", "stages", "epsilon_on_switch",
+SUPPORTED_KEYS = {"prefix_only", "fork_from", "pear_validation", "final_seeds", "reference_validation", "final_evaluation", "architecture", "id", "group", "tasks", "stages", "epsilon_on_switch",
                   "replay_on_switch", "sc2_game_version", "evaluation", "action_set",
                   *PREFERENCE_METHODS, "continual_method", "buffer_size", "description"}
 
@@ -107,14 +108,27 @@ def validate(protocol, algorithm, method):
             or action_set["margin"] < 0:
         raise ValueError("action_set.margin must be finite and nonnegative")
 
-    ranking = {}
+    if "pear_validation" in protocol:
+        protocol = dict(protocol)
+        legacy = protocol.pop("pear_validation")
+        if "reference_validation" in protocol:
+            raise ValueError("choose a single reference validation block")
+        if legacy:
+            protocol["reference_validation"] = dict(legacy, version=1, comparison="ge")
+    if "final_seeds" in protocol and "final_evaluation" in protocol:
+        raise ValueError("choose a single final evaluation block")
+    ranking = evaluation_policy(protocol, evaluation, stages)
     for name, defaults in PREFERENCE_DEFAULTS.items():
         if name not in protocol and method != name:
             continue
-        raw = dict(protocol.get(name, {}))
-        selector = raw.pop("positive_selector", "max")
-        gap = raw.pop("positive_gap", None)
-        options = _settings(raw, defaults)
+        if name == IGAPR_METHOD:
+            options = pear_settings(protocol.get(name, {}), defaults)
+            if options["k"] >= sizes["n_actions"] - 1:
+                raise ValueError("invalid PEAR k")
+            if method == name:
+                ranking[name] = options
+            continue
+        options = _settings(protocol.get(name, {}), defaults)
         if method != name:
             continue
         if not _positive_integer(options["k"]) or options["k"] >= sizes["n_actions"] - 1:
@@ -124,10 +138,6 @@ def validate(protocol, algorithm, method):
                 raise ValueError(f"{name}.{key} must be finite and nonnegative")
         if options["temperature"] == 0 or options["q_scale_floor"] == 0:
             raise ValueError(f"{name} temperature and q_scale_floor must be positive")
-        if gap is not None:
-            if name != IGAPR_METHOD or not 0 < gap <= options["min_gap"] or selector not in ("max", "hysteresis"):
-                raise ValueError("invalid Set parameters")
-            options.update(positive_gap=gap, positive_selector=selector)
         ranking[name] = options
 
     buffer_size = protocol.get("buffer_size", 5000)

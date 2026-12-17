@@ -1,0 +1,14 @@
+{
+  "method": "tkpr_cpr_simple_truncated_softplus",
+  "replay_on_switch": "ft",
+  "tkpr_cpr_simple_truncated_softplus": {
+    "k": 1,
+    "weight": 1.0,
+    "temperature": 1.0,
+    "min_gap": 0.5,
+    "q_scale_floor": 0.1,
+    "margin": 0.5,
+    "positive_gap": 0.25,
+    "positive_top_k": 2
+  }
+}

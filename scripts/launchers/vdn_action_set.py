@@ -1,17 +1,18 @@
 """Launch plan for the vdn_action_set suite."""
 from pathlib import Path
 import sys
-from .common import ROOT, DEFAULT_PROTOCOL, LEGACY_DEFAULT_PROTOCOL, LaunchSpec, load_protocol, prepare_smacv2
+from .common import ROOT, DEFAULT_PROTOCOL, LEGACY_DEFAULT_PROTOCOL, LaunchSpec, load_action_protocol, prepare_smacv2
 
 
-def build(a, p, out, env):
+def build(a, p, out, env, selection=None):
     from action_set_protocol import validate, validate_fork
 
     if (a.protocol in (DEFAULT_PROTOCOL, LEGACY_DEFAULT_PROTOCOL) or a.map or a.steps is not None or a.set
             or a.ts3_role or a.scenario or a.ts3_group != 'N'):
         p.error('SMACv2 preference training takes its complete sequence and settings from a named --protocol JSON')
     try:
-        protocol = validate(load_protocol(a.protocol), a.algorithm, a.method)
+        raw, parts = selection or load_action_protocol(a.protocol)
+        protocol = validate(raw, a.algorithm, a.method)
         archived_prefix = any(protocol.get(key) for key in
                               ('pair_ablation_experiment', 'fixed_reference_history', 'own_policy_history'))
         automatic = a.preference_role == 'shared-branch' and not a.parent and not archived_prefix
@@ -36,7 +37,7 @@ def build(a, p, out, env):
         command += ['--capture-timing']
     if a.parent:
         command += ['--parent', str(Path(a.parent).resolve())]
-    details = dict(protocol=protocol, steps=sum(stage['steps'] for stage in stages))
+    details = dict(protocol=protocol, components=parts, steps=sum(stage['steps'] for stage in stages))
     if a.preference_role:
         details.update(preference_role=a.preference_role, parent=a.parent)
     return LaunchSpec(command, env, details)

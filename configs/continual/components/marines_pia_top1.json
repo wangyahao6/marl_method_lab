@@ -1,0 +1,9 @@
+{
+  "id": "marines_pia_top1",
+  "components": {
+    "sequence": "sequence/marines.json",
+    "backbone": "backbone/pia_qmix.json",
+    "method": "method/top1.json",
+    "evaluation": "evaluation/smac_ge.json"
+  }
+}

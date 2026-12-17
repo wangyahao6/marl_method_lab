@@ -1,9 +1,13 @@
 """Tensor-only and protocol validation tests for IGAPR-Set, Top-k cap, and hysteresis selector."""
+from pathlib import Path
+import sys
 import copy
 import unittest
 
 import torch as th
 
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT / "drivers/continual"), str(ROOT / "src"), str(ROOT / "scripts")]
 from action_set_protocol import validate
 from learners.ranking_preference import (
     topk_pair_gap_values, topk_preference_truncated_softplus,
@@ -49,6 +53,60 @@ class SetPreferenceTests(unittest.TestCase):
         self.old = th.tensor([[-.5, 0., -.125, -.25, -.75, 9.]])
         self.legal = th.tensor([[True, True, True, True, True, False]])
         self.valid = th.tensor([True])
+
+    def test_good1_boundary_and_cross_group_gap(self):
+        old = th.tensor([[0., -1., -1.5, -2.]])
+        q = th.zeros_like(old, requires_grad=True)
+        settings = dict(k=1, good_gap=1., min_gap=1., q_scale_floor=1., margin=.5, temperature=1.)
+        inputs = q, old, th.ones_like(old, dtype=th.bool), self.valid, settings
+        _, gaps, _ = topk_pair_gap_values(*inputs)
+        th.testing.assert_close(gaps, th.tensor([1.5, 2., 1.]))
+        loss, _, _ = topk_preference_truncated_softplus(*inputs)
+        loss.backward()
+        self.assertTrue((q.grad[0, :2] < 0).all() and (q.grad[0, 2:] > 0).all())
+
+    def test_legacy_validation_modes(self):
+        from smac_sequence_protocol import validate as smac_validate
+        from common.pear import METHOD
+        from launchers.common import load_action_protocol
+        raw, _ = load_action_protocol("configs/continual/components/ts5_top1.json")
+        raw.pop("reference_validation")
+        legacy = validate(raw, "vdn_1ff", METHOD)
+        self.assertEqual(legacy["reference_validation"]["comparison"], "gt")
+        self.assertEqual(legacy["reference_validation"]["seeds"], [97101, 97102])
+        self.assertEqual(legacy["reference_validation"]["version"], 1)
+        smac, _ = load_action_protocol("configs/continual/components/marines_pia_top1.json")
+        smac.pop("method")
+        smac.pop("algorithm")
+        smac.pop("reference_validation")
+        self.assertNotIn("reference_validation", smac_validate(smac, "qmix", METHOD))
+        smac["pear_validation"] = dict(seeds=[92101], episodes_per_seed=32, task_seed_stride=0)
+        converted = smac_validate(smac, "qmix", METHOD)
+        self.assertEqual(converted["reference_validation"]["comparison"], "ge")
+        self.assertNotIn("pear_validation", converted)
+
+    def test_composed_protocols_match_across_drivers(self):
+        from smac_sequence_protocol import validate as smac_validate
+        from launchers.common import load_action_protocol
+        from common.pear import METHOD
+        for variant in ("top1", "set_top2", "good1"):
+            raw, _ = load_action_protocol("configs/continual/components/ts5_" + variant + ".json")
+            sequence, _ = load_action_protocol("configs/continual/components/marines_pia_top1.json")
+            algorithm = sequence.pop("algorithm")
+            sequence.pop("method")
+            sequence[METHOD] = raw[METHOD]
+            first = validate(raw, raw["algorithm"], METHOD)
+            second = smac_validate(sequence, algorithm, METHOD)
+            self.assertEqual(first[METHOD], second[METHOD])
+            self.assertEqual(first["reference_validation"]["comparison"],
+                             second["reference_validation"]["comparison"])
+            self.assertEqual(first, validate(first, first["algorithm"], METHOD))
+        raw["reference_validation"]["version"] = 3
+        with self.assertRaises(ValueError):
+            validate(raw, raw["algorithm"], METHOD)
+        sequence["final_evaluation"]["seeds"] = sequence["reference_validation"]["seeds"]
+        with self.assertRaises(ValueError):
+            smac_validate(sequence, algorithm, METHOD)
 
     def test_substitution_keeps_both_negatives_and_excludes_boundary(self):
         q = th.tensor([[0., -.1, .125, 3., -.125, 8.]], requires_grad=True)

@@ -35,14 +35,12 @@ def initialize_validation(pool, win_rate, seeds, episodes_per_seed):
 
 
 @th.no_grad()
-def update_pool(mac, pool, scheme, groups, phase, current_win_rate, checkpoint, *, chunk_size=8, comparison="gt", allow_ties=None):
+def update_pool(mac, pool, scheme, groups, phase, current_win_rate, checkpoint, *, chunk_size=8, comparison="gt"):
     start = perf_counter()
     previous = pool['best_win_rate']
-    if allow_ties is not None:
-        comparison = "ge" if allow_ties else "gt"
     if comparison not in ("gt", "ge"):
         raise ValueError("comparison must be gt or ge")
-    gate = bool(pool['episodes']) and (
+    gate = bool(pool["episodes"]) and (
         current_win_rate > previous or (comparison == "ge" and current_win_rate == previous)
     )
     decisions_count = changed_count = q_vectors = 0
@@ -79,3 +77,22 @@ def update_pool(mac, pool, scheme, groups, phase, current_win_rate, checkpoint, 
                 top1_change_rate=changed_count / decisions_count if decisions_count else None,
                 reference_q_phase=pool['reference_q_phase'], reference_q_checkpoint=pool['reference_q_checkpoint'],
                 reevaluation_seconds=perf_counter() - start)
+
+
+def refresh_history(mac, history, phase, checkpoint, out, method, chunk_size, comparison,
+                    score_for_task, layout_for_task):
+    """Refresh each older pool with its own task layout, preserving iteration order."""
+    from common.records import append
+    from drivers.continual.memory import History, PreferenceHistory
+
+    for pool_phase, pool in history.items():
+        if pool_phase == phase:
+            continue
+        task = pool["task"]
+        rate = score_for_task(task)
+        scheme, groups = layout_for_task(task)
+        update = update_pool(mac, pool, scheme, groups, phase, rate, checkpoint,
+                             chunk_size=chunk_size, comparison=comparison)
+        if update["gate_passed"]:
+            History.save(PreferenceHistory.phase_path(out, pool_phase) / "success.th", pool)
+        append(out / f"{method}_q_updates.jsonl", update)

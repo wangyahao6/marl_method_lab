@@ -7,7 +7,7 @@ import os
 import torch
 from components.episode_buffer import EpisodeBatch
 from modules.mixers.vdn import VDNMixer
-from modules.mixers.qmix import QMixer
+from modules.mixers.qmix import build_qmix_mixer, is_qmix_mixer, mix_q_values
 import torch as th
 import numpy
 from torch.optim import RMSprop, Adam
@@ -70,12 +70,8 @@ class QLearner:
         if args.mixer is not None:
             if args.mixer == "vdn":
                 self.mixer = VDNMixer()
-            elif args.mixer == "qmix":
-                if getattr(args, "population_mixer", False):
-                    from modules.mixers.population_qmix import PopulationQMixer
-                    self.mixer = PopulationQMixer(args)
-                else:
-                    self.mixer = QMixer(args)
+            elif is_qmix_mixer(args.mixer):
+                self.mixer = build_qmix_mixer(args)
             else:
                 raise ValueError("Mixer {} not recognised.".format(args.mixer))
             self.params += list(self.mixer.parameters())
@@ -98,7 +94,11 @@ class QLearner:
                     if fea_out.shape[0] % n_agents:
                         raise ValueError("activation batch is not divisible by the agent count")
                     fea_out = fea_out.reshape(-1, n_agents, fea_out.shape[1]) # t(batch*agent, dim)  avg of each time
-                    self.neu_data[module.name] = self.neu_data[module.name] + th.mean(fea_out, dim=0)
+                    mean_act = th.mean(fea_out, dim=0)
+                    if self.neu_data[module.name].shape != mean_act.shape:
+                        self.neu_data[module.name] = mean_act
+                    else:
+                        self.neu_data[module.name] = self.neu_data[module.name] + mean_act
                     return None
                 module.register_forward_hook(hook=hook)
 
@@ -191,8 +191,12 @@ class QLearner:
 
         # Mix
         if self.mixer is not None:
-            chosen_action_qvals = self.mixer(chosen_action_qvals, batch["state"][:, :-1])
-            target_max_qvals = self.target_mixer(target_max_qvals, batch["state"][:, 1:])
+            chosen_action_qvals = mix_q_values(
+                self.mixer, chosen_action_qvals, batch["state"][:, :-1], obs=batch["obs"][:, :-1]
+            )
+            target_max_qvals = mix_q_values(
+                self.target_mixer, target_max_qvals, batch["state"][:, 1:], obs=batch["obs"][:, 1:]
+            )
 
         # Calculate 1-step Q-Learning targets
         targets = rewards + self.args.gamma * (1 - terminated) * target_max_qvals
@@ -439,6 +443,7 @@ class QLearner:
         self.target_mac.load_models(path)
         if self.mixer is not None:
             self.mixer.load_state_dict(th.load("{}/mixer.th".format(path), map_location=lambda storage, loc: storage))
+            self.target_mixer.load_state_dict(self.mixer.state_dict())
         state = th.load("{}/opt.th".format(path), map_location="cpu")
         load_optimizer_state(self.optimiser, state, self.mac.agent)
         continual = getattr(self, "continual_method", None)

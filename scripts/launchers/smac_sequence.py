@@ -1,10 +1,10 @@
 """Launch plan for the smac_sequence suite (SMACSequence Marines / SZ traditional SMAC)."""
 import sys
 
-from .common import DEFAULT_PROTOCOL, LEGACY_DEFAULT_PROTOCOL, ROOT, LaunchSpec, load_protocol
+from .common import DEFAULT_PROTOCOL, LEGACY_DEFAULT_PROTOCOL, ROOT, LaunchSpec, load_action_protocol
 
 
-def build(a, p, out, env):
+def build(a, p, out, env, selection=None):
     from smac_sequence_protocol import validate
     import sc2_runtime
 
@@ -15,8 +15,10 @@ def build(a, p, out, env):
             or a.parent or a.preference_role or a.capture_timing):
         p.error('SMAC sequence takes its complete sequence and settings from a named --protocol JSON')
     try:
-        raw = load_protocol(a.protocol)
+        raw, parts = selection or load_action_protocol(a.protocol)
         if getattr(a, "architecture", None):
+            if parts and raw.get("architecture", a.architecture) != a.architecture:
+                raise ValueError("--architecture conflicts with backbone selection")
             raw["architecture"] = a.architecture
         if a.replay_on_switch is not None:
             raw["replay_on_switch"] = a.replay_on_switch
@@ -25,12 +27,12 @@ def build(a, p, out, env):
         p.error(str(exc))
     env["MARL_PROTOCOL"] = str(out / "protocol.json")
     # The continual driver pins SC2PATH to the same runtime; record it explicitly.
-    sc2path = str(sc2_runtime.resolve_sc2path())
+    sc2path = str(sc2_runtime.SEQUENCE_SC2PATH)
     env['SC2PATH'] = sc2path
     report = sc2_runtime.runtime_report(names=protocol['tasks'], sc2path=sc2path)
     command = [sys.executable, str(ROOT / 'drivers/continual/smac_sequence_train.py'), '--seed', str(a.seed)]
     return LaunchSpec(command, env, dict(
-        protocol=protocol, group=protocol['group'],
+        protocol=protocol, components=parts, group=protocol['group'],
         tasks=list(protocol['tasks']), sizes=protocol['sizes'],
         sc2path=sc2path, maps_dir=report['maps_dir'], missing_maps=report['missing'],
         steps=sum(stage['steps'] for stage in protocol['stages'])))

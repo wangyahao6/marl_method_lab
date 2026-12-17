@@ -36,6 +36,45 @@ def load_protocol(path):
     return json.loads(resolve_protocol(path).read_text())
 
 
+def load_action_protocol(path):
+    """Compose four disjoint protocol fragments, or read a flat historical file."""
+    spec = load_protocol(path)
+    if not isinstance(spec, dict) or "components" not in spec:
+        return spec, None
+    parts = spec["components"]
+    names = ("sequence", "backbone", "method", "evaluation")
+    if not isinstance(parts, dict) or set(parts) != set(names) or "id" not in spec or set(spec) - {"id", "components", "full_shared_prefix", "prefix_only", "fork_from", "save_final_replay"}:
+        raise ValueError("expected id and sequence, backbone, method, evaluation components")
+    root = resolve_protocol(path).parent
+    result = {k: v for k, v in spec.items() if k != "components"}
+    for name in names:
+        fragment = json.loads((root / parts[name]).read_text())
+        if not isinstance(fragment, dict) or result.keys() & fragment.keys():
+            raise ValueError(f"invalid or overlapping {name} component")
+        result.update(fragment)
+    if not all(result.get(k) for k in ("algorithm", "method")):
+        raise ValueError("components must specify algorithm and method")
+    validation = result.get("reference_validation")
+    if validation is not None and (not isinstance(validation, dict) or validation.get("version") != 2):
+        raise ValueError("component protocols require reference_validation version 2")
+    return result, parts
+
+
+def resolve_selection(a):
+    raw, parts = load_action_protocol(a.protocol)
+    if parts:
+        for key in ("algorithm", "method"):
+            if getattr(a, key) not in (None, raw[key]):
+                raise ValueError(f"--{key} conflicts with component selection")
+            setattr(a, key, raw[key])
+    a.algorithm = a.algorithm or "vdn_1ff"
+    a.method = a.method or "topk_preference"
+    if parts:
+        raw.pop("algorithm")
+        raw.pop("method")
+    return raw, parts
+
+
 def prepare_smacv2(env, out):
     """Point the child at the continual SMACv2 runtime and resolved protocol.
 

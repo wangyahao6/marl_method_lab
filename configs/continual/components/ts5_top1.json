@@ -1,0 +1,10 @@
+{
+  "id": "ts5_0p5m_pear_top1",
+  "components": {
+    "sequence": "sequence/ts5_0p5m.json",
+    "backbone": "backbone/vdn_1ff.json",
+    "method": "method/top1.json",
+    "evaluation": "evaluation/independent_ge.json"
+  },
+  "full_shared_prefix": true
+}

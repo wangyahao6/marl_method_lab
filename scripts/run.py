@@ -3,7 +3,7 @@ import argparse, datetime, hashlib, json, os, re, subprocess, sys, tarfile
 from pathlib import Path
 from detail_logs import archive_logs
 from launchers import continual, suites, history, lbf, smac_sequence, network_similarity, smac, vdn_action_set, vdn_transfer
-from launchers.common import DEFAULT_PROTOCOL, ROOT, save
+from launchers.common import DEFAULT_PROTOCOL, ROOT, save, resolve_selection
 
 
 def git(*args):
@@ -51,7 +51,7 @@ def main():
                    help='SMAC: --map or --task. SMACv2: --protocol. LBF: built-in or --protocol.')
     p.add_argument('--task', choices=('marines', 'sz'), type=str.lower)
     p.add_argument('--architecture', choices=('padding','pia'), help='SMAC sequence agent (default: padding)')
-    p.add_argument('--algorithm',choices=['qmix','qplex','dmix','rmix','vdn','vdn_1ff','vdn_1ff_128'],
+    p.add_argument('--algorithm',choices=['qmix','qmix_1ff','qmix_padded','qmix_attn','qplex','dmix','rmix','vdn','vdn_1ff','vdn_1ff_128'],
                    help='SMAC sequences, SMACv2 preferences and LBF default to vdn_1ff')
     p.add_argument('--method',choices=['baseline','reborn','redo','reset','softprotect','trhr','softprotect_chi',*preference_methods],
                    help='SMAC sequences and SMACv2 preferences default to topk_preference')
@@ -74,8 +74,10 @@ def main():
     a=p.parse_args()
     suites.route(a, p)
     if a.suite in ('vdn_action_set', 'smac_sequence'):
-        a.algorithm = a.algorithm or 'vdn_1ff'
-        a.method = a.method or 'topk_preference'
+        try:
+            selection = resolve_selection(a)
+        except (ValueError, OSError) as exc:
+            p.error(str(exc))
     elif a.suite == 'lbf':
         a.algorithm = a.algorithm or 'vdn_1ff'
         if a.method is None:
@@ -128,7 +130,8 @@ def main():
             'network_similarity': network_similarity.build,
             'vdn_action_set': vdn_action_set.build,
         }
-        spec = builders[a.suite](a, p, out, env)
+        kwargs = {'selection': selection} if a.suite in ('smac_sequence', 'vdn_action_set') else {}
+        spec = builders[a.suite](a, p, out, env, **kwargs)
     command, env, details = spec.command, spec.env, spec.details
     protocol = details.get('protocol')
     if a.suite == 'vdn_action_set' and protocol.get('pair_ablation_experiment'):

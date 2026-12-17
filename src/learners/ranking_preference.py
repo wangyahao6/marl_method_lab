@@ -2,6 +2,7 @@
 from functools import partial
 
 import torch as th
+from .pear import _topk_actions, select_pairs, truncated_softplus
 from torch.nn.functional import softplus
 
 from learners.semantic_pairs import PAIR_FAMILIES
@@ -155,9 +156,7 @@ def topk_preference_truncated_softplus(current_q, reference_q, legal, decisions,
     margin, temperature = settings["margin"], settings["temperature"]
 
     def penalty(inverted):
-        at_margin = softplus(inverted.new_tensor(-margin / temperature))
-        shifted = softplus(inverted / temperature) - at_margin
-        return th.where(inverted > -margin, shifted, 0.)
+        return truncated_softplus(inverted, margin, temperature)
 
     if pair_selector is not None:
         decisions = decisions & (legal.sum(dim=-1) >= 2)
@@ -174,32 +173,12 @@ def _topk_margin_loss(current_q, reference_q, legal, decisions, settings, penalt
 
 
 @th.no_grad()
-def _set_representative_pairs(current_q, reference_q, old, scale, legal, decisions, settings):
-    """IGAPR-Set: select good/bad sets relative to historical best, with optional Top-k cap and hysteresis."""
-    gap = old.masked_fill(~legal, -th.inf).amax(dim=-1, keepdim=True) - old
-    good = legal & (gap < settings["positive_gap"])
-    if "positive_top_k" in settings:
-        cap = legal.sum(dim=-1).clamp(max=settings["positive_top_k"])
-        good = good & _topk_actions(reference_q, legal, cap)
-    bad = legal & (gap >= settings["min_gap"]) & decisions.unsqueeze(-1)
-    selector = settings.get("positive_selector", "max")
-    score = current_q / scale - gap if selector == "hysteresis" else current_q
-    winner = score.masked_fill(~good, -th.inf).argmax(dim=-1, keepdim=True)
-    positive = th.zeros_like(legal).scatter_(-1, winner, True) & good
-    # Native loss uses the reference sign and a single upper-triangular entry per pair.
-    directed = positive.unsqueeze(-1) & bad.unsqueeze(-2)
-    return (directed | directed.transpose(-1, -2)).triu(1)
-
-
-@th.no_grad()
 def topk_pair_gap_values(current_q, reference_q, legal, decisions, settings):
     """Diagnostic values on exactly the native filtered K1 pairs; no gradient effect."""
     decisions = decisions & (legal.sum(-1) >= 2)
     old, scale, _, _ = reference_order(reference_q, legal, settings["q_scale_floor"])
     old_gap, _, _, pairs = full_rank_pairs(old, legal, decisions, settings)
-    pairs, _ = _filter_topk_pairs(reference_q, legal, pairs, settings["k"], settings)
-    if "positive_gap" in settings:
-        pairs = _set_representative_pairs(current_q, reference_q, old, scale, legal, decisions, settings)
+    pairs, _ = select_pairs(current_q, reference_q, old, scale, legal, decisions, settings, pairs, settings["k"])
     signed = old_gap.sign() * (current_q.detach().unsqueeze(-1) - current_q.detach().unsqueeze(-2)) / scale.unsqueeze(-1)
     counts = pairs.sum((-2, -1))
     state_means = signed.masked_fill(~pairs, 0).sum((-2, -1)) / counts.clamp_min(1)
@@ -242,28 +221,6 @@ def topk_preference_high_regret(current_q, reference_q, legal, decisions, settin
                            k=1, high_regret=True)
 
 
-@th.no_grad()
-def _topk_actions(reference_q, legal, effective_k):
-    # Stable descending sort breaks ties by ascending action index.
-    order = th.sort(reference_q.masked_fill(~legal, -th.inf), dim=-1, descending=True, stable=True).indices
-    sorted_legal = legal.gather(-1, order)
-    selected = sorted_legal & (sorted_legal.cumsum(dim=-1) <= effective_k.unsqueeze(-1))
-    return th.zeros_like(legal).scatter(-1, order, selected)
-
-
-def _filter_topk_pairs(reference_q, legal, pairs, k, settings):
-    if "good_gap" in settings:
-        _, _, scale = reference_scale(reference_q, legal, settings["q_scale_floor"])
-        best = reference_q.masked_fill(~legal, -th.inf).amax(dim=-1, keepdim=True)
-        good = legal & ((best - reference_q) / scale <= settings["good_gap"])
-        return pairs & (good.unsqueeze(-1) ^ good.unsqueeze(-2)), good.sum(-1)
-    effective_k = (legal.sum(dim=-1) - 1).clamp(min=0, max=k)
-    if k < legal.size(-1) - 1:
-        top = _topk_actions(reference_q, legal, effective_k)
-        pairs = pairs & (top.unsqueeze(-1) | top.unsqueeze(-2))
-    return pairs, effective_k
-
-
 def pair_state_loss(inverted_gap, pairs, temperature, pair_dims, penalty=None):
     penalties = softplus(inverted_gap / temperature) if penalty is None else penalty(inverted_gap)
     pair_counts = pairs.sum(dim=pair_dims)
@@ -295,6 +252,7 @@ def _full_rank_loss(current_q, reference_q, legal, decisions, settings, penalty=
                     pair_selection=None, anchor=None, pair_selector=None):
     current_gap = current_q.unsqueeze(-1) - current_q.unsqueeze(-2)
     if raw_reference:
+        scale = None
         old = reference_q.detach()
         best_two = old.masked_fill(~legal, -th.inf).topk(2, dim=-1).indices
         first, second = old.gather(-1, best_two).unbind(dim=-1)
@@ -311,9 +269,7 @@ def _full_rank_loss(current_q, reference_q, legal, decisions, settings, penalty=
     if pair_selection is not None:
         pairs = pairs & pair_selection
     if k is not None:
-        pairs, effective_k = _filter_topk_pairs(reference_q, legal, pairs, k, settings)
-        if "positive_gap" in settings:
-            pairs = _set_representative_pairs(current_q, reference_q, old, scale, legal, decisions, settings)
+        pairs, effective_k = select_pairs(current_q, reference_q, old, scale, legal, decisions, settings, pairs, k)
 
     if pair_selector is not None:
         pairs, selected_stats = pair_selector(pairs)

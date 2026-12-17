@@ -1,0 +1,4 @@
+{
+  "algorithm": "qmix_1ff",
+  "optimizer": "rmsprop"
+}

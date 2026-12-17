@@ -190,6 +190,36 @@ class DriverSequenceTest(unittest.TestCase):
                 self.assertTrue(any(row["task"] == "13m" and row["historical_tasks"]
                                     for row in map(json.loads, rows)))
 
+    def test_independent_validation_and_population_mixer(self):
+        method = driver.IGAPR_METHOD
+        settings = dict(protocol_steps()["topk_preference"], margin=.5, positive_gap=.25, positive_top_k=2)
+        validation = dict(version=2, seeds=[92101], episodes_per_seed=2, task_seed_stride=0, comparison="ge")
+        out, _ = self.run_driver(method, algorithm="qmix", architecture="pia",
+                                 action_set=dict(protocol_steps()["action_set"], batch_episodes_per_task=8),
+                                 reference_validation=validation, **{method: settings})
+        runtime = json.loads((out / "resolved_config.json").read_text())["runtime"]
+        self.assertEqual(runtime["mixer"], "qmix_population")
+        rows = list(map(json.loads, (out / "reference_validation.jsonl").read_text().splitlines()))
+        self.assertEqual([r["purpose"] for r in rows], ["new_pool", "refresh", "new_pool"])
+        self.assertEqual({ep["seed"] for r in rows for ep in r["outcomes"]}, {92101})
+        update = json.loads((out / (method + "_q_updates.jsonl")).read_text())
+        self.assertEqual(update["comparison"], "ge")
+
+    def test_population_prefix_restores_history_and_mixer(self):
+        method = driver.IGAPR_METHOD
+        options = dict(algorithm="qmix", architecture="pia",
+                       reference_validation=dict(version=2, seeds=[92101], episodes_per_seed=1,
+                                                 task_seed_stride=0, comparison="ge"),
+                       action_set=dict(protocol_steps()["action_set"], batch_episodes_per_task=8))
+        options[method] = dict(protocol_steps()["topk_preference"], margin=.5)
+        parent, _ = self.run_driver(method, prefix_only=True, **options)
+        self.assertEqual(len(json.loads((parent / "retention.json").read_text())["stages"]), 1)
+        child, _ = self.run_driver(method, fork_from=str(parent), **options)
+        hashes = json.loads((child / "parent.json").read_text())
+        self.assertEqual(hashes["original"], hashes["restored"])
+        self.assertEqual(len(json.loads((child / "retention.json").read_text())["stages"]), 2)
+        self.assertTrue((child / (method + "_q_updates.jsonl")).exists())
+
     def test_periodic_seen_tasks(self):
         evaluation = dict(protocol_steps()["evaluation"], interval=100)
         for algorithm in ("vdn_1ff",):
@@ -260,6 +290,7 @@ class DriverSequenceTest(unittest.TestCase):
 
     def test_independent_evaluation_uses_final_agent_on_every_roster(self):
         out, protocol = self.run_driver("baseline")
+        protocol["final_evaluation"] = dict(seeds=[93101], episodes_per_seed=3, task_seed_stride=0)
         evaluation = out / "independent_final"
         evaluation.mkdir()
         with patch.dict(driver.base.environments, {"smac_sequence": FakeSMACSequenceEnv}):
@@ -267,6 +298,7 @@ class DriverSequenceTest(unittest.TestCase):
         result = json.loads((evaluation / "result.json").read_text())
         self.assertEqual(set(result["tasks"]), set(protocol["tasks"]))
         self.assertTrue(all(row["episodes"] == 3 for row in result["tasks"].values()))
+        self.assertEqual({ep["seed"] for r in result["tasks"].values() for ep in r["outcomes"]}, {93101})
         self.assertIn("phase0001", result["checkpoint"])
 
     def test_main_igapr_refreshes_q_on_the_historical_roster(self):

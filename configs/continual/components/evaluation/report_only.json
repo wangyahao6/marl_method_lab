@@ -1,0 +1,29 @@
+{
+  "evaluation": {
+    "seeds": [
+      91001,
+      91002
+    ],
+    "episodes_per_seed": 16,
+    "interval": 25000,
+    "focus_seeds": [
+      91101,
+      91102,
+      91103,
+      91104
+    ],
+    "focus_episodes_per_seed": 32,
+    "task_seed_stride": 100
+  },
+  "periodic_seen_tasks": true,
+  "final_evaluation": {
+    "seeds": [
+      93101,
+      93102,
+      93103,
+      93104
+    ],
+    "episodes_per_seed": 32,
+    "task_seed_stride": 100
+  }
+}

@@ -1,9 +1,6 @@
-"""Standalone SMACv2 VDN sequence with optional decision preference replay."""
+"""SMACv2 sequence orchestration for VDN and QMIX with optional preference replay."""
 import argparse
-from collections import Counter
-from contextlib import contextmanager
 from functools import partial
-import copy
 import json
 import logging
 import os
@@ -14,15 +11,20 @@ import traceback
 from types import SimpleNamespace
 
 import train as base
-from hetero_environment import ExactProtoss
-from learners.action_set_preference import (
-    ActionSetPreference, batch_episodes, decision_masks, preference_loss,
-    reference_gaps, set_counts, set_statistics, unroll,
+from action_set_rollouts import augmented_scheme, greedy_runner, layout
+from action_set_evaluation import evaluate_final, evaluate_task, evaluation_settings
+from drivers.continual.memory.action_set import (
+    collect_memory, label_group_memory, label_records, reference_record,
+    restore_aspr_shared_memory, restore_group_shared_memory,
 )
+from hetero_environment import ExactProtoss
+from learners.action_set_preference import ActionSetPreference, batch_episodes, preference_loss
 from components.task_replay import log_first_replay_batch, make_replay_buffer, start_replay_task, restore_replay_buffer
 from learners.ranking_preference import (
-    RankPositionPreference, RankingPreference, aggregate_pair_filter_statistics,
-    group_old_q, group_diagnostics, semantic_pair_statistics,
+    RankPositionPreference,
+    RankingPreference,
+    aggregate_pair_filter_statistics,
+    semantic_pair_statistics,
 )
 from learners.selected_frpr import SelectedFRPR
 from learners.semantic_pairs import SemanticPairSelection
@@ -31,33 +33,32 @@ from learners.pair_tc import TCPPreference
 from learners.pair_distance import PairDistancePreference
 from learners.pair_gap_matched import PairGapMatchedPreference
 from drivers.continual.aspr_group_export import export_group_results
+from common.pear import task_block
 from action_set_protocol import (
     ASPR_MAX_METHODS, FORK_ROLES, PAIR_METHODS, PAIR_DISTANCE, PAIR_GAP_FAR_MID,
     PREFERENCE_RANK_METHODS, HISTORY_RANK_METHODS, SELECTED_METHODS, TOPK_VARIANTS,
-    CPR_SIMPLE_METHODS, RANK_POSITION_METHODS, matching_pair_reference, matching_shared_protocol,
-    matching_fixed_reference_protocol, reference_validation_settings, training_protocol, validate, validate_fork,
+    CPR_SIMPLE_METHODS, RANK_POSITION_METHODS, matching_shared_protocol, validate, validate_fork,
 )
 from common.preference_timing import capture_update
 from continual_methods import build as build_continual_method
 from continual_methods.base import scalar_diagnostics
-from common.checkpoints import cpu_snapshot, parent_hash_fields, save_models, restore_networks_and_optimizer
-from common.preference_prefix import copy_prefix_memory, file_sha256, full_state_extra
-from common.evaluation import record_seen_tasks
+from common.checkpoints import cpu_snapshot, parent_hash_fields, restore_preference_state, save_models
+from common.preference_prefix import copy_prefix_memory, load_preference_state, save_preference_state
+from common.evaluation import isolated_rollouts, record_seen_tasks
 from common.metrics import Metrics, record_evaluation
-from common.records import attach_legacy_metrics
+from common.records import attach_legacy_metrics, log_preference, log_validation
 from common.exploration import epsilon_on_switch
-from common.runtime import episode_spec, restore_rng, rng_state, td_sample
+from common.runtime import enter_stage, episode_spec, restore_rng, stage_bounds, td_sample
 from drivers.continual.memory import History, PreferenceHistory
-from drivers.continual.memory.episodes import pack_episode, preference_episode_id
+from drivers.continual.memory.episodes import pack_episode
 from drivers.continual.memory.fixed_starts import update_pool as update_fixed_starts
 from drivers.continual.memory.fixed_reference import attach_reference_pool
 from drivers.continual.memory.cpr_simple import (
-    initialize_validation, update_pool as update_simple_pool,
+    initialize_pool as initialize_simple_pool,
+    initialize_validation,
+    refresh_history,
 )
-from drivers.continual.memory.cpr import (
-    initialize_pool as initialize_cpr_pool, update_pool as update_cpr_pool,
-    restore_history as restore_cpr_history,
-)
+from drivers.continual.memory.cpr import update_pool as update_cpr_pool, restore_history as restore_cpr_history
 import numpy as np
 import torch as th
 
@@ -96,297 +97,6 @@ def config(protocol, seed, out):
     cfg["env_args"].update(seed=seed, game_version=protocol.get("sc2_game_version", "4.10"),
                            rosters=protocol["tasks"])
     return cfg
-
-
-def augmented_scheme(spec):
-    scheme, groups, preprocess = spec
-    return base.ReplayBuffer(scheme, groups, 1, 2, preprocess=preprocess).scheme
-
-
-def layout(runner):
-    info = runner.get_env_info()
-    raw = runner.env.wrapped.env
-    return dict(obs_shape=info["obs_shape"], state_shape=info["state_shape"],
-                n_agents=info["n_agents"], n_actions=info["n_actions"],
-                n_enemies=raw.n_enemies, map_type=raw.map_type,
-                attack_offset=raw.n_actions_no_attack, unit_type_bits=raw.unit_type_bits)
-
-
-@contextmanager
-def isolated_rollouts():
-    python_state, numpy_state = random.getstate(), np.random.get_state()
-    try:
-        with th.random.fork_rng(devices=[]):
-            yield
-    finally:
-        random.setstate(python_state)
-        np.random.set_state(numpy_state)
-
-
-@contextmanager
-def greedy_runner(args, spec, expected_layout, agent_state, task, seed, *, q_steps=None):
-    ea = copy.deepcopy(args)
-    ea.device, ea.use_cuda, ea.seed = "cpu", False, seed
-    ea.env_args["seed"] = seed
-    random.seed(seed)
-    np.random.seed(seed)
-    th.random.default_generator.manual_seed(seed)
-    runner = base.EpisodeRunner(ea, base.Logger(logging.getLogger("action_set_eval")))
-    try:
-        actual = layout(runner)
-        if actual != expected_layout:
-            raise ValueError(f"shared Agent layout mismatch on {task}: {actual} vs {expected_layout}")
-        scheme, groups, preprocess = spec
-        mac = base.controllers[ea.mac](augmented_scheme(spec), groups, ea)
-        mac.agent.load_state_dict(agent_state)
-        mac.agent.eval().requires_grad_(False)
-        runner.env.set_task(task)
-        runner.setup(scheme, groups, preprocess, mac)
-        # The Agent returns raw Q before the action selector masks illegal actions.
-        def capture_q(_agent, _inputs, output):
-            q, _ = output
-            q_steps.append(q.detach().to(dtype=th.float32))
-
-        hook = mac.agent.register_forward_hook(capture_q) if q_steps is not None else None
-        try:
-            with th.no_grad():
-                yield runner
-        finally:
-            if hook is not None:
-                hook.remove()
-    finally:
-        runner.close_env()
-
-
-def reference_record(runner, batch, episode, *, q_steps=None, label_action_sets=False, store_old_q=False):
-    if q_steps is not None:
-        old_q = th.stack(q_steps)
-        if old_q.shape != episode["data"]["avail_actions"].shape:
-            raise ValueError("Collected Q values do not align with the stored episode")
-        episode["data"]["old_q_values"] = old_q
-        if not label_action_sets:
-            return episode
-        q = old_q[None, :-1]
-    batch = batch[:, :runner.t + 1]
-    if q_steps is None and store_old_q:
-        old_q = unroll(runner.mac, batch, runner.t + 1)
-        episode["data"]["old_q_values"] = old_q[0].to(dtype=th.float32)
-        q = old_q[:, :-1]
-    elif q_steps is None:
-        q = unroll(runner.mac, batch, runner.t)
-    _, decision = decision_masks(batch)
-    return episode, reference_gaps(batch, q)[0], decision[0]
-
-
-def label_records(records, delta, candidates=()):
-    counts = {value: th.zeros(4, dtype=th.long) for value in candidates}
-    episodes = []
-    for episode, gaps, decision in records:
-        legal = episode["data"]["avail_actions"][:-1].bool()
-        eligible = legal & decision.unsqueeze(-1)
-        good = eligible & (gaps <= delta)
-        if (decision & ~good.any(dim=-1)).any():
-            raise ValueError(f"empty reference good set, seed {episode['seed']}, episode {episode['index']}")
-        final = th.zeros_like(good[:1])
-        episodes.append(dict(episode, good_mask=th.cat((good, final), dim=0)))
-        for value in candidates:
-            counts[value] += set_counts(legal, decision, eligible & (gaps <= value))
-    return episodes, [dict(delta=value, **set_statistics(*count.tolist()))
-                      for value, count in counts.items()]
-
-
-def calibrate_delta(records, settings, task):
-    second_gaps = []
-    for _, gaps, decision in records:
-        gap = gaps.topk(2, largest=False, dim=-1).values[..., 1]
-        second_gaps.append(gap[decision & gap.isfinite()])
-    values = th.cat(second_gaps) if second_gaps else th.empty(0)
-    levels = [0.1, 0.25, 0.5, 0.75, 0.9]
-    quantiles = th.quantile(values, th.tensor(levels)).tolist() if values.numel() else [None] * len(levels)
-    explicit = settings["delta_by_task"].get(task)
-    requested = settings["second_gap_quantile"]
-    if explicit is not None:
-        delta, source = explicit, "configured"
-    elif values.numel():
-        delta, source = th.quantile(values, requested).item(), "second_gap_quantile"
-    else:
-        delta, source = 0.0, "no_two_action_decisions"
-    return delta, dict(source=source, requested_quantile=requested, decision_states=values.numel(),
-                       quantiles=dict(zip(map(str, levels), quantiles)))
-
-
-def label_successful_memory(records, settings, task):
-    delta, calibration = calibrate_delta(records, settings, task)
-    candidates = list(dict.fromkeys([delta, *settings["delta_candidates_by_task"].get(task, [])]))
-    episodes, statistics = label_records(records, delta, candidates)
-    return episodes, dict(delta=delta), dict(calibration=calibration, candidates=statistics)
-
-
-def restore_aspr_shared_memory(history, parent, phases, settings, scheme, groups, out):
-    history.restore_success(parent, phases, require_old_q=True)
-    for phase in phases:
-        pool = history[phase]
-        records = []
-        for episode in pool["episodes"]:
-            batch, _ = batch_episodes([episode], scheme, groups, "cpu", include_good=False, include_old_q=True)
-            q = batch["old_q_values"]
-            if q.shape != batch["avail_actions"].shape:
-                raise ValueError("historical Q values do not align with avail_actions")
-            _, decision = decision_masks(batch)
-            records.append((episode, reference_gaps(batch, q[:, :-1])[0], decision[0]))
-        episodes, labels, diagnostics = label_successful_memory(records, settings, pool["task"])
-        history[phase] = dict(pool, episodes=episodes, **labels)
-        path = history.phase_path(out, phase)
-        path.mkdir(parents=True, exist_ok=False)
-        history.save(path / "success.th", history[phase])
-        base.write(path / "summary.json", dict(task=pool["task"], phase=phase,
-                   source_pool=str(history.phase_path(parent, phase) / "success.th"),
-                   reference_checkpoint=pool["reference_checkpoint"], stored_wins=len(episodes),
-                   **labels, **diagnostics))
-
-
-def label_group_memory(episodes, scheme, groups, group_count, q_scale_floor):
-    labeled = []
-    for episode in episodes:
-        batch, _ = batch_episodes([episode], scheme, groups, "cpu", include_good=False, include_old_q=True)
-        q = batch["old_q_values"]
-        if q.shape != batch["avail_actions"].shape:
-            raise ValueError("historical Q values do not align with avail_actions")
-        legal, decisions = decision_masks(batch)
-        ids = group_old_q(q[:, :-1], legal, decisions, group_count, q_scale_floor)[0]
-        final = th.full_like(q[0, -1:], -1, dtype=th.long)
-        labeled.append(dict(episode, group_ids=th.cat((ids, final), dim=0)))
-    return labeled
-
-
-def restore_group_shared_memory(history, parent, phases, scheme, groups, ranking, out):
-    history.restore_success(parent, phases, require_old_q=True)
-    for phase in phases:
-        pool = history[phase]
-        episodes = label_group_memory(pool["episodes"], scheme, groups,
-                                      ranking["group_count"], ranking["q_scale_floor"])
-        history[phase] = dict(pool, episodes=episodes)
-        path = history.phase_path(out, phase)
-        path.mkdir(parents=True, exist_ok=False)
-        history.save(path / "success.th", history[phase])
-        base.write(path / "summary.json", dict(task=pool["task"], phase=phase,
-                   source_pool=str(history.phase_path(parent, phase) / "success.th"),
-                   reference_checkpoint=pool["reference_checkpoint"], stored_wins=len(episodes),
-                   **group_diagnostics(episodes, scheme, groups, ranking["group_count"])))
-
-
-def collect_memory(args, spec, expected_layout, reference, checkpoint, task, phase, settings, out,
-                   ranking=None, *, target=None, persist=True):
-    start = perf_counter()
-    successful, failed, blocks = [], [], []
-    offsets = settings["seed_offsets"]
-    target = settings["success_episodes"] if target is None else target
-    label_action_sets = args.method in (*ASPR_MAX_METHODS, "aspr_preference")
-    q_steps = [] if args.method in HISTORY_RANK_METHODS else None
-    with isolated_rollouts():
-        for block, offset in enumerate(offsets):
-            seed = (args.seed + offset) % 2**31
-            quota = (target * (block + 1) + len(offsets) - 1) // len(offsets)
-            wins = attempts = 0
-            with greedy_runner(args, spec, expected_layout,
-                               reference, task, seed, q_steps=q_steps) as runner:
-                # Give each seed block at least one rollout, even for very small targets.
-                for index in range(settings["attempts_per_seed"]):
-                    if index and len(successful) >= quota:
-                        break
-                    if q_steps is not None:
-                        q_steps.clear()
-                    batch = runner.run(test_mode=True)
-                    won = bool(runner.last_episode_info.get("battle_won", False))
-                    episode = pack_episode(batch, runner.t, seed=seed, index=index, won=won)
-                    attempts += 1
-                    if not won:
-                        failed.append(episode)
-                        continue
-                    wins += 1
-                    if len(successful) >= target:
-                        continue
-                    successful.append(reference_record(runner, batch, episode, q_steps=q_steps,
-                                                       label_action_sets=label_action_sets))
-            blocks.append(dict(seed=seed, attempts=attempts, wins=wins))
-    if args.method in SELECTED_METHODS:
-        for episode in successful:
-            episode["episode_id"] = preference_episode_id(task, episode)
-    labels, diagnostics = {}, {}
-    if label_action_sets:
-        successful, labels, diagnostics = label_successful_memory(successful, settings, task)
-    if ranking is not None and "group_count" in ranking:
-        successful = label_group_memory(successful, augmented_scheme(spec), spec[1],
-                                        ranking["group_count"], ranking["q_scale_floor"])
-        diagnostics = group_diagnostics(successful, augmented_scheme(spec), spec[1], ranking["group_count"])
-    checkpoint_path = str(checkpoint.relative_to(out) / "agent.th")
-    if args.method == "tkpr_refresh":
-        for episode in successful:
-            episode["reference_phase"] = phase
-            episode["reference_checkpoint"] = checkpoint_path
-        pool = dict(task=task, phase=phase, layout=expected_layout, episodes=successful, **labels)
-    else:
-        pool = dict(task=task, phase=phase, layout=expected_layout,
-                    reference_checkpoint=checkpoint_path, episodes=successful, **labels)
-    if args.method == "tkpr_cpr":
-        initialize_cpr_pool(pool)
-    if persist:
-        path = PreferenceHistory.phase_path(out, phase)
-        path.mkdir(parents=True, exist_ok=False)
-        History.save(path / "success.th", pool)
-        History.save(path / "failure.th", dict(task=task, phase=phase, episodes=failed))
-        base.write(path / "summary.json", dict(
-            task=task, phase=phase, reference_checkpoint=checkpoint_path,
-            requested_wins=target, stored_wins=len(successful), shortfall=target - len(successful),
-            failed=len(failed), blocks=blocks, collection_seconds=perf_counter() - start,
-            **labels, **diagnostics))
-    if (getattr(args, "full_shared_prefix", False) or getattr(args, "own_policy_history", False)
-            or args.method in CPR_SIMPLE_METHODS):
-        base.append(out / "memory_collection.jsonl", dict(
-            phase=phase, task=task, collection_kind="initial" if persist else "refresh",
-            requested_wins=target, successful=len(successful), failed=len(failed),
-            blocks=blocks, collection_seconds=perf_counter() - start))
-    return pool
-
-
-def evaluation_settings(protocol, task, focus):
-    settings = protocol["evaluation"]
-    order = list(dict.fromkeys(stage["task"] for stage in protocol["stages"]))
-    offset = order.index(task) * settings["task_seed_stride"]
-    seeds, count = settings["seeds"], settings["episodes_per_seed"]
-    if focus and settings.get("focus_seeds") is not None:
-        seeds, count = settings["focus_seeds"], settings["focus_episodes_per_seed"]
-    return dict(seeds=[seed + offset for seed in seeds], episodes_per_seed=count)
-
-
-def evaluate_task(args, spec, expected_layout, reference, task, evaluation, episodes=None,
-                  probe_records=None, probe_limit=0, log_probe_error=None):
-    results = []
-    with isolated_rollouts():
-        remaining = episodes
-        for i, seed in enumerate(evaluation["seeds"]):
-            count = (evaluation["episodes_per_seed"] if remaining is None else
-                     (remaining + len(evaluation["seeds"]) - i - 1) // (len(evaluation["seeds"]) - i))
-            if count == 0:
-                break
-            with greedy_runner(args, spec, expected_layout, reference, task, seed) as runner:
-                for index in range(count):
-                    batch = runner.run(test_mode=True)
-                    won = bool(runner.last_episode_info.get("battle_won", False))
-                    results.append(dict(seed=seed, index=index, length=runner.t, won=won))
-                    if probe_records is not None and index < probe_limit:
-                        try:
-                            episode = pack_episode(batch, runner.t, seed=seed, index=index, won=won)
-                            probe_records.append(reference_record(runner, batch, episode,
-                                                                   store_old_q=args.method in ("aspr_preference",
-                                                                                              "aspr_3g_preference", "aspr_3g_adjacent_preference",
-                                                                                              "aspr_4g_preference")))
-                        except Exception:
-                            log_probe_error(traceback.format_exc())
-            if remaining is not None:
-                remaining -= count
-    wins = sum(row["won"] for row in results)
-    return dict(task=task, wins=wins, episodes=len(results), win_rate=wins / len(results), outcomes=results)
 
 
 def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=False):
@@ -431,9 +141,13 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
                 expected_layout["attack_offset"], expected_layout["n_actions"]) != (5, 5, "protoss_gen", 6, 11):
             raise ValueError(f"unsupported SMACv2 Protoss action/agent layout: {expected_layout}")
         args.n_agents, args.n_actions, args.state_shape = info["n_agents"], info["n_actions"], info["state_shape"]
+        args.obs_shape = info["obs_shape"]
+        args.max_agents = info["n_agents"]
+        args.max_state_shape = info["state_shape"]
         if args.method == "topk_preference" and protocol[args.method]["k"] >= args.n_actions:
             raise ValueError(f"topk_preference.k must be at most n_actions - 1 ({args.n_actions - 1})")
         base.write(out / "config.json", vars(args))
+        base.write(out / "resolved_config.json", dict(protocol=protocol, runtime=vars(args)))
         selection = protocol.get("igapr_pair_selection")
         semantic_layout = None
         if selection:
@@ -470,7 +184,6 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
             anchor_rank = 1
 
         def record_preference(row):
-            row["learner_update"] = updates + 1
             if method == "tkpr_cpr":
                 for historical in row["historical_tasks"]:
                     count = historical["raw_decision_states"]
@@ -478,12 +191,7 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
                         historical["valid_states"] / count if count else None)
             if pair_ablation:
                 row["pair_ablation_stats"] = aggregate_ablation_statistics(row["historical_tasks"])
-            if method in ("topk_preference", *TOPK_VARIANTS) and not selection:
-                counts = Counter()
-                for historical in row["historical_tasks"]:
-                    counts.update(historical["effective_k_histogram"])
-                row["effective_k_histogram"] = dict(counts)
-            elif method in ("full_rank_preference", "full_rank_preference_unfiltered",
+            if method in ("full_rank_preference", "full_rank_preference_unfiltered",
                             "full_rank_preference_raw", "full_rank_preference_raw_loss", "aspr_preference",
                             "aspr_3g_preference", "aspr_3g_adjacent_preference", "aspr_4g_preference"):
                 row["pair_filter_stats"] = aggregate_pair_filter_statistics(row["historical_tasks"])
@@ -497,10 +205,8 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
                     for name in ("average_good_set_size", "singleton_ratio", "all_action_ratio"):
                         weighted = sum(item[name] * item["decision_states"] for item in history if item["decision_states"])
                         totals[name] = weighted / row["decision_states"] if row["decision_states"] else None
-            base.append(out / f"{update_log}_updates.jsonl", row)
-            if method == "action_set_preference":
-                base.append(out / "action_set_updates.jsonl", row)
-            metrics.preference(row, event="preference_update")
+            log_preference(out, metrics, update_log, row, updates + 1, method=method,
+                           histogram=method in ("topk_preference", *TOPK_VARIANTS) and not selection)
 
         def record_gradients(values):
             metrics.gradients(phase, task, runner.t_env, updates + 1, values)
@@ -547,7 +253,6 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
         periodic_seen_tasks = protocol.get("periodic_seen_tasks", True)
         initial, before, latest, results = {}, {}, {}, []
         probes = History()
-        nominal_end = 0
 
         def agent_snapshot():
             return cpu_snapshot(mac.agent)
@@ -568,48 +273,22 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
         def evaluate_seen(reference, tasks, curve_location):
             record_seen_tasks(tasks, lambda seen: evaluate(reference, seen, "periodic_seen", **curve_location))
 
+        validation = protocol.get("reference_validation") if cpr_simple else None
+
         def validate_reference(reference, task, purpose, checkpoint, source_phase):
-            block = reference_validation_settings(protocol, task)
+            block = task_block(protocol, task, validation)
             result = evaluate_task(args, spec, expected_layout, reference, task, block)
-            base.append(out / "reference_validation.jsonl", dict(
-                phase=phase, purpose=purpose, t_env=runner.t_env, checkpoint=str(checkpoint),
-                source_phase=source_phase, **block, **result,
-                interaction_steps=sum(episode["length"] for episode in result["outcomes"])))
-            return result["win_rate"]
+            return log_validation(out, result, phase=phase, purpose=purpose, t_env=runner.t_env,
+                                  checkpoint=str(checkpoint), source_phase=source_phase, **block)
 
         def seed_reference_pool(pool, reference, checkpoint, source_phase, purpose):
             rate = validate_reference(reference, pool["task"], purpose, checkpoint, source_phase)
-            initialize_validation(pool, rate, **reference_validation_settings(protocol, pool["task"]))
+            initialize_validation(pool, rate, **task_block(protocol, pool["task"], validation))
 
         def save_fork_state():
-            replay_file = "prefix_replay.th" if role == "shared-prefix" else "final_replay.th"
-            extra = full_state_extra(learner, replay_file if save_replay else None) if full_shared else {}
-            if continual is not None:
-                extra["continual_state"] = continual.state_dict()
-            th.save(dict(
-                fork_role=role, protocol=protocol, seed=seed, t_env=runner.t_env, episode=episode, updates=updates,
-                target_agent=learner.target_mac.agent.state_dict(),
-                last_target_update_episode=learner.last_target_update_episode,
-                learner_log_t=learner.log_stats_t, runner_log_t=runner.log_train_stats_t,
-                train_returns=runner.train_returns, train_stats=runner.train_stats,
-                epsilon=mac.action_selector.epsilon, exploration_start=mac.action_selector.exploration_start,
-                environment_distributions=runner.env.distribution_state(), rng=rng_state(),
-                preference_rng=preference.rng.bit_generator.state if preference is not None else None,
-                model_hash=base.parameter_hash(learner),
-                **extra,
-            ), out / "return_state.th")
-            if full_shared:
-                files = [out / "return_state.th",
-                         out / results[-1]["checkpoint"] / "agent.th",
-                         PreferenceHistory.phase_path(out, 0) / "success.th"]
-                if save_replay:
-                    files.append(out / replay_file)
-                manifest_name = "prefix_state_manifest.json" if role == "shared-prefix" else "final_state_manifest.json"
-                base.write(out / manifest_name, dict(
-                    prefix_id=parent.name if parent else out.name, run_id=out.name,
-                    seed=seed, checkpoint=results[-1]["checkpoint"],
-                    checkpoint_sha256=file_sha256(files[1]),
-                    files={str(path.relative_to(out)): file_sha256(path) for path in files}))
+            save_preference_state(out, learner, runner, protocol, seed, role, parent,
+                                  episode=episode, updates=updates, checkpoint=results[-1]["checkpoint"],
+                                  preference=preference, continual=continual)
 
         def attach_fixed_reference_pool(source_phase):
             row = attach_reference_pool(preference.history, shared_history, parent, out, source_phase)
@@ -666,43 +345,12 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
 
         first_phase = 0
         prefix_buffer = None
-        full_restore = {}
         if parent:
             managed_parent = os.environ.get("MARL_PREFIX_FINGERPRINT") if role == "shared-branch" else None
-            state = th.load(parent / "return_state.th", map_location="cpu")
-            if full_shared:
-                if state.get("full_state_version") != 1:
-                    raise ValueError("full shared branch requires a prefix with replay and complete state")
-                prefix_buffer = th.load(parent / state["replay_snapshot"], map_location="cpu")
-                prefix_checkpoint = json.loads((parent / "retention.json").read_text())["stages"][0]["checkpoint"]
-                full_restore = dict(prefix_id=parent.name, branch_id=out.name, seed=seed,
-                                    prefix_checkpoint_sha256=file_sha256(parent / prefix_checkpoint / "agent.th"),
-                                    restored_replay_episodes=prefix_buffer.episodes_in_buffer,
-                                    restored_replay_index=prefix_buffer.buffer_index,
-                                    replay_on_switch=args.replay_on_switch)
-            prefix_role = "shared-prefix" if role == "shared-branch" else "prefix"
-            # Older direct launches used per-task exploration when the field was absent.
-            parent_protocol = {"epsilon_on_switch": "per_task", **state["protocol"]}
-            if fixed_reference or legacy_own_policy:
-                prefix_role = "pair-reference"
-                same_protocol = matching_fixed_reference_protocol(parent_protocol, protocol)
-            elif pair_ablation:
-                prefix_role = "pair-reference"
-                same_protocol = matching_pair_reference(parent_protocol, protocol)
-            elif managed_parent:
-                # The launcher verified the producer's manifest and all artifact hashes.
-                from common.prefix_registry import MANIFEST
-                manifest = json.loads((parent / MANIFEST).read_text())
-                same_protocol = manifest["fingerprint"] == managed_parent
-            elif role == "shared-branch":
-                same_protocol = matching_shared_protocol(parent_protocol, protocol)
-            elif cpr_simple:
-                same_protocol = ({k: v for k, v in parent_protocol.items() if k != "reference_validation"}
-                                 == {k: v for k, v in protocol.items() if k != "reference_validation"})
-            else:
-                same_protocol = training_protocol(parent_protocol) == training_protocol(protocol)
-            if state.get("fork_role", "prefix") != prefix_role or not same_protocol or state["seed"] != seed:
-                raise ValueError("preference branch must match its prefix role, protocol and seed")
+            state, parent_protocol, prefix_buffer, full_restore = load_preference_state(
+                parent, out, protocol, seed, role, managed_parent=managed_parent,
+                replay_on_switch=args.replay_on_switch, fixed_reference=fixed_reference or legacy_own_policy,
+                pair_ablation=pair_ablation)
             report = json.loads((parent / "retention.json").read_text())
             if pair_ablation or fixed_reference or legacy_own_policy:
                 report["stages"] = report["stages"][:1]
@@ -719,41 +367,18 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
                 results.append(dict(entry, checkpoint=str(parent / entry["checkpoint"])))
             first_phase = len(results)
             phase = first_phase
-            nominal_end = sum(stage["steps"] for stage in stages[:first_phase])
-            learner.load_models(results[-1]["checkpoint"])
-            if full_shared:
-                restore_networks_and_optimizer(learner, state)
-                for controller, key in ((mac, "online_hidden"), (learner.target_mac, "target_hidden")):
-                    value = state[key]
-                    controller.hidden_states = value.to(args.device) if value is not None else None
-            if continual is not None:
-                # The strict checkpoint restore above already brought the state;
-                # the prefix snapshot is re-checked so a state-less prefix cannot
-                # silently continue as a plain network.
-                if full_shared:
-                    if "continual_state" not in state:
-                        raise ValueError("shared prefix is missing continual_method state; "
-                                         "rebuild the prefix with the current implementation")
-                    continual.load_state_dict(state["continual_state"])
-                elif continual.tasks_seen == 0:
-                    raise ValueError("parent checkpoint did not restore continual method state")
-            learner.target_mac.agent.load_state_dict(state["target_agent"])
-            learner.last_target_update_episode = state["last_target_update_episode"]
-            learner.log_stats_t = state["learner_log_t"]
-            runner.t_env, episode, updates = state["t_env"], state["episode"], state["updates"]
-            runner.train_returns = state["train_returns"]
-            runner.train_stats = state["train_stats"]
-            runner.log_train_stats_t = state["runner_log_t"]
-            mac.action_selector.exploration_start = state["exploration_start"]
-            mac.action_selector.epsilon = state["epsilon"]
-            runner.env.restore_distribution(state["environment_distributions"])
+            episode, updates = restore_preference_state(
+                learner, runner, results[-1]["checkpoint"], state, full_shared=full_shared,
+                continual=continual, device=args.device)
             if managed_parent:
                 # Preserve distribution RNG while using the child's complete task table.
                 runner.env.wrapped.env_key_to_distribution_map["team_gen"].rosters = args.env_args["rosters"]
             if preference is not None:
                 preference.rng.bit_generator.state = state["preference_rng"]
                 if full_shared:
-                    full_restore.update(copy_prefix_memory(parent, out, method, preference.history))
+                    full_restore.update(copy_prefix_memory(
+                        parent, out, method, preference.history,
+                        initial_win_rate=results[0]["win_rates"][stages[0]["task"]] if cpr_simple else None))
                 elif fixed_reference:
                     shared_history.restore_success(parent, range(len(stages) - 1), require_old_q=True)
                     attach_fixed_reference_pool(0)
@@ -775,14 +400,20 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
                     preference.history.restore_success(parent, range(first_phase),
                                                        require_old_q=method in HISTORY_RANK_METHODS,
                                                        require_good=aspr, require_group=aspr_group)
+                if cpr_simple and not full_shared and not validation:
+                    # The archived own-policy branch loads only A, by the common restore path.
+                    for pool_phase, pool in preference.history.items():
+                        initialize_simple_pool(pool, results[pool_phase]["win_rates"][pool["task"]])
+                        History.save(PreferenceHistory.phase_path(out, pool_phase) / "success.th", pool)
                 if cpr_simple:
                     for pool_phase, pool in preference.history.items():
-                        source_phase = pool.get("reference_q_phase", pool_phase)
-                        checkpoint = Path(results[source_phase]["checkpoint"]) / "agent.th"
-                        reference = th.load(checkpoint, map_location="cpu")
-                        seed_reference_pool(pool, reference, checkpoint, source_phase, "restored_reference")
-                        pool["reference_q_checkpoint"] = str(checkpoint)
-                        History.save(PreferenceHistory.phase_path(out, pool_phase) / "success.th", pool)
+                        if validation:
+                            source_phase = pool.get("reference_q_phase", pool_phase)
+                            checkpoint = Path(results[source_phase]["checkpoint"]) / "agent.th"
+                            reference = th.load(checkpoint, map_location="cpu")
+                            seed_reference_pool(pool, reference, checkpoint, source_phase, "restored_reference")
+                            pool["reference_q_checkpoint"] = str(checkpoint)
+                            History.save(PreferenceHistory.phase_path(out, pool_phase) / "success.th", pool)
                         base.append(out / "own_policy_memory.jsonl", dict(
                             task=pool["task"], pool_phase=pool_phase, collection_phase=pool["collection_phase"],
                             successful=len(pool["episodes"]), reference_win_rate=pool["reference_win_rate"],
@@ -856,9 +487,8 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
             begin = runner.t_env
             phase_started = perf_counter()
             phase_initial_updates, phase_initial_episodes = updates, episode
-            nominal_start = nominal_end
-            nominal_end += stage["steps"]
-            end = nominal_end if protocol.get("phase_boundary") == "cumulative" else begin + stage["steps"]
+            nominal_start, nominal_end, end = stage_bounds(
+                stages, phase, begin, cumulative=protocol.get("phase_boundary") == "cumulative")
             buffer = er_buffer
             if buffer is None:
                 buffer = base.ReplayBuffer(scheme, groups, args.buffer_size, info["episode_limit"] + 1,
@@ -873,9 +503,7 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
                 base.append(out / "continual_task_updates.jsonl", row)
                 metrics.record("Mechanism", phase, task, runner.t_env,
                                scalar_diagnostics(start_row), event="continual_task_start")
-            if preference is not None:
-                preference.phase, preference.task = phase, task
-            base.append(out / "transitions.jsonl", dict(phase=phase, task=task, start=begin, target=end, **replay_state))
+            enter_stage(out, preference, phase, task, begin, end, **replay_state)
             status("running")
             evaluate(agent_snapshot(), task, "phase_start", trained_task=task,
                      training_seed=seed, nominal_step=nominal_start)
@@ -1025,24 +653,25 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
                 if not any(pool["task"] == task for pool in preference.history.values()):
                     pool = collect_memory(args, spec, expected_layout, reference, checkpoint,
                                           task, phase, settings, out)
-                    seed_reference_pool(pool, reference, checkpoint / "agent.th", phase, "new_pool")
+                    if validation:
+                        seed_reference_pool(pool, reference, checkpoint / "agent.th", phase, "new_pool")
+                    else:
+                        initialize_simple_pool(pool, row[task])
                     preference.history[phase] = pool
                     History.save(PreferenceHistory.phase_path(out, phase) / "success.th", pool)
                     base.append(out / "own_policy_memory.jsonl", dict(task=task, pool_phase=phase,
                                 collection_phase=phase, successful=len(pool["episodes"]),
                                 reference_win_rate=pool["reference_win_rate"], reference_checkpoint=pool["reference_checkpoint"],
                                 reused_own_A_prefix=False))
-                for pool_phase, pool in preference.history.items():
-                    if pool_phase == phase:
-                        continue  # The new task already has its initial current-policy Q.
-                    rate = validate_reference(reference, pool["task"], "refresh", checkpoint / "agent.th", phase)
-                    update = update_simple_pool(mac, pool, augmented, groups, phase, rate,
-                                                str(checkpoint.relative_to(out) / "agent.th"),
-                                                chunk_size=settings["batch_episodes"],
-                                                comparison=protocol["reference_validation"]["comparison"])
-                    if update["gate_passed"]:
-                        History.save(PreferenceHistory.phase_path(out, pool_phase) / "success.th", pool)
-                    base.append(out / f"{method}_q_updates.jsonl", update)
+
+                def refresh_score(old_task):
+                    if not validation:
+                        return row[old_task]
+                    return validate_reference(reference, old_task, "refresh", checkpoint / "agent.th", phase)
+
+                refresh_history(mac, preference.history, phase, str(checkpoint.relative_to(out) / "agent.th"),
+                                out, method, settings["batch_episodes"], validation["comparison"] if validation else "gt",
+                                refresh_score, lambda _: (augmented, groups))
             elif preference is not None and method == "tkpr_refresh":
                 status("collecting_memory")
                 seen_tasks = dict.fromkeys(stage["task"] for stage in stages[:phase + 1])
@@ -1132,24 +761,6 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
         raise
     finally:
         runner.close_env()
-
-
-def evaluate_final(run, output, episodes, protocol):
-    status = json.loads((run / "status.json").read_text())
-    if status["status"] != "completed":
-        raise ValueError("final evaluation requires a completed action-set sequence")
-    args = SimpleNamespace(**json.loads((run / "config.json").read_text()))
-    info = json.loads((run / "env_info.json").read_text())
-    spec = episode_spec(info)
-    final = json.loads((run / "retention.json").read_text())["stages"][-1]
-    reference = th.load(run / final["checkpoint"] / "agent.th", map_location="cpu")
-    rows = [evaluate_task(args, spec, info["action_layout"],
-                          reference, task, evaluation_settings(protocol, task, focus=True), episodes)
-            for task in final["win_rates"]]
-    base.write(output / "results.json", dict(checkpoint=final["checkpoint"], t_env=final["t_env"], tasks=rows))
-    metrics = Metrics(output, protocol["algorithm"], protocol["method"], args.seed, run_id=run.name)
-    for row in rows:
-        metrics.evaluation(dict(row, phase=final["phase"], t_env=final["t_env"], label="independent_final"))
 
 
 def main():

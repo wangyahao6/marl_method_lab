@@ -1,6 +1,8 @@
 """Configuration for the standalone VDN action-set sequence."""
 from math import isfinite
 
+from common.pear import (task_block, METHOD as PEAR_METHOD, pear_settings, evaluation_policy,
+                         RANK_DEFAULTS, TOPK_DEFAULTS, CPR_MARGIN_DEFAULTS)
 from common.exploration import epsilon_on_switch
 from continual_methods import validate_continual_method
 
@@ -9,7 +11,7 @@ CPR_SIMPLE_METHODS = ("tkpr_cpr_simple", *CPR_MARGIN_METHODS)
 TOPK_VARIANTS = (*CPR_SIMPLE_METHODS, "topk_preference_weighted", "topk_preference_high_regret", "tkpr_refresh", "tkpr_k1_gap0", "tkpr_cpr")
 FORK_ROLES = ("prefix", "keep", "release", "shared-prefix", "shared-branch", "pair-reference")
 
-ALGORITHMS = ("vdn", "vdn_1ff", "vdn_1ff_128")
+ALGORITHMS = ("vdn", "vdn_1ff", "vdn_1ff_128", "qmix", "qmix_1ff", "qmix_padded", "qmix_attn")
 ASPR_MAX_METHODS = ("aspr_max_preference", "action_set_preference")
 SELECTED_METHODS = ("shapley_selected_frpr", "random_selected_frpr")
 RANK_METHODS = ("full_rank_preference", "full_rank_preference_relu", "full_rank_preference_unfiltered",
@@ -37,15 +39,12 @@ PAIR_EXTRA_GAP_DEFAULTS = dict(PAIR_DEFAULTS, extra_min_gap=0.5)
 RANK_POSITION_METHODS = {"tkpr_r2": 2, "tkpr_r3": 3}
 HISTORY_RANK_METHODS = (*RANK_METHODS, *SELECTED_METHODS, *RANK_POSITION_METHODS)
 PREFERENCE_RANK_METHODS = (*HISTORY_RANK_METHODS, *PAIR_METHODS)
-RANK_DEFAULTS = dict(weight=1.0, temperature=1.0, min_gap=0.5, q_scale_floor=0.1)
 ASPR_GROUP_DEFAULTS = {"aspr_3g_adjacent_preference": dict(RANK_DEFAULTS, group_count=3, min_gap=0.0),
                        "aspr_3g_preference": dict(RANK_DEFAULTS, group_count=3),
                        "aspr_4g_preference": dict(RANK_DEFAULTS, group_count=4)}
 FRPR_RAW_DEFAULTS = dict(weight=1.0, temperature=1.0, min_gap_raw=0.1)
 FRPR_RAW_LOSS_DEFAULTS = dict(RANK_DEFAULTS)
-TOPK_DEFAULTS = dict(RANK_DEFAULTS, k=1)
 TOPK_WEIGHTED_DEFAULTS = TOPK_DEFAULTS
-CPR_MARGIN_DEFAULTS = dict(TOPK_DEFAULTS, margin=0.5)
 CPR_DEFAULTS = dict(TOPK_WEIGHTED_DEFAULTS, reference_confidence_threshold=0.5,
                     reference_switch_margin=0.1, task_gate_tolerance=0.05)
 TOPK_HIGH_REGRET_DEFAULTS = dict(TOPK_WEIGHTED_DEFAULTS, hr_threshold=0.5,
@@ -61,32 +60,8 @@ EVAL_DEFAULTS = dict(seeds=[91101, 91102], episodes_per_seed=16, interval=25000,
                      focus_seeds=None, focus_episodes_per_seed=None, task_seed_stride=0)
 
 
-REFERENCE_VALIDATION_DEFAULTS = dict(seeds=[97101, 97102], episodes_per_seed=32, comparison="gt")
-
-
 def reference_validation_settings(protocol, task):
-    settings = protocol["reference_validation"]
-    order = list(dict.fromkeys(stage["task"] for stage in protocol["stages"]))
-    offset = order.index(task) * protocol["evaluation"]["task_seed_stride"]
-    return dict(seeds=[seed + offset for seed in settings["seeds"]],
-                episodes_per_seed=settings["episodes_per_seed"])
-
-
-def validate_reference_validation(protocol, method, evaluation, stages):
-    if method not in CPR_SIMPLE_METHODS:
-        return {}
-    settings = settings_with_defaults(protocol.get("reference_validation", {}), REFERENCE_VALIDATION_DEFAULTS)
-    if (not valid_seeds(settings["seeds"]) or not positive_integer(settings["episodes_per_seed"])
-            or settings["comparison"] not in ("gt", "ge")):
-        raise ValueError("reference_validation requires unique seeds, a positive episode count, and gt or ge")
-    candidate = dict(reference_validation=settings, evaluation=evaluation, stages=stages)
-    tasks = list(dict.fromkeys(stage["task"] for stage in stages))
-    seeds = {seed for task in tasks for seed in reference_validation_settings(candidate, task)["seeds"]}
-    test_seeds = {seed + i * evaluation["task_seed_stride"] for i in range(len(tasks))
-                  for seed in evaluation["seeds"] + (evaluation["focus_seeds"] or [])}
-    if seeds & test_seeds or not all(0 <= seed < 2**31 for seed in seeds):
-        raise ValueError("effective reference validation seeds must be valid and disjoint from evaluation seeds")
-    return {"reference_validation": settings}
+    return task_block(protocol, task, protocol["reference_validation"])
 
 
 def nonnegative(value):
@@ -105,22 +80,21 @@ def settings_with_defaults(values, defaults, required=()):
 
 def validate(protocol, algorithm, method):
     if algorithm not in ALGORITHMS or method not in ("baseline", *ASPR_MAX_METHODS, *PREFERENCE_RANK_METHODS):
-        raise ValueError("vdn_action_set requires shared recurrent VDN and a supported preference method or baseline")
+        raise ValueError(f"vdn_action_set requires algorithm in {ALGORITHMS} and a supported preference method or baseline")
     if not isinstance(protocol, dict):
         raise ValueError("protocol must be a JSON object")
-    if type(protocol.get("save_final_replay", False)) is not bool:
-        raise ValueError("save_final_replay must be a boolean")
     replay = protocol.get("replay_on_switch", "ft")
     if replay != "ft" and (replay != "er" or method != "baseline"):
         raise ValueError("vdn_action_set uses FT replay, with ER supported for the baseline")
+    if type(protocol.get("save_final_replay", False)) is not bool:
+        raise ValueError("save_final_replay must be a boolean")
     continual = protocol.get("continual_method")
     if continual is not None:
         continual = validate_continual_method(continual)
         if replay != "ft":
             raise ValueError("continual_method baselines require replay_on_switch=ft")
-        if algorithm not in ("vdn", "vdn_1ff", "vdn_1ff_128"):
-            raise ValueError("continual_method baselines are implemented for the shared VDN "
-                             "agent only (vdn/vdn_1ff/vdn_1ff_128)")
+        if algorithm.startswith("qmix"):
+            raise ValueError("continual_method baselines require VDN TD sums")
         if method != "baseline" and not protocol.get("full_shared_prefix"):
             raise ValueError("continual_method is an independent baseline and requires "
                              "--method baseline; action-preference methods cannot be combined with it")
@@ -259,9 +233,13 @@ def validate(protocol, algorithm, method):
                 defaults = {key: value for key, value in anchor_base.items() if key != "k"}
                 if settings_with_defaults(protocol.get(name, {}), defaults) != defaults:
                     raise ValueError(f"{name} must use the same loss settings as TKPR-K1")
-            optional = (("positive_gap", "positive_top_k", "positive_selector", "good_gap")
-                        if name == method == "tkpr_cpr_simple_truncated_softplus" else ())
-            options = settings_with_defaults(protocol.get(name, {}), defaults, optional)
+            if name == PEAR_METHOD:
+                options = pear_settings(protocol.get(name, {}), defaults, protocol.get("igapr_pair_selection"))
+                if options["k"] != 1:
+                    raise ValueError(f"{name}.k must be 1")
+                ranking[name] = options
+                continue
+            options = settings_with_defaults(protocol.get(name, {}), defaults)
             for key, value in options.items():
                 if key == "k":
                     if not positive_integer(value):
@@ -273,26 +251,10 @@ def validate(protocol, algorithm, method):
                     if value != ASPR_GROUP_DEFAULTS[name]["group_count"]:
                         raise ValueError(f"{name}.group_count must match its method")
                     continue
-                if key == "positive_top_k":
-                    if not positive_integer(value):
-                        raise ValueError(f"{name}.positive_top_k must be a positive integer")
-                    continue
-                if key == "positive_selector":
-                    if value not in ("max", "hysteresis"):
-                        raise ValueError(f"{name}.positive_selector must be 'max' or 'hysteresis'")
-                    continue
                 positive = key in ("temperature", "q_scale_floor", "hr_temperature")
                 if not nonnegative(value) or (positive and value == 0):
                     bound = "positive" if positive else "nonnegative"
                     raise ValueError(f"{name}.{key} must be finite and {bound}")
-            if "good_gap" in options and ("positive_gap" in options or protocol.get("igapr_pair_selection") is not None):
-                raise ValueError("Good-1 grouping cannot be combined with Set or a semantic selector")
-            if "positive_gap" in options:
-                if (not 0 < options["positive_gap"] <= options["min_gap"]
-                        or protocol.get("igapr_pair_selection") is not None):
-                    raise ValueError("IGAPR-Set requires 0 < positive_gap <= min_gap and no semantic selector")
-            elif "positive_top_k" in options or "positive_selector" in options:
-                raise ValueError("positive_top_k and positive_selector require positive_gap")
             ranking[name] = options
     selection = protocol.get("igapr_pair_selection")
     if selection is not None and (
@@ -333,13 +295,6 @@ def validate(protocol, algorithm, method):
                     or not valid_seeds([options["pair_seed"]])):
                 raise ValueError(f"{name} requires the fixed ablation settings and a valid pair_seed")
             ranking[name] = options
-    if "igapr_fixed_starts" in protocol:
-        if (not positive_integer(protocol["igapr_fixed_starts"])
-                or method != "tkpr_cpr_simple_truncated_softplus" or ranking[method]["k"] != 1
-                or any(protocol.get(key) for key in ("own_policy_history", "full_shared_prefix",
-                       "pair_ablation_experiment", "igapr_pair_selection"))):
-            raise ValueError("igapr_fixed_starts requires standalone Top-1 truncated Softplus and a positive count")
-        settings.pop("success_episodes")  # No win quota or truncation in fixed-start memory.
     fixed = protocol.get("fixed_reference_history", False)
     if type(fixed) is not bool or (fixed and (
             method != "topk_preference" or ranking[method]["k"] != 1
@@ -356,11 +311,28 @@ def validate(protocol, algorithm, method):
         missing = {stage["task"] for stage in stages} - deltas.keys()
         if missing:
             raise ValueError(f"action_set.delta_by_task is missing {sorted(missing)}")
+    if "igapr_fixed_starts" in protocol:
+        if (not positive_integer(protocol["igapr_fixed_starts"])
+                or method != "tkpr_cpr_simple_truncated_softplus" or ranking[method]["k"] != 1
+                or any(protocol.get(key) for key in ("own_policy_history", "full_shared_prefix",
+                       "pair_ablation_experiment", "igapr_pair_selection"))):
+            raise ValueError("igapr_fixed_starts requires standalone Top-1 truncated Softplus and a positive count")
+        settings.pop("success_episodes")  # No win quota or truncation in fixed-start memory.
     extra = {"continual_method": continual} if continual is not None else {}
+    # GitHub 7228c43 applied this independent, strict gate to flat CPR protocols.
+    # PI replaces winning episodes and never gates on a validation score.
+    if method in CPR_SIMPLE_METHODS and not protocol.get("igapr_fixed_starts"):
+        raw = protocol.get("reference_validation", {})
+        if isinstance(raw, dict) and "version" not in raw:
+            legacy = dict(seeds=[97101, 97102], episodes_per_seed=32, comparison="gt", version=1)
+            protocol = dict(protocol, reference_validation={**legacy, **raw})
+    policy = protocol
+    if method not in CPR_SIMPLE_METHODS or protocol.get("igapr_fixed_starts"):
+        policy = {k: v for k, v in protocol.items() if k != "reference_validation"}
+    extra.update(evaluation_policy(policy, evaluation, stages))
     return dict(protocol, algorithm=algorithm, method=method, evaluation=evaluation,
                 periodic_seen_tasks=periodic_seen_tasks,
-                action_set=settings, epsilon_on_switch=exploration, **ranking, **extra,
-                **validate_reference_validation(protocol, method, evaluation, stages))
+                action_set=settings, epsilon_on_switch=exploration, **ranking, **extra)
 
 
 def validate_fork(protocol, role, parent):
@@ -422,7 +394,7 @@ def matching_shared_protocol(parent, branch):
         if not (parent.get("full_shared_prefix") and branch.get("full_shared_prefix")):
             return False
         def common(values):
-            ignored = {"id", "method", "rank_position_diagnostics", "replay_on_switch", "reference_validation", *HISTORY_RANK_METHODS}
+            ignored = {"id", "method", "rank_position_diagnostics", "replay_on_switch", "reference_validation", "final_evaluation", *HISTORY_RANK_METHODS}
             result = {key: value for key, value in values.items() if key not in ignored}
             result["action_set"] = {key: value for key, value in result["action_set"].items()
                                     if key not in ("batch_episodes_per_task", "refresh_success_episodes")}
@@ -430,7 +402,7 @@ def matching_shared_protocol(parent, branch):
         return common(parent) == common(branch)
 
     def shared_settings(protocol):
-        return {"optimizer": "rmsprop", **{key: value for key, value in protocol.items() if key not in ("method", "rank_position_diagnostics", "reference_validation")}}
+        return {"optimizer": "rmsprop", **{key: value for key, value in protocol.items() if key not in ("method", "rank_position_diagnostics", "reference_validation", "final_evaluation")}}
 
     previous, requested = shared_settings(parent), shared_settings(branch)
     # A new branch method can supply its own settings when the prefix had no such method.

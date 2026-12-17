@@ -1,7 +1,10 @@
 """CPU rollout block shared by the roster and history evaluators."""
 import copy
 import logging
+import random
+from contextlib import contextmanager
 
+import numpy as np
 import torch as th
 
 
@@ -50,3 +53,48 @@ def record_seen_tasks(order, evaluate, *, exclude=None):
             evaluate(task)
         except Exception:
             logging.exception("Could not record supplementary evaluation for %s", task)
+
+
+@contextmanager
+def isolated_rollouts():
+    python_state, numpy_state = random.getstate(), np.random.get_state()
+    try:
+        with th.random.fork_rng(devices=[]):
+            yield
+    finally:
+        random.setstate(python_state)
+        np.random.set_state(numpy_state)
+
+
+def seed_blocks(settings, episodes=None):
+    """Split an optional total in seed order, assigning the remainder first."""
+    seeds = settings["seeds"]
+    for index, seed in enumerate(seeds):
+        if episodes is None:
+            count = settings["episodes_per_seed"]
+        else:
+            remaining = len(seeds) - index
+            count = (episodes + remaining - 1) // remaining
+            episodes -= count
+        if count:
+            yield seed, count
+
+
+def rollout_summary(task, rows):
+    wins = sum(row["won"] for row in rows)
+    return dict(task=task, wins=wins, episodes=len(rows), win_rate=wins / len(rows), outcomes=rows)
+
+
+@contextmanager
+def greedy_inference(agent, q_steps=None):
+    """Capture raw Q before action masking. Never keep the hook across rollouts."""
+    def capture(_agent, _inputs, output):
+        q_steps.append(output[0].detach().to(dtype=th.float32))
+
+    hook = agent.register_forward_hook(capture) if q_steps is not None else None
+    try:
+        with th.no_grad():
+            yield
+    finally:
+        if hook is not None:
+            hook.remove()

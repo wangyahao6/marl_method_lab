@@ -1,0 +1,31 @@
+{
+  "evaluation": {
+    "seeds": [
+      91101,
+      91102
+    ],
+    "episodes_per_seed": 16,
+    "interval": 25000,
+    "task_seed_stride": 0
+  },
+  "reference_validation": {
+    "version": 2,
+    "seeds": [
+      92101,
+      92102
+    ],
+    "episodes_per_seed": 32,
+    "comparison": "ge",
+    "task_seed_stride": 0
+  },
+  "final_evaluation": {
+    "seeds": [
+      93101,
+      93102,
+      93103,
+      93104
+    ],
+    "episodes_per_seed": 32,
+    "task_seed_stride": 0
+  }
+}

@@ -1,10 +1,10 @@
-"""VDN continual learning on original SMAC with variable team sizes."""
+"""VDN and QMIX continual learning on original SMAC with variable team sizes."""
 import argparse
-import shutil
 import copy
 import json
 import logging
 import os
+import shutil
 import random
 import traceback
 from contextlib import contextmanager
@@ -16,8 +16,7 @@ import numpy as np
 import torch as th
 
 import train as base
-from common.runtime import rng_state, restore_rng
-from common.checkpoints import restore_networks_and_optimizer, parameter_hash
+from drivers.continual.memory.collection import collect_wins, store_reference_q
 from smac_sequence_environment import SequenceSMAC
 import smac_sequence_maps
 import sc2_runtime
@@ -26,18 +25,26 @@ from continual_methods.base import scalar_diagnostics
 from smac_sequence_replay import SMACSequenceReplay
 from smac_sequence_metrics import retention_row
 from smac_sequence_protocol import IGAPR_METHOD, PREFERENCE_METHODS
-from common.checkpoints import cpu_snapshot, save_models
-from common.evaluation import record_seen_tasks
+from common.pear import task_block
+from common.runtime import rng_state, restore_rng
+from common.checkpoints import restore_networks_and_optimizer, parameter_hash
+from common.checkpoints import cpu_snapshot, restore_eval_agent, save_models
+from common.evaluation import (
+    greedy_inference,
+    isolated_rollouts,
+    record_seen_tasks,
+    rollout_summary,
+    seed_blocks,
+)
 from common.metrics import Metrics, record_evaluation
 from common.prefix_spec import baseline_config
-from common.records import append, attach_legacy_metrics, write
-from common.runtime import episode_spec, log_task_epsilon, td_sample
+from common.records import append, attach_legacy_metrics, log_preference, log_validation, write
+from common.runtime import enter_stage, episode_spec, log_task_epsilon, stage_bounds, td_sample
 from drivers.continual.memory import History, PreferenceHistory
-from drivers.continual.memory.episodes import pack_episode
-from drivers.continual.memory.cpr_simple import initialize_pool, update_pool
+from drivers.continual.memory.cpr_simple import initialize_pool, initialize_validation, refresh_history
 from learners.ranking_preference import RankingPreference
 
-os.environ["SC2PATH"] = str(sc2_runtime.resolve_sc2path())
+os.environ["SC2PATH"] = str(sc2_runtime.SEQUENCE_SC2PATH)
 base.environments["smac_sequence"] = SequenceSMAC
 ROOT = base.ROOT
 
@@ -64,7 +71,7 @@ def config(protocol, seed, out):
     if cfg["architecture"] == "pia":
         cfg.update(agent="pia", obs_agent_id=False, obs_last_action=True)
     if cfg["mixer"] == "qmix":
-        cfg["population_mixer"] = True
+        cfg["mixer"] = "qmix_population"
     return cfg
 
 
@@ -93,20 +100,9 @@ def task_layout(info):
     return layout
 
 
-@contextmanager
-def isolated_rollouts():
-    python_state, numpy_state = random.getstate(), np.random.get_state()
-    try:
-        with th.random.fork_rng(devices=[]):
-            yield
-    finally:
-        random.setstate(python_state)
-        np.random.set_state(numpy_state)
-
-
 def runtime_report(protocol):
     """Resolved SC2 runtime, map files and final parameter table for one run."""
-    report = sc2_runtime.runtime_report(names=protocol["tasks"])
+    report = sc2_runtime.runtime_report(names=protocol["tasks"], sc2path=sc2_runtime.SEQUENCE_SC2PATH)
     report["parameters"] = smac_sequence_maps.parameter_table(protocol["tasks"])
     report["groups"] = dict((group, list(tasks)) for group, tasks in smac_sequence_maps.SEQUENCES.items())
     return report
@@ -118,8 +114,7 @@ def log_runtime(protocol):
     print(f"[smac_sequence] SC2PATH:     {report['sc2path']}")
     print(f"[smac_sequence] SMAC maps:   {report['maps_dir']}")
     if report["missing"]:
-        print(f"[smac_sequence] missing maps: {', '.join(report['missing'])} "
-              "(run: python scripts/install_smac_sequence_maps.py --apply)")
+        print(f"[smac_sequence] missing maps: {report['missing']}")
     for row in report["parameters"]:
         print(f"[smac_sequence] {row['task']}: {row['n_agents']}v{row['n_enemies']} "
               f"episode_limit={row['episode_limit']} ({row['limit_source']})")
@@ -166,8 +161,7 @@ def make_task_buffer(unit, capacity):
 def unit_mac(args, unit, agent_state=None):
     mac = base.controllers[args.mac](unit["augmented"], unit["groups"], args)
     if agent_state is not None:
-        mac.agent.load_state_dict(agent_state)
-        mac.agent.eval()
+        restore_eval_agent(mac.agent, agent_state)
     return mac
 
 
@@ -195,22 +189,12 @@ def evaluate_task(args, unit, agent_state, seed, episodes):
 
 
 def evaluation_rows(args, protocol, unit, agent_state, task, episodes=None):
-    settings = protocol["evaluation"]
-    seeds = settings["seeds"]
-    offset = protocol["tasks"].index(task) * settings["task_seed_stride"]
+    settings = task_block(protocol, task, protocol["evaluation"])
     rows = []
-    remaining = episodes
     with isolated_rollouts():
-        for index, seed in enumerate(seeds):
-            count = settings["episodes_per_seed"]
-            if remaining is not None:
-                blocks = len(seeds) - index
-                count = (remaining + blocks - 1) // blocks
-                remaining -= count
-            if count:
-                rows.extend(evaluate_task(args, unit, agent_state, seed + offset, count))
-    wins = sum(row["won"] for row in rows)
-    return dict(task=task, wins=wins, episodes=len(rows), win_rate=wins / len(rows), outcomes=rows)
+        for seed, count in seed_blocks(settings, episodes):
+            rows.extend(evaluate_task(args, unit, agent_state, seed, count))
+    return rollout_summary(task, rows)
 
 
 @contextmanager
@@ -225,56 +209,25 @@ def greedy_rollouts(args, unit, agent_state, seed, q_steps=None):
     runner = base.EpisodeRunner(eval_args, base.Logger(logging.getLogger("smac_sequence_memory")))
     mac = unit_mac(eval_args, unit, agent_state)
     runner.setup(unit["scheme"], unit["groups"], unit["preprocess"], mac)
-    hook = None
-    if q_steps is not None:
-        def capture_q(_agent, _inputs, output):
-            q, _ = output
-            q_steps.append(q.detach().to(dtype=th.float32))
-
-        hook = mac.agent.register_forward_hook(capture_q)
     try:
-        with th.no_grad():
+        with greedy_inference(mac.agent, q_steps):
             yield runner
     finally:
-        if hook is not None:
-            hook.remove()
         runner.close_env()
 
 
 def collect_memory(args, protocol, unit, agent_state, checkpoint, preferences, out):
     """Store winning trajectories of the finished task together with their Q values."""
     settings = protocol["action_set"]
-    successful, failed, blocks = [], [], []
     target = settings["success_episodes"]
-    offsets = settings["seed_offsets"]
-    q_steps = []
     start = perf_counter()
-    with isolated_rollouts():
-        for block, offset in enumerate(offsets):
-            seed = (args.seed + offset) % 2 ** 31
-            quota = (target * (block + 1) + len(offsets) - 1) // len(offsets)
-            wins = attempts = 0
-            with greedy_rollouts(args, unit, agent_state, seed, q_steps=q_steps) as runner:
-                for index in range(settings["attempts_per_seed"]):
-                    if index and len(successful) >= quota:
-                        break
-                    q_steps.clear()
-                    batch = runner.run(test_mode=True)
-                    won = bool(runner.last_episode_info.get("battle_won", False))
-                    episode = pack_episode(batch, runner.t, seed=seed, index=index, won=won)
-                    attempts += 1
-                    if not won:
-                        failed.append(episode)
-                        continue
-                    wins += 1
-                    if len(successful) >= target:
-                        continue
-                    old_q = th.stack(q_steps)
-                    if old_q.shape != episode["data"]["avail_actions"].shape:
-                        raise ValueError("collected Q values do not align with the stored episode")
-                    episode["data"]["old_q_values"] = old_q
-                    successful.append(episode)
-            blocks.append(dict(seed=seed, attempts=attempts, wins=wins))
+
+    def open_runner(seed, q_steps):
+        return greedy_rollouts(args, unit, agent_state, seed, q_steps=q_steps)
+
+    successful, failed, blocks = collect_wins(
+        args.seed, settings, target, open_runner,
+        lambda runner, batch, episode, q_steps: store_reference_q(episode, q_steps))
     task = unit["layout"]["map_name"]
     path = PreferenceHistory.phase_path(out, preferences.phase)
     path.mkdir(parents=True, exist_ok=False)
@@ -336,6 +289,7 @@ def train_sequence(protocol, seed, out):
         write(out / "config.json", vars(args))
         write(out / "runtime.json", runtime)
         units, mac, learner = setup_training(args, protocol, logger)
+        write(out / "resolved_config.json", dict(protocol=protocol, runtime=vars(args)))
         continual = build_continual_method(protocol.get("continual_method"), args, seed=seed)
         learner.continual_method = continual
         if continual is not None and continual.name == "agem":
@@ -353,14 +307,7 @@ def train_sequence(protocol, seed, out):
             update_log = args.method
 
             def record_preference(row):
-                row["learner_update"] = updates + 1
-                counts = {}
-                for historical in row["historical_tasks"]:
-                    for key, value in historical["effective_k_histogram"].items():
-                        counts[key] = counts.get(key, 0) + value
-                row["effective_k_histogram"] = counts
-                append(out / f"{update_log}_updates.jsonl", row)
-                metrics.preference(row, event="preference_update")
+                log_preference(out, metrics, update_log, row, updates + 1, method=args.method, histogram=True)
 
             settings = dict(protocol[args.method],
                             batch_episodes=protocol["action_set"]["batch_episodes"])
@@ -435,16 +382,12 @@ def train_sequence(protocol, seed, out):
                 append(out / "continual_task_updates.jsonl", dict(event="start", **details))
             record_replay = replay is not None
             begin = t_env
-            end = begin + stage["steps"]
-            if preferences is not None:
-                preferences.phase, preferences.task = phase, task
+            nominal_start, nominal_end, end = stage_bounds(protocol["stages"], phase, begin)
             log_task_epsilon(runner, out, phase, task, "start")
-            append(out / "transitions.jsonl", dict(
-                phase=phase, task=task, start=begin, target=end,
-                n_agents=unit["info"]["n_agents"], n_enemies=unit["layout"]["n_enemies"],
-                n_actions=unit["info"]["n_actions"], episode_limit=unit["info"]["episode_limit"],
-                env_seed=unit["args"].env_args["seed"], replay_mode=args.replay_on_switch))
-            nominal_start = sum(item["steps"] for item in protocol["stages"][:phase])
+            enter_stage(out, preferences, phase, task, begin, end,
+                        n_agents=unit["info"]["n_agents"], n_enemies=unit["layout"]["n_enemies"],
+                        n_actions=unit["info"]["n_actions"], episode_limit=unit["info"]["episode_limit"],
+                        env_seed=unit["args"].env_args["seed"], replay_mode=args.replay_on_switch)
             curve = dict(trained_task=task, training_seed=seed, nominal_step=nominal_start)
             evaluate(agent_snapshot(), task, "phase_start", **curve)
             interval = protocol["evaluation"]["interval"]
@@ -493,7 +436,7 @@ def train_sequence(protocol, seed, out):
             save_models(learner, checkpoint)
             status("evaluating", checkpoint=str(checkpoint.relative_to(out)))
             reference = agent_snapshot()
-            curve["nominal_step"] = nominal_start + stage["steps"]
+            curve["nominal_step"] = nominal_end
             row = {seen: evaluate(reference, seen, "stage_end", **curve)
                    for seen in protocol["tasks"][:phase + 1]}
             results_row, latest = retention_row(
@@ -520,30 +463,26 @@ def train_sequence(protocol, seed, out):
                 pool = collect_memory(args, protocol, unit, reference, checkpoint, preferences, out)
                 preferences.history[phase] = pool
                 if args.method == IGAPR_METHOD:
-                    validation = protocol.get("pear_validation")
+                    validation = protocol.get("reference_validation")
                     scores = row
                     if validation:
                         scores = {}
                         for seen in row:
                             result = evaluation_rows(args, dict(protocol, evaluation=validation),
                                                      units[seen], reference, seen)
-                            scores[seen] = result["win_rate"]
-                            append(out / "validation.jsonl", dict(phase=phase, **result))
-                    initialize_pool(pool, scores[task])
+                            scores[seen] = log_validation(
+                                out, result, phase=phase, t_env=t_env,
+                                purpose="new_pool" if seen == task else "refresh",
+                                checkpoint=pool["reference_checkpoint"])
+                        initialize_validation(pool, scores[task], **task_block(protocol, task, validation))
+                    else:
+                        initialize_pool(pool, scores[task])
                     History.save(PreferenceHistory.phase_path(out, phase) / "success.th", pool)
-                    for pool_phase, historical_pool in preferences.history.items():
-                        if pool_phase == phase:
-                            continue
-                        old_task = historical_pool["task"]
-                        old_unit = units[old_task]
-                        update = update_pool(
-                            mac, historical_pool, old_unit["augmented"], old_unit["groups"],
-                            phase, scores[old_task], pool["reference_checkpoint"], allow_ties=bool(validation),
-                            chunk_size=protocol["action_set"]["batch_episodes"])
-                        if update["gate_passed"]:
-                            History.save(PreferenceHistory.phase_path(out, pool_phase) / "success.th",
-                                         historical_pool)
-                        append(out / f"{args.method}_q_updates.jsonl", update)
+                    refresh_history(
+                        mac, preferences.history, phase, pool["reference_checkpoint"], out,
+                        args.method, protocol["action_set"]["batch_episodes"],
+                        validation["comparison"] if validation else "gt", scores.__getitem__,
+                        lambda old: (units[old]["augmented"], units[old]["groups"]))
             if protocol.get("prefix_only"):
                 History.save(out / "fork.th", dict(
                     agent=mac.agent.state_dict(), target_agent=learner.target_mac.agent.state_dict(),
@@ -551,7 +490,7 @@ def train_sequence(protocol, seed, out):
                     optimizer=learner.optimiser.state_dict(), target_episode=learner.last_target_update_episode,
                     log_stats_t=learner.log_stats_t, epsilon=mac.action_selector.epsilon,
                     counters=(episode, updates, t_env), records=(initial, before, latest, results),
-                    rng=rng_state(), preference_rng=preferences.rng.bit_generator.state,
+                    rng=rng_state(), preference_rng=preferences.rng.bit_generator.state if preferences is not None else None,
                     model_hash=parameter_hash(learner)))
                 break
             status("running")
@@ -572,13 +511,15 @@ def evaluate_final(run, protocol, out, episodes):
     seed = json.loads((run / "config.json").read_text())["seed"]
     args = apply_protocol_args(SimpleNamespace(**config(protocol, seed, out)), protocol)
     th.set_num_threads(1)
-    if protocol.get("final_seeds"):
-        protocol["evaluation"]["seeds"] = protocol["final_seeds"]
     retention = json.loads((run / "retention.json").read_text())["stages"]
     checkpoint = run / retention[-1]["checkpoint"]
     state = th.load(checkpoint / "agent.th", map_location="cpu")
     units = build_units(args, protocol, base.Logger(logging.getLogger("smac_sequence_final")))
     try:
+        if protocol.get("final_seeds"):
+            protocol = dict(protocol, evaluation=dict(protocol["evaluation"], seeds=protocol["final_seeds"]))
+        if "final_evaluation" in protocol:
+            protocol = dict(protocol, evaluation=protocol["final_evaluation"])
         rows = [evaluation_rows(args, protocol, units[task], state, task, episodes)
                 for task in protocol["tasks"]]
     finally:
@@ -607,6 +548,9 @@ def main():
         raise SystemExit(f"protocol is not a launcher-resolved smac_sequence protocol: missing {missing}")
     logging.basicConfig(level=logging.INFO)
     if options.evaluate_run is not None:
+        if options.episodes is None and "final_evaluation" in protocol:
+            final = protocol["final_evaluation"]
+            options.episodes = len(final["seeds"]) * final["episodes_per_seed"]
         if not options.episodes or options.episodes < 1:
             parser.error("independent evaluation requires positive --episodes")
         evaluate_final(options.evaluate_run, protocol, out, options.episodes)
