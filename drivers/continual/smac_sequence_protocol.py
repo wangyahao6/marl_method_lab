@@ -46,20 +46,22 @@ def validate(protocol, algorithm, method):
     """Validate the task sequence and settings for the selected method."""
     if not isinstance(protocol, dict):
         raise ValueError("protocol must be a JSON object")
-    unknown = set(protocol) - SUPPORTED_KEYS
+    allowed = SUPPORTED_KEYS | {"teams", "phase_boundary"} if protocol.get("group") == "ts5_var" else SUPPORTED_KEYS
+    unknown = set(protocol) - allowed
     if unknown:
         raise ValueError(f"unknown SMACSequence protocol keys: {sorted(unknown)}")
     if protocol.get("architecture", "padding") not in ("padding", "pia"):
         raise ValueError("architecture must be padding or pia")
     group = protocol.get("group")
-    if group not in smac_sequence_maps.SEQUENCES:
+    variable = group == "ts5_var"
+    if not variable and group not in smac_sequence_maps.SEQUENCES:
         raise ValueError(f"group must be one of {sorted(smac_sequence_maps.SEQUENCES)}")
     if algorithm not in ALGORITHMS:
         raise ValueError(f"algorithm must be one of {ALGORITHMS}")
     if method not in METHODS:
         raise ValueError(f"method must be one of {METHODS}")
 
-    expected = smac_sequence_maps.sequence(group)
+    expected = tuple("ABCDE") if variable else smac_sequence_maps.sequence(group)
     tasks = protocol.get("tasks")
     if not isinstance(tasks, list) or tuple(tasks) != expected:
         raise ValueError(f"SMACSequence {group} tasks must be exactly {list(expected)} in that order")
@@ -73,7 +75,20 @@ def validate(protocol, algorithm, method):
             raise ValueError("stages must follow the SMACSequence task order")
         if not _positive_integer(stage["steps"]):
             raise ValueError("stage steps must be a positive integer")
-    sizes = smac_sequence_maps.check_group(tasks)
+    if variable:
+        if protocol.get("phase_boundary") != "cumulative":
+            raise ValueError("TS5-VAR uses cumulative phase boundaries")
+        teams = protocol.get("teams")
+        if not isinstance(teams, dict) or set(teams) != set(tasks):
+            raise ValueError("TS5-VAR needs a mirror composition for every task")
+        for team in teams.values():
+            if (not isinstance(team, list) or len(team) != 3 or
+                    any(type(x) is not int or x < 0 for x in team) or not sum(team)):
+                raise ValueError("expected nonempty [Stalker, Zealot, Colossus] counts")
+        largest = max(map(sum, teams.values()))
+        sizes = dict(max_agents=largest, max_enemies=largest, n_actions=6+largest)
+    else:
+        sizes = smac_sequence_maps.check_group(tasks)
 
     replay = protocol.get("replay_on_switch", "ft")
     if replay not in ("ft", "er"):

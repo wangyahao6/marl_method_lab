@@ -5,7 +5,7 @@
 | --suite | 任务选择 |
 | --- | --- |
 | smac | 静态用 `--map` 和 `--steps`。原版序列用 `--task marines` 或 `--task sz`，自定义配置用 `--protocol` 替代任务简称。见 [PIA 与 Padding](SMAC_SEQUENCES.md)。 |
-| smacv2 | `--protocol` 选择 TS5、偏好、历史训练或离线相似性分析等。通用漂移与切换协议另选 `--scenario`。 |
+| smacv2 | `--task ts5-var-0.5m` 选择[变人数 TS5](SMAC_SEQUENCES.md#ts5-var-05m)。`--protocol` 选择 TS5、偏好、历史训练或离线相似性分析等。通用漂移与切换协议另选 `--scenario`。 |
 | lbf | 默认五阶段序列，可指定 `--protocol`。 |
 
 新计划使用这三个环境名。旧命令保留兼容，启动记录中 request.family 是环境名，request.suite 是内部驱动。用 `--dry-run` 查看解析后的命令和配置。比较模型时同时记录 algorithm、architecture、agent 和 mixer，只在架构、输入语义和训练配置相容时共享初始模型与记忆。

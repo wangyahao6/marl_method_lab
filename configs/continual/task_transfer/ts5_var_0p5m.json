@@ -1,0 +1,25 @@
+{
+  "id": "ts5_var_0p5m",
+  "group": "ts5_var",
+  "description": "SMACv2 mirror teams in Stalker, Zealot, Colossus order",
+  "tasks": ["A", "B", "C", "D", "E"],
+  "teams": {
+    "A": [5, 0, 0],
+    "B": [0, 7, 0],
+    "C": [0, 0, 3],
+    "D": [4, 6, 0],
+    "E": [0, 2, 3]
+  },
+  "stages": [
+    {"task": "A", "steps": 500000},
+    {"task": "B", "steps": 500000},
+    {"task": "C", "steps": 500000},
+    {"task": "D", "steps": 500000},
+    {"task": "E", "steps": 500000}
+  ],
+  "phase_boundary": "cumulative",
+  "epsilon_on_switch": "per_task",
+  "replay_on_switch": "ft",
+  "sc2_game_version": "4.10",
+  "evaluation": {"seeds": [91001, 91002], "episodes_per_seed": 16, "interval": 25000, "task_seed_stride": 100}
+}

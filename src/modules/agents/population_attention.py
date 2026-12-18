@@ -25,7 +25,8 @@ class PopulationAttention(nn.Module):
     def __init__(self, input_shape, args):
         super().__init__()
         h = args.rnn_hidden_dim
-        self.own = nn.Linear(9 + 7, h)
+        self.own_width = getattr(args, "pia_own_width", 9)
+        self.own = nn.Linear(self.own_width + 7, h)
         self.allies = EntityAttention(9, h)
         self.enemies = EntityAttention(10, h)
         self.rnn = nn.GRUCell(3 * h, h)
@@ -38,9 +39,9 @@ class PopulationAttention(nn.Module):
     def forward(self, inputs, hidden_state):
         obs, last = inputs
         e = last.size(-1) - 6
-        entities = obs.reshape(obs.size(0), -1, 9)
-        own = entities[:, 0]
-        allies, enemies = entities[:, 1:-e], entities[:, -e:]
+        own = obs[:, :self.own_width]
+        entities = obs[:, self.own_width:].reshape(obs.size(0), -1, 9)
+        allies, enemies = entities[:, :-e], entities[:, -e:]
         attacks = last[:, 6:]
         compact = torch.cat((last[:, :6], attacks.sum(-1, keepdim=True)), -1)
         query = torch.relu(self.own(torch.cat((own, compact), -1)))

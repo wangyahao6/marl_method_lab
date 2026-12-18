@@ -1,4 +1,4 @@
-"""VDN and QMIX continual learning on original SMAC with variable team sizes."""
+"""VDN and QMIX continual learning on SMAC and SMACv2 with variable team sizes."""
 import argparse
 import copy
 import json
@@ -17,7 +17,6 @@ import torch as th
 
 import train as base
 from drivers.continual.memory.collection import collect_wins, store_reference_q
-from smac_sequence_environment import SequenceSMAC
 import smac_sequence_maps
 import sc2_runtime
 from continual_methods import build as build_continual_method
@@ -44,8 +43,15 @@ from drivers.continual.memory import History, PreferenceHistory
 from drivers.continual.memory.cpr_simple import initialize_pool, initialize_validation, refresh_history
 from learners.ranking_preference import RankingPreference
 
-os.environ["SC2PATH"] = str(sc2_runtime.SEQUENCE_SC2PATH)
-base.environments["smac_sequence"] = SequenceSMAC
+# PySC2 rejects duplicate registrations when both map packages are imported.
+if base.PROTOCOL.get("group") == "ts5_var":
+    from variable_protoss import VariableProtoss
+    os.environ["SC2PATH"] = str(sc2_runtime.CONTINUAL_SC2PATH)
+    base.environments["variable_protoss"] = VariableProtoss
+else:
+    from smac_sequence_environment import SequenceSMAC
+    os.environ["SC2PATH"] = str(sc2_runtime.SEQUENCE_SC2PATH)
+    base.environments["smac_sequence"] = SequenceSMAC
 ROOT = base.ROOT
 
 
@@ -64,9 +70,11 @@ def config(protocol, seed, out):
         cfg["continual_method"] = protocol["continual_method"]
     if protocol["method"] in PREFERENCE_METHODS:
         cfg[protocol["method"]] = protocol[protocol["method"]]
-    # The SMACSequence suites build their environment explicitly per task; never reuse
-    # the SMACv2 generated-team env_args from the shared preset file.
-    cfg["env_args"] = {}
+    # Only generated SMACv2 teams use the Protoss preset.
+    if protocol["group"] == "ts5_var":
+        cfg.update(env="variable_protoss", pia_own_width=11)
+    else:
+        cfg["env_args"] = {}
     cfg["architecture"] = protocol.get("architecture", "padding")
     if cfg["architecture"] == "pia":
         cfg.update(agent="pia", obs_agent_id=False, obs_last_action=True)
@@ -76,6 +84,15 @@ def config(protocol, seed, out):
 
 
 def task_env_args(args, protocol, task, seed):
+    if protocol["group"] == "ts5_var":
+        env = copy.deepcopy(args.env_args)
+        team = protocol["teams"][task]
+        n = sum(team)
+        env["capability_config"].update(n_units=n, n_enemies=n)
+        env.update(seed=seed, game_version=protocol.get("sc2_game_version", "4.10"),
+                   task=task, sizes=protocol["sizes"], architecture=args.architecture,
+                   rosters={task: dict(ally=team, enemy=team)})
+        return env
     info = smac_sequence_maps.map_info(task)
     sizes = protocol["sizes"]
     env_args = dict(smac_sequence_maps.SMAC_ENV_ARGS)
@@ -102,6 +119,15 @@ def task_layout(info):
 
 def runtime_report(protocol):
     """Resolved SC2 runtime, map files and final parameter table for one run."""
+    if protocol["group"] == "ts5_var":
+        from smacv2.env.starcraft2.maps.smac_maps import map_param_registry
+        info = map_param_registry["10gen_protoss"]
+        report = sc2_runtime.runtime_report([info["map_name"]], sc2_runtime.CONTINUAL_SC2PATH)
+        report["parameters"] = [
+            dict(task=t, n_agents=sum(team), n_enemies=sum(team), team=team,
+                 episode_limit=info["limit"], limit_source="smacv2_registry")
+            for t, team in protocol["teams"].items()]
+        return report
     report = sc2_runtime.runtime_report(names=protocol["tasks"], sc2path=sc2_runtime.SEQUENCE_SC2PATH)
     report["parameters"] = smac_sequence_maps.parameter_table(protocol["tasks"])
     report["groups"] = dict((group, list(tasks)) for group, tasks in smac_sequence_maps.SEQUENCES.items())
@@ -382,7 +408,8 @@ def train_sequence(protocol, seed, out):
                 append(out / "continual_task_updates.jsonl", dict(event="start", **details))
             record_replay = replay is not None
             begin = t_env
-            nominal_start, nominal_end, end = stage_bounds(protocol["stages"], phase, begin)
+            nominal_start, nominal_end, end = stage_bounds(protocol["stages"], phase, begin,
+                                                           cumulative=protocol.get("phase_boundary") == "cumulative")
             log_task_epsilon(runner, out, phase, task, "start")
             enter_stage(out, preferences, phase, task, begin, end,
                         n_agents=unit["info"]["n_agents"], n_enemies=unit["layout"]["n_enemies"],

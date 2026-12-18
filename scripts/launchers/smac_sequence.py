@@ -1,4 +1,4 @@
-"""Launch plan for the smac_sequence suite (SMACSequence Marines / SZ traditional SMAC)."""
+"""Launch plan for the smac_sequence suite (Marines, SZ and SMACv2 TS5-VAR)."""
 import sys
 
 from .common import DEFAULT_PROTOCOL, LEGACY_DEFAULT_PROTOCOL, ROOT, LaunchSpec, load_action_protocol
@@ -27,9 +27,12 @@ def build(a, p, out, env, selection=None):
         p.error(str(exc))
     env["MARL_PROTOCOL"] = str(out / "protocol.json")
     # The continual driver pins SC2PATH to the same runtime; record it explicitly.
-    sc2path = str(sc2_runtime.SEQUENCE_SC2PATH)
+    variable = protocol["group"] == "ts5_var"
+    if variable != (getattr(a, "family", "smac") == "smacv2"):
+        p.error("TS5-VAR requires smacv2, Marines and SZ require smac")
+    sc2path = str(sc2_runtime.CONTINUAL_SC2PATH if variable else sc2_runtime.SEQUENCE_SC2PATH)
     env['SC2PATH'] = sc2path
-    report = sc2_runtime.runtime_report(names=protocol['tasks'], sc2path=sc2path)
+    report = sc2_runtime.runtime_report(names=['32x32_flat'] if variable else protocol['tasks'], sc2path=sc2path)
     command = [sys.executable, str(ROOT / 'drivers/continual/smac_sequence_train.py'), '--seed', str(a.seed)]
     return LaunchSpec(command, env, dict(
         protocol=protocol, components=parts, group=protocol['group'],

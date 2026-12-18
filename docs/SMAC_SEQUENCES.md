@@ -35,3 +35,13 @@ to restore networks, optimizer, counters, RNGs and (except FT) the initial pool.
 The per-task TD buffer is cleared at switch. pear_validation supplies separate
 validation seeds and enables ties. final_seeds are reserved for final evaluation.
 Set uses positive_gap 0.25 with positive_selector max or hysteresis, without a cap.
+
+## TS5-VAR-0.5M
+
+[协议](../configs/continual/task_transfer/ts5_var_0p5m.json)使用 SMACv2 的 ExactProtoss 和变人数驱动。双方镜像，依次为 5S → 7Z → 3C → 4S6Z → 2Z3C。沿用 TS5-0.5M 的累计阶段边界，每 500k 步切换一次，总计 2.5M。每 25k 步及阶段末复测全部已见任务，每任务 32 局。
+
+```sh
+.venv/bin/python scripts/run.py --suite smacv2 --task ts5-var-0.5m --architecture pia --seed 2222 --run-id ts5_var_preview --dry-run
+```
+
+默认 padding，最多 10 名队员、16 个动作槽位。PIA 按真实人数生成动作，保留自身位置和 S/Z/C 兵种位。两种架构均使用真实智能体行数。不要直接载入原 TS5 的固定宽度检查点。若比较人数变化的效果，对照组也应使用相同编码、网络和驱动。

@@ -48,8 +48,8 @@ def main():
     preference_methods = (*ASPR_MAX_METHODS, *PREFERENCE_RANK_METHODS)
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--suite', required=True, metavar='{smac,smacv2,lbf}',
-                   help='SMAC: --map or --task. SMACv2: --protocol. LBF: built-in or --protocol.')
-    p.add_argument('--task', choices=('marines', 'sz'), type=str.lower)
+                   help='SMAC: --map or --task. SMACv2: --protocol or --task ts5-var-0.5m. LBF: built-in or --protocol.')
+    p.add_argument('--task', choices=('marines', 'sz', 'ts5-var-0.5m'), type=str.lower)
     p.add_argument('--architecture', choices=('padding','pia'), help='SMAC sequence agent (default: padding)')
     p.add_argument('--algorithm',choices=['qmix','qmix_1ff','qmix_padded','qmix_attn','qplex','dmix','rmix','vdn','vdn_1ff','vdn_1ff_128'],
                    help='SMAC sequences, SMACv2 preferences and LBF default to vdn_1ff')
