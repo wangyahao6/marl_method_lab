@@ -24,6 +24,12 @@ def build(args, parser, out, env):
         parser.error("LBF requires a nonempty sequence of positive stage budgets")
     if protocol.get("replay_on_switch") != "ft" or args.replay_on_switch not in (None, "ft"):
         parser.error("lbf uses FT for TD replay")
+    if args.method == IGAPR:
+        from common.pear import evaluation_policy
+        protocol.setdefault("reference_validation", dict(
+            version=2, seeds=[97101, 97102, 97103, 97104], episodes_per_seed=32,
+            task_seed_stride=100, comparison="gt"))
+        protocol.update(evaluation_policy(protocol, protocol["evaluation"], protocol["stages"]))
     protocol.update(algorithm=args.algorithm, method=args.method)
     env["MARL_PROTOCOL"] = str(out / "protocol.json")
     command = [sys.executable, str(ROOT / "drivers/continual/lbf_train.py"), "--seed", str(args.seed)]

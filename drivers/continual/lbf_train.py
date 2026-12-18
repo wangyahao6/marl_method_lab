@@ -160,11 +160,11 @@ def train(protocol, seed, out):
             preference = RankingPreference(method, ranking, np.random.default_rng(seed),
                                            scheme, spec[1], record_preference)
 
-        def evaluate(reference, name, label):
+        def evaluate(reference, name, label, block=evaluation):
             outcomes = []
-            count = evaluation["episodes_per_seed"]
-            stride = evaluation["task_seed_stride"] * tasks.index(name)
-            for base_seed in evaluation["seeds"]:
+            count = block["episodes_per_seed"]
+            stride = block["task_seed_stride"] * tasks.index(name)
+            for base_seed in block["seeds"]:
                 eval_seed = base_seed + stride
                 with greedy_runner(args, spec, scheme, reference, name, eval_seed, count) as evaluator:
                     for index in range(count):
@@ -173,6 +173,12 @@ def train(protocol, seed, out):
                                              success=evaluator.last_episode_info["success"]))
             successes = sum(ep["success"] for ep in outcomes)
             rate = successes / len(outcomes)
+            if label == "reference_validation":
+                append(out / "reference_validation.jsonl", dict(
+                    phase=phase, task=name, t_env=runner.t_env, checkpoint=checkpoint,
+                    success_rate=rate, successes=successes, episodes=len(outcomes), outcomes=outcomes,
+                    interaction_steps=sum(ep["length"] for ep in outcomes)))
+                return rate
             append(out / "evaluations.jsonl", dict(
                 phase=phase, task=name, trained_task=task, label=label, t_env=runner.t_env,
                 training_seed=seed, **({"nominal_step": runner.t_env} if label in ("periodic", "stage_end") else {}),
@@ -245,14 +251,17 @@ def train(protocol, seed, out):
 
             if preference is not None:
                 status("collecting_memory")
+                validation = protocol["reference_validation"]
+                scores = {name: evaluate(reference, name, "reference_validation", validation)
+                          for name in rates}
                 for pool_phase, pool in preference.history.items():
-                    update = update_pool(mac, pool, scheme, spec[1], phase, rates[pool["task"]],
-                                         checkpoint, chunk_size=settings["batch_episodes"])
+                    update = update_pool(mac, pool, scheme, spec[1], phase, scores[pool["task"]],
+                                         checkpoint, chunk_size=settings["batch_episodes"], comparison=validation["comparison"])
                     if update["gate_passed"]:
                         History.save(PreferenceHistory.phase_path(out, pool_phase) / "success.th", pool)
                     append(out / f"{method}_q_updates.jsonl", update)
                 preference.history[phase] = collect_memory(
-                    args, spec, scheme, reference, task, phase, checkpoint, rates[task], settings, out,
+                    args, spec, scheme, reference, task, phase, checkpoint, scores[task], settings, out,
                 )
         status("completed")
     except Exception:

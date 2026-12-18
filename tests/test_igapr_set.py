@@ -73,13 +73,14 @@ class SetPreferenceTests(unittest.TestCase):
         raw.pop("reference_validation")
         legacy = validate(raw, "vdn_1ff", METHOD)
         self.assertEqual(legacy["reference_validation"]["comparison"], "gt")
-        self.assertEqual(legacy["reference_validation"]["seeds"], [97101, 97102])
+        self.assertEqual(legacy["reference_validation"]["seeds"], [97101, 97102, 97103, 97104])
         self.assertEqual(legacy["reference_validation"]["version"], 1)
         smac, _ = load_action_protocol("configs/continual/components/marines_pia_top1.json")
         smac.pop("method")
         smac.pop("algorithm")
         smac.pop("reference_validation")
-        self.assertNotIn("reference_validation", smac_validate(smac, "qmix", METHOD))
+        block = smac_validate(smac, "qmix", METHOD)["reference_validation"]
+        self.assertEqual(len(block["seeds"]) * block["episodes_per_seed"], 128)
         smac["pear_validation"] = dict(seeds=[92101], episodes_per_seed=32, task_seed_stride=0)
         converted = smac_validate(smac, "qmix", METHOD)
         self.assertEqual(converted["reference_validation"]["comparison"], "ge")
@@ -97,6 +98,9 @@ class SetPreferenceTests(unittest.TestCase):
             sequence[METHOD] = raw[METHOD]
             first = validate(raw, raw["algorithm"], METHOD)
             second = smac_validate(sequence, algorithm, METHOD)
+            for resolved in (first, second):
+                block = resolved["reference_validation"]
+                self.assertEqual(len(block["seeds"]) * block["episodes_per_seed"], 128)
             self.assertEqual(first[METHOD], second[METHOD])
             self.assertEqual(first["reference_validation"]["comparison"],
                              second["reference_validation"]["comparison"])

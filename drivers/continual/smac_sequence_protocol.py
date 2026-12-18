@@ -132,6 +132,10 @@ def validate(protocol, algorithm, method):
             protocol["reference_validation"] = dict(legacy, version=1, comparison="ge")
     if "final_seeds" in protocol and "final_evaluation" in protocol:
         raise ValueError("choose a single final evaluation block")
+    if method == IGAPR_METHOD and "reference_validation" not in protocol:
+        protocol = dict(protocol, reference_validation=dict(
+            version=2, seeds=[92101, 92102, 92103, 92104], episodes_per_seed=32,
+            comparison="gt", task_seed_stride=evaluation["task_seed_stride"]))
     ranking = evaluation_policy(protocol, evaluation, stages)
     for name, defaults in PREFERENCE_DEFAULTS.items():
         if name not in protocol and method != name:

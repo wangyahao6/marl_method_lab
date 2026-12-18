@@ -56,7 +56,7 @@ class SimpleTest(unittest.TestCase):
         protocol = json.loads(config.read_text())
         effective = validate(protocol, "vdn_1ff", method)
         settings = reference_validation_settings(effective, "A")
-        self.assertEqual(len(settings["seeds"]) * settings["episodes_per_seed"], 64)
+        self.assertEqual(len(settings["seeds"]) * settings["episodes_per_seed"], 128)
         self.assertEqual(effective["reference_validation"]["comparison"], "ge")
         protocol["evaluation"].update(seeds=[10], focus_seeds=[20], task_seed_stride=10)
         protocol["reference_validation"]["seeds"] = [30]

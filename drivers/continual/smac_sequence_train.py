@@ -296,6 +296,38 @@ def apply_protocol_args(args, protocol):
     return args
 
 
+def restore_validation(source, pool, block, evaluate_missing):
+    """Reuse matching prefix episodes, sharing any supplement among sibling forks."""
+    if pool.get("reference_validation") == block:
+        return
+    import fcntl
+    seeds = block["seeds"]
+    count = block["episodes_per_seed"]
+    cache = source / ("validation_" + "_".join(map(str, seeds)) + f"_x{count}.json")
+    with cache.with_suffix(".lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        if not cache.exists():
+            rows = []
+            log = source / "reference_validation.jsonl"
+            if log.exists():
+                for line in log.read_text().splitlines():
+                    row = json.loads(line)
+                    if row["task"] == pool["task"] and row["phase"] == 0:
+                        rows = row["outcomes"]
+                        break
+            kept = {seed: [r for r in rows if r["seed"] == seed][:count] for seed in seeds}
+            missing = [seed for seed in seeds if len(kept[seed]) != count]
+            extra = evaluate_missing(missing)["outcomes"] if missing else []
+            for seed in missing:
+                kept[seed] = [r for r in extra if r["seed"] == seed]
+            result = rollout_summary(pool["task"], [r for seed in seeds for r in kept[seed]])
+            write(cache, dict(result, added_seeds=missing, checkpoint=pool["reference_checkpoint"],
+                              added_steps=sum(r["length"] for r in extra)))
+        result = json.loads(cache.read_text())
+    initialize_validation(pool, result["win_rate"], **block)
+    pool["validation_source"] = str(cache)
+
+
 def train_sequence(protocol, seed, out):
     random.seed(seed)
     np.random.seed(seed)
@@ -379,6 +411,12 @@ def train_sequence(protocol, seed, out):
                     shutil.copy2(source / name, out / name)
             if preferences is not None:
                 pool = History.load(PreferenceHistory.phase_path(source, 0) / "success.th")
+                validation = protocol.get("reference_validation")
+                if validation:
+                    first = protocol["tasks"][0]
+                    restore_validation(source, pool, task_block(protocol, first, validation),
+                        lambda seeds: evaluation_rows(args, dict(protocol, evaluation=dict(
+                            validation, seeds=seeds, task_seed_stride=0)), units[first], agent_snapshot(), first))
                 preferences.history[0] = pool
                 preferences.rng.bit_generator.state = state["preference_rng"]
                 History.save(PreferenceHistory.phase_path(out, 0) / "success.th", pool)

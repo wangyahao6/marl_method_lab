@@ -9,7 +9,7 @@
   --preference-role shared-branch --dry-run
 ```
 
-[共享前缀配置](../../configs/continual/action_preference/ts5/cpr_simple_truncated_softplus/m05_validation_shared_prefix.json)使用前缀注册表按种子解析或建立 A 的训练状态及历史池。从 B 起各分支使用自身策略采集后续轨迹。每任务独立使用 64 局验证，阶段末验证胜率达到或超过历史最佳时在原有轨迹上重算参考 Q。回访沿用原池。`reference_validation.comparison` 取 `ge` 时允许平局刷新，取 `gt` 时要求严格提升。两种模式均使用独立验证。`reference_validation.jsonl` 记录验证种子、来源检查点、逐局结果及独立验证交互步数。复用 A 前缀时，从 A 末检查点补算新验证块基线。正式评估继续用于结果汇报。
+[共享前缀配置](../../configs/continual/action_preference/ts5/cpr_simple_truncated_softplus/m05_validation_shared_prefix.json)使用前缀注册表按种子解析或建立 A 的训练状态及历史池。从 B 起各分支使用自身策略采集后续轨迹。每任务独立使用 128 局验证（四个种子各 32 局），阶段末验证胜率达到或超过历史最佳时在原有轨迹上重算参考 Q。回访沿用原池。`reference_validation.comparison` 取 `ge` 时允许平局刷新，取 `gt` 时要求严格提升。两种模式均使用独立验证。`reference_validation.jsonl` 记录验证种子、来源检查点、逐局结果及独立验证交互步数。复用 A 前缀时，从 A 末检查点补算新验证块基线。正式评估继续用于结果汇报。
 
 在下述原训练版本中复现已完成的两种子配对时，使用[归档配置](../../configs/continual/action_preference/ts5/cpr_simple_truncated_softplus/m05_archived_prefix.json)，并通过 `--parent` 显式指定同种子的归档 A 前缀 `ts5_tc_coverage_20261123_reference_seed{2222,3535}`。历史运行使用正式阶段末胜率和严格提升门控。原训练版本为 `a7e9c704dfb8d76b85b9a79f69753cfb33d96d51`。原对照的训练、逐次评价与配对汇总归属各自实验记录。
 

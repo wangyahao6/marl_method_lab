@@ -19,7 +19,9 @@
   "reference_validation": {
     "seeds": [
       97101,
-      97102
+      97102,
+      97103,
+      97104
     ],
     "episodes_per_seed": 32,
     "comparison": "ge",

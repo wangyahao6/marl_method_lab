@@ -12,7 +12,9 @@
     "version": 2,
     "seeds": [
       92101,
-      92102
+      92102,
+      92103,
+      92104
     ],
     "episodes_per_seed": 32,
     "comparison": "ge",

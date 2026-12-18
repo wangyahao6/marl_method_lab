@@ -324,7 +324,7 @@ def validate(protocol, algorithm, method):
     if method in CPR_SIMPLE_METHODS and not protocol.get("igapr_fixed_starts"):
         raw = protocol.get("reference_validation", {})
         if isinstance(raw, dict) and "version" not in raw:
-            legacy = dict(seeds=[97101, 97102], episodes_per_seed=32, comparison="gt", version=1)
+            legacy = dict(seeds=[97101, 97102, 97103, 97104], episodes_per_seed=32, comparison="gt", version=1)
             protocol = dict(protocol, reference_validation={**legacy, **raw})
     policy = protocol
     if method not in CPR_SIMPLE_METHODS or protocol.get("igapr_fixed_starts"):
