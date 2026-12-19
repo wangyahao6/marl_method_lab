@@ -61,7 +61,7 @@
   },
   "continual_method": {
     "name": "agem",
-    "memory_episodes_per_task": 8,
-    "sample_episodes_per_task": 2
+    "memory_episodes_per_task": 100,
+    "sample_episodes_per_task": 8
   }
 }
