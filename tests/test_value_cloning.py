@@ -15,6 +15,7 @@ import torch as th
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "tests"))
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "drivers/continual"))
 
@@ -204,10 +205,14 @@ def _ensure_offline_sc2_stubs():
 
 def _compat_torch_load():
     """Preserve Torch 1.x checkpoint loading behavior under Torch 2.6+ default weights_only=True."""
+    import inspect
+
     orig_load = th.load
+    supports_weights_only = "weights_only" in inspect.signature(orig_load).parameters
 
     def _load(*args, **kwargs):
-        kwargs.setdefault("weights_only", False)
+        if supports_weights_only:
+            kwargs.setdefault("weights_only", False)
         return orig_load(*args, **kwargs)
 
     return _load
@@ -272,10 +277,11 @@ class ValueCloningEndToEndTest(unittest.TestCase):
                 self.assertIsNotNone(sample_hist[key])
 
             # Static reference Q: phase0000/success.th must stay bit-identical to prefix
-            prefix_pool = th.load(prefix_dir / "action_set_memory/phase0000/success.th",
-                                  map_location="cpu", weights_only=False)
-            branch_pool = th.load(branch_dir / "action_set_memory/phase0000/success.th",
-                                  map_location="cpu", weights_only=False)
+            load = _compat_torch_load()
+            prefix_pool = load(prefix_dir / "action_set_memory/phase0000/success.th",
+                               map_location="cpu")
+            branch_pool = load(branch_dir / "action_set_memory/phase0000/success.th",
+                               map_location="cpu")
             for ep_p, ep_b in zip(prefix_pool["episodes"], branch_pool["episodes"]):
                 self.assertTrue(th.equal(ep_p["data"]["old_q_values"], ep_b["data"]["old_q_values"]))
             # No validation-gated refresh log written
