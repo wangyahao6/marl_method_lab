@@ -1,0 +1,9 @@
+{
+  "id": "sz_pia_value_cloning",
+  "components": {
+    "sequence": "sequence/sz.json",
+    "backbone": "backbone/pia_qmix.json",
+    "method": "method/value_cloning.json",
+    "evaluation": "evaluation/smac_ge.json"
+  }
+}

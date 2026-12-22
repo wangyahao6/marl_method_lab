@@ -6,10 +6,15 @@ from common.pear import CPR_MARGIN_DEFAULTS, TOPK_DEFAULTS
 from common.pear import METHOD as IGAPR_METHOD, pear_settings, evaluation_policy
 from common.exploration import epsilon_on_switch
 from continual_methods import validate_continual_method
+from common.value_cloning import (
+    DEFAULTS as VALUE_CLONING_DEFAULTS,
+    METHOD as VALUE_CLONING_METHOD,
+    validate_settings as validate_value_cloning,
+)
 
 ALGORITHMS = ("qmix", "vdn", "vdn_1ff", "vdn_1ff_128")
 
-PREFERENCE_METHODS = ("topk_preference", IGAPR_METHOD)
+PREFERENCE_METHODS = ("topk_preference", IGAPR_METHOD, VALUE_CLONING_METHOD)
 METHODS = ("baseline", *PREFERENCE_METHODS)
 
 EVALUATION_DEFAULTS = dict(seeds=[91101, 91102], episodes_per_seed=16, interval=25000,
@@ -19,7 +24,11 @@ ACTION_SET_DEFAULTS = dict(batch_episodes=8, batch_episodes_per_task=8, success_
                            seed_offsets=[301001, 302001, 303001, 304001],
                            attempts_per_seed=125, probe_episodes_per_seed=0, margin=0.0)
 
-PREFERENCE_DEFAULTS = {"topk_preference": TOPK_DEFAULTS, IGAPR_METHOD: CPR_MARGIN_DEFAULTS}
+PREFERENCE_DEFAULTS = {
+    "topk_preference": TOPK_DEFAULTS,
+    IGAPR_METHOD: CPR_MARGIN_DEFAULTS,
+    VALUE_CLONING_METHOD: VALUE_CLONING_DEFAULTS,
+}
 
 SUPPORTED_KEYS = {"prefix_only", "fork_from", "pear_validation", "final_seeds", "reference_validation", "final_evaluation", "architecture", "id", "group", "tasks", "stages", "epsilon_on_switch",
                   "replay_on_switch", "er_history_episodes_per_task", "sc2_game_version", "evaluation", "action_set",
@@ -142,9 +151,16 @@ def validate(protocol, algorithm, method):
         protocol = dict(protocol, reference_validation=dict(
             version=2, seeds=[92101, 92102, 92103, 92104], episodes_per_seed=32,
             comparison="gt", task_seed_stride=evaluation["task_seed_stride"]))
-    ranking = evaluation_policy(protocol, evaluation, stages)
+    policy = (protocol if method == IGAPR_METHOD
+              else {k: v for k, v in protocol.items() if k != "reference_validation"})
+    ranking = evaluation_policy(policy, evaluation, stages)
     for name, defaults in PREFERENCE_DEFAULTS.items():
         if name not in protocol and method != name:
+            continue
+        if name == VALUE_CLONING_METHOD:
+            options = validate_value_cloning(protocol.get(name, {}))
+            if method == name:
+                ranking[name] = options
             continue
         if name == IGAPR_METHOD:
             options = pear_settings(protocol.get(name, {}), defaults)
@@ -174,7 +190,7 @@ def validate(protocol, algorithm, method):
     if continual:
         ranking["continual_method"] = continual
 
-    return dict(protocol, architecture=protocol.get("architecture", "padding"), algorithm=algorithm, method=method, tasks=tasks, stages=stages,
+    return dict(policy, architecture=protocol.get("architecture", "padding"), algorithm=algorithm, method=method, tasks=tasks, stages=stages,
                 group=group, sizes=sizes, evaluation=evaluation, action_set=action_set,
                 epsilon_on_switch=exploration, replay_on_switch=replay, buffer_size=buffer_size,
                 **ranking)

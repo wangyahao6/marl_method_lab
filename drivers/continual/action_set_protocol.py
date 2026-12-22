@@ -5,6 +5,7 @@ from common.pear import (task_block, METHOD as PEAR_METHOD, pear_settings, evalu
                          RANK_DEFAULTS, TOPK_DEFAULTS, CPR_MARGIN_DEFAULTS)
 from common.exploration import epsilon_on_switch
 from continual_methods import validate_continual_method
+from common.value_cloning import METHOD as VALUE_CLONING_METHOD, validate_settings as validate_value_cloning
 
 CPR_MARGIN_METHODS = ("tkpr_cpr_simple_hinge", "tkpr_cpr_simple_truncated_softplus")
 CPR_SIMPLE_METHODS = ("tkpr_cpr_simple", *CPR_MARGIN_METHODS)
@@ -17,7 +18,8 @@ SELECTED_METHODS = ("shapley_selected_frpr", "random_selected_frpr")
 RANK_METHODS = ("full_rank_preference", "full_rank_preference_relu", "full_rank_preference_unfiltered",
                 "full_rank_preference_raw", "full_rank_preference_raw_loss", "top1_preference",
                 "top1_max_preference", "top1_unfiltered_preference", "topk_preference", *TOPK_VARIANTS,
-                "aspr_preference", "aspr_3g_preference", "aspr_3g_adjacent_preference", "aspr_4g_preference")
+                "aspr_preference", "aspr_3g_preference", "aspr_3g_adjacent_preference", "aspr_4g_preference",
+                VALUE_CLONING_METHOD)
 PAIR_STRUCTURES = {f"pair_structure_{selection}": selection for selection in (
     "k1", "adjacent", "k1_adjacent", "frpr", "random_n_minus_1", "random_2n_minus_3", "random_2n_minus_3_matched")}
 PAIR_RATIOS = {f"pair_ratio_{percent}": percent for percent in (0, 20, 40, 60, 80, 100)}
@@ -152,7 +154,8 @@ def validate(protocol, algorithm, method):
 
     refresh_defaults = (dict(batch_episodes_per_task=8, refresh_success_episodes=50)
                         if method == "tkpr_refresh" else
-                        dict(batch_episodes_per_task=8) if method in CPR_SIMPLE_METHODS else {})
+                        dict(batch_episodes_per_task=8)
+                        if method in (*CPR_SIMPLE_METHODS, VALUE_CLONING_METHOD) else {})
     settings = settings_with_defaults(protocol.get("action_set", {}),
                                       dict(DEFAULTS, **refresh_defaults),
                                       ("delta_by_task", "batch_episodes_per_task"))
@@ -167,6 +170,8 @@ def validate(protocol, algorithm, method):
     if method in CPR_SIMPLE_METHODS and (
             not positive_integer(settings["batch_episodes_per_task"]) or settings["batch_episodes_per_task"] != 8):
         raise ValueError(f"{method} requires batch_episodes_per_task=8")
+    if method == VALUE_CLONING_METHOD and not positive_integer(settings["batch_episodes_per_task"]):
+        raise ValueError("action_set.batch_episodes_per_task must be a positive integer")
     if method == "tkpr_refresh":
         for key in refresh_defaults:
             if not positive_integer(settings.get(key)):
@@ -242,6 +247,9 @@ def validate(protocol, algorithm, method):
                 defaults = {key: value for key, value in anchor_base.items() if key != "k"}
                 if settings_with_defaults(protocol.get(name, {}), defaults) != defaults:
                     raise ValueError(f"{name} must use the same loss settings as TKPR-K1")
+            if name == VALUE_CLONING_METHOD:
+                ranking[name] = validate_value_cloning(protocol.get(name, {}))
+                continue
             if name == PEAR_METHOD:
                 options = pear_settings(protocol.get(name, {}), defaults, protocol.get("igapr_pair_selection"))
                 if options["k"] != 1:
@@ -377,8 +385,9 @@ def validate_fork(protocol, role, parent):
         if ((protocol.get("replay_on_switch", "ft") != "ft" and not er_branch)
                 or len(protocol["stages"]) < 2):
             raise ValueError("a shared S prefix requires FT and at least two stages")
-        if full and method not in ("baseline", "topk_preference", "tkpr_refresh", "tkpr_cpr", *CPR_SIMPLE_METHODS):
-            raise ValueError("full shared prefix supports baseline, TKPR-K1, Refresh, CPR and CPR-Simple")
+        if full and method not in ("baseline", "topk_preference", "tkpr_refresh", "tkpr_cpr",
+                                   *CPR_SIMPLE_METHODS, VALUE_CLONING_METHOD):
+            raise ValueError("full shared prefix supports baseline, TKPR-K1, Refresh, CPR, CPR-Simple and Value Cloning")
         if role == "shared-prefix" and (method not in RANK_METHODS or not protocol[method]["weight"]):
             raise ValueError("a shared prefix needs an enabled ranking method to collect old Q")
         if role == "shared-branch" and method not in ("baseline", *HISTORY_RANK_METHODS):

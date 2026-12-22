@@ -96,6 +96,8 @@ class Metrics:
                        'high_regret_states', 'high_regret_fraction', 'high_regret_loss', 'mean_high_regret',
                        'base_preference_loss', 'weighted_high_regret_loss', 'high_regret_loss_share', 'weight_histogram')
 
+        if self.identity['method'] == 'value_cloning':
+            fields += ('q_mse', 'q_rmse', 'q_mae', 'q_mean_signed_shift', 'legal_actions')
         if self.identity['method'] in ('tkpr_cpr_simple_hinge', 'tkpr_cpr_simple_truncated_softplus'):
             fields += ('pair_gap_current_mean', 'pair_gap_current_median', 'pair_gap_current_p90',
                        'pair_gap_current_state_mean', 'pair_gap_reference_mean', 'pair_gap_reference_median',
@@ -105,7 +107,7 @@ class Metrics:
             context['learner_update'] = row['learner_update']
 
         def measurements():
-            if record_top1_max:
+            if record_top1_max or self.identity['method'] == 'value_cloning':
                 yield 'preference_loss', row['preference_loss'], context
             for name in ('preference_loss_nonzero', 'historical_episode_count', 'decision_states',
                          'constrained_states', 'nonzero_loss_states', 'preference_participated_update',

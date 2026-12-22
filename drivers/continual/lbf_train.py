@@ -34,6 +34,7 @@ from drivers.continual.memory.episodes import pack_episode
 from learners import REGISTRY as learners
 from learners.action_set_preference import unroll
 from learners.ranking_preference import RankingPreference
+from learners.value_cloning import METHOD as VALUE_CLONING_METHOD, ValueCloningPreference
 from runners.episode_runner import EpisodeRunner
 from utils.logging import Logger
 
@@ -156,11 +157,15 @@ def train(protocol, seed, out):
             metrics.preference(row, event="preference_update")
 
         preference = None
-        if method != "baseline":
+        if method != "baseline" and protocol[method]["weight"]:
             ranking = dict(protocol[method], batch_episodes=settings["batch_episodes"],
                            batch_episodes_per_task=settings["batch_episodes_per_task"])
-            preference = RankingPreference(method, ranking, np.random.default_rng(seed),
-                                           scheme, spec[1], record_preference)
+            if method == VALUE_CLONING_METHOD:
+                preference = ValueCloningPreference(ranking, np.random.default_rng(seed),
+                                                    scheme, spec[1], record_preference)
+            else:
+                preference = RankingPreference(method, ranking, np.random.default_rng(seed),
+                                               scheme, spec[1], record_preference)
 
         def evaluate(reference, name, label, block=evaluation):
             outcomes = []
@@ -253,18 +258,23 @@ def train(protocol, seed, out):
 
             if preference is not None:
                 status("collecting_memory")
-                validation = protocol["reference_validation"]
-                scores = {name: evaluate(reference, name, "reference_validation", validation)
-                          for name in rates}
-                for pool_phase, pool in preference.history.items():
-                    update = update_pool(mac, pool, scheme, spec[1], phase, scores[pool["task"]],
-                                         checkpoint, chunk_size=settings["batch_episodes"], comparison=validation["comparison"])
-                    if update["gate_passed"]:
-                        History.save(PreferenceHistory.phase_path(out, pool_phase) / "success.th", pool)
-                    append(out / f"{method}_q_updates.jsonl", update)
-                preference.history[phase] = collect_memory(
-                    args, spec, scheme, reference, task, phase, checkpoint, scores[task], settings, out,
-                )
+                if method == VALUE_CLONING_METHOD:
+                    preference.history[phase] = collect_memory(
+                        args, spec, scheme, reference, task, phase, checkpoint, rates[task], settings, out,
+                    )
+                else:
+                    validation = protocol["reference_validation"]
+                    scores = {name: evaluate(reference, name, "reference_validation", validation)
+                              for name in rates}
+                    for pool_phase, pool in preference.history.items():
+                        update = update_pool(mac, pool, scheme, spec[1], phase, scores[pool["task"]],
+                                             checkpoint, chunk_size=settings["batch_episodes"], comparison=validation["comparison"])
+                        if update["gate_passed"]:
+                            History.save(PreferenceHistory.phase_path(out, pool_phase) / "success.th", pool)
+                        append(out / f"{method}_q_updates.jsonl", update)
+                    preference.history[phase] = collect_memory(
+                        args, spec, scheme, reference, task, phase, checkpoint, scores[task], settings, out,
+                    )
         status("completed")
     except Exception:
         status("failed")

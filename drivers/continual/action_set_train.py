@@ -26,6 +26,7 @@ from learners.ranking_preference import (
     aggregate_pair_filter_statistics,
     semantic_pair_statistics,
 )
+from learners.value_cloning import METHOD as VALUE_CLONING_METHOD, ValueCloningPreference
 from learners.selected_frpr import SelectedFRPR
 from learners.semantic_pairs import SemanticPairSelection
 from learners.pair_ablation import PairAblationPreference, aggregate_ablation_statistics
@@ -226,9 +227,12 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
             if method == "tkpr_cpr":
                 update_log = "tkpr_cpr_preference"
             ranking = dict(protocol[method], batch_episodes=settings["batch_episodes"])
-            if method == "tkpr_refresh" or cpr_simple:
+            if method in ("tkpr_refresh", VALUE_CLONING_METHOD) or cpr_simple:
                 ranking["batch_episodes_per_task"] = settings["batch_episodes_per_task"]
-            if pair_ablation:
+            if method == VALUE_CLONING_METHOD:
+                preference = ValueCloningPreference(ranking, np.random.default_rng(seed),
+                                                    augmented, groups, record_preference)
+            elif pair_ablation:
                 preference_type = (TCPPreference if protocol.get("pair_ablation_experiment") == "tc_coverage"
                                    else PairGapMatchedPreference if method == "pair_gap_matched_non_top1"
                                    else PairDistancePreference if method in (*PAIR_DISTANCE, *PAIR_GAP_FAR_MID)

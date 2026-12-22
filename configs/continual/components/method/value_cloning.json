@@ -1,0 +1,7 @@
+{
+  "method": "value_cloning",
+  "replay_on_switch": "ft",
+  "value_cloning": {
+    "weight": 1.0
+  }
+}

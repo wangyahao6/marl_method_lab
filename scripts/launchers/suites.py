@@ -21,7 +21,8 @@ def route(a, parser):
         if a.task:
             if not default:
                 parser.error("choose --task or --protocol")
-            suffix = "_igapr" if a.method == "tkpr_cpr_simple_truncated_softplus" else ""
+            suffix = ("_igapr" if a.method == "tkpr_cpr_simple_truncated_softplus"
+                      else "_value_cloning" if a.method == "value_cloning" else "")
             a.protocol = f"configs/continual/smac_sequence/{a.task}{suffix}.json"
         if a.task or not default:
             a.suite = "smac_sequence"

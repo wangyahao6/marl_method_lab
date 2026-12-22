@@ -42,6 +42,7 @@ from common.runtime import enter_stage, episode_spec, log_task_epsilon, stage_bo
 from drivers.continual.memory import History, PreferenceHistory
 from drivers.continual.memory.cpr_simple import initialize_pool, initialize_validation, refresh_history
 from learners.ranking_preference import RankingPreference
+from learners.value_cloning import METHOD as VALUE_CLONING_METHOD, ValueCloningPreference
 
 # PySC2 rejects duplicate registrations when both map packages are imported.
 if base.PROTOCOL.get("group") == "ts5_var":
@@ -368,16 +369,22 @@ def train_sequence(protocol, seed, out):
             update_log = args.method
 
             def record_preference(row):
-                log_preference(out, metrics, update_log, row, updates + 1, method=args.method, histogram=True)
+                log_preference(out, metrics, update_log, row, updates + 1, method=args.method,
+                               histogram=args.method != VALUE_CLONING_METHOD)
 
             settings = dict(protocol[args.method],
                             batch_episodes=protocol["action_set"]["batch_episodes"])
-            if args.method == IGAPR_METHOD:
+            if args.method in (IGAPR_METHOD, VALUE_CLONING_METHOD):
                 settings["batch_episodes_per_task"] = protocol["action_set"]["batch_episodes_per_task"]
             first_unit = units[protocol["tasks"][0]]
-            preferences = RankingPreference(args.method, settings, np.random.default_rng(seed),
-                                            first_unit["augmented"], first_unit["groups"],
-                                            record_preference)
+            if args.method == VALUE_CLONING_METHOD:
+                preferences = ValueCloningPreference(settings, np.random.default_rng(seed),
+                                                     first_unit["augmented"], first_unit["groups"],
+                                                     record_preference)
+            else:
+                preferences = RankingPreference(args.method, settings, np.random.default_rng(seed),
+                                                first_unit["augmented"], first_unit["groups"],
+                                                record_preference)
 
         def status(state, **extra):
             write(out / "status.json", dict(status=state, phase=phase, t_env=t_env,
@@ -414,7 +421,7 @@ def train_sequence(protocol, seed, out):
                     shutil.copy2(source / name, out / name)
             if preferences is not None:
                 pool = History.load(PreferenceHistory.phase_path(source, 0) / "success.th")
-                validation = protocol.get("reference_validation")
+                validation = protocol.get("reference_validation") if args.method == IGAPR_METHOD else None
                 if validation:
                     first = protocol["tasks"][0]
                     restore_validation(source, pool, task_block(protocol, first, validation),

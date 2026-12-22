@@ -24,6 +24,7 @@ python scripts/run.py --suite smac --protocol configs/continual/components/marin
 - [Set-Top2](method/set_top2.json) 从参考差距小于 0.25 的前两名中按当前 Q 选代表，负集相对历史最优差距至少为 0.5。可用 `positive_selector=hysteresis`。
 - [good-1](method/good1.json) 按归一化差距 ≤ 1 和 > 1 分组，保留间隔 ≥ 1 的跨组对。
 - [PI](ts5_pi.json) 仅用于 SMACv2，固定初局并更新成功轨迹，独立建池，不使用共享前缀或验证刷新。
+- [Value Cloning](method/value_cloning.json)（`value_cloning`）使用同一历史胜局记忆池与静态参考 Q，对所有合法动作施加 MSE 价值克隆损失，不做参考验证刷新；支持 [TS5](ts5_value_cloning.json)、[Marines](marines_pia_value_cloning.json) 和 [SZ](sz_pia_value_cloning.json)。
 
 TS5 共享分支需要已有前缀。原版 SMAC 支持 prefix_only 和 fork_from。修改组合参数后应核对前缀哈希。运行时保存 resolved_config.json。
 

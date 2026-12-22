@@ -1,0 +1,39 @@
+{
+  "id": "smac_sequence_sz_value_cloning",
+  "description": "Original SMAC sz sequence with CLEAR-style Value Cloning (masked legal-action Q-MSE).",
+  "group": "sz",
+  "tasks": [
+    "2s1z_vs_3z",
+    "2s3z",
+    "3s5z",
+    "2s2z_vs_4s"
+  ],
+  "stages": [
+    {"task": "2s1z_vs_3z", "steps": 500000},
+    {"task": "2s3z", "steps": 500000},
+    {"task": "3s5z", "steps": 500000},
+    {"task": "2s2z_vs_4s", "steps": 500000}
+  ],
+  "epsilon_on_switch": "per_task",
+  "replay_on_switch": "ft",
+  "sc2_game_version": "4.10",
+  "buffer_size": 5000,
+  "evaluation": {
+    "seeds": [91101, 91102],
+    "episodes_per_seed": 16,
+    "interval": 25000,
+    "task_seed_stride": 0
+  },
+  "action_set": {
+    "batch_episodes": 8,
+    "batch_episodes_per_task": 8,
+    "success_episodes": 100,
+    "seed_offsets": [301001, 302001, 303001, 304001],
+    "attempts_per_seed": 125,
+    "probe_episodes_per_seed": 0,
+    "margin": 0.0
+  },
+  "value_cloning": {
+    "weight": 1.0
+  }
+}

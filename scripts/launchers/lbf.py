@@ -9,8 +9,10 @@ LBF_PROTOCOL = "configs/continual/action_preference/lbf/lbf_2m.json"
 
 
 def build(args, parser, out, env):
-    if args.algorithm != "vdn_1ff" or args.method not in ("baseline", IGAPR):
-        parser.error(f"lbf requires vdn_1ff and baseline or {IGAPR}")
+    from common.value_cloning import METHOD as VALUE_CLONING_METHOD, validate_settings as validate_value_cloning
+
+    if args.algorithm != "vdn_1ff" or args.method not in ("baseline", IGAPR, VALUE_CLONING_METHOD):
+        parser.error(f"lbf requires vdn_1ff and baseline, {IGAPR} or {VALUE_CLONING_METHOD}")
     if (args.map or args.steps is not None or args.set or args.parent or args.scenario
             or args.ts3_role or args.ts3_group != "N"):
         parser.error("lbf takes its sequence and settings from --protocol")
@@ -41,6 +43,12 @@ def build(args, parser, out, env):
             version=2, seeds=[97101, 97102, 97103, 97104], episodes_per_seed=32,
             task_seed_stride=100, comparison="gt"))
         protocol.update(evaluation_policy(protocol, protocol["evaluation"], protocol["stages"]))
+    elif args.method == VALUE_CLONING_METHOD:
+        try:
+            protocol["value_cloning"] = validate_value_cloning(protocol.get("value_cloning", {}))
+        except ValueError as exc:
+            parser.error(str(exc))
+        protocol.pop("reference_validation", None)
     protocol.update(algorithm=args.algorithm, method=args.method)
     env["MARL_PROTOCOL"] = str(out / "protocol.json")
     command = [sys.executable, str(ROOT / "drivers/continual/lbf_train.py"), "--seed", str(args.seed)]
