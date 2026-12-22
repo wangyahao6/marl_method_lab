@@ -63,6 +63,8 @@ def main():
     p.add_argument('--protocol',default=DEFAULT_PROTOCOL)
     p.add_argument('--replay-on-switch', choices=('retain', 'ft', 'er'),
                    help='Replay mode for VDN continual training (ER supports baseline and CHI)')
+    p.add_argument('--er-history-episodes-per-task', type=int,
+                   help='Cap retained episodes per historical task for ER (e.g., 100 for ER-100)')
     p.add_argument('--set',action='append',default=[],metavar='KEY=YAML_VALUE')
     p.add_argument('--parent')
     p.add_argument('--preference-role', choices=FORK_ROLES)
@@ -150,13 +152,21 @@ def main():
         replay = protocol.get('replay_on_switch')
     if configurable_replay and replay is None:
         replay = 'ft'
-    if a.suite == 'vdn_action_set' and replay is not None:
+    er_cap = a.er_history_episodes_per_task
+    if er_cap is None and 'protocol' in details and a.suite != 'network_similarity':
+        er_cap = protocol.get('er_history_episodes_per_task')
+    if a.suite == 'vdn_action_set' and (replay is not None or er_cap is not None):
+        updated = dict(protocol)
+        if replay is not None:
+            updated['replay_on_switch'] = replay
+        if er_cap is not None:
+            updated['er_history_episodes_per_task'] = er_cap
         try:
-            protocol = validate(dict(protocol, replay_on_switch=replay), a.algorithm, a.method)
+            protocol = validate(updated, a.algorithm, a.method)
         except ValueError as exc:
             p.error(str(exc))
         details['protocol'] = protocol
-    elif replay is not None and a.suite != 'lbf':
+    elif (replay is not None or er_cap is not None) and a.suite != 'lbf':
         if replay not in ('retain', 'ft', 'er'):
             p.error('replay_on_switch must be retain, ft or er')
         if not configurable_replay:
@@ -164,6 +174,12 @@ def main():
         if replay == 'er' and a.method not in ('baseline', 'softprotect_chi'):
             p.error('VDN-ER is supported for VDN continual baselines and CHI')
         protocol['replay_on_switch'] = replay
+        if er_cap is not None:
+            if replay != 'er':
+                p.error('er_history_episodes_per_task requires replay_on_switch=er')
+            if er_cap <= 0:
+                p.error('er_history_episodes_per_task must be a positive integer')
+            protocol['er_history_episodes_per_task'] = er_cap
     plan={'request':vars(a),'command':command,'output':str(out),'details':details}
     prefix_mode = shared_prefix.mode(a, protocol)
     if prefix_mode:

@@ -86,6 +86,12 @@ def validate(protocol, algorithm, method):
     replay = protocol.get("replay_on_switch", "ft")
     if replay != "ft" and (replay != "er" or method != "baseline"):
         raise ValueError("vdn_action_set uses FT replay, with ER supported for the baseline")
+    er_cap = protocol.get("er_history_episodes_per_task")
+    if er_cap is not None:
+        if replay != "er":
+            raise ValueError("er_history_episodes_per_task requires replay_on_switch=er")
+        if not positive_integer(er_cap):
+            raise ValueError("er_history_episodes_per_task must be a positive integer")
     if type(protocol.get("save_final_replay", False)) is not bool:
         raise ValueError("save_final_replay must be a boolean")
     continual = protocol.get("continual_method")
@@ -148,13 +154,16 @@ def validate(protocol, algorithm, method):
                         if method == "tkpr_refresh" else
                         dict(batch_episodes_per_task=8) if method in CPR_SIMPLE_METHODS else {})
     settings = settings_with_defaults(protocol.get("action_set", {}),
-                                      dict(DEFAULTS, **refresh_defaults), ("delta_by_task",))
+                                      dict(DEFAULTS, **refresh_defaults),
+                                      ("delta_by_task", "batch_episodes_per_task"))
     for key in ("weight", "margin"):
         if not nonnegative(settings[key]):
             raise ValueError(f"action_set.{key} must be finite and nonnegative")
     for key in ("batch_episodes", "success_episodes", "attempts_per_seed"):
         if not positive_integer(settings[key]):
             raise ValueError(f"action_set.{key} must be a positive integer")
+    if "batch_episodes_per_task" in settings and not positive_integer(settings["batch_episodes_per_task"]):
+        raise ValueError("action_set.batch_episodes_per_task must be a positive integer")
     if method in CPR_SIMPLE_METHODS and (
             not positive_integer(settings["batch_episodes_per_task"]) or settings["batch_episodes_per_task"] != 8):
         raise ValueError(f"{method} requires batch_episodes_per_task=8")
@@ -394,7 +403,9 @@ def matching_shared_protocol(parent, branch):
         if not (parent.get("full_shared_prefix") and branch.get("full_shared_prefix")):
             return False
         def common(values):
-            ignored = {"id", "method", "rank_position_diagnostics", "replay_on_switch", "reference_validation", "final_evaluation", *HISTORY_RANK_METHODS}
+            ignored = {"id", "method", "rank_position_diagnostics", "replay_on_switch",
+                       "er_history_episodes_per_task", "reference_validation", "final_evaluation",
+                       *HISTORY_RANK_METHODS}
             result = {key: value for key, value in values.items() if key not in ignored}
             result["action_set"] = {key: value for key, value in result["action_set"].items()
                                     if key not in ("batch_episodes_per_task", "refresh_success_episodes")}

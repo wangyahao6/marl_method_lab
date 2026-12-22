@@ -288,6 +288,19 @@ class DriverSequenceTest(unittest.TestCase):
                         self.assertTrue(any(row.get("cl_regularization_loss", 0) > 0
                                             for row in updates))
 
+    def test_er_capped_history_across_different_rosters(self):
+        out, _ = self.run_driver(
+            "baseline",
+            replay_on_switch="er",
+            er_history_episodes_per_task=5,
+        )
+        self.assertEqual(json.loads((out / "status.json").read_text())["status"], "completed")
+        transitions = [json.loads(row) for row in (out / "transitions.jsonl").read_text().splitlines()]
+        self.assertEqual(transitions[-1]["replay_history_episodes_per_task"], 5)
+        self.assertEqual(transitions[-1]["replay_task_episodes"], {"5m_vs_6m": 5})
+        samples = [json.loads(row) for row in (out / "replay_samples.jsonl").read_text().splitlines()]
+        self.assertEqual(samples[-1]["sampled_task_episodes"], {"5m_vs_6m": 16, "13m": 16})
+
     def test_independent_evaluation_uses_final_agent_on_every_roster(self):
         out, protocol = self.run_driver("baseline")
         protocol["final_evaluation"] = dict(seeds=[93101], episodes_per_seed=3, task_seed_stride=0)

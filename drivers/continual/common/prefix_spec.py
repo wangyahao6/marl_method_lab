@@ -169,7 +169,7 @@ def first_stage(root, kind, protocol, seed, use_cuda, effective=None):
                 if count in capability:
                     distribution.setdefault(count, capability[count])
     from action_set_protocol import PREFERENCE_RANK_METHODS
-    excluded = TRANSIENT | {'env_args', 'replay_on_switch', 'seed', *PREFERENCE_RANK_METHODS}
+    excluded = TRANSIENT | {'env_args', 'replay_on_switch', 'er_history_episodes_per_task', 'seed', *PREFERENCE_RANK_METHODS}
     training = {k: v for k, v in cfg.items() if k not in excluded}
     training.setdefault('optimizer', 'rmsprop')
     if kind == 'ts3':

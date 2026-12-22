@@ -5,19 +5,33 @@ from components.task_replay import balanced_sample_counts, sample_episode_indice
 
 
 class SMACSequenceReplay:
-    def __init__(self, capacity):
+    def __init__(self, capacity, history_episodes_per_task=None):
+        if history_episodes_per_task is not None and (
+                type(history_episodes_per_task) is not int or history_episodes_per_task <= 0):
+            raise ValueError("history_episodes_per_task must be a positive integer")
         self.capacity = capacity
+        self.history_episodes_per_task = history_episodes_per_task
         self.history = {}
         self.current_capacity = capacity
 
-    def start(self):
+    def start(self, task=None):
+        if task is not None:
+            self.history.pop(task, None)
+        if self.history_episodes_per_task is not None:
+            quota = self.history_episodes_per_task
+            for owner, episodes in list(self.history.items()):
+                if episodes.batch_size > quota:
+                    self.history[owner] = episodes[list(range(episodes.batch_size - quota,
+                                                              episodes.batch_size))]
+            self.current_capacity = self.capacity
+            return
         share, extra = divmod(self.capacity, len(self.history) + 1)
-        for index, task in enumerate(self.history):
-            episodes = self.history[task]
+        for index, owner in enumerate(self.history):
+            episodes = self.history[owner]
             quota = share + (index < extra)
             if episodes.batch_size > quota:
-                self.history[task] = episodes[list(range(episodes.batch_size - quota,
-                                                         episodes.batch_size))]
+                self.history[owner] = episodes[list(range(episodes.batch_size - quota,
+                                                          episodes.batch_size))]
         self.current_capacity = share
 
     def finish(self, task, buffer):
@@ -25,9 +39,15 @@ class SMACSequenceReplay:
         if count:
             start = buffer.buffer_index if count == buffer.buffer_size else 0
             indices = list(range(start, count)) + list(range(start))
-            share, extra = divmod(self.capacity, len(self.history) + 2)
-            quota = share + (len(self.history) < extra)
+            if self.history_episodes_per_task is not None:
+                quota = min(count, self.history_episodes_per_task)
+            else:
+                share, extra = divmod(self.capacity, len(self.history) + 2)
+                quota = share + (len(self.history) < extra)
             self.history[task] = buffer[indices[-quota:]]
+
+    def counts(self):
+        return {owner: episodes.batch_size for owner, episodes in self.history.items()}
 
     def current_count(self, batch_size):
         return batch_size // 2 if self.history else batch_size

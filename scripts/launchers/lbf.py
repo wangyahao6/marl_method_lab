@@ -22,8 +22,19 @@ def build(args, parser, out, env):
         parser.error(f"invalid LBF protocol: {exc}")
     if not steps or any(type(value) is not int or value <= 0 for value in steps):
         parser.error("LBF requires a nonempty sequence of positive stage budgets")
-    if protocol.get("replay_on_switch") != "ft" or args.replay_on_switch not in (None, "ft"):
-        parser.error("lbf uses FT for TD replay")
+    replay = args.replay_on_switch if args.replay_on_switch is not None else protocol.get("replay_on_switch", "ft")
+    if replay != "ft" and (replay != "er" or args.method != "baseline"):
+        parser.error("lbf uses FT for TD replay, with ER supported for the baseline")
+    er_cap = (args.er_history_episodes_per_task
+              if args.er_history_episodes_per_task is not None
+              else protocol.get("er_history_episodes_per_task"))
+    if er_cap is not None:
+        if replay != "er":
+            parser.error("er_history_episodes_per_task requires replay_on_switch=er")
+        if type(er_cap) is not int or er_cap <= 0:
+            parser.error("er_history_episodes_per_task must be a positive integer")
+        protocol["er_history_episodes_per_task"] = er_cap
+    protocol["replay_on_switch"] = replay
     if args.method == IGAPR:
         from common.pear import evaluation_policy
         protocol.setdefault("reference_validation", dict(

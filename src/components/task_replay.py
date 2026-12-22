@@ -31,10 +31,12 @@ def sample_episode_indices(available, count):
 class TaskReplayBuffer(ReplayBuffer):
     """Use the existing tensor storage with task-specific slot ownership."""
 
-    def __init__(self, scheme, groups, buffer_size, max_seq_length, preprocess, mode, order):
+    def __init__(self, scheme, groups, buffer_size, max_seq_length, preprocess, mode, order,
+                 history_episodes_per_task=None):
         super().__init__(scheme, groups, buffer_size, max_seq_length, preprocess=preprocess)
         self.mode = mode
         self.order = tuple(dict.fromkeys(order))
+        self.history_episodes_per_task = history_episodes_per_task
         self.task = None
         self.slots = {}
         self.free_slots = deque(range(buffer_size)) if mode == 'er' else None
@@ -58,6 +60,11 @@ class TaskReplayBuffer(ReplayBuffer):
 
     def _quotas(self):
         owners = [task for task in self.order if task == self.task or self.slots.get(task)]
+        if self.history_episodes_per_task is not None:
+            historical = [task for task in owners if task != self.task]
+            quotas = {task: self.history_episodes_per_task for task in historical}
+            quotas[self.task] = self.buffer_size - self.history_episodes_per_task * len(historical)
+            return quotas
         base, extra = divmod(self.buffer_size, len(owners))
         return {task: base + (index < extra) for index, task in enumerate(owners)}
 
@@ -119,6 +126,12 @@ class TaskReplayBuffer(ReplayBuffer):
 
 def make_replay_buffer(args, order, scheme, groups, max_seq_length, preprocess):
     mode = getattr(args, 'replay_on_switch', 'retain')
+    history_cap = getattr(args, 'er_history_episodes_per_task', None)
+    if history_cap is not None:
+        if mode != 'er':
+            raise ValueError('er_history_episodes_per_task requires replay_on_switch=er')
+        if type(history_cap) is not int or history_cap <= 0:
+            raise ValueError('er_history_episodes_per_task must be a positive integer')
     if mode == 'retain':
         return ReplayBuffer(scheme, groups, args.buffer_size, max_seq_length, preprocess=preprocess)
     if mode not in ('ft', 'er'):
@@ -127,10 +140,19 @@ def make_replay_buffer(args, order, scheme, groups, max_seq_length, preprocess):
         raise ValueError('Replay capacity must hold a full batch')
     if mode == 'er':
         tasks = len(set(order))
-        if (args.batch_size < 2 or args.batch_size % 2
-                or args.buffer_size // tasks < args.batch_size // 2):
+        if args.batch_size < 2 or args.batch_size % 2:
             raise ValueError('VDN-ER needs an even batch size and room for each task to supply half a batch')
-    return TaskReplayBuffer(scheme, groups, args.buffer_size, max_seq_length, preprocess, mode, order)
+        if history_cap is not None:
+            current_room = args.buffer_size - history_cap * max(tasks - 1, 0)
+            if current_room < args.batch_size // 2:
+                raise ValueError(
+                    'ER with er_history_episodes_per_task needs room in buffer_size for all historical '
+                    'task caps plus half a batch for the current task'
+                )
+        elif args.buffer_size // tasks < args.batch_size // 2:
+            raise ValueError('VDN-ER needs an even batch size and room for each task to supply half a batch')
+    return TaskReplayBuffer(scheme, groups, args.buffer_size, max_seq_length, preprocess, mode, order,
+                            history_episodes_per_task=history_cap)
 
 
 def restore_replay_buffer(buffer, saved, previous_tasks):
@@ -140,11 +162,14 @@ def restore_replay_buffer(buffer, saved, previous_tasks):
             raise ValueError('Use the same replay mode as the parent snapshot')
         if saved.buffer_size != buffer.buffer_size:
             raise ValueError('Use the same replay capacity as the parent snapshot')
+        if getattr(saved, 'history_episodes_per_task', None) != buffer.history_episodes_per_task:
+            raise ValueError('Use the same ER historical episode cap as the parent snapshot')
         if saved.scheme != buffer.scheme or saved.max_seq_length != buffer.max_seq_length:
             raise ValueError('Parent replay schema differs from the current environment')
         if saved.mode == 'er' and not set(saved.slots).issubset(buffer.order):
             raise ValueError('Parent replay contains tasks missing from the current sequence')
         saved.order = buffer.order
+        saved.history_episodes_per_task = buffer.history_episodes_per_task
         return saved
     if not isinstance(buffer, TaskReplayBuffer):
         return saved
@@ -175,7 +200,10 @@ def restore_replay_buffer(buffer, saved, previous_tasks):
 def start_replay_task(buffer, task):
     if isinstance(buffer, TaskReplayBuffer):
         buffer.start_task(task)
-        return {'replay_mode': buffer.mode, 'replay_task_episodes': buffer.counts()}
+        state = {'replay_mode': buffer.mode, 'replay_task_episodes': buffer.counts()}
+        if getattr(buffer, 'history_episodes_per_task', None) is not None:
+            state['replay_history_episodes_per_task'] = buffer.history_episodes_per_task
+        return state
     return {}
 
 

@@ -22,7 +22,7 @@ ACTION_SET_DEFAULTS = dict(batch_episodes=8, batch_episodes_per_task=8, success_
 PREFERENCE_DEFAULTS = {"topk_preference": TOPK_DEFAULTS, IGAPR_METHOD: CPR_MARGIN_DEFAULTS}
 
 SUPPORTED_KEYS = {"prefix_only", "fork_from", "pear_validation", "final_seeds", "reference_validation", "final_evaluation", "architecture", "id", "group", "tasks", "stages", "epsilon_on_switch",
-                  "replay_on_switch", "sc2_game_version", "evaluation", "action_set",
+                  "replay_on_switch", "er_history_episodes_per_task", "sc2_game_version", "evaluation", "action_set",
                   *PREFERENCE_METHODS, "continual_method", "buffer_size", "description"}
 
 
@@ -93,6 +93,12 @@ def validate(protocol, algorithm, method):
     replay = protocol.get("replay_on_switch", "ft")
     if replay not in ("ft", "er"):
         raise ValueError("SMACSequence sequences support FT or task-balanced ER")
+    er_cap = protocol.get("er_history_episodes_per_task")
+    if er_cap is not None:
+        if replay != "er":
+            raise ValueError("er_history_episodes_per_task requires replay_on_switch=er")
+        if not _positive_integer(er_cap):
+            raise ValueError("er_history_episodes_per_task must be a positive integer")
     continual = protocol.get("continual_method")
     if continual is not None:
         continual = validate_continual_method(continual)
@@ -163,7 +169,7 @@ def validate(protocol, algorithm, method):
     if not _positive_integer(buffer_size) or buffer_size < 32:
         raise ValueError("buffer_size must be an integer of at least one batch (32)")
 
-    if replay == "er" and buffer_size // len(tasks) < 16:
+    if replay == "er" and er_cap is None and buffer_size // len(tasks) < 16:
         raise ValueError("SMACSequence ER needs capacity for half a batch per task")
     if continual:
         ranking["continual_method"] = continual

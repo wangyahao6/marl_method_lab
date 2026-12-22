@@ -12,6 +12,10 @@ def build(a, p, out, env, selection=None):
         p.error('SMACv2 preference training takes its complete sequence and settings from a named --protocol JSON')
     try:
         raw, parts = selection or load_action_protocol(a.protocol)
+        if getattr(a, "replay_on_switch", None) is not None:
+            raw["replay_on_switch"] = a.replay_on_switch
+        if getattr(a, "er_history_episodes_per_task", None) is not None:
+            raw["er_history_episodes_per_task"] = a.er_history_episodes_per_task
         protocol = validate(raw, a.algorithm, a.method)
         archived_prefix = any(protocol.get(key) for key in
                               ('pair_ablation_experiment', 'fixed_reference_history', 'own_policy_history'))

@@ -26,10 +26,13 @@ def episode(task_id, number, length=5):
     return batch
 
 
-def make(mode, order=('A', 'B', 'C', 'D'), capacity=24, batch_size=8):
+def make(mode, order=('A', 'B', 'C', 'D'), capacity=24, batch_size=8,
+         history_episodes_per_task=None):
     args = SimpleNamespace(buffer_size=capacity, batch_size=batch_size)
     if mode is not None:
         args.replay_on_switch = mode
+    if history_episodes_per_task is not None:
+        args.er_history_episodes_per_task = history_episodes_per_task
     return make_replay_buffer(args, order, SCHEME, {}, 5, {})
 
 
@@ -131,6 +134,80 @@ class TaskReplayTest(unittest.TestCase):
             make('er', batch_size=7)
         with self.assertRaisesRegex(ValueError, 'room for each task'):
             make('er', capacity=12)
+
+    def test_er_capped_history_preserves_current_working_pool_and_revisit(self):
+        # Total capacity 24, cap 3 episodes per historical task -> current task gets 24 - 3*k.
+        buffer = make('er', order=('A', 'B', 'C', 'D'), capacity=24, batch_size=8,
+                      history_episodes_per_task=3)
+        buffer.start_task('A')
+        for number in range(20):
+            buffer.insert_episode_batch(episode(1, number))
+        self.assertEqual(buffer.counts(), {'A': 20})
+
+        buffer.start_task('B')
+        self.assertEqual(buffer.counts(), {'A': 3, 'B': 0})
+        # A retains the 3 most recent episodes: 17, 18, 19.
+        a_ids = sorted(int(buffer['episode_id'][slot].item()) for slot in buffer.slots['A'])
+        self.assertEqual(a_ids, [17, 18, 19])
+        for number in range(18):
+            buffer.insert_episode_batch(episode(2, number))
+        self.assertEqual(buffer.counts(), {'A': 3, 'B': 18})
+
+        buffer.start_task('C')
+        self.assertEqual(buffer.counts(), {'A': 3, 'B': 3, 'C': 0})
+        for number in range(12):
+            buffer.insert_episode_batch(episode(3, number))
+        self.assertEqual(buffer.counts(), {'A': 3, 'B': 3, 'C': 12})
+
+        buffer.start_task('D')
+        self.assertEqual(buffer.counts(), {'A': 3, 'B': 3, 'C': 3, 'D': 0})
+        for number in range(15):
+            buffer.insert_episode_batch(episode(4, number))
+        # Current task D gets remaining 24 - 3*3 = 15 slots.
+        self.assertEqual(buffer.counts(), {'A': 3, 'B': 3, 'C': 3, 'D': 15})
+        for _ in range(10):
+            sample = buffer.sample(8)
+            counts = Counter(sample['state'][:, 0, 0].int().tolist())
+            self.assertEqual(counts[4], 4)
+            self.assertEqual(sorted(counts[t] for t in (1, 2, 3)), [1, 1, 2])
+            self.assert_batch_intact(sample)
+
+        # Revisit A: D trims to 3, A grows back up to 15.
+        buffer.start_task('A')
+        self.assertEqual(buffer.counts(), {'A': 3, 'B': 3, 'C': 3, 'D': 3})
+        for number in range(20, 35):
+            buffer.insert_episode_batch(episode(1, number))
+        self.assertEqual(buffer.counts(), {'A': 15, 'B': 3, 'C': 3, 'D': 3})
+        occupied = [slot for slots in buffer.slots.values() for slot in slots]
+        self.assertEqual(sorted(occupied + list(buffer.free_slots)), list(range(24)))
+        self.assertEqual(len(occupied), buffer.episodes_in_buffer)
+
+    def test_er_capped_history_restores_from_legacy_single_task_prefix(self):
+        old = make(None, capacity=20, batch_size=8)
+        for number in range(25):
+            old.insert_episode_batch(episode(1, number))
+        buffer = make('er', order=('A', 'B', 'C'), capacity=20, batch_size=8,
+                      history_episodes_per_task=4)
+        buffer = restore_replay_buffer(buffer, old, ['A'])
+        self.assertEqual(buffer.counts(), {'A': 20})
+        buffer.start_task('B')
+        self.assertEqual(buffer.counts(), {'A': 4, 'B': 0})
+        a_ids = sorted(int(buffer['episode_id'][slot].item()) for slot in buffer.slots['A'])
+        self.assertEqual(a_ids, [21, 22, 23, 24])
+        for number in range(6):
+            buffer.insert_episode_batch(episode(2, number))
+        sample = buffer.sample(8)
+        self.assertEqual(sample['state'][:, 0, 0].tolist(), [2] * 4 + [1] * 4)
+        self.assertTrue(set(sample['episode_id'][4:].flatten().tolist()).issubset({21, 22, 23, 24}))
+
+    def test_er_capped_history_validation(self):
+        with self.assertRaisesRegex(ValueError, 'replay_on_switch=er'):
+            make('ft', history_episodes_per_task=4)
+        with self.assertRaisesRegex(ValueError, 'positive integer'):
+            make('er', history_episodes_per_task=0)
+        with self.assertRaisesRegex(ValueError, 'room in buffer_size'):
+            make('er', order=('A', 'B', 'C', 'D'), capacity=24, batch_size=8,
+                 history_episodes_per_task=7)
 
 
 if __name__ == '__main__':

@@ -64,6 +64,7 @@ def config(protocol, seed, out):
                t_max=sum(stage["steps"] for stage in protocol["stages"]),
                epsilon_on_switch=protocol["epsilon_on_switch"],
                replay_on_switch=protocol["replay_on_switch"],
+               er_history_episodes_per_task=protocol.get("er_history_episodes_per_task"),
                buffer_size=protocol["buffer_size"],
                action_set=protocol["action_set"])
     if protocol.get("continual_method"):
@@ -353,7 +354,9 @@ def train_sequence(protocol, seed, out):
         if continual is not None and continual.name == "agem":
             continual.task_layouts = {
                 task: (unit["augmented"], unit["groups"]) for task, unit in units.items()}
-        replay = SMACSequenceReplay(args.buffer_size) if args.replay_on_switch == "er" else None
+        replay = (SMACSequenceReplay(args.buffer_size,
+                                     history_episodes_per_task=args.er_history_episodes_per_task)
+                  if args.replay_on_switch == "er" else None)
         write(out / "env_info.json", dict(
             sizes=protocol["sizes"],
             parameters={row["task"]: row for row in runtime["parameters"]},
@@ -437,7 +440,7 @@ def train_sequence(protocol, seed, out):
             runner = unit["runner"]
             runner.t_env = t_env
             if replay is not None:
-                replay.start()
+                replay.start(task)
             capacity = args.buffer_size if replay is None else replay.current_capacity
             buffer = make_task_buffer(unit, capacity)
             batch_size = args.batch_size if replay is None else replay.current_count(args.batch_size)
@@ -449,10 +452,16 @@ def train_sequence(protocol, seed, out):
             nominal_start, nominal_end, end = stage_bounds(protocol["stages"], phase, begin,
                                                            cumulative=protocol.get("phase_boundary") == "cumulative")
             log_task_epsilon(runner, out, phase, task, "start")
+            replay_meta = {}
+            if replay is not None:
+                replay_meta["replay_task_episodes"] = replay.counts()
+                if args.er_history_episodes_per_task is not None:
+                    replay_meta["replay_history_episodes_per_task"] = args.er_history_episodes_per_task
             enter_stage(out, preferences, phase, task, begin, end,
                         n_agents=unit["info"]["n_agents"], n_enemies=unit["layout"]["n_enemies"],
                         n_actions=unit["info"]["n_actions"], episode_limit=unit["info"]["episode_limit"],
-                        env_seed=unit["args"].env_args["seed"], replay_mode=args.replay_on_switch)
+                        env_seed=unit["args"].env_args["seed"], replay_mode=args.replay_on_switch,
+                        **replay_meta)
             curve = dict(trained_task=task, training_seed=seed, nominal_step=nominal_start)
             evaluate(agent_snapshot(), task, "phase_start", **curve)
             interval = protocol["evaluation"]["interval"]

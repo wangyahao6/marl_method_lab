@@ -77,6 +77,7 @@ def config(protocol, seed, out):
                t_max=sum(stage["steps"] for stage in protocol["stages"]),
                epsilon_on_switch=epsilon_on_switch(protocol),
                replay_on_switch=protocol.get("replay_on_switch", "ft"),
+               er_history_episodes_per_task=protocol.get("er_history_episodes_per_task"),
                gradient_monitor_interval=protocol.get("gradient_monitor_interval", 0),
                optimizer=protocol.get("optimizer", "rmsprop"),
                action_set=protocol["action_set"])

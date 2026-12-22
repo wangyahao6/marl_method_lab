@@ -180,6 +180,8 @@ def main():
             raise ValueError('VDN-ER requires historical replay; the TS6 weight-only resume has none')
         if 'replay_on_switch' in P:
             cfg['replay_on_switch'] = P['replay_on_switch']
+        if 'er_history_episodes_per_task' in P:
+            cfg['er_history_episodes_per_task'] = P['er_history_episodes_per_task']
         args=SimpleNamespace(**cfg)
         logging.basicConfig(level=logging.INFO)
         logger = base.Logger(logging.getLogger(out.name))

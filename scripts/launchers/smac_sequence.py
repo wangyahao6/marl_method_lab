@@ -22,6 +22,8 @@ def build(a, p, out, env, selection=None):
             raw["architecture"] = a.architecture
         if a.replay_on_switch is not None:
             raw["replay_on_switch"] = a.replay_on_switch
+        if getattr(a, "er_history_episodes_per_task", None) is not None:
+            raw["er_history_episodes_per_task"] = a.er_history_episodes_per_task
         protocol = validate(raw, a.algorithm, a.method)
     except (ValueError, OSError) as exc:
         p.error(str(exc))

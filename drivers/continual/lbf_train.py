@@ -46,7 +46,9 @@ def config(protocol, seed, out):
         env="lbf", env_args=dict(seed=seed), seed=seed, use_cuda=use_cuda,
         device="cuda:0" if use_cuda else "cpu", local_results_path=str(out),
         algorithm=protocol["algorithm"], method=protocol["method"],
-        replay_on_switch=protocol["replay_on_switch"], epsilon_on_switch=protocol["epsilon_on_switch"],
+        replay_on_switch=protocol["replay_on_switch"],
+        er_history_episodes_per_task=protocol.get("er_history_episodes_per_task"),
+        epsilon_on_switch=protocol["epsilon_on_switch"],
         t_max=sum(stage["steps"] for stage in protocol["stages"]),
     )
     return cfg

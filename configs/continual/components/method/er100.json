@@ -1,0 +1,5 @@
+{
+  "method": "baseline",
+  "replay_on_switch": "er",
+  "er_history_episodes_per_task": 100
+}
