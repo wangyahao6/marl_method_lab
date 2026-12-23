@@ -16,7 +16,7 @@ import numpy as np
 import torch as th
 
 import train as base
-from drivers.continual.memory.collection import collect_wins, store_reference_q
+from drivers.continual.memory.collection import collect_from_buffer, collect_wins, store_reference_q
 import smac_sequence_maps
 import sc2_runtime
 from continual_methods import build as build_continual_method
@@ -24,7 +24,7 @@ from continual_methods.base import scalar_diagnostics
 from smac_sequence_replay import SMACSequenceReplay
 from smac_sequence_metrics import retention_row
 from smac_sequence_protocol import GENERATED, IGAPR_METHOD, PREFERENCE_METHODS, roster
-from common.pear import task_block
+from common.pear import task_block, validate_episode_selection
 from common.runtime import rng_state, restore_rng
 from common.checkpoints import restore_networks_and_optimizer, parameter_hash
 from common.checkpoints import cpu_snapshot, restore_eval_agent, save_models
@@ -244,9 +244,23 @@ def greedy_rollouts(args, unit, agent_state, seed, q_steps=None):
         runner.close_env()
 
 
-def collect_memory(args, protocol, unit, agent_state, checkpoint, preferences, out):
-    """Store winning trajectories of the finished task together with their Q values."""
-    settings = protocol["action_set"]
+def _resolved_action_set(method, settings):
+    default_selection = "td_top_return" if method in (IGAPR_METHOD, VALUE_CLONING_METHOD) else "win_only"
+    return validate_episode_selection(settings, default_selection=default_selection)
+
+
+def collect_memory(args, protocol, unit, agent_state, checkpoint, preferences, out, *, mac=None, buffer=None):
+    """Store reference trajectories of the finished task together with their Q values."""
+    settings = _resolved_action_set(args.method, protocol["action_set"])
+    task = unit["layout"]["map_name"]
+    checkpoint_path = str(checkpoint.relative_to(out) / "agent.th")
+    if settings["episode_selection"] == "td_top_return":
+        if mac is None or buffer is None:
+            raise ValueError("td_top_return memory collection requires mac and stage-end TD buffer")
+        return collect_from_buffer(
+            mac, unit["augmented"], unit["groups"], buffer, task, preferences.phase,
+            checkpoint_path, settings, out, layout=unit["layout"],
+        )
     target = settings["success_episodes"]
     start = perf_counter()
 
@@ -537,11 +551,19 @@ def train_sequence(protocol, seed, out):
                                                before_first_training=before))
             if replay is not None and phase + 1 < len(protocol["stages"]):
                 replay.finish(task, buffer)
+            stage_buffer = (
+                buffer
+                if preferences is not None
+                and _resolved_action_set(args.method, protocol["action_set"])["episode_selection"] == "td_top_return"
+                else None
+            )
             del buffer
             if preferences is not None:
                 preferences.phase, preferences.task = phase, task
                 status("collecting_memory")
-                pool = collect_memory(args, protocol, unit, reference, checkpoint, preferences, out)
+                pool = collect_memory(args, protocol, unit, reference, checkpoint, preferences, out,
+                                      mac=mac, buffer=stage_buffer)
+                stage_buffer = None
                 preferences.history[phase] = pool
                 if args.method == IGAPR_METHOD:
                     validation = protocol.get("reference_validation")

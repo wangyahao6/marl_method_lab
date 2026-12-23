@@ -44,13 +44,14 @@ from common.preference_timing import capture_update
 from continual_methods import build as build_continual_method
 from continual_methods.base import scalar_diagnostics
 from common.checkpoints import cpu_snapshot, parent_hash_fields, restore_preference_state, save_models
-from common.preference_prefix import copy_prefix_memory, load_preference_state, save_preference_state
+from common.preference_prefix import copy_prefix_memory, load_preference_state, reference_input_hash, save_preference_state
 from common.evaluation import isolated_rollouts, record_seen_tasks
 from common.metrics import Metrics, record_evaluation
 from common.records import attach_legacy_metrics, log_preference, log_validation
 from common.exploration import epsilon_on_switch
 from common.runtime import enter_stage, episode_spec, restore_rng, stage_bounds, td_sample
 from drivers.continual.memory import History, PreferenceHistory
+from drivers.continual.memory.collection import collect_from_buffer
 from drivers.continual.memory.episodes import pack_episode
 from drivers.continual.memory.fixed_starts import update_pool as update_fixed_starts
 from drivers.continual.memory.fixed_reference import attach_reference_pool
@@ -381,9 +382,39 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
             if preference is not None:
                 preference.rng.bit_generator.state = state["preference_rng"]
                 if full_shared:
-                    full_restore.update(copy_prefix_memory(
-                        parent, out, method, preference.history,
-                        initial_win_rate=results[0]["win_rates"][stages[0]["task"]] if cpr_simple else None))
+                    branch_selection = settings.get("episode_selection", "win_only")
+                    parent_selection = parent_protocol.get("action_set", {}).get("episode_selection", "win_only")
+                    if branch_selection != parent_selection:
+                        stage0_task = stages[0]["task"]
+                        stage0_checkpoint = Path(results[0]["checkpoint"])
+                        if branch_selection == "td_top_return":
+                            if prefix_buffer is None:
+                                raise ValueError("td_top_return branch restoring from a non-td_top_return parent requires prefix_replay.th")
+                            pool = collect_from_buffer(
+                                mac, augmented, groups, prefix_buffer, stage0_task, 0,
+                                str(stage0_checkpoint / "agent.th"), settings, out, layout=expected_layout,
+                            )
+                        else:
+                            pool = collect_memory(
+                                args, spec, expected_layout, agent_snapshot(), stage0_checkpoint,
+                                stage0_task, 0, settings, out,
+                            )
+                        if cpr_simple and not validation:
+                            initialize_simple_pool(pool, results[0]["win_rates"][stage0_task])
+                            History.save(PreferenceHistory.phase_path(out, 0) / "success.th", pool)
+                        preference.history[0] = pool
+                        parent_pool = History.load(PreferenceHistory.phase_path(parent, 0) / "success.th")
+                        full_restore.update(
+                            parent_memory_input_hash=reference_input_hash(parent_pool),
+                            branch_memory_input_hash=reference_input_hash(pool),
+                            rebuilt_memory_from_parent=True,
+                            parent_episode_selection=parent_selection,
+                            branch_episode_selection=branch_selection,
+                        )
+                    else:
+                        full_restore.update(copy_prefix_memory(
+                            parent, out, method, preference.history,
+                            initial_win_rate=results[0]["win_rates"][stages[0]["task"]] if cpr_simple else None))
                 elif fixed_reference:
                     shared_history.restore_success(parent, range(len(stages) - 1), require_old_q=True)
                     attach_fixed_reference_pool(0)
@@ -570,6 +601,7 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
             if full_shared:
                 replay_counts = (buffer.counts() if hasattr(buffer, "counts")
                                  else {task: buffer.episodes_in_buffer})
+            stage_buffer = buffer if settings.get("episode_selection") == "td_top_return" else None
             del buffer
             base.log_task_epsilon(runner, out, phase, task, "end")
             checkpoint = out / "models" / f"phase{phase:04d}_{runner.t_env}"
@@ -656,8 +688,14 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
             elif preference is not None and cpr_simple:
                 status("updating_references")
                 if not any(pool["task"] == task for pool in preference.history.values()):
-                    pool = collect_memory(args, spec, expected_layout, reference, checkpoint,
-                                          task, phase, settings, out)
+                    if settings.get("episode_selection") == "td_top_return":
+                        pool = collect_from_buffer(
+                            mac, augmented, groups, stage_buffer, task, phase,
+                            str(checkpoint.relative_to(out) / "agent.th"), settings, out, layout=expected_layout,
+                        )
+                    else:
+                        pool = collect_memory(args, spec, expected_layout, reference, checkpoint,
+                                              task, phase, settings, out)
                     if validation:
                         seed_reference_pool(pool, reference, checkpoint / "agent.th", phase, "new_pool")
                     else:
@@ -702,8 +740,14 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
                                 dict(task=memory_task, update_phase=phase, **update))
             elif preference is not None and (protocol.get("pair_ablation_experiment") != "tc_coverage" or phase + 1 < stop_phase):
                 status("collecting_memory")
-                pool = collect_memory(args, spec, expected_layout, reference, checkpoint,
-                                      task, phase, settings, out, protocol[method] if aspr_group else None)
+                if settings.get("episode_selection") == "td_top_return" and not aspr_group and method not in (*ASPR_MAX_METHODS, "aspr_preference"):
+                    pool = collect_from_buffer(
+                        mac, augmented, groups, stage_buffer, task, phase,
+                        str(checkpoint.relative_to(out) / "agent.th"), settings, out, layout=expected_layout,
+                    )
+                else:
+                    pool = collect_memory(args, spec, expected_layout, reference, checkpoint,
+                                          task, phase, settings, out, protocol[method] if aspr_group else None)
                 preference.history[phase] = pool
                 if aspr_group:
                     export_group_results(out, preference.history, augmented, groups,
@@ -740,6 +784,7 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
                         metrics.preference(row_metrics, event="fixed_probe")
                     except Exception:
                         probe_error(probe["task"], traceback.format_exc())
+            stage_buffer = None
             if role == "pair-reference" and phase == 0:
                 save_fork_state()
             if full_shared:

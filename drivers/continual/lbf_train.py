@@ -28,7 +28,9 @@ from common.runtime import (
 from components.episode_buffer import ReplayBuffer
 from components.task_replay import log_first_replay_batch, make_replay_buffer, start_replay_task
 from controllers import REGISTRY as controllers
+from common.pear import METHOD as PEAR_METHOD, validate_episode_selection
 from drivers.continual.memory import History, PreferenceHistory
+from drivers.continual.memory.collection import collect_from_buffer
 from drivers.continual.memory.cpr_simple import initialize_pool, update_pool
 from drivers.continual.memory.episodes import pack_episode
 from learners import REGISTRY as learners
@@ -79,9 +81,21 @@ def greedy_runner(args, spec, scheme, reference, task, seed, episodes):
         restore_rng(state)
 
 
-def collect_memory(args, spec, scheme, reference, task, phase, checkpoint, success_rate, settings, out):
+def collect_memory(args, spec, scheme, reference, task, phase, checkpoint, success_rate, settings, out,
+                   *, mac=None, buffer=None):
+    default_selection = "td_top_return" if args.method in (PEAR_METHOD, VALUE_CLONING_METHOD) else "win_only"
+    resolved = validate_episode_selection(settings, default_selection=default_selection)
+    if resolved["episode_selection"] == "td_top_return":
+        if mac is None or buffer is None:
+            raise ValueError("td_top_return memory collection requires mac and stage-end TD buffer")
+        pool = collect_from_buffer(
+            mac, scheme, spec[1], buffer, task, phase, checkpoint, resolved, out,
+        )
+        pool = initialize_pool(pool, success_rate)
+        History.save(PreferenceHistory.phase_path(out, phase) / "success.th", pool)
+        return pool
     successful, failed, blocks = [], [], []
-    target = settings["success_episodes"]
+    target = resolved["success_episodes"]
     offsets = settings["seed_offsets"]
     for block, offset in enumerate(offsets, start=1):
         seed = (args.seed + offset) % 2**31
@@ -262,6 +276,7 @@ def train(protocol, seed, out):
                 if method == VALUE_CLONING_METHOD:
                     preference.history[phase] = collect_memory(
                         args, spec, scheme, reference, task, phase, checkpoint, rates[task], settings, out,
+                        mac=mac, buffer=buffer,
                     )
                 else:
                     validation = protocol["reference_validation"]
@@ -275,6 +290,7 @@ def train(protocol, seed, out):
                         append(out / f"{method}_q_updates.jsonl", update)
                     preference.history[phase] = collect_memory(
                         args, spec, scheme, reference, task, phase, checkpoint, scores[task], settings, out,
+                        mac=mac, buffer=buffer,
                     )
         status("completed")
     except Exception:

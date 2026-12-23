@@ -86,7 +86,8 @@ class FullPrefixTest(unittest.TestCase):
             stage['steps'] = 16
         raw['evaluation'].update(seeds=[3, 4], episodes_per_seed=1, interval=0)
         raw['action_set'].update(batch_episodes=8, success_episodes=2,
-                                 seed_offsets=[101, 102], attempts_per_seed=2)
+                                 seed_offsets=[101, 102], attempts_per_seed=2,
+                                 episode_selection='win_only')
         raw['topk_preference'] = dict(k=1)
         original_config, original_sample = driver.config, driver.td_sample
         marker, first_batches = [None], {}

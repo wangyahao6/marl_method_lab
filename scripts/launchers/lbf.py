@@ -9,6 +9,7 @@ LBF_PROTOCOL = "configs/continual/action_preference/lbf/lbf_2m.json"
 
 
 def build(args, parser, out, env):
+    from common.pear import validate_episode_selection
     from common.value_cloning import METHOD as VALUE_CLONING_METHOD, validate_settings as validate_value_cloning
 
     if args.algorithm not in ("vdn", "vdn_1ff") or args.method not in ("baseline", IGAPR, VALUE_CLONING_METHOD):
@@ -49,6 +50,13 @@ def build(args, parser, out, env):
         except ValueError as exc:
             parser.error(str(exc))
         protocol.pop("reference_validation", None)
+    if isinstance(protocol.get("action_set"), dict):
+        default_selection = "td_top_return" if args.method in (IGAPR, VALUE_CLONING_METHOD) else "win_only"
+        try:
+            protocol["action_set"] = validate_episode_selection(
+                protocol["action_set"], default_selection=default_selection)
+        except ValueError as exc:
+            parser.error(str(exc))
     protocol.update(algorithm=args.algorithm, method=args.method)
     env["MARL_PROTOCOL"] = str(out / "protocol.json")
     command = [sys.executable, str(ROOT / "drivers/continual/lbf_train.py"), "--seed", str(args.seed)]

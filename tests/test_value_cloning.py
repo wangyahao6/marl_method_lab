@@ -103,6 +103,74 @@ class ValueCloningMathTest(unittest.TestCase):
         self.assertIsNone(stats["top1_flip_rate"])
 
 
+    def test_collect_from_buffer_top_return_window_and_recency(self):
+        from components.episode_buffer import ReplayBuffer
+        from drivers.continual.memory.collection import collect_from_buffer
+
+        scheme = {
+            "state": {"vshape": 2},
+            "obs": {"vshape": 2, "group": "agents"},
+            "actions": {"vshape": (1,), "group": "agents", "dtype": th.long},
+            "actions_onehot": {"vshape": (3,), "group": "agents"},
+            "avail_actions": {"vshape": (3,), "group": "agents", "dtype": th.int},
+            "reward": {"vshape": (1,)},
+            "terminated": {"vshape": (1,), "dtype": th.uint8},
+        }
+        groups = {"agents": 2}
+        buf = ReplayBuffer(scheme, groups, buffer_size=4, max_seq_length=3, device="cpu")
+        # Insert 6 episodes into circular buffer of size 4 -> surviving chronological returns: [1.0, 5.0, 3.0, 5.0]
+        # Buffer slots after 6 inserts (buffer_index=2): slot 2 (1.0), slot 3 (5.0), slot 0 (3.0), slot 1 (5.0)
+        for idx, ret in enumerate([10.0, 9.0, 1.0, 5.0, 3.0, 5.0]):
+            ep = ReplayBuffer(scheme, groups, buffer_size=1, max_seq_length=3, device="cpu")
+            ep.update({
+                "state": th.full((1, 2), float(idx)),
+                "obs": th.full((1, 2, 2), float(idx + 1)),
+                "actions": th.zeros((1, 2, 1), dtype=th.long),
+                "actions_onehot": th.tensor([[[1.0, 0.0, 0.0], [1.0, 0.0, 0.0]]]),
+                "avail_actions": th.ones((1, 2, 3), dtype=th.int),
+                "reward": th.tensor([[ret]]),
+                "terminated": th.tensor([[1]], dtype=th.uint8),
+            }, ts=0)
+            ep.update({
+                "state": th.full((1, 2), float(idx)),
+                "obs": th.full((1, 2, 2), float(idx + 1)),
+                "avail_actions": th.ones((1, 2, 3), dtype=th.int),
+            }, ts=1)
+            buf.insert_episode_batch(ep)
+
+        class DummyAgent(th.nn.Module):
+            pass
+
+        class DummyMAC:
+            def __init__(self):
+                self.agent = DummyAgent()
+                self.args = SimpleNamespace(device="cpu")
+                self.hidden_states = None
+
+            def init_hidden(self, batch_size):
+                self.hidden_states = th.zeros(batch_size)
+
+            def forward(self, batch, t):
+                # Return obs[..., 0] broadcast across 3 actions so we can verify exact episode alignment
+                return batch["obs"][:, t, :, :1].expand(-1, -1, 3)
+
+        mac = DummyMAC()
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            settings = dict(batch_episodes=2, success_episodes=2, episode_selection="td_top_return", td_return_window=3)
+            pool = collect_from_buffer(mac, buf.scheme, groups, buf, "A", 0, "models/p0/agent.th", settings, out)
+            # Tail window=3 over chronological [1.0 (idx2), 5.0 (idx3), 3.0 (idx4), 5.0 (idx5)] -> [5.0 (idx3), 3.0 (idx4), 5.0 (idx5)]
+            # Top 2 by (return, recency): idx5 (5.0, obs=6.0) first, then idx3 (5.0, obs=4.0)
+            self.assertEqual([ep["episode_return"] for ep in pool["episodes"]], [5.0, 5.0])
+            self.assertEqual([ep["recency_rank"] for ep in pool["episodes"]], [2, 0])
+            self.assertAlmostEqual(float(pool["episodes"][0]["data"]["old_q_values"][0, 0, 0].item()), 6.0)
+            self.assertAlmostEqual(float(pool["episodes"][1]["data"]["old_q_values"][0, 0, 0].item()), 4.0)
+            summary = json.loads((out / "action_set_memory/phase0000/summary.json").read_text())
+            self.assertEqual(summary["extra_rollout_episodes"], 0)
+            self.assertEqual(summary["candidate_episodes"], 3)
+            self.assertEqual(summary["stored_episodes"], 2)
+
+
 class ValueCloningProtocolTest(unittest.TestCase):
     def test_smacv2_protocols_and_shared_prefix_parity_with_pear(self):
         from scripts.launchers.common import load_action_protocol
@@ -120,19 +188,41 @@ class ValueCloningProtocolTest(unittest.TestCase):
         self.assertEqual(vc_proto["method"], METHOD)
         self.assertEqual(vc_proto["value_cloning"], {"weight": 1.0})
         self.assertEqual(vc_proto["action_set"]["batch_episodes_per_task"], 8)
+        # Both PEAR and Value Cloning default to td_top_return (window=1000); legacy topk stays win_only
+        self.assertEqual(vc_proto["action_set"]["episode_selection"], "td_top_return")
+        self.assertEqual(vc_proto["action_set"]["td_return_window"], 1000)
+        self.assertEqual(pear_proto["action_set"]["episode_selection"], "td_top_return")
+        self.assertEqual(pear_proto["action_set"]["td_return_window"], 1000)
+        topk_proto = action_set_protocol.validate(copy.deepcopy(vc_raw_copy), vc_alg, "topk_preference")
+        self.assertEqual(topk_proto["action_set"]["episode_selection"], "win_only")
+        self.assertIsNone(topk_proto["action_set"]["td_return_window"])
         action_set_protocol.validate_fork(vc_proto, "shared-branch", "/tmp/fake_parent")
 
-        # Value Cloning and PEAR produce identical Stage-0 shared-prefix fingerprints
+        # Value Cloning and PEAR produce identical Stage-0 td_top_return shared-prefix fingerprints
         from common.prefix_spec import fingerprint, first_stage
 
         vc_producer = shared_prefix.producer_protocol("action-preference", vc_proto)
         pear_producer = shared_prefix.producer_protocol("action-preference", pear_proto)
+        self.assertEqual(vc_producer["action_set"]["episode_selection"], "td_top_return")
+        self.assertEqual(vc_producer["action_set"]["td_return_window"], 1000)
         vc_spec = first_stage(ROOT, "action-preference", vc_producer, 2222, False)
         pear_spec = first_stage(ROOT, "action-preference", pear_producer, 2222, False)
+        self.assertEqual(vc_spec["memory"]["format"], "td-top-return-old-q")
         self.assertEqual(vc_spec, pear_spec)
         self.assertEqual(fingerprint(vc_spec), fingerprint(pear_spec))
         self.assertTrue(action_set_protocol.matching_shared_protocol(vc_producer, vc_proto))
         self.assertTrue(action_set_protocol.matching_shared_protocol(pear_producer, vc_proto))
+
+        # Explicit win_only override keeps legacy prefix format
+        legacy_raw = copy.deepcopy(vc_raw_copy)
+        legacy_raw["action_set"] = dict(legacy_raw["action_set"], episode_selection="win_only")
+        legacy_vc = action_set_protocol.validate(legacy_raw, vc_alg, vc_method)
+        self.assertEqual(legacy_vc["action_set"]["episode_selection"], "win_only")
+        self.assertIsNone(legacy_vc["action_set"]["td_return_window"])
+        legacy_spec = first_stage(ROOT, "action-preference",
+                                  shared_prefix.producer_protocol("action-preference", legacy_vc), 2222, False)
+        self.assertEqual(legacy_spec["memory"]["format"], "raw-winning-old-q-and-failed-trajectories")
+        self.assertNotEqual(fingerprint(legacy_spec), fingerprint(vc_spec))
 
         # QMIX backbone is allowed for Value Cloning
         qmix_vc = action_set_protocol.validate(vc_raw_copy, "qmix_1ff", METHOD)
@@ -162,12 +252,23 @@ class ValueCloningProtocolTest(unittest.TestCase):
             self.assertEqual(resolved["algorithm"], "qmix_population")
             self.assertEqual(resolved["architecture"], "pia")
             self.assertEqual(resolved["value_cloning"], {"weight": 1.0})
+            self.assertEqual(resolved["action_set"]["episode_selection"], "td_top_return")
+            self.assertEqual(resolved["action_set"]["td_return_window"], 1000)
             self.assertNotIn("reference_validation", resolved)
             self.assertIn("final_evaluation", resolved)
 
         ts5_var = json.loads((ROOT / "configs/continual/task_transfer/ts5_var_0p5m.json").read_text())
         resolved_var = smac_sequence_protocol.validate(dict(ts5_var, architecture="pia"), "qmix", METHOD)
         self.assertEqual(resolved_var["value_cloning"], {"weight": 1.0})
+        self.assertEqual(resolved_var["action_set"]["episode_selection"], "td_top_return")
+        self.assertEqual(resolved_var["action_set"]["td_return_window"], 1000)
+        resolved_pear = smac_sequence_protocol.validate(
+            dict(ts5_var, architecture="pia"), "qmix", "tkpr_cpr_simple_truncated_softplus")
+        self.assertEqual(resolved_pear["action_set"]["episode_selection"], "td_top_return")
+        self.assertEqual(resolved_pear["action_set"]["td_return_window"], 1000)
+        resolved_topk = smac_sequence_protocol.validate(
+            dict(ts5_var, architecture="pia"), "qmix", "topk_preference")
+        self.assertEqual(resolved_topk["action_set"]["episode_selection"], "win_only")
 
 
 def _ensure_offline_sc2_stubs():
@@ -284,8 +385,34 @@ class ValueCloningEndToEndTest(unittest.TestCase):
                                map_location="cpu")
             for ep_p, ep_b in zip(prefix_pool["episodes"], branch_pool["episodes"]):
                 self.assertTrue(th.equal(ep_p["data"]["old_q_values"], ep_b["data"]["old_q_values"]))
+            # Both prefix and branch stages use zero-extra-rollout td_top_return from TD buffer
+            p0_summary = json.loads((prefix_dir / "action_set_memory/phase0000/summary.json").read_text())
+            p1_summary = json.loads((branch_dir / "action_set_memory/phase0001/summary.json").read_text())
+            for summary in (p0_summary, p1_summary):
+                self.assertEqual(summary["episode_selection"], "td_top_return")
+                self.assertEqual(summary["memory_source"], "td_replay_buffer")
+                self.assertEqual(summary["extra_rollout_episodes"], 0)
             # No validation-gated refresh log written
             self.assertFalse((branch_dir / "reference_validation.jsonl").exists())
+
+            # Restoring a td_top_return VC branch from a legacy win_only shared-prefix rebuilds Stage-0 from prefix_replay.th
+            legacy_raw = copy.deepcopy(raw)
+            legacy_raw["action_set"]["episode_selection"] = "win_only"
+            legacy_prefix_proto = shared_prefix.producer_protocol(
+                "action-preference", action_set_protocol.validate(legacy_raw, "qmix_1ff", "topk_preference"))
+            legacy_prefix_dir = Path(tmp) / "legacy_prefix"
+            rebuilt_branch_dir = Path(tmp) / "rebuilt_branch"
+            legacy_prefix_dir.mkdir()
+            rebuilt_branch_dir.mkdir()
+            with patch.dict(driver.base.environments, {"action_set_protoss": make_env}),                  patch.object(driver, "config", small_config),                  patch.object(th, "load", _compat_torch_load()):
+                driver.train_sequence(legacy_prefix_proto, 11, legacy_prefix_dir, role="shared-prefix")
+                driver.train_sequence(vc_proto, 11, rebuilt_branch_dir, role="shared-branch", parent=legacy_prefix_dir)
+            restore_meta = json.loads((rebuilt_branch_dir / "branch_restore.json").read_text())
+            self.assertTrue(restore_meta["rebuilt_memory_from_parent"])
+            rebuilt_summary = json.loads((rebuilt_branch_dir / "action_set_memory/phase0000/summary.json").read_text())
+            self.assertEqual(rebuilt_summary["episode_selection"], "td_top_return")
+            self.assertEqual(rebuilt_summary["memory_source"], "td_replay_buffer")
+            self.assertEqual(rebuilt_summary["extra_rollout_episodes"], 0)
 
     def test_smac_sequence_driver_pia_qmix_and_fork(self):
         import test_smac_sequence_driver as seq_test
@@ -340,6 +467,15 @@ class ValueCloningEndToEndTest(unittest.TestCase):
                 vc_lines = [json.loads(line) for line in (run_dir / "value_cloning_updates.jsonl").read_text().splitlines()]
                 self.assertTrue(any(row["preference_participated_update"] for row in vc_lines))
                 self.assertFalse((run_dir / "reference_validation.jsonl").exists())
+            for summary_path in (
+                out / "action_set_memory/phase0000/summary.json",
+                prefix_dir / "action_set_memory/phase0000/summary.json",
+                fork_dir / "action_set_memory/phase0001/summary.json",
+            ):
+                summary = json.loads(summary_path.read_text())
+                self.assertEqual(summary["episode_selection"], "td_top_return")
+                self.assertEqual(summary["memory_source"], "td_replay_buffer")
+                self.assertEqual(summary["extra_rollout_episodes"], 0)
 
     def test_lbf_driver_value_cloning(self):
         import lbf_train
@@ -407,6 +543,10 @@ class ValueCloningEndToEndTest(unittest.TestCase):
             vc_lines = [json.loads(line) for line in (out / "value_cloning_updates.jsonl").read_text().splitlines()]
             self.assertTrue(any(row["preference_participated_update"] for row in vc_lines))
             self.assertFalse((out / "reference_validation.jsonl").exists())
+            lbf_summary = json.loads((out / "action_set_memory/phase0000/summary.json").read_text())
+            self.assertEqual(lbf_summary["episode_selection"], "td_top_return")
+            self.assertEqual(lbf_summary["memory_source"], "td_replay_buffer")
+            self.assertEqual(lbf_summary["extra_rollout_episodes"], 0)
 
     def test_cli_dry_runs(self):
         commands = [
@@ -438,6 +578,26 @@ class ValueCloningEndToEndTest(unittest.TestCase):
             plan = json.loads(proc.stdout)
             self.assertEqual(plan["request"]["method"], METHOD)
             self.assertEqual(plan["details"]["protocol"]["value_cloning"], {"weight": 1.0})
+            self.assertEqual(plan["details"]["protocol"]["action_set"]["episode_selection"], "td_top_return")
+            self.assertEqual(plan["details"]["protocol"]["action_set"]["td_return_window"], 1000)
+
+        pear_commands = [
+            ["scripts/run.py", "--suite", "smacv2", "--preference-role", "shared-branch",
+             "--protocol", "configs/continual/components/ts5_top1.json",
+             "--seed", "2222", "--run-id", "dry_ts5_pear", "--dry-run"],
+            ["scripts/run.py", "--suite", "smac",
+             "--protocol", "configs/continual/components/marines_pia_top1.json",
+             "--seed", "2222", "--run-id", "dry_marines_pear", "--dry-run"],
+            ["scripts/run.py", "--suite", "lbf", "--method", "tkpr_cpr_simple_truncated_softplus",
+             "--protocol", "configs/continual/action_preference/lbf/lbf_2m.json",
+             "--seed", "2222", "--run-id", "dry_lbf_pear", "--dry-run"],
+        ]
+        for cmd in pear_commands:
+            proc = subprocess.run([sys.executable, *cmd], cwd=str(ROOT), capture_output=True, text=True)
+            self.assertEqual(proc.returncode, 0, f"failed {cmd}: {proc.stderr}\n{proc.stdout}")
+            plan = json.loads(proc.stdout)
+            self.assertEqual(plan["details"]["protocol"]["action_set"]["episode_selection"], "td_top_return")
+            self.assertEqual(plan["details"]["protocol"]["action_set"]["td_return_window"], 1000)
 
 
 if __name__ == "__main__":

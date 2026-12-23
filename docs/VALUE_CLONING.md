@@ -4,7 +4,7 @@
 
 ## 1. 损失与机制
 
-- **历史记忆与采样口径**：与 PEAR 共用完全相同的 `PreferenceHistory`（每任务 100 条胜局完整轨迹及写入时保存的 `old_q_values`），TD 回放为 `ft`，每步从每个非空历史任务独立采样 `batch_episodes_per_task`（默认 `8`）条完整轨迹，从零隐状态展开当前在线网络得到 $Q_\theta(h_t^i, a)$。
+- **历史记忆与采样口径**：与 PEAR 共用完全相同的 `PreferenceHistory` 默认构建方式 `td_top_return`（零额外环境交互：阶段末直接从当前任务 TD 回放缓冲区的最近 `td_return_window=1000` 条完整轨迹中，不分胜负按累计回报降序取前 `100` 条、同回报按最近优先，再用阶段末在线网络单次无梯度前向展开写入 `old_q_values`；历史复现可显式指定 `action_set.episode_selection="win_only"`），TD 回放为 `ft`，每步从每个非空历史任务独立采样 `batch_episodes_per_task`（默认 `8`）条完整轨迹，从零隐状态展开当前在线网络得到 $Q_\theta(h_t^i, a)$。
 - **静态参考 Q**：保留轨迹收集时写入的参考 Q 值，**不执行** PEAR 的验证门控动态刷新；任务回访结束时按最新池覆盖该任务记忆。
 - **合法动作掩码 MSE**：对每个存活有效决策步 $(b, t, i)$（满足 `decision_masks(batch)` 且至少有 1 个合法动作），仅在合法动作 $\mathcal{A}_{\text{legal}}(b, t, i)$ 上计算均方误差（通过 `torch.where` 隔离非法动作，避免填充/非有限值污染梯度）：
 

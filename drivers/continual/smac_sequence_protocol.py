@@ -3,7 +3,8 @@ from math import isfinite
 
 import smac_sequence_maps
 from common.pear import CPR_MARGIN_DEFAULTS, TOPK_DEFAULTS
-from common.pear import METHOD as IGAPR_METHOD, pear_settings, evaluation_policy
+from common.pear import (METHOD as IGAPR_METHOD, pear_settings, evaluation_policy,
+                         validate_episode_selection)
 from common.exploration import epsilon_on_switch
 from continual_methods import validate_continual_method
 from common.value_cloning import (
@@ -142,7 +143,10 @@ def validate(protocol, algorithm, method):
         raise ValueError("evaluation needs unique seeds, a positive episode count "
                          "and nonnegative interval / task_seed_stride")
 
-    action_set = _settings(protocol.get("action_set", {}), ACTION_SET_DEFAULTS)
+    action_set = _settings(protocol.get("action_set", {}), ACTION_SET_DEFAULTS,
+                           required=("episode_selection", "td_return_window"))
+    default_selection = "td_top_return" if method in (IGAPR_METHOD, VALUE_CLONING_METHOD) else "win_only"
+    action_set = validate_episode_selection(action_set, default_selection=default_selection)
     for key in ("batch_episodes", "batch_episodes_per_task", "success_episodes", "attempts_per_seed"):
         if not _positive_integer(action_set[key]):
             raise ValueError(f"action_set.{key} must be a positive integer")

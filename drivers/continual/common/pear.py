@@ -4,6 +4,26 @@
 from math import isfinite
 
 METHOD = "tkpr_cpr_simple_truncated_softplus"
+EPISODE_SELECTIONS = ("win_only", "all", "failure_only", "td_top_return")
+DEFAULT_TD_RETURN_WINDOW = 1000
+
+
+def validate_episode_selection(settings, *, default_selection="win_only"):
+    """Resolve and validate episode_selection and td_return_window inside an action_set dict."""
+    selection = settings.get("episode_selection")
+    if selection is None:
+        selection = default_selection
+    if selection not in EPISODE_SELECTIONS:
+        raise ValueError(f"action_set.episode_selection must be one of {EPISODE_SELECTIONS}")
+    if "td_return_window" in settings and settings["td_return_window"] is not None:
+        window = settings["td_return_window"]
+    elif "td_return_window" in settings and settings["td_return_window"] is None:
+        window = None
+    else:
+        window = DEFAULT_TD_RETURN_WINDOW if selection == "td_top_return" else None
+    if window is not None and (type(window) is not int or window <= 0):
+        raise ValueError("action_set.td_return_window must be a positive integer or None")
+    return dict(settings, episode_selection=selection, td_return_window=window)
 
 
 RANK_DEFAULTS = dict(weight=1.0, temperature=1.0, min_gap=0.5, q_scale_floor=0.1)

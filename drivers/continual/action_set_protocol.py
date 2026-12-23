@@ -2,7 +2,8 @@
 from math import isfinite
 
 from common.pear import (task_block, METHOD as PEAR_METHOD, pear_settings, evaluation_policy,
-                         RANK_DEFAULTS, TOPK_DEFAULTS, CPR_MARGIN_DEFAULTS)
+                         RANK_DEFAULTS, TOPK_DEFAULTS, CPR_MARGIN_DEFAULTS,
+                         validate_episode_selection)
 from common.exploration import epsilon_on_switch
 from continual_methods import validate_continual_method
 from common.value_cloning import METHOD as VALUE_CLONING_METHOD, validate_settings as validate_value_cloning
@@ -158,7 +159,14 @@ def validate(protocol, algorithm, method):
                         if method in (*CPR_SIMPLE_METHODS, VALUE_CLONING_METHOD) else {})
     settings = settings_with_defaults(protocol.get("action_set", {}),
                                       dict(DEFAULTS, **refresh_defaults),
-                                      ("delta_by_task", "batch_episodes_per_task"))
+                                      ("delta_by_task", "batch_episodes_per_task",
+                                       "episode_selection", "td_return_window"))
+    default_selection = (
+        "td_top_return"
+        if method in (PEAR_METHOD, VALUE_CLONING_METHOD) and not protocol.get("igapr_fixed_starts")
+        else "win_only"
+    )
+    settings = validate_episode_selection(settings, default_selection=default_selection)
     for key in ("weight", "margin"):
         if not nonnegative(settings[key]):
             raise ValueError(f"action_set.{key} must be finite and nonnegative")
@@ -417,12 +425,17 @@ def matching_shared_protocol(parent, branch):
                        *HISTORY_RANK_METHODS}
             result = {key: value for key, value in values.items() if key not in ignored}
             result["action_set"] = {key: value for key, value in result["action_set"].items()
-                                    if key not in ("batch_episodes_per_task", "refresh_success_episodes")}
+                                    if key not in ("batch_episodes_per_task", "refresh_success_episodes",
+                                                   "episode_selection", "td_return_window")}
             return {"optimizer": "rmsprop", **result}
         return common(parent) == common(branch)
 
     def shared_settings(protocol):
-        return {"optimizer": "rmsprop", **{key: value for key, value in protocol.items() if key not in ("method", "rank_position_diagnostics", "reference_validation", "final_evaluation")}}
+        result = {"optimizer": "rmsprop", **{key: value for key, value in protocol.items() if key not in ("method", "rank_position_diagnostics", "reference_validation", "final_evaluation")}}
+        if isinstance(result.get("action_set"), dict):
+            result["action_set"] = {key: value for key, value in result["action_set"].items()
+                                    if key not in ("episode_selection", "td_return_window")}
+        return result
 
     previous, requested = shared_settings(parent), shared_settings(branch)
     # A new branch method can supply its own settings when the prefix had no such method.
@@ -454,7 +467,7 @@ def matching_fixed_reference_protocol(parent, branch):
         ignored |= {"own_policy_history", "igapr_pair_selection", "reference_validation", *CPR_SIMPLE_METHODS}
         branch = dict(branch, gradient_monitor_interval=parent.get("gradient_monitor_interval", 0),
                       action_set={key: value for key, value in branch["action_set"].items()
-                                  if key != "batch_episodes_per_task"})
+                                  if key not in ("batch_episodes_per_task", "episode_selection", "td_return_window")})
 
     def common(protocol):
         return {"optimizer": "rmsprop", **{k: v for k, v in training_protocol(protocol).items() if k not in ignored}}

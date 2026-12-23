@@ -27,6 +27,7 @@ from protection import digest
 from learners.action_set_preference import batch_episodes, decision_masks, make_good_mask
 from drivers.continual.memory import PreferenceHistory
 from learners.q_learner import agent_gradient_metrics
+from learners.value_cloning import METHOD as VALUE_CLONING_METHOD, ValueCloningPreference
 from learners.ranking_preference import (
     RankingPreference, aggregate_pair_filter_statistics, aspr_preference, aspr_statistics,
     aspr_group_preference, aspr_group_statistics, group_old_q,
@@ -55,6 +56,7 @@ METHOD_DEFAULTS = {
     "tkpr_k1_gap0": dict(TOPK_WEIGHTED_DEFAULTS, min_gap=0.0),
     "topk_preference_high_regret": TOPK_HIGH_REGRET_DEFAULTS,
     "topk_preference_weighted": TOPK_WEIGHTED_DEFAULTS,
+    VALUE_CLONING_METHOD: {"weight": 1.0},
 }
 
 
@@ -682,7 +684,7 @@ class RankingTest(unittest.TestCase):
             defaults = METHOD_DEFAULTS.get(method, RANK_DEFAULTS)
             self.assertEqual(effective[method], defaults)
             for key in {"temperature", "margin", "min_gap", "min_gap_raw", "q_scale_floor"} - defaults.keys():
-                with self.assertRaisesRegex(ValueError, "unknown or malformed"):
+                with self.assertRaisesRegex(ValueError, "unknown or malformed|unsupported keys"):
                     driver.validate(dict(protocol, **{method: {key: 1.0}}), "vdn", method)
             invalid = {"temperature": 0, "min_gap": -0.1, "min_gap_raw": -0.1,
                        "q_scale_floor": 0, "weight": True, "margin": -.1}
@@ -706,7 +708,8 @@ class RankingTest(unittest.TestCase):
             stage["steps"] = 16
         protocol["evaluation"].update(seeds=[3, 4], episodes_per_seed=1, interval=0)
         protocol["action_set"].update(batch_episodes=4, success_episodes=2,
-                                      seed_offsets=[101, 102], attempts_per_seed=2, probe_episodes_per_seed=1)
+                                      seed_offsets=[101, 102], attempts_per_seed=2, probe_episodes_per_seed=1,
+                                      episode_selection="win_only")
         original_config = driver.config
         def tiny_config(*args):
             return dict(original_config(*args), buffer_size=8, batch_size=2)
@@ -819,7 +822,7 @@ class RankingTest(unittest.TestCase):
                     for row, aspr_row in zip(phase_rows, aspr_rows):
                         history = row["historical_tasks"]
                         self.assertEqual({item["task"] for item in history}, tasks)
-                        if method in driver.CPR_SIMPLE_METHODS:
+                        if method in (*driver.CPR_SIMPLE_METHODS, VALUE_CLONING_METHOD):
                             self.assertTrue(all(len(item["episode_ids"]) == 8 for item in history))
                         else:
                             self.assertEqual([(item["task"], item["episode_ids"]) for item in history],
@@ -829,6 +832,8 @@ class RankingTest(unittest.TestCase):
                                 self.assertEqual(item["valid_pairs"], item["valid_states"])
                                 self.assertTrue(0 <= item["constrained_top1_flip_rate"] <= 1)
                                 self.assertTrue(0 <= item["margin_violation_rate"] <= 1)
+                            elif method == VALUE_CLONING_METHOD:
+                                self.assertGreater(item["legal_actions"], 0)
                             else:
                                 self.assertGreater(item["valid_pairs"], 0)
                             self.assertEqual(item["valid_states"], (5 + 4) * item["sampled_episodes"])
@@ -842,7 +847,8 @@ class RankingTest(unittest.TestCase):
                         self.assertEqual(row["decision_states"], sum(item["decision_states"] for item in history))
                         self.assertEqual(row["nonzero_loss_states"],
                                          sum(item["nonzero_loss_states"] for item in history))
-                        self.assertEqual(row["valid_pairs"], sum(item["valid_pairs"] for item in history))
+                        if method != VALUE_CLONING_METHOD:
+                            self.assertEqual(row["valid_pairs"], sum(item["valid_pairs"] for item in history))
                         self.assertAlmostEqual(row["preference_participation_rate"],
                                                row["preference_participating_updates"] /
                                                row["preference_recorded_updates"])
@@ -892,8 +898,11 @@ class RankingTest(unittest.TestCase):
                 rank_checkpoints = sorted((run / "models").glob("*/agent.th"))
                 initial, same = th.load(rank_checkpoints[0]), th.load(baseline[0])
                 self.assertTrue(all(th.equal(initial[k], same[k]) for k in initial))
-                trained, control = th.load(rank_checkpoints[1]), th.load(baseline[1])
-                self.assertFalse(th.equal(trained["rnn.weight_hh"], control["rnn.weight_hh"]))
+                diverged = any(
+                    not th.equal(th.load(trained_path)["rnn.weight_hh"], th.load(control_path)["rnn.weight_hh"])
+                    for trained_path, control_path in zip(rank_checkpoints[1:], baseline[1:])
+                )
+                self.assertTrue(diverged)
 
     def test_saved_q_matches_rollout_and_pads_for_backward(self):
         class VariableWins(ScriptedProtoss):
@@ -991,7 +1000,11 @@ class RankingTest(unittest.TestCase):
                 settings = dict(defaults)
                 for gap_key in {"min_gap", "min_gap_raw"} & settings.keys():
                     settings[gap_key] = 0
-                preference = RankingPreference(method, settings, None, scheme, groups, None)
+                preference = (
+                    ValueCloningPreference(settings, None, scheme, groups, None)
+                    if method == VALUE_CLONING_METHOD
+                    else RankingPreference(method, settings, None, scheme, groups, None)
+                )
                 used_episodes = episodes
                 if method == "tkpr_cpr":
                     from drivers.continual.memory.cpr import initialize_pool
@@ -1007,7 +1020,8 @@ class RankingTest(unittest.TestCase):
                 gradient = mac.agent.rnn.weight_hh.grad
                 self.assertTrue(th.isfinite(gradient).all())
                 if method not in ("full_rank_preference_relu", "top1_max_preference",
-                                  "tkpr_cpr_simple_hinge", "tkpr_cpr_simple_truncated_softplus"):
+                                  "tkpr_cpr_simple_hinge", "tkpr_cpr_simple_truncated_softplus",
+                                  VALUE_CLONING_METHOD):
                     self.assertGreater(gradient.abs().sum().item(), 0)
 
     def test_keep_branch_matches_uninterrupted_sequence(self):

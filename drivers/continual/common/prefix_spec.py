@@ -130,7 +130,15 @@ def first_stage(root, kind, protocol, seed, use_cuda, effective=None):
         roster = protocol['tasks'][task]
         replay = 'episode'  # shared-prefix always runs ordinary replay
         memory = {key: protocol['action_set'][key] for key in MEMORY_KEYS}
-        memory['format'] = 'raw-winning-old-q-and-failed-trajectories'
+        selection = protocol['action_set'].get('episode_selection', 'win_only')
+        if selection == 'td_top_return':
+            memory['episode_selection'] = selection
+            memory['td_return_window'] = protocol['action_set'].get('td_return_window')
+            memory['format'] = 'td-top-return-old-q'
+        else:
+            if selection != 'win_only':
+                memory['episode_selection'] = selection
+            memory['format'] = 'raw-winning-old-q-and-failed-trajectories'
         fmt = 'full-v1' if protocol.get('full_shared_prefix') else 'checkpoint-v1'
         evaluation = protocol['evaluation']
         boundary = 'whole_episode'

@@ -154,7 +154,10 @@ def collect_memory(args, spec, expected_layout, reference, checkpoint, task, pha
         successful = label_group_memory(successful, augmented_scheme(spec), spec[1],
                                         ranking["group_count"], ranking["q_scale_floor"])
         diagnostics = group_diagnostics(successful, augmented_scheme(spec), spec[1], ranking["group_count"])
-    checkpoint_path = str(checkpoint.relative_to(out) / "agent.th")
+    try:
+        checkpoint_path = str(checkpoint.relative_to(out) / "agent.th")
+    except ValueError:
+        checkpoint_path = str(checkpoint / "agent.th")
     if args.method == "tkpr_refresh":
         for episode in successful:
             episode["reference_phase"] = phase
