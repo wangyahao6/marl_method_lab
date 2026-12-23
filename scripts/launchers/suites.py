@@ -3,7 +3,7 @@ from .common import DEFAULT_PROTOCOL, LEGACY_DEFAULT_PROTOCOL, load_protocol
 
 FAMILIES = {
     "smac": ("smac", "smac_sequence"),
-    "smacv2": ("continual", "vdn_action_set", "ts5", "ts4", "history", "network_similarity"),
+    "smacv2": ("continual", "vdn_action_set", "network_similarity"),
     "lbf": ("lbf",),
 }
 
@@ -45,26 +45,14 @@ def route(a, parser):
             a.suite = "continual"
         elif key.startswith("vdn_network_similarity"):
             a.suite = "network_similarity"
-        elif key.startswith("vdn_task_history"):
-            a.suite = "history"
-        elif key == "ts5":
-            a.suite = "ts5"
-        elif key.startswith("szc_") and spec.get("suite") == "ts4":
-            a.suite = "ts4"
         else:
             a.suite = "vdn_action_set"
-        if a.suite in ("history", "network_similarity"):
+        if a.suite == "network_similarity":
             a.algorithm = a.algorithm or "vdn"
             a.method = a.method or "baseline"
-        if a.suite in ("ts5", "ts4"):
-            a.ts3_role = a.ts3_role or "full"
-            a.algorithm = a.algorithm or spec.get("algorithm", "vdn")
-            chi = a.suite == "ts4" or spec.get("intervention") == "single_ff_chi_comparison"
-            a.method = a.method or ("softprotect_chi" if chi else "baseline")
     if a.architecture and a.suite != "smac_sequence":
         parser.error("--architecture is for Marines, SZ, TS4 or TS5-VAR-0.5M")
-    # Old launch commands, scheduler plans and checkpoint evaluators retain
-    # their original driver keys. Only family names are advertised.
+    # Only supported driver keys are accepted for new launches.
     for family, drivers in FAMILIES.items():
         if a.suite in drivers:
             a.family = family

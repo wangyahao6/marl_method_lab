@@ -14,8 +14,7 @@
 | [action_preference/examples](action_preference/examples) | 动作集合协议示例。 |
 | [action_preference/historical](action_preference/historical) | 历史首跑协议，包括累计 ε 的早期 SZC T1PR 与 ASPR-Max。 |
 | [neuron_protection/softprotect](neuron_protection/softprotect) | A/W/V 软保护位置对照。 |
-| [neuron_protection/chi](neuron_protection/chi) | SZC 与 TS5 的 CHI 协议。 |
-| [task_transfer](task_transfer) | 通用 continual 协议、TS5 和任务历史训练。 |
+| [task_transfer](task_transfer) | 通用 continual 及 TS4、TS5-VAR 变人数协议。 |
 | [smac_sequence](smac_sequence) | 原版 SMAC Marines / SZ 序列（`marines.json`、`sz.json`），VDN / QMIX，见 [Padding 与 PIA](../../docs/SMAC_SEQUENCES.md)。 |
 | [analysis](analysis) | 使用冻结检查点的网络相似性分析。 |
 
@@ -31,14 +30,13 @@
 
 ## SZC-1M
 
-TS3、旧 TS4 已撤销。新 [TS4](task_transfer/ts4.json) 使用 `--suite smacv2 --task TS4`，历史 `--suite ts4` 保留原义。历史 SZC 的 CHI 协议通过 `--suite smacv2` 选择，阶段参数使用 `--transfer-role`。
+TS3、旧 TS4、CHI 和任务历史训练入口已退役；新 [TS4](task_transfer/ts4.json) 使用 `--suite smacv2 --task TS4`。
 
 2026-11-19 新增每任务 1M 的 S→Z→C 版本，累计阈值为 1M/2M/3M，完整路径名义 3M 训练环境步，在阈值后的完整回合结束切换。
 
 - 偏好回放与基线入口使用 `action_preference/szc/szc_vdn64_ft_preferences_1m.json`，从同目录 `szc_vdn64_ft_preferences.json` 派生。
-- 双层 VDN A2 CHI 入口使用 `neuron_protection/chi/szc_vdn64_ft_a2_chi_1m.json`，从同目录 `szc_vdn64_ft_a2_chi.json` 派生。
 
-两份协议沿用各自母版的模型、方法参数、逐任务探索与评价设置。方法专用协议如 TKPR 的 K 设置应以所选方法协议为依据，再派生相同阶段预算。此次配置创建仅设置预算版本，具体训练方法与种子由运行指令选择。
+该协议沿用母版的模型、方法参数、逐任务探索与评价设置。方法专用协议如 TKPR 的 K 设置应以所选方法协议为依据，再派生相同阶段预算。此次配置创建仅设置预算版本，具体训练方法与种子由运行指令选择。
 
 两组 seed 3535 动作对消融的设置、诊断及启动命令见 [SZC-1M 动作对消融](../../docs/SZC_PAIR_ABLATIONS.md)。
 
@@ -52,7 +50,7 @@ TS3、旧 TS4 已撤销。新 [TS4](task_transfer/ts4.json) 使用 `--suite smac
 
 2026-11-23 新增 TS5 每阶段 1M 变体。双方依次使用 5S、5Z、5C、2S3Z、2Z3C，累计阈值 1/2/3/4/5M，完整路径名义 5M。阶段边界沿用达到阈值后的完整回合结束处理。
 
-基础配置为 `task_transfer/ts5_1m.json`，其 `id` 按统一入口的 suite 匹配要求使用 `ts5`，阶段阈值和协议路径标识此预算变体。该入口支持单前馈层 VDN 基线。
+基线采用 `action_preference/ts5/vdn_ft_1m.json`。
 
 `action_preference/ts5/` 下的 `vdn_ft_1m.json`、`vdn_er_1m.json`、`tkpr_k1_1m.json`、`tkpr_refresh_1m.json` 分别从同名 2M 母版派生，沿用各自的方法、回放、模型、探索和评价设置。使用 `scripts/run.py --protocol` 显式选择所需预算和方法版本。此次配置实现的训练方法、种子及运行编号由后续实验指令指定。
 
@@ -88,8 +86,8 @@ python3 scripts/make_alternating_protocol.py --tasks stalker colossus \
 
 2026-12-07 新增 TS5 每阶段 500,000 训练环境步版本。双方镜像阵容按 5S→5Z→5C→2S3Z→2Z3C 切换，累计阈值为 0.5/1/1.5/2/2.5M，完整路径名义 2.5M。到达累计阈值后结束当前完整回合。
 
-基础协议使用 `task_transfer/ts5_0p5m.json`，suite 校验 ID 为 `ts5`。现有四方法预算变体位于 `action_preference/ts5/`，分别为 `vdn_ft_0p5m.json`、`vdn_er_0p5m.json`、`tkpr_k1_0p5m.json` 和 `tkpr_refresh_0p5m.json`。这些配置从各自 1M 协议派生，修改阶段预算及偏好协议 ID，沿用各母版的其余参数。
+基础协议使用 `action_preference/ts5/vdn_ft_0p5m.json`。现有四方法预算变体位于 `action_preference/ts5/`，分别为 `vdn_ft_0p5m.json`、`vdn_er_0p5m.json`、`tkpr_k1_0p5m.json` 和 `tkpr_refresh_0p5m.json`。这些配置从各自 1M 协议派生，修改阶段预算及偏好协议 ID，沿用各母版的其余参数。
 
 2026-12-09 另新增三份持续学习基线 0.5M 配置，由 `vdn_ft_0p5m.json` 派生且仅 `id` 与 `continual_method` 不同：`vdn_ewc_0p5m.json`、`vdn_mas_0p5m.json`、`vdn_agem_0p5m.json`。它们沿用五阶段各 500k、共 2.5M 的 TS5-0.5M 预算和 FT 回放，说明见[持续学习基线](../../docs/CONTINUAL_BASELINES.md)。
 
-基础配置通过 `scripts/run.py --suite smacv2 --algorithm vdn --method baseline --transfer-role full --protocol configs/continual/task_transfer/ts5_0p5m.json` 使用。偏好及回放配置通过 `--suite smacv2` 选择相应方法。启动预览使用 `--seed`、唯一 `--run-id` 和 `--dry-run`，训练按明确运行指令提交。
+基础配置通过 `scripts/run.py --suite smacv2 --algorithm vdn --method baseline --protocol configs/continual/action_preference/ts5/vdn_ft_0p5m.json` 使用。偏好及回放配置通过 `--suite smacv2` 选择相应方法。启动预览使用 `--seed`、唯一 `--run-id` 和 `--dry-run`，训练按明确运行指令提交。

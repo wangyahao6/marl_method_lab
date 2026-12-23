@@ -14,8 +14,7 @@ def build(args, parser, out, env):
 
     if args.algorithm not in ("vdn", "vdn_1ff") or args.method not in ("baseline", IGAPR, VALUE_CLONING_METHOD):
         parser.error(f"lbf requires vdn and baseline, {IGAPR} or {VALUE_CLONING_METHOD}")
-    if (args.map or args.steps is not None or args.set or args.parent or args.scenario
-            or args.ts3_role or args.ts3_group != "N"):
+    if (args.map or args.steps is not None or args.set or args.parent or args.scenario):
         parser.error("lbf takes its sequence and settings from --protocol")
     path = LBF_PROTOCOL if args.protocol in (DEFAULT_PROTOCOL, LEGACY_DEFAULT_PROTOCOL) else args.protocol
     try:

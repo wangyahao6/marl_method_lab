@@ -2,7 +2,7 @@
 import argparse, datetime, hashlib, json, os, re, subprocess, sys, tarfile
 from pathlib import Path
 from detail_logs import archive_logs
-from launchers import continual, suites, history, lbf, smac_sequence, network_similarity, smac, vdn_action_set, vdn_transfer
+from launchers import continual, suites, lbf, smac_sequence, network_similarity, smac, vdn_action_set, trhr
 from launchers.common import DEFAULT_PROTOCOL, ROOT, save, resolve_selection
 
 
@@ -53,7 +53,7 @@ def main():
     p.add_argument('--architecture', choices=('padding','pia'), help='SMAC sequence agent (default: padding)')
     p.add_argument('--algorithm',choices=['qmix','qmix_h32','qmix_population','qmix_padded','qmix_attn','qplex','vdn','vdn_1ff','qmix_1ff'],
                    help='Default continual backbone: vdn; qmix_population only for variable-roster sequences. vdn_1ff/qmix_1ff are legacy aliases')
-    p.add_argument('--method',choices=['baseline','reborn','redo','reset','softprotect','trhr','softprotect_chi',*preference_methods],
+    p.add_argument('--method',choices=['baseline','reborn','redo','reset','softprotect','trhr',*preference_methods],
                    help='SMAC sequences and SMACv2 preferences default to topk_preference')
     p.add_argument('--seed',required=True,type=int)
     p.add_argument('--run-id',required=True)
@@ -69,8 +69,6 @@ def main():
     p.add_argument('--parent')
     p.add_argument('--preference-role', choices=FORK_ROLES)
     p.add_argument('--capture-timing', action='store_true')
-    p.add_argument('--transfer-role', '--ts3-role', dest='ts3_role', choices=['prefix','branch','full'])
-    p.add_argument('--transfer-group', '--ts3-group', dest='ts3_group', metavar='GROUP')
     p.add_argument('--dry-run',action='store_true')
     p.add_argument('--experiment-metadata', help='JSON object with conversation and branch metadata')
     a=p.parse_args()
@@ -88,12 +86,6 @@ def main():
         p.error('--algorithm and --method are required for this suite')
     if a.algorithm == 'qmix_population' and a.suite != 'smac_sequence':
         p.error('qmix_population requires Marines, SZ or TS5-VAR')
-    if a.ts3_group is None:
-        if a.method == 'softprotect_chi' and a.ts3_role in ('full', 'branch'):
-            a.ts3_group = 'A_chi'
-        else:
-            a.ts3_group = 'N'
-
     metadata={}
     if a.experiment_metadata is not None:
         sys.path.insert(0,str(ROOT/'scheduler'))
@@ -120,15 +112,12 @@ def main():
         p.error('--preference-role requires an SMACv2 preference protocol')
     if a.method in preference_methods and a.suite not in ('vdn_action_set', 'smac_sequence', 'lbf'):
         p.error(f'{a.method} requires a preference protocol for smacv2, smac or lbf')
-    trhr, trhr_overrides = vdn_transfer.method_options(a, p)
+    trhr_config, trhr_overrides = trhr.method_options(a, p)
     if a.suite == 'smac':
-        spec = smac.build(a, p, out, env, trhr, trhr_overrides)
-    elif a.suite in ('ts4', 'ts5'):
-        spec = vdn_transfer.build(a, p, out, env)
+        spec = smac.build(a, p, out, env, trhr_config, trhr_overrides)
     else:
         builders = {
             'continual': continual.build,
-            'history': history.build,
             'lbf': lbf.build,
             'smac_sequence': smac_sequence.build,
             'network_similarity': network_similarity.build,
@@ -147,8 +136,7 @@ def main():
             protocol['epsilon_on_switch'] = epsilon_on_switch(protocol)
         except ValueError as exc:
             p.error(str(exc))
-    configurable_replay = (a.suite == 'smac_sequence' or
-                           (a.suite in ('ts4', 'ts5', 'history') and a.algorithm.startswith('vdn')))
+    configurable_replay = a.suite == 'smac_sequence'
     replay = a.replay_on_switch
     if replay is None and 'protocol' in details and a.suite != 'network_similarity':
         replay = protocol.get('replay_on_switch')
@@ -173,8 +161,8 @@ def main():
             p.error('replay_on_switch must be retain, ft or er')
         if not configurable_replay:
             p.error('replay_on_switch is supported for VDN continual training')
-        if replay == 'er' and a.method not in ('baseline', 'softprotect_chi'):
-            p.error('VDN-ER is supported for VDN continual baselines and CHI')
+        if replay == 'er' and a.method != 'baseline':
+            p.error('VDN-ER is supported for VDN continual baselines')
         protocol['replay_on_switch'] = replay
         if er_cap is not None:
             if replay != 'er':

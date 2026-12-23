@@ -1,7 +1,6 @@
 {
   "configs/continual/components/backbone/qmix_1ff.json": "configs/continual/components/backbone/qmix_h32.json",
   "configs/continual/components/backbone/vdn_1ff.json": "configs/continual/components/backbone/vdn.json",
-  "configs/continual/history.json": "configs/continual/task_transfer/history.json",
   "configs/continual/history_szc_aspr.json": "configs/continual/action_preference/historical/history_szc_aspr.json",
   "configs/continual/knife_fig6.json": "configs/continual/task_transfer/knife_fig6.json",
   "configs/continual/location_AWV_switch_1111.json": "configs/continual/neuron_protection/softprotect/location_AWV_switch_1111.json",
@@ -11,12 +10,10 @@
   "configs/continual/network_similarity.json": "configs/continual/analysis/network_similarity.json",
   "configs/continual/szc_vdn64_aspr.json": "configs/continual/action_preference/szc/szc_vdn64_aspr.json",
   "configs/continual/szc_vdn64_aspr_max.json": "configs/continual/action_preference/szc/szc_vdn64_aspr_max.json",
-  "configs/continual/szc_vdn64_er_a2_chi.json": "configs/continual/neuron_protection/chi/szc_vdn64_er_a2_chi.json",
   "configs/continual/szc_vdn64_frpr.json": "configs/continual/action_preference/szc/szc_vdn64_frpr.json",
   "configs/continual/szc_vdn64_frpr_raw.json": "configs/continual/action_preference/szc/szc_vdn64_frpr_raw.json",
   "configs/continual/szc_vdn64_frpr_raw_loss.json": "configs/continual/action_preference/szc/szc_vdn64_frpr_raw_loss.json",
   "configs/continual/szc_vdn64_frpr_unfiltered.json": "configs/continual/action_preference/szc/szc_vdn64_frpr_unfiltered.json",
-  "configs/continual/szc_vdn64_ft_a2_chi.json": "configs/continual/neuron_protection/chi/szc_vdn64_ft_a2_chi.json",
   "configs/continual/szc_vdn64_ft_preferences.json": "configs/continual/action_preference/szc/szc_vdn64_ft_preferences.json",
   "configs/continual/szc_vdn64_t1pr.json": "configs/continual/action_preference/historical/szc_vdn64_t1pr.json",
   "configs/continual/szc_vdn64_t1pr_max.json": "configs/continual/action_preference/szc/szc_vdn64_t1pr_max.json",
@@ -28,7 +25,5 @@
   "configs/continual/szc_vdn64_tkpr_k2.json": "configs/continual/action_preference/szc/szc_vdn64_tkpr_k2.json",
   "configs/continual/szc_vdn64_tkpr_k3.json": "configs/continual/action_preference/szc/szc_vdn64_tkpr_k3.json",
   "configs/continual/szc_vdn64_tkpr_k5.json": "configs/continual/action_preference/szc/szc_vdn64_tkpr_k5.json",
-  "configs/continual/ts5.json": "configs/continual/task_transfer/ts5.json",
-  "configs/continual/ts5_vdn_1ff_chi.json": "configs/continual/neuron_protection/chi/ts5_vdn_1ff_chi.json",
   "configs/continual/vdn_action_set_example.json": "configs/continual/action_preference/examples/vdn_action_set_example.json"
 }

@@ -1,4 +1,4 @@
-"""Resolved inputs for the two first-stage continuation formats."""
+"""Resolved inputs for action-preference first-stage continuation formats."""
 import copy
 import hashlib
 import json
@@ -36,15 +36,6 @@ BASE_CODE = (
     'src/components/episode_buffer.py', 'src/components/transforms.py',
     'src/components/optimizer_checkpoint.py', 'src/components/task_replay.py',
     'src/learners/__init__.py', 'src/learners/q_learner.py', 'src/utils/algorithm_presets.py',
-)
-TS3_CODE = (
-    'drivers/continual/ts3_train.py', 'drivers/continual/hetero_train.py',
-    'drivers/continual/protection.py', 'drivers/continual/ts3_protection.py',
-    'drivers/continual/hetero_protection.py', 'drivers/continual/ts3_vdn_detection.py',
-    'drivers/continual/ts3_vdn_type_detection.py', 'drivers/continual/ts4_diagnostics.py',
-    'drivers/continual/vdn_chi.py', 'drivers/continual/common/evaluation.py',
-    'drivers/continual/detection_common.py',
-    'scripts/launchers/vdn_transfer.py',
 )
 AP_CODE = ('drivers/continual/action_set_rollouts.py', 'drivers/continual/action_set_evaluation.py',
            'drivers/continual/common/evaluation.py', 'drivers/continual/memory/action_set.py',
@@ -101,24 +92,11 @@ def baseline_config(root, algorithm):
     return merge(cfg, load_algorithm_preset(root, algorithm))
 
 
-def ts3_base_config(root, seed, out, protocol):
-    cfg = baseline_config(root, 'qmix')
-    cfg.update(seed=seed, device='cuda:0', use_cuda=True, env='hetero_protoss',
-               batch_size=32, buffer_size=5000, lr=.0005, target_update_interval=200,
-               hypernet_embed=64, test_nepisode=32, test_interval=25000, t_max=2500000,
-               local_results_path=str(out), unique_token=Path(out).name, save_model=False,
-               epsilon_on_switch=epsilon_on_switch(protocol))
-    cfg['env_args'].update(seed=seed, game_version='4.10')
-    return cfg
-
-
-def ts3_state_weighted_screening(protocol, group):
-    return group != 'A_equal_union' and protocol.get('state_weighted_screening', True)
-
-
 def first_stage(root, kind, protocol, seed, use_cuda, effective=None):
     """Project the producer's actual config, including the saved memory contract."""
-    algorithm = protocol['algorithm'] if kind == 'action-preference' else protocol.get('algorithm', 'qmix')
+    if kind != 'action-preference':
+        raise ValueError(f'Retired prefix driver: {kind}')
+    algorithm = protocol['algorithm']
     if kind == 'action-preference':
         cfg = baseline_config(root, algorithm)
         cfg.update(env='action_set_protoss', seed=seed, use_cuda=use_cuda,
@@ -142,33 +120,6 @@ def first_stage(root, kind, protocol, seed, use_cuda, effective=None):
         fmt = 'full-v1' if protocol.get('full_shared_prefix') else 'checkpoint-v1'
         evaluation = protocol['evaluation']
         boundary = 'whole_episode'
-    else:
-        cfg = ts3_base_config(root, seed, '.', protocol)
-        if algorithm != 'qmix':
-            merge(cfg, load_algorithm_preset(root, algorithm))
-        task, steps = protocol['order'][0], protocol['thresholds'][0]
-        roster = {'ally': [2, 3], 'enemy': protocol['tasks'][task]}
-        replay = protocol.get('replay_on_switch', 'retain')
-        factorial = protocol.get('intervention') == 'single_ff_trhr_factorial'
-        chi = protocol.get('intervention') == 'vdn_chi'
-        matched = protocol.get('chi_comparison', False)
-        cfg['a2_trace'] = factorial or (chi and 'trhr' in protocol)
-        state_weighted = ts3_state_weighted_screening(protocol, 'N')
-        if factorial:
-            cfg['state_weighted_screening'] = state_weighted
-        if 'trhr' in protocol and not factorial:
-            cfg['trhr'] = protocol['trhr']
-        memory = dict(format='chi-probe' if chi else 'screening-fifo', chi_comparison=matched,
-                      factorial=factorial, source_phase=factorial,
-                      screen_episodes=None if chi else protocol['screen_episodes'])
-        if not chi or matched:
-            memory.update(selection=protocol.get('selection', 'top_k'), top_k=protocol.get('top_k'),
-                          threshold_beta=protocol.get('threshold_beta'),
-                          state_weighted=state_weighted)
-        fmt = 'continuation-v1'
-        evaluation = {'sc2_retries': protocol.get('evaluation_sc2_retries', 0),
-                      'prefix_references': factorial or matched}
-        boundary = protocol['phase_boundary']
     cfg['env_args']['game_version'] = protocol.get('sc2_game_version', '4.10')
     if effective is not None:
         cfg = copy.deepcopy(effective)
@@ -187,8 +138,6 @@ def first_stage(root, kind, protocol, seed, use_cuda, effective=None):
     excluded = TRANSIENT | {'env_args', 'replay_on_switch', 'er_history_episodes_per_task', 'seed', *PREFERENCE_RANK_METHODS}
     training = {k: v for k, v in cfg.items() if k not in excluded}
     training.setdefault('optimizer', 'rmsprop')
-    if kind == 'ts3':
-        training.setdefault('a2_trace', False)
     return dict(version=SPEC_VERSION, type=kind, state_format=fmt, algorithm=algorithm,
                 seed=seed, task=task, roster=roster, steps=steps, boundary=boundary,
                 environment=env, training=training, replay=replay, memory=memory,
@@ -200,8 +149,8 @@ def implementation(root, spec, sc2path):
     mixer_file = "qmix" if cfg["mixer"] in ("qmix_padded", "qmix_attn") else cfg["mixer"]
     paths = {*BASE_CODE, *MEMORY_CODE, 'src/modules/agents/single_ff_rnn_agent.py',
              f"src/modules/mixers/{mixer_file}.py",
-             *(AP_CODE if spec['type'] == 'action-preference' else TS3_CODE)}
-    # TRHR is imported by the shared agent and the learner; A2Trace is also used by TS3 factorial.
+             *AP_CODE}
+    # TRHR is imported by the shared agent and the learner; A2Trace remains available for shared diagnostics.
     paths.update(('src/modules/layers/trhr.py', 'src/utils/a2_trace.py'))
     vendor = root / 'vendor/smacv2/smacv2'
     paths.update(p.relative_to(root).as_posix() for p in (vendor / 'env/starcraft2').rglob('*.py'))

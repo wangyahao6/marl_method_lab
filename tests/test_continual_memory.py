@@ -11,7 +11,6 @@ from components.episode_buffer import EpisodeBatch
 from test_action_set_preference import driver
 from drivers.continual.memory import History, PreferenceHistory
 from drivers.continual.memory.episodes import batch_on_device, combine, cpu_episode
-from vdn_chi import reassess, save_probe_batch
 
 
 class MemoryTest(unittest.TestCase):
@@ -77,7 +76,7 @@ class MemoryTest(unittest.TestCase):
                 PreferenceHistory().restore_success(root, [2], require_old_q=True)
             self.assertEqual(History.load(path)['episodes'], invalid['episodes'])
 
-    def test_chi_probe_legacy_payload_and_read_only_cpu_views(self):
+    def test_read_only_cpu_views(self):
         info = dict(n_agents=1, n_actions=3, state_shape=1, obs_shape=1)
         scheme, groups, preprocess = driver.episode_spec(info)
         batch = EpisodeBatch(scheme, groups, 1, 4, preprocess=preprocess)
@@ -89,39 +88,6 @@ class MemoryTest(unittest.TestCase):
         view = batch_on_device(cpu, 'cpu')
         self.assertIsNot(view.data.transition_data, cpu.data.transition_data)
         self.assertEqual(view['avail_actions'].data_ptr(), cpu['avail_actions'].data_ptr())
-
-        class Controller:
-            args = SimpleNamespace(device='cpu')
-            n_agents = 1
-
-            def __init__(self):
-                self.agent = th.nn.Module()
-                self.agent.net = th.nn.Sequential(th.nn.Identity(), th.nn.Identity(), th.nn.Identity())
-
-            def init_hidden(self, batch_size):
-                self.hidden_states = th.zeros(batch_size)
-
-            def forward(self, batch, t):
-                activations = th.tensor([[8., 1., 1., 1., 1.]]).expand(batch.batch_size, -1)
-                self.agent.net(activations)
-                return th.tensor([0., 1., 3.]).expand(batch.batch_size, 1, 3)
-
-        mac = Controller()
-        with tempfile.TemporaryDirectory() as tmp:
-            old, new = (Path(tmp) / name for name in ('old.th', 'new.th'))
-            weights = th.ones((2, 2))
-            th.save(dict(batch=cpu, weights=weights), old)
-            save_probe_batch(mac, cpu, new)
-            saved = History.load(new)
-            self.assertEqual(set(saved), {'batch', 'weights'})
-            self.assertTrue(th.equal(saved['weights'], weights))
-            result = reassess(mac, {0: old, 1: new}, 'A', top_k=None, threshold=3.)['A']
-            self.assertEqual(result['sets']['overall'], [0])
-            self.assertEqual(result['tasks'][0]['scores'], result['tasks'][1]['scores'])
-            self.assertEqual(result['tasks'][0]['states'], 4)
-            self.assertFalse(hasattr(mac, 'hidden_states'))
-            self.assertTrue(mac.agent.training)
-
 
 if __name__ == '__main__':
     unittest.main()

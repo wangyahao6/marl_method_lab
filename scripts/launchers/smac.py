@@ -6,7 +6,7 @@ from .common import ROOT, LaunchSpec, merge
 
 def build(a, p, out, env, trhr, trhr_overrides):
     if not a.map or a.steps is None or a.steps<=0: p.error('smac requires --map and positive --steps')
-    if a.scenario or a.method in ('softprotect', 'softprotect_chi'): p.error('softprotect currently uses the continual driver')
+    if a.scenario or a.method == 'softprotect': p.error('softprotect currently uses the continual driver')
     suffix={'baseline':'','reborn':'_b','redo':'_r','reset':'_s','trhr':''}[a.method]
     preset=a.algorithm+suffix
     from common.prefix_spec import load_algorithm_preset

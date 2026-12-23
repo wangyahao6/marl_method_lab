@@ -34,7 +34,7 @@ VDN 与 QMIX 共用 [SingleFFRNNAgent](../src/modules/agents/single_ff_rnn_agent
 
 ## 单层前馈 VDN
 
-通过 `scripts/run.py --suite smac --method baseline` 使用，`--algorithm` 指定 `vdn`，其余参数沿用同一入口的静态任务用法。TS5 单层基线使用 `--suite smacv2 --protocol configs/continual/task_transfer/ts5.json`，按 TS7 的 A–E 双边精确阵容从头训练，每阶段 2M，使用逐任务 ε 衰减。按每 100k 步和阶段末取当前任务最近 32 局，用当前模型复算唯一前馈层 A（`agent.net[1]`）的状态加权活动。记录全宽归一化分数、top-3 和严格 >3 名单，不改变训练。
+通过 `scripts/run.py --suite smac --method baseline` 使用，`--algorithm` 指定 `vdn`。当前 TS5 单层 FT 基线使用 `--suite smacv2 --method baseline --protocol configs/continual/action_preference/ts5/vdn_ft.json`。旧任务迁移驱动的状态加权神经元记录属于历史实验，仅以当时源码快照复现。
 
 ## 组间动作偏好回放（IGAPR）
 
@@ -99,7 +99,7 @@ Continual soft protection accepts zero-based `method.active_phases` and `method.
 
 项目默认采用原版 CHI。用当前网络重评估历史探测集，按层内归一化分数严格大于 3 选出本轮名单，再用它替换保护名单。标准 VDN 保护唯一前馈层 A。
 
-通过 `scripts/run.py --method softprotect_chi` 启用。`--ts3-role full` 或 `branch` 省略分组时，VDN 默认使用 `A_chi`。单层参考协议为 `configs/continual/neuron_protection/chi/ts5_vdn_1ff_chi.json`。使用 `--ts3-role prefix` 保存无保护 A 前缀和固定探测集，再以 `--ts3-role branch --parent <prefix目录>` 续训。
+历史实现（已退役，仅适用于原始提交）：原先通过 `scripts/run.py --method softprotect_chi` 启用。`--ts3-role full` 或 `branch` 省略分组时，VDN 默认使用 `A_chi`。单层参考协议为 `configs/continual/neuron_protection/chi/ts5_vdn_1ff_chi.json`。使用 `--ts3-role prefix` 保存无保护 A 前缀和固定探测集，再以 `--ts3-role branch --parent <prefix目录>` 续训。
 
 每个阶段保留最近至多 32 局完整训练轨迹。阶段末用在线 Agent 计算 VDN 单智能体替换动作的最大 Q 差，在有效存活智能体间取均值作为状态协作敏感度 `c`，再按该探测集的有效状态均值计算 `omega = c / mean(c)`。将轨迹及对齐的权重保存为 `chi_probes/phase*.th`，与训练 replay 分离。重评估时逐局从零隐状态开始，按时序重放观测、动作历史和 agent ID，复用固定权重。排除死亡智能体、无效动作、padding 和仅用于 bootstrap 的末状态。
 

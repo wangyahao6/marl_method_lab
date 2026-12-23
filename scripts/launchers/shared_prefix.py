@@ -12,12 +12,6 @@ def mode(request, protocol):
     if request.suite == 'vdn_action_set' and request.preference_role in ('shared-prefix', 'shared-branch'):
         if not any(protocol.get(key) for key in ('pair_ablation_experiment', 'fixed_reference_history', 'own_policy_history')):
             return 'action-preference', request.preference_role == 'shared-prefix'
-    if request.suite == 'ts3' and request.ts3_role in ('prefix', 'branch'):
-        if request.ts3_role == 'prefix' and request.ts3_group != 'N':
-            return None
-        if (protocol.get('branch_start_phase', 1) == 1 and not protocol.get('chi_release_trial')
-                and not protocol.get('chi_release_search')):
-            return 'ts3', request.ts3_role == 'prefix'
     return None
 
 
@@ -39,11 +33,7 @@ def producer_protocol(kind, protocol):
         for key in ('batch_episodes_per_task', 'refresh_success_episodes'):
             producer['action_set'].pop(key, None)
         return validate(producer, producer['algorithm'], 'topk_preference')
-    if producer.get('intervention') == 'single_ff_softprotect' and producer.get('chi_comparison'):
-        producer['intervention'] = 'vdn_chi'
-    if producer.get('intervention') != 'vdn_chi':
-        producer.pop('trhr', None)  # TS3 TRHR is activated on the branch.
-    return producer
+    raise ValueError(f'Retired prefix driver: {kind}')
 
 
 def producer_plan(kind, plan, protocol, output, env):
@@ -53,18 +43,13 @@ def producer_plan(kind, plan, protocol, output, env):
     request['parent'] = None
     env = dict(env, MARL_RUN_DIR=str(output), MARL_PROTOCOL=str(output / 'protocol.json'),
                MARL_MANAGED_PREFIX='1')
-    if kind == 'action-preference':
-        request.update(method='topk_preference', preference_role='shared-prefix', capture_timing=False,
-                       replay_on_switch='ft')
-        steps = protocol['stages'][0]['steps']
-        command[2:] = ['--seed', str(request['seed']), '--preference-role', 'shared-prefix']
-        result['details']['preference_role'] = 'shared-prefix'
-    else:
-        request.update(ts3_role='prefix', ts3_group='N',
-                       method='softprotect_chi' if protocol.get('intervention') == 'vdn_chi' else 'baseline')
-        steps = protocol['thresholds'][0]
-        command[2:] = ['--role', 'prefix', '--seed', str(request['seed']), '--group', 'N']
-        result['details']['group'] = 'N'
+    if kind != 'action-preference':
+        raise ValueError(f'Retired prefix driver: {kind}')
+    request.update(method='topk_preference', preference_role='shared-prefix', capture_timing=False,
+                   replay_on_switch='ft')
+    steps = protocol['stages'][0]['steps']
+    command[2:] = ['--seed', str(request['seed']), '--preference-role', 'shared-prefix']
+    result['details']['preference_role'] = 'shared-prefix'
     result['details'].update(protocol=protocol, parent=None, steps=steps)
     result['output'] = str(output)
     return result, env
@@ -92,15 +77,6 @@ def legacy_parent(parent, requested, protocol):
 
         if not matching_shared_protocol({'epsilon_on_switch': 'per_task', **previous}, protocol):
             raise ValueError('Legacy Action Preference parent requires its compatible original protocol')
-    else:
-        # A legacy selection override may be intentional. The branch still checks its
-        # own selection/probe requirements and uses the original replay schema checks.
-        override = protocol.get('prefix_selection_override')
-        if override:
-            read_json(ROOT / override)
-            for key in ('selection', 'top_k', 'threshold_beta', 'state_weighted'):
-                if key in requested['memory']:
-                    actual['memory'][key] = requested['memory'][key]
     keys = ('type', 'state_format', 'algorithm', 'seed', 'task', 'roster', 'steps', 'boundary',
             'environment', 'replay', 'memory')
     for key in keys:
@@ -117,13 +93,6 @@ def legacy_parent(parent, requested, protocol):
         if before != after:
             raise ValueError(f'Incompatible legacy prefix {key}: {before!r} vs {after!r}')
     inventory(parent, actual, legacy=True)
-    if kind == 'ts3' and protocol.get('intervention') == 'a2_local_gem':
-        if len(list(parent.glob('detections/A_*/screen_input.th'))) != 1:
-            raise ValueError('A TS3 GEM branch needs one saved A-phase screening input')
-    if kind == 'ts3' and protocol.get('chi_prefix_probe'):
-        probe = ROOT / protocol['chi_prefix_probe']
-        if not probe.is_file() or not probe.stat().st_size:
-            raise ValueError(f'Missing explicit CHI probe: {probe}')
     return parent
 
 
@@ -151,7 +120,7 @@ def execute(request, plan, env, out, launch):
         raise FileExistsError(f'Existing run directory: {out}')
     import torch
 
-    use_cuda = kind == 'ts3' or torch.cuda.is_available()
+    use_cuda = torch.cuda.is_available()
     spec = first_stage(ROOT, kind, producer, request.seed, use_cuda)
     spec['implementation'] = implementation(ROOT, spec, env['SC2PATH'])
     spec['runtime'] = runtime_identity(env, use_cuda)

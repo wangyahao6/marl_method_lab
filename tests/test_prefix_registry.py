@@ -59,11 +59,6 @@ def action_protocol(method='topk_preference'):
     return validate(json.loads(path.read_text()), 'vdn_1ff', method)
 
 
-def ts3_protocol():
-    path = ROOT / 'configs/continual/neuron_protection/chi/ts5_vdn_1ff_chi.json'
-    return json.loads(path.read_text())
-
-
 def create_prefix(out, spec, *, terminal='completed'):
     checkpoint = 'models/phase0000_20'
     fields = ['launch.json', 'config.json', 'protocol.json', 'env_info.json', 'evaluations.jsonl',
@@ -110,60 +105,12 @@ class PrefixIdentityTests(unittest.TestCase):
         self.assertNotEqual(fingerprint(first_stage(ROOT, 'action-preference', source, 8, False)),
                             fingerprint(expected))
 
-    def test_ts3_later_tasks_reuse_but_screening_and_replay_are_distinct(self):
-        original = ts3_protocol()
-        expected = first_stage(ROOT, 'ts3', original, 3535, True)
-        changed = copy.deepcopy(original)
-        changed['order'][1:] = list(reversed(changed['order'][1:]))
-        changed['thresholds'][1] += 1
-        self.assertEqual(first_stage(ROOT, 'ts3', changed, 3535, True), expected)
-        changed['screen_episodes'] += 1
-        self.assertNotEqual(first_stage(ROOT, 'ts3', changed, 3535, True), expected)
-        self.assertNotEqual(first_stage(ROOT, 'ts3', dict(original, replay_on_switch='ft'), 3535, True),
-                            expected)
-        self.assertEqual(shared_prefix.producer_protocol('ts3', dict(original, trhr={'target': .5})), original)
-        request = SimpleNamespace(suite='ts3', ts3_role='prefix', ts3_group='A2_union')
-        self.assertIsNone(shared_prefix.mode(request, original))
-
     def test_audited_source_hashes_exclude_documents(self):
         spec = first_stage(ROOT, 'action-preference', action_protocol(), 7, False)
         source = implementation(ROOT, spec, '/missing/sc2')
         self.assertIn('drivers/continual/action_set_train.py', source['files'])
         self.assertIn('src/modules/agents/single_ff_rnn_agent.py', source['files'])
         self.assertTrue(all(not path.startswith('docs/') for path in source['files']))
-
-    def test_ts3_factorial_fingerprint_matches_driver_config(self):
-        from test_action_set_preference import driver
-        from hetero_environment import TEAMS
-
-        protocol = shared_prefix.producer_protocol('ts3', dict(ts3_protocol(), intervention='single_ff_trhr_factorial'))
-        with patch.object(driver.base, 'PROTOCOL', protocol), patch.dict(TEAMS):
-            ts3 = importlib.import_module('ts3_train')
-        self.addCleanup(sys.modules.pop, 'ts3_train', None)
-
-        class ConfigWritten(Exception):
-            pass
-
-        runner = Mock(t_env=0)
-        runner.get_env_info.return_value = dict(n_agents=5, n_actions=16, state_shape=20)
-        fingerprints = []
-        for overrides, weighted in (({}, True), ({'state_weighted_screening': False}, False)):
-            producer = dict(protocol, **overrides)
-            argv = ['ts3_train.py', '--role', 'prefix', '--seed', '3535', '--group', 'N']
-            with self.subTest(weighted=weighted), tempfile.TemporaryDirectory() as out, \
-                    patch.dict(os.environ, {'MARL_RUN_DIR': out}), patch.object(sys, 'argv', argv), \
-                    patch.object(ts3, 'P', producer), patch.object(ts3.base, 'EpisodeRunner', return_value=runner), \
-                    patch.object(ts3, 'episode_spec', side_effect=ConfigWritten):
-                with self.assertRaises(ConfigWritten):
-                    ts3.main()
-                config = json.loads((Path(out) / 'config.json').read_text())
-                expected = first_stage(ROOT, 'ts3', producer, 3535, True)
-                self.assertIs(config['state_weighted_screening'], weighted)
-                self.assertIs(expected['training']['state_weighted_screening'], weighted)
-                self.assertEqual(first_stage(ROOT, 'ts3', producer, 3535, True, config), expected)
-                fingerprints.append(fingerprint(expected))
-        self.assertEqual(len(set(fingerprints)), 2)
-
 
 class RegistryTests(unittest.TestCase):
     def setUp(self):
@@ -326,33 +273,6 @@ class RegistryTests(unittest.TestCase):
         path.write_bytes(path.read_bytes()[:12])
         with self.assertRaisesRegex(ValueError, 'Cannot load PyTorch'):
             validate_checkpoint_archive(path, legacy=True)
-
-    def test_ts3_requires_its_continuation_and_screening_artifacts(self):
-        spec = first_stage(ROOT, 'ts3', ts3_protocol(), 3535, True)
-        parent = self.runs / 'ts3'
-        for name in ('launch.json', 'protocol.json', 'env_info.json', 'evaluations.jsonl',
-                     'selection.json', 'prefix_initial_agent.th'):
-            write(parent / name, {})
-        write(parent / 'config.json', dict(algorithm=spec['algorithm'], seed=spec['seed'], role='prefix'))
-        write(parent / 'launcher_status.json', dict(state='exited', exit_code=0))
-        write(parent / 'status.json', dict(status='completed', phase=0, t_env=spec['steps']))
-        checkpoint = parent / 'models' / f"phase0_{spec['task']}_{spec['steps']}"
-        for name in ('agent.th', 'mixer.th', 'opt.th', 'targets.th'):
-            write(checkpoint / name, {})
-        screen = parent / 'detections' / f"{spec['task']}_{spec['steps']}" / 'screen_input.th'
-        write(screen, {})
-        write(parent / 'return_state.th', {})
-        with self.assertRaisesRegex(ValueError, 'prefix_state.th'):
-            self.registry.register(parent, spec)
-        write(parent / 'prefix_state.th', {})
-        screen.unlink()
-        with self.assertRaisesRegex(ValueError, 'screen_input.th'):
-            self.registry.register(parent, spec)
-        write(screen, {})
-        self.registry.register(parent, spec)
-        self.assertEqual(self.registry.find(spec), parent.resolve())
-        self.assertIsNone(self.registry.find(self.spec))
-
 
 if __name__ == '__main__':
     unittest.main()

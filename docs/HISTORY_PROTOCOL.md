@@ -1,3 +1,5 @@
+> 历史记录：该训练入口已退役，以下命令仅适用于原始提交及运行源码快照。
+
 # VDN task-specific scores and training-history analysis
 
 Authorized 2026-11-03: VDN baseline, seeds3535/2222/1111, mirror5v5 Stalker(S), Zealot(Z), Colossus(C),2M environment steps/stage, all six permutations. No neuron intervention. Existing TS4 state-weighted activation score, shared Agent A1=net[2], A2=net[4],64 units each; do not modify existing scoring implementation.

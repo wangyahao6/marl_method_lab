@@ -181,6 +181,17 @@
       "actual_run_count": 3
     },
     {
+      "id": "smacv2-sequence-4b68acef1b03a375",
+      "environment_id": "smacv2",
+      "task_ids": [
+        "smacv2-task-67b317024cd24e11",
+        "smacv2-task-5a472769b05ceed3",
+        "smacv2-task-d41994c4b003f489",
+        "smacv2-task-80cbf1fa7d0e38e7"
+      ],
+      "actual_run_count": 0
+    },
+    {
       "id": "smacv2-sequence-72de8011921ad99c",
       "environment_id": "smacv2",
       "task_ids": [
@@ -2710,10 +2721,6 @@
         "A"
       ],
       "sources": [
-        "configs/continual/neuron_protection/chi/ts5_vdn_1ff_chi.json",
-        "configs/continual/task_transfer/ts5.json",
-        "configs/continual/task_transfer/ts5_0p5m.json",
-        "configs/continual/task_transfer/ts5_1m.json",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:configs/continual/neuron_protection/chi/ts5_vdn_1ff_chi.json",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:configs/continual/task_transfer/ts5.json",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:configs/continual/task_transfer/ts7.json",
@@ -2804,10 +2811,6 @@
         "B"
       ],
       "sources": [
-        "configs/continual/neuron_protection/chi/ts5_vdn_1ff_chi.json",
-        "configs/continual/task_transfer/ts5.json",
-        "configs/continual/task_transfer/ts5_0p5m.json",
-        "configs/continual/task_transfer/ts5_1m.json",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:configs/continual/neuron_protection/chi/ts5_vdn_1ff_chi.json",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:configs/continual/task_transfer/ts5.json",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:configs/continual/task_transfer/ts7.json",
@@ -3542,9 +3545,6 @@
         "colossus"
       ],
       "sources": [
-        "configs/continual/neuron_protection/chi/szc_vdn64_er_a2_chi.json",
-        "configs/continual/neuron_protection/chi/szc_vdn64_ft_a2_chi.json",
-        "configs/continual/neuron_protection/chi/szc_vdn64_ft_a2_chi_1m.json",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:configs/continual/neuron_protection/chi/szc_vdn64_er_a2_chi.json",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:configs/continual/neuron_protection/chi/szc_vdn64_ft_a2_chi.json",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:configs/continual/neuron_protection/chi/szc_vdn64_ft_a2_chi_1m.json",
@@ -3739,10 +3739,6 @@
         "E"
       ],
       "sources": [
-        "configs/continual/neuron_protection/chi/ts5_vdn_1ff_chi.json",
-        "configs/continual/task_transfer/ts5.json",
-        "configs/continual/task_transfer/ts5_0p5m.json",
-        "configs/continual/task_transfer/ts5_1m.json",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:configs/continual/neuron_protection/chi/ts5_vdn_1ff_chi.json",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:configs/continual/task_transfer/ts5.json",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:configs/continual/task_transfer/ts7.json",
@@ -3924,10 +3920,6 @@
         "D"
       ],
       "sources": [
-        "configs/continual/neuron_protection/chi/ts5_vdn_1ff_chi.json",
-        "configs/continual/task_transfer/ts5.json",
-        "configs/continual/task_transfer/ts5_0p5m.json",
-        "configs/continual/task_transfer/ts5_1m.json",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:configs/continual/neuron_protection/chi/ts5_vdn_1ff_chi.json",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:configs/continual/task_transfer/ts5.json",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:configs/continual/task_transfer/ts7.json",
@@ -4154,9 +4146,6 @@
         "zealot"
       ],
       "sources": [
-        "configs/continual/neuron_protection/chi/szc_vdn64_er_a2_chi.json",
-        "configs/continual/neuron_protection/chi/szc_vdn64_ft_a2_chi.json",
-        "configs/continual/neuron_protection/chi/szc_vdn64_ft_a2_chi_1m.json",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:configs/continual/neuron_protection/chi/szc_vdn64_er_a2_chi.json",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:configs/continual/neuron_protection/chi/szc_vdn64_ft_a2_chi.json",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:configs/continual/neuron_protection/chi/szc_vdn64_ft_a2_chi_1m.json",
@@ -4723,6 +4712,7 @@
         "B"
       ],
       "sources": [
+        "configs/continual/task_transfer/ts4.json",
         "configs/continual/task_transfer/ts5_var_0p5m.json"
       ],
       "associated_run_count": 0
@@ -4832,6 +4822,7 @@
         "A"
       ],
       "sources": [
+        "configs/continual/task_transfer/ts4.json",
         "configs/continual/task_transfer/ts5_var_0p5m.json"
       ],
       "associated_run_count": 0
@@ -4853,9 +4844,6 @@
         "stalker"
       ],
       "sources": [
-        "configs/continual/neuron_protection/chi/szc_vdn64_er_a2_chi.json",
-        "configs/continual/neuron_protection/chi/szc_vdn64_ft_a2_chi.json",
-        "configs/continual/neuron_protection/chi/szc_vdn64_ft_a2_chi_1m.json",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:configs/continual/neuron_protection/chi/szc_vdn64_er_a2_chi.json",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:configs/continual/neuron_protection/chi/szc_vdn64_ft_a2_chi.json",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:configs/continual/neuron_protection/chi/szc_vdn64_ft_a2_chi_1m.json",
@@ -6333,6 +6321,7 @@
         "D"
       ],
       "sources": [
+        "configs/continual/task_transfer/ts4.json",
         "configs/continual/task_transfer/ts5_var_0p5m.json"
       ],
       "associated_run_count": 0
@@ -7634,6 +7623,7 @@
         "C"
       ],
       "sources": [
+        "configs/continual/task_transfer/ts4.json",
         "configs/continual/task_transfer/ts5_var_0p5m.json"
       ],
       "associated_run_count": 0
@@ -7960,10 +7950,6 @@
         "C"
       ],
       "sources": [
-        "configs/continual/neuron_protection/chi/ts5_vdn_1ff_chi.json",
-        "configs/continual/task_transfer/ts5.json",
-        "configs/continual/task_transfer/ts5_0p5m.json",
-        "configs/continual/task_transfer/ts5_1m.json",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:configs/continual/neuron_protection/chi/ts5_vdn_1ff_chi.json",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:configs/continual/task_transfer/ts5.json",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:configs/continual/task_transfer/ts7.json",
@@ -9552,10 +9538,6 @@
         "ts5"
       ],
       "sources": [
-        "configs/continual/neuron_protection/chi/ts5_vdn_1ff_chi.json",
-        "configs/continual/task_transfer/ts5.json",
-        "configs/continual/task_transfer/ts5_0p5m.json",
-        "configs/continual/task_transfer/ts5_1m.json",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:configs/continual/neuron_protection/chi/ts5_vdn_1ff_chi.json",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:configs/continual/task_transfer/ts5.json",
         "git:3726b2264615fcdfb136ca37f9490d7bd6508438:configs/continual/neuron_protection/chi/ts5_vdn_1ff_chi.json",
@@ -9637,6 +9619,28 @@
       "actual_run_count": 3,
       "reported_complete_result_count": 0,
       "evidence_level": "actual_runs"
+    },
+    {
+      "id": "smacv2-task_sequence-4b68acef1b03a375",
+      "environment_id": "smacv2",
+      "kind": "task_sequence",
+      "task_ids": [
+        "smacv2-task-67b317024cd24e11",
+        "smacv2-task-5a472769b05ceed3",
+        "smacv2-task-d41994c4b003f489",
+        "smacv2-task-80cbf1fa7d0e38e7"
+      ],
+      "name": "A → B → C → D",
+      "protocol_ids": [
+        "ts4"
+      ],
+      "sources": [
+        "configs/continual/task_transfer/ts4.json"
+      ],
+      "task_sequence_id": "smacv2-sequence-4b68acef1b03a375",
+      "actual_run_count": 0,
+      "reported_complete_result_count": 0,
+      "evidence_level": "code_only"
     },
     {
       "id": "smacv2-task_sequence-72de8011921ad99c",
@@ -10945,9 +10949,6 @@
         "szc_vdn64_ft_a2_chi_1m"
       ],
       "sources": [
-        "configs/continual/neuron_protection/chi/szc_vdn64_er_a2_chi.json",
-        "configs/continual/neuron_protection/chi/szc_vdn64_ft_a2_chi.json",
-        "configs/continual/neuron_protection/chi/szc_vdn64_ft_a2_chi_1m.json",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:configs/continual/neuron_protection/chi/szc_vdn64_er_a2_chi.json",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:configs/continual/neuron_protection/chi/szc_vdn64_ft_a2_chi.json",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:configs/continual/neuron_protection/chi/szc_vdn64_ft_a2_chi_1m.json",
@@ -12154,30 +12155,6 @@
       "benchmark_id": "unknown"
     },
     {
-      "path": "configs/continual/neuron_protection/chi/szc_vdn64_er_a2_chi.json",
-      "protocol_id": "szc_vdn64_er_a2_chi",
-      "environment_id": "smacv2",
-      "benchmark_id": "smacv2-task_sequence-bdbf9ef08ffb9e39"
-    },
-    {
-      "path": "configs/continual/neuron_protection/chi/szc_vdn64_ft_a2_chi.json",
-      "protocol_id": "szc_vdn64_ft_a2_chi",
-      "environment_id": "smacv2",
-      "benchmark_id": "smacv2-task_sequence-bdbf9ef08ffb9e39"
-    },
-    {
-      "path": "configs/continual/neuron_protection/chi/szc_vdn64_ft_a2_chi_1m.json",
-      "protocol_id": "szc_vdn64_ft_a2_chi_1m",
-      "environment_id": "smacv2",
-      "benchmark_id": "smacv2-task_sequence-bdbf9ef08ffb9e39"
-    },
-    {
-      "path": "configs/continual/neuron_protection/chi/ts5_vdn_1ff_chi.json",
-      "protocol_id": "ts5",
-      "environment_id": "smacv2",
-      "benchmark_id": "smacv2-task_sequence-26e758052b569cbf"
-    },
-    {
       "path": "configs/continual/neuron_protection/softprotect/location_AWV_switch_1111.json",
       "protocol_id": "softprotect_location_AWV_switch_seed1111_20261030",
       "environment_id": "smacv2",
@@ -12304,34 +12281,16 @@
       "benchmark_id": "smac_sequence-task_sequence-e70e7df0926506b2"
     },
     {
-      "path": "configs/continual/task_transfer/history.json",
-      "protocol_id": "vdn_task_history_20261103",
-      "environment_id": "smacv2",
-      "benchmark_id": "unknown"
-    },
-    {
       "path": "configs/continual/task_transfer/knife_fig6.json",
       "protocol_id": "marl_method_lab_softprotect_reference_20261030",
       "environment_id": "smacv2",
       "benchmark_id": "unknown"
     },
     {
-      "path": "configs/continual/task_transfer/ts5.json",
-      "protocol_id": "ts5",
+      "path": "configs/continual/task_transfer/ts4.json",
+      "protocol_id": "ts4",
       "environment_id": "smacv2",
-      "benchmark_id": "smacv2-task_sequence-26e758052b569cbf"
-    },
-    {
-      "path": "configs/continual/task_transfer/ts5_0p5m.json",
-      "protocol_id": "ts5",
-      "environment_id": "smacv2",
-      "benchmark_id": "smacv2-task_sequence-26e758052b569cbf"
-    },
-    {
-      "path": "configs/continual/task_transfer/ts5_1m.json",
-      "protocol_id": "ts5",
-      "environment_id": "smacv2",
-      "benchmark_id": "smacv2-task_sequence-26e758052b569cbf"
+      "benchmark_id": "smacv2-task_sequence-4b68acef1b03a375"
     },
     {
       "path": "configs/continual/task_transfer/ts5_var_0p5m.json",

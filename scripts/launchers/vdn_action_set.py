@@ -8,7 +8,7 @@ def build(a, p, out, env, selection=None):
     from action_set_protocol import validate, validate_fork
 
     if (a.protocol in (DEFAULT_PROTOCOL, LEGACY_DEFAULT_PROTOCOL) or a.map or a.steps is not None or a.set
-            or a.ts3_role or a.scenario or a.ts3_group != 'N'):
+            or a.scenario):
         p.error('SMACv2 preference training takes its complete sequence and settings from a named --protocol JSON')
     try:
         raw, parts = selection or load_action_protocol(a.protocol)

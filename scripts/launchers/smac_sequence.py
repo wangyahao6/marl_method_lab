@@ -10,8 +10,7 @@ def build(a, p, out, env, selection=None):
 
     if a.protocol in (DEFAULT_PROTOCOL, LEGACY_DEFAULT_PROTOCOL):
         p.error('smac_sequence requires --protocol configs/continual/smac_sequence/{marines,sz}.json')
-    if (a.map or a.steps is not None or a.set or a.ts3_role or a.scenario
-            or a.ts3_group != 'N'
+    if (a.map or a.steps is not None or a.set or a.scenario
             or a.parent or a.preference_role or a.capture_timing):
         p.error('SMAC sequence takes its complete sequence and settings from a named --protocol JSON')
     try:

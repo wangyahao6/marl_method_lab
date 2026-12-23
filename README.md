@@ -44,10 +44,6 @@ MARL 方法研究代码库，基于 ReBorn 固定提交建立。开发主版本�
 
 A/W/V soft protection is configurable; see docs/METHODS.md and docs/EXPERIMENTS.md. The explicitly authorized seed-1111 task-switch queue has four locations A, W, V, A+W+V, each 4M steps. Its live state and generated report are in `results/location_ablation_seed1111/`; this is separate from all previously stopped queues. Launch is not a completed result.
 
-## 2026-11-03 VDN task/history analysis
-
-Authorized three seeds3535/2222/1111, mirror S/Z/C,2M per stage, all six permutations. Shared-prefix tree90M actual nominal steps; max2 new workers. See [protocol](docs/HISTORY_PROTOCOL.md), queue scripts/run_history.py, results results/vdn_task_history_20261103/. No intervention; A1/A2 endpoint scores. Launch is not completion.
-
 ## 2026-11-04 independent network similarity
 
 Offline CPU comparison of completed VDN S/Z/C endpoints, scratch/one-prior/two-prior/prior-only. See [protocol](docs/NETWORK_SIMILARITY_PROTOCOL.md). No new training. Results runs/vdn_network_similarity_20261104_attempt001/.
@@ -58,3 +54,5 @@ Offline CPU comparison of completed VDN S/Z/C endpoints, scratch/one-prior/two-p
 Server-wide admission now uses the [unified scheduler](docs/SCHEDULER.md), default six active tasks. Current Local GEM and Selection Matched plans are imported in full. All ordinary run.py launches share this admission limit.
 
 TS3 和 TS4 已撤销。SZC 旧实验仍可通过结果索引查询。
+
+历史 hetero/TS3/旧 TS4/任务历史训练入口已退役；原实验使用各自源码快照复现。当前 TS4 为变人数 SMACv2 序列，不受影响。

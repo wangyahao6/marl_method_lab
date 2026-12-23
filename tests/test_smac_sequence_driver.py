@@ -25,7 +25,7 @@ sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "drivers/continual"))
 
 
-with patch.dict(os.environ, {"MARL_PROTOCOL": str(ROOT / "configs/continual/task_transfer/ts5.json")}):
+with patch.dict(os.environ, {"MARL_PROTOCOL": str(ROOT / "configs/continual/task_transfer/ts5_var_0p5m.json")}):
     import smac_sequence_train as driver  # noqa: E402
 
 from continual_methods import validate_continual_method  # noqa: E402
