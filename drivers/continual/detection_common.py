@@ -4,7 +4,7 @@ import time
 import numpy as np
 import torch as th
 
-LAYER_PATHS = dict(A='agent.net.2',
+LAYER_PATHS = dict(A='agent.net.1',
                    W='mixer.hyper_w_final.2', V='mixer.V.2')
 
 
@@ -32,7 +32,7 @@ class Capture:
     def __init__(self, mac, mixer):
         self.active = False
         self.handles = []
-        modules = dict(A=mac.agent.net[2],
+        modules = dict(A=mac.agent.net[1],
                        W=mixer.hyper_w_final[2], V=mixer.V[2])
         for name, module in modules.items():
             def observe(module, inputs, output, name=name):

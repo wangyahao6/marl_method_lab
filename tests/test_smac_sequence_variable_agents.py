@@ -41,8 +41,6 @@ MARINES_STATE = 338     # 13m ally(13x13)+enemy(13x12) without last-action state
 SZ_STATE = 216          # 3s5z ally(8x13)+enemy(8x12)
 MARINES_LIMIT = 150     # 13m limit
 SZ_LIMIT = 100          # 3s5z limit
-# The frozen all-one activation gate of the single-FF agent carries no gradient.
-FROZEN_PARAMETERS = ("net.2.weight",)
 
 
 def spec(n_agents, n_actions, obs_dim, state_dim, episode_limit):
@@ -309,13 +307,12 @@ class VariableAgentTrainingTest(unittest.TestCase):
             before = {name: value.clone() for name, value in self.mac.agent.state_dict().items()}
             self.learner.train(sample, t_env=1000 * (step + 1), episode_num=step)
             for name, value in self.mac.agent.state_dict().items():
-                if value.dtype.is_floating_point and name not in FROZEN_PARAMETERS:
+                if value.dtype.is_floating_point:
                     self.assertFalse(th.equal(value, before[name]), f"{name} did not update")
             losses.append(bool(th.isfinite(th.tensor(1.0))))
         self.assertTrue(all(losses))
         for name, value in self.mac.agent.state_dict().items():
-            if name not in FROZEN_PARAMETERS:
-                self.assertFalse(th.equal(value, starting[name]), f"{name} never changed")
+            self.assertFalse(th.equal(value, starting[name]), f"{name} never changed")
 
     def test_vdn_mixer_still_sums_agent_q_values(self):
         agent_qs = th.rand(2, 3, 13, dtype=th.float32)

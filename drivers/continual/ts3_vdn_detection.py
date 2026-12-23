@@ -17,7 +17,7 @@ def select(learner,args,fifo,out=None,*,save_input=True,state_weighted=True):
             History.save(out/'screen_input.th', dict(batch=cpu,args=vars(args),agent=cpu_snapshot(learner.mac.agent)))
         batch=copy.deepcopy(cpu);batch.to(args.device)
         mac=controllers[args.mac](batch.scheme,batch.groups,args);mac.agent.load_state_dict(learner.mac.agent.state_dict());mac.agent.to(args.device);mac.agent.eval()
-        layer, index = 'A', 2
+        layer, index = 'A', 1
         captured=[];handle=mac.agent.net[index].register_forward_hook(lambda m,i,o:captured.append(o.detach()))
         mac.init_hidden(batch.batch_size)
         try:

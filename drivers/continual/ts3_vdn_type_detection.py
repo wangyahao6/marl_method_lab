@@ -17,7 +17,7 @@ def select(learner,args,fifo,out):
         History.save(out/'screen_input.th', dict(batch=cpu,args=vars(args),agent=cpu_snapshot(learner.mac.agent),types=types.tolist()))
         batch=copy.deepcopy(cpu);batch.to(args.device)
         mac=controllers[args.mac](batch.scheme,batch.groups,args);mac.agent.load_state_dict(learner.mac.agent.state_dict());mac.agent.to(args.device);mac.agent.eval()
-        captured=[];handle=mac.agent.net[2].register_forward_hook(lambda m,i,o:captured.append(o.detach().clone()))
+        captured=[];handle=mac.agent.net[1].register_forward_hook(lambda m,i,o:captured.append(o.detach().clone()))
         mac.init_hidden(batch.batch_size)
         try:q=th.stack([mac.forward(batch,t=t) for t in range(batch.max_seq_length)],1)[:,:-1]
         finally:handle.remove()

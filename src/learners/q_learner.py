@@ -82,26 +82,6 @@ class QLearner:
         self.neu_avg = {}
         self.mask = {}
 
-        # The number of agents can change between continual tasks; the hook reads
-        # the count of the batch currently being trained instead of a fixed value.
-        self.active_agents = args.n_agents
-        for (name, module) in self.mac.agent.named_modules():  # time need to be added
-            if isinstance(module, ActivateLayer):
-                self.mask[module.name] = th.ones_like(module.weight, device=args.device,dtype=th.int)
-                self.neu_data[module.name] = th.zeros_like(module.weight, device=args.device)
-                def hook(module, fea_in, fea_out):
-                    n_agents = getattr(self.mac, "current_agents", self.active_agents)
-                    if fea_out.shape[0] % n_agents:
-                        raise ValueError("activation batch is not divisible by the agent count")
-                    fea_out = fea_out.reshape(-1, n_agents, fea_out.shape[1]) # t(batch*agent, dim)  avg of each time
-                    mean_act = th.mean(fea_out, dim=0)
-                    if self.neu_data[module.name].shape != mean_act.shape:
-                        self.neu_data[module.name] = mean_act
-                    else:
-                        self.neu_data[module.name] = self.neu_data[module.name] + mean_act
-                    return None
-                module.register_forward_hook(hook=hook)
-
         for (name, module) in self.mixer.named_modules():
             if isinstance(module, ActivateLayer):
                 self.mask[module.name] = th.ones_like(module.weight, device=args.device, dtype=th.int)
@@ -140,7 +120,6 @@ class QLearner:
             preference.begin_update()
         # Get the relevant quantities
         n_agents = batch["obs"].shape[2]
-        self.active_agents = n_agents
         rewards = batch["reward"][:, :-1]
         actions = batch["actions"][:, :-1]
         terminated = batch["terminated"][:, :-1].float()

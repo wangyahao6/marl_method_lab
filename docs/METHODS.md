@@ -4,7 +4,7 @@
 
 ## 标准 Agent
 
-VDN 与 QMIX 共用 [SingleFFRNNAgent](../src/modules/agents/single_ff_rnn_agent.py)，注册键为 `single_ff_rnn`。输入依次经过 Linear(64)、ReLU、默认恒等的 ActivateLayer、GRUCell(64) 和动作 Q 输出层。单前馈层指 GRU 前只有一个 Linear。各实验独立训练权重。
+VDN 与 QMIX 共用 [SingleFFRNNAgent](../src/modules/agents/single_ff_rnn_agent.py)，注册键为 `single_ff_rnn`。输入依次经过 Linear(64)、ReLU、GRUCell(64) 和动作 Q 输出层。单前馈层指 GRU 前只有一个 Linear。各实验独立训练权重。
 
 | 预设 | Mixer | Mixer 隐藏宽度 |
 | --- | --- | --- |
@@ -13,7 +13,7 @@ VDN 与 QMIX 共用 [SingleFFRNNAgent](../src/modules/agents/single_ff_rnn_agent
 | `qmix_1ff` | QMixer | 32 |
 | `qmix_padded`、`qmix_attn` | PaddedQMixer、AttentionQMixer | 32 |
 
-表中为当前主线 YAML。原版 SMAC 序列的 `qmix` 由驱动解析为 PopulationQMixer。显式选择 PIA 时使用独立的实体编码 Agent。复现旧实验时以原提交和保存的配置为准，旧双前馈层和 128 维检查点不能直接加载到标准 Agent。
+表中为当前主线 YAML。原版 SMAC 序列的 `qmix` 由驱动解析为 PopulationQMixer。显式选择 PIA 时使用独立的实体编码 Agent。复现旧实验时以原提交和保存的配置为准，包含旧门控权重、双前馈层或 128 维的检查点不能直接加载到标准 Agent。
 
 算法与神经元干预是两个维度：例如QMIX是算法，ReBorn/ReDo是附加干预。以下为代码存在性与入口整理，不表示已逐项复现或验证论文效果。
 
@@ -35,7 +35,7 @@ VDN 与 QMIX 共用 [SingleFFRNNAgent](../src/modules/agents/single_ff_rnn_agent
 
 ## 单层前馈 VDN
 
-通过 `scripts/run.py --suite smac --method baseline` 使用，`--algorithm` 指定 `vdn_1ff` 或 `vdn`，其余参数沿用同一入口的静态任务用法。TS5 单层基线使用 `--suite smacv2 --protocol configs/continual/task_transfer/ts5.json`，按 TS7 的 A–E 双边精确阵容从头训练，每阶段 2M，使用逐任务 ε 衰减。按每 100k 步和阶段末取当前任务最近 32 局，用当前模型复算唯一前馈层 A（`agent.net[2]`）的状态加权活动。记录全宽归一化分数、top-3 和严格 >3 名单，不改变训练。
+通过 `scripts/run.py --suite smac --method baseline` 使用，`--algorithm` 指定 `vdn_1ff` 或 `vdn`，其余参数沿用同一入口的静态任务用法。TS5 单层基线使用 `--suite smacv2 --protocol configs/continual/task_transfer/ts5.json`，按 TS7 的 A–E 双边精确阵容从头训练，每阶段 2M，使用逐任务 ε 衰减。按每 100k 步和阶段末取当前任务最近 32 局，用当前模型复算唯一前馈层 A（`agent.net[1]`）的状态加权活动。记录全宽归一化分数、top-3 和严格 >3 名单，不改变训练。
 
 ## 组间动作偏好回放（IGAPR）
 
@@ -81,7 +81,7 @@ shapley_selected_frpr 和 random_selected_frpr 在原 FRPR 有效动作对上应
 ## Configurable soft-protection locations (2026-10-30)
 
 The continual QMIX driver now accepts any configured subset of A/W/V:
-- A: `agent.net[2]`, the first shared-agent ReLU output (64 units). Associated parameters: `agent.net[0]` input rows/bias and `agent.net[3]` output columns. This is neither the second Agent ReLU nor the GRU.
+- A: `agent.net[1]`, the first shared-agent ReLU output (64 units). Associated parameters: `agent.net[0]` input rows/bias and `agent.rnn.weight_ih` input columns.
 - W: `mixer.hyper_w_final[2]`; V: `mixer.V[2]` (64 units each), with the same incoming rows/bias and outgoing columns as the previous W/V implementation.
 
 For A, each state's activity is the mean absolute activation over agent histories. The state weight is the same counterfactual team-Q sensitivity c/mean(c) used for W/V. Thus A_j = sum_state omega(state) * mean_agent abs(z_agent,j) / N. Thresholding remains strictly >3 within each eligible layer. Shared Agent parameters are scaled once, not five times. Only configured layers are screened/protected/recorded. All-one frozen gates and shared output biases stay outside protection; target copies follow the original schedule. Protection scales the post-RMSprop increment, preserving optimizer state. Latest selection replacement and 100k-step linear recovery are unchanged.

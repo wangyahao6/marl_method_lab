@@ -20,7 +20,7 @@ def select(learner,args,fifo,out):
         mac=controllers[args.mac](batch.scheme,batch.groups,args);mix=QMixer(args)
         mac.agent.load_state_dict(learner.mac.agent.state_dict());mix.load_state_dict(learner.mixer.state_dict());mac.agent.to(args.device);mix.to(args.device)
         captured={'A':[]};handles=[]
-        for key,module in [('A',mac.agent.net[2])]:handles.append(module.register_forward_hook(lambda m,i,o,key=key:captured[key].append(o.detach().clone())))
+        for key,module in [('A',mac.agent.net[1])]:handles.append(module.register_forward_hook(lambda m,i,o,key=key:captured[key].append(o.detach().clone())))
         mac.init_hidden(batch.batch_size)
         q=th.stack([mac.forward(batch,t=t) for t in range(batch.max_seq_length)],1)
         for h in handles:h.remove()

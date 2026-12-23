@@ -22,7 +22,7 @@ def score(learner,args,cpu):
         mac=controllers[args.mac](batch.scheme,batch.groups,args)
         mac.agent.load_state_dict(learner.mac.agent.state_dict());mac.agent.to(args.device);mac.agent.eval()
         captured={'A':[]}
-        handles=[module.register_forward_hook(lambda m,i,o,key=key:captured[key].append(o.detach())) for key,module in [('A',mac.agent.net[2])]]
+        handles=[module.register_forward_hook(lambda m,i,o,key=key:captured[key].append(o.detach())) for key,module in [('A',mac.agent.net[1])]]
         mac.init_hidden(batch.batch_size)
         q=th.stack([mac.forward(batch,t=t) for t in range(batch.max_seq_length)],1)[:,:-1]
         for h in handles:h.remove()

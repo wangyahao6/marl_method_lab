@@ -30,7 +30,7 @@ def main():
     assert before==after and mac.hidden_states is hidden
     # Recompute shared-agent activity explicitly over state-agent pairs.
     captured=[]
-    h=mac.agent.net[2].register_forward_hook(lambda m,i,o:captured.append(o.detach()))
+    h=mac.agent.net[1].register_forward_hook(lambda m,i,o:captured.append(o.detach()))
     with th.no_grad():
         mac.init_hidden(batch.batch_size)
         qs=th.stack([mac.forward(batch,t=k) for k in range(batch.max_seq_length)],1)

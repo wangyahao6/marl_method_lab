@@ -118,8 +118,8 @@ def main():
         runner.setup(scheme, groups, preprocess, mac)
         learner = learners[args.learner](mac, buffer.scheme, logger, args)
         # Native statistics hooks retain graphs and are irrelevant to Figure 2.
-        # Remove observers only; network operations and all-one frozen gates stay.
-        for network in (mac.agent, learner.target_mac.agent, learner.mixer, learner.target_mixer):
+        # Remove only the mixer observers.
+        for network in (learner.mixer, learner.target_mixer):
             for module in network.modules():
                 if isinstance(module, ActivateLayer):
                     module._forward_hooks.clear()

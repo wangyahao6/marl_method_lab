@@ -433,7 +433,7 @@ def main():
                     layer['sets']['above_threshold'] = (
                         None if scores is None else [i for i, value in enumerate(scores)
                                                       if value > detection['threshold']])
-                    path = 'agent.net[2]'
+                    path = 'agent.net[1]'
                     append(out/'neuron_detections.jsonl', dict(record, layer=name, layer_path=path, **layer))
                     metrics.neurons(phase, task, runner.t_env, name,
                                     {'weighted_activity': layer['activity'], 'normalized_score': scores},

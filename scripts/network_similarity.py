@@ -34,7 +34,7 @@ def forward(cfg,state,batch):
     args=SimpleNamespace(**dict(cfg,device='cpu',use_cuda=False))
     mac=REGISTRY[args.mac](batch.scheme,batch.groups,args);mac.agent.load_state_dict(state);mac.agent.eval();mac.init_hidden(batch.batch_size)
     captured={'A':[]}
-    handles=[module.register_forward_hook(lambda m,i,o,k=k:captured[k].append(o.detach().clone())) for k,module in [('A',mac.agent.net[2])]]
+    handles=[module.register_forward_hook(lambda m,i,o,k=k:captured[k].append(o.detach().clone())) for k,module in [('A',mac.agent.net[1])]]
     qs=th.stack([mac.forward(batch,t=t) for t in range(batch.max_seq_length-1)],1)
     for h in handles:h.remove()
     lengths=batch['filled'].squeeze(-1).sum(1)-1

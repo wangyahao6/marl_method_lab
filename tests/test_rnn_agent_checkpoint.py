@@ -30,7 +30,8 @@ class StandardAgentTest(unittest.TestCase):
     def test_agent_forward_and_strict_checkpoint_round_trip(self):
         args = SimpleNamespace(rnn_hidden_dim=64, n_actions=7)
         model = SingleFFRNNAgent(11, args)
-        self.assertEqual(sum(isinstance(layer, nn.Linear) for layer in model.net), 1)
+        self.assertEqual([type(layer) for layer in model.net], [nn.Linear, nn.ReLU])
+        self.assertTrue(all(p.requires_grad for p in model.parameters()))
         x, h = torch.randn(3, 11), model.init_hidden().expand(3, -1)
         q, next_h = model(x, h)
         expected = model.rnn(torch.relu(model.net[0](x)), h)
@@ -44,6 +45,6 @@ class StandardAgentTest(unittest.TestCase):
         args = SimpleNamespace(rnn_hidden_dim=64, n_actions=7)
         model = SingleFFRNNAgent(11, args)
         state = model.state_dict()
-        state['net.3.weight'] = torch.zeros(64, 64)
-        with self.assertRaises(RuntimeError):
-            model.load_state_dict(state)
+        for key, tensor in [('net.3.weight', torch.zeros(64, 64)), ('net.2.weight', torch.ones(64))]:
+            with self.subTest(key=key), self.assertRaises(RuntimeError):
+                model.load_state_dict({**state, key: tensor})

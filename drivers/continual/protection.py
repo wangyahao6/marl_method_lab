@@ -45,7 +45,7 @@ def screen(mac, mixer, batch, config, enumerate_check=False):
     captured = []
     handle = None
     if 'A' in config['layers']:
-        handle = mac.agent.net[2].register_forward_hook(
+        handle = mac.agent.net[1].register_forward_hook(
             lambda module, inputs, output: captured.append(output.detach()))
     try:
         mac.init_hidden(batch.batch_size)
@@ -121,9 +121,10 @@ class SoftProtection:
         self.params = []
         for label in config['layers']:
             network = networks[label]
+            outgoing = learner.mac.agent.rnn.weight_ih if label == 'A' else network[3].weight
             for name, param, axis in [('input_weight', network[0].weight, 0),
                                       ('input_bias', network[0].bias, 0),
-                                      ('output_weight', network[3].weight, 1)]:
+                                      ('output_weight', outgoing, 1)]:
                 self.params.append((label, name, param, axis))
         self.masks = [th.zeros_like(p, dtype=th.bool) for _, _, p, _ in self.params]
         self.protected = {label: [] for label in config['layers']}

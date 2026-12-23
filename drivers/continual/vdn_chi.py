@@ -9,7 +9,7 @@ from ts4_diagnostics import vdn_sensitivity
 
 
 PROBE_EPISODES = 32
-LAYER_INDICES = {'A': 2}
+LAYER_INDICES = {'A': 1}
 
 
 def decision_masks(batch):

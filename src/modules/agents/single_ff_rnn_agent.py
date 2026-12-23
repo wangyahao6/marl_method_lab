@@ -1,6 +1,5 @@
 import torch.nn as nn
 
-from modules.layers.act_layer import ActivateLayer
 from modules.layers.trhr import TRHRReLU
 
 
@@ -13,7 +12,6 @@ class SingleFFRNNAgent(nn.Module):
         self.net = nn.Sequential(
             nn.Linear(input_shape, self.hidden_dim),
             nn.ReLU(inplace=True),
-            ActivateLayer(self.hidden_dim, "A"),
         )
         if getattr(args, "trhr", None):
             self.net[1] = TRHRReLU(self.hidden_dim, args.n_agents, args.trhr)

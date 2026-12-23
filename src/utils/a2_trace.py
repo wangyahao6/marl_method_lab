@@ -20,7 +20,7 @@ class A2Trace:
         self.adjusted = set()
         self.recovered = set()
         self.window_updates = window_updates
-        self.layer = agent.net[2]
+        self.layer = agent.net[1]
         self.linear = agent.net[0]
         self.width = self.linear.out_features
         self.streak = th.zeros(self.width, dtype=th.long)
