@@ -36,6 +36,14 @@ The per-task TD buffer is cleared at switch. pear_validation supplies separate
 validation seeds and enables ties. final_seeds are reserved for final evaluation.
 Set uses positive_gap 0.25 with positive_selector max or hysteresis, without a cap.
 
+## TS4
+
+[TS4 协议](../configs/continual/task_transfer/ts4.json)使用 SMACv2。前三段分别为 5S、7Z、3C 镜像，D 为 7Z 对 6Z1S。每段 500k，累计 2M。B 和 D 的我方相同，历史池及评价按阶段分别记录。每 25k 步和阶段末复测全部已见任务。PEAR 独立验证和独立终评各使用每任务 128 局。默认 padding，可选 pia。历史 `--suite ts4` 为旧驱动别名。
+
+```sh
+.venv/bin/python scripts/run.py --suite smacv2 --task TS4 --architecture pia --algorithm qmix --method tkpr_cpr_simple_truncated_softplus --seed 2222 --run-id ts4_preview --dry-run
+```
+
 ## TS5-VAR-0.5M
 
 [协议](../configs/continual/task_transfer/ts5_var_0p5m.json)使用 SMACv2 的 ExactProtoss 和变人数驱动。双方镜像，依次为 5S → 7Z → 3C → 4S6Z → 2Z3C。沿用 TS5-0.5M 的累计阶段边界，每 500k 步切换一次，总计 2.5M。每 25k 步及阶段末复测全部已见任务，每任务 32 局。

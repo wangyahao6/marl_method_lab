@@ -11,10 +11,11 @@ FAMILIES = {
 def route(a, parser):
     requested = a.suite
     default = a.protocol in (DEFAULT_PROTOCOL, LEGACY_DEFAULT_PROTOCOL)
-    if a.task == "ts5-var-0.5m":
+    generated = {"ts4": "ts4", "ts5-var-0.5m": "ts5_var_0p5m"}
+    if a.task in generated:
         if requested != "smacv2" or not default:
-            parser.error("use --suite smacv2 --task ts5-var-0.5m without --protocol")
-        a.protocol = "configs/continual/task_transfer/ts5_var_0p5m.json"
+            parser.error(f"use --suite smacv2 --task {a.task} without --protocol")
+        a.protocol = f"configs/continual/task_transfer/{generated[a.task]}.json"
         a.family, a.suite = "smacv2", "smac_sequence"
         return
     if requested == "smac":
@@ -36,8 +37,8 @@ def route(a, parser):
         if not isinstance(spec, dict):
             parser.error("expected a JSON protocol object")
         key = spec.get("id", "")
-        if spec.get("group") == "ts5_var":
-            a.task = "ts5-var-0.5m"
+        if spec.get("group") in ("ts4", "ts5_var"):
+            a.task = "ts4" if spec["group"] == "ts4" else "ts5-var-0.5m"
             a.family, a.suite = "smacv2", "smac_sequence"
             return
         if "scenarios" in spec:
@@ -61,7 +62,7 @@ def route(a, parser):
             chi = a.suite == "ts4" or spec.get("intervention") == "single_ff_chi_comparison"
             a.method = a.method or ("softprotect_chi" if chi else "baseline")
     if a.architecture and a.suite != "smac_sequence":
-        parser.error("--architecture is for Marines, SZ or TS5-VAR-0.5M")
+        parser.error("--architecture is for Marines, SZ, TS4 or TS5-VAR-0.5M")
     # Old launch commands, scheduler plans and checkpoint evaluators retain
     # their original driver keys. Only family names are advertised.
     for family, drivers in FAMILIES.items():

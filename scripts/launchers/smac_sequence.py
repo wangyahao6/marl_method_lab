@@ -5,7 +5,7 @@ from .common import DEFAULT_PROTOCOL, LEGACY_DEFAULT_PROTOCOL, ROOT, LaunchSpec,
 
 
 def build(a, p, out, env, selection=None):
-    from smac_sequence_protocol import validate
+    from smac_sequence_protocol import GENERATED, validate
     import sc2_runtime
 
     if a.protocol in (DEFAULT_PROTOCOL, LEGACY_DEFAULT_PROTOCOL):
@@ -29,9 +29,9 @@ def build(a, p, out, env, selection=None):
         p.error(str(exc))
     env["MARL_PROTOCOL"] = str(out / "protocol.json")
     # The continual driver pins SC2PATH to the same runtime; record it explicitly.
-    variable = protocol["group"] == "ts5_var"
+    variable = protocol["group"] in GENERATED
     if variable != (getattr(a, "family", "smac") == "smacv2"):
-        p.error("TS5-VAR requires smacv2, Marines and SZ require smac")
+        p.error("TS4 and TS5-VAR require smacv2, Marines and SZ require smac")
     sc2path = str(sc2_runtime.CONTINUAL_SC2PATH if variable else sc2_runtime.SEQUENCE_SC2PATH)
     env['SC2PATH'] = sc2path
     report = sc2_runtime.runtime_report(names=['32x32_flat'] if variable else protocol['tasks'], sc2path=sc2path)

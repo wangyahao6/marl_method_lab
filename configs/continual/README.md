@@ -31,7 +31,7 @@
 
 ## SZC-1M
 
-TS3、TS4 已撤销。历史 SZC 的 CHI 协议通过 `--suite smacv2` 选择，阶段参数使用 `--transfer-role`。
+TS3、旧 TS4 已撤销。新 [TS4](task_transfer/ts4.json) 使用 `--suite smacv2 --task TS4`，历史 `--suite ts4` 保留原义。历史 SZC 的 CHI 协议通过 `--suite smacv2` 选择，阶段参数使用 `--transfer-role`。
 
 2026-11-19 新增每任务 1M 的 S→Z→C 版本，累计阈值为 1M/2M/3M，完整路径名义 3M 训练环境步，在阈值后的完整回合结束切换。
 

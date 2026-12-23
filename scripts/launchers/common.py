@@ -68,9 +68,9 @@ def resolve_selection(a):
             requested, configured = getattr(a, key), raw[key]
             if key == "algorithm":
                 requested, configured = canonical_preset(requested), canonical_preset(configured)
-                if raw.get("group") in ("marines", "sz", "ts5_var") and requested == "qmix":
+                if raw.get("group") in ("marines", "sz", "ts4", "ts5_var") and requested == "qmix":
                     requested = "qmix_population"
-                if raw.get("group") in ("marines", "sz", "ts5_var") and configured == "qmix":
+                if raw.get("group") in ("marines", "sz", "ts4", "ts5_var") and configured == "qmix":
                     configured = "qmix_population"
             if requested not in (None, configured):
                 raise ValueError(f"--{key} conflicts with component selection")

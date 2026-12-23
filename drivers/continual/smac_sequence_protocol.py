@@ -51,18 +51,28 @@ def _settings(values, defaults, required=()):
     return {**defaults, **values}
 
 
+GENERATED = {"ts4": tuple("ABCD"), "ts5_var": tuple("ABCDE")}
+
+
+def roster(protocol, task):
+    team = protocol["teams"][task]
+    if protocol["group"] == "ts5_var":
+        return dict(ally=team, enemy=team)
+    return team
+
+
 def validate(protocol, algorithm, method):
     """Validate the task sequence and settings for the selected method."""
     if not isinstance(protocol, dict):
         raise ValueError("protocol must be a JSON object")
-    allowed = SUPPORTED_KEYS | {"teams", "phase_boundary"} if protocol.get("group") == "ts5_var" else SUPPORTED_KEYS
+    allowed = SUPPORTED_KEYS | {"teams", "phase_boundary"} if protocol.get("group") in GENERATED else SUPPORTED_KEYS
     unknown = set(protocol) - allowed
     if unknown:
         raise ValueError(f"unknown SMACSequence protocol keys: {sorted(unknown)}")
     if protocol.get("architecture", "padding") not in ("padding", "pia"):
         raise ValueError("architecture must be padding or pia")
     group = protocol.get("group")
-    variable = group == "ts5_var"
+    variable = group in GENERATED
     if not variable and group not in smac_sequence_maps.SEQUENCES:
         raise ValueError(f"group must be one of {sorted(smac_sequence_maps.SEQUENCES)}")
     if algorithm not in ALGORITHMS:
@@ -70,7 +80,7 @@ def validate(protocol, algorithm, method):
     if method not in METHODS:
         raise ValueError(f"method must be one of {METHODS}")
 
-    expected = tuple("ABCDE") if variable else smac_sequence_maps.sequence(group)
+    expected = GENERATED[group] if variable else smac_sequence_maps.sequence(group)
     tasks = protocol.get("tasks")
     if not isinstance(tasks, list) or tuple(tasks) != expected:
         raise ValueError(f"SMACSequence {group} tasks must be exactly {list(expected)} in that order")
@@ -86,16 +96,22 @@ def validate(protocol, algorithm, method):
             raise ValueError("stage steps must be a positive integer")
     if variable:
         if protocol.get("phase_boundary") != "cumulative":
-            raise ValueError("TS5-VAR uses cumulative phase boundaries")
+            raise ValueError("SMACv2 variable sequences use cumulative phase boundaries")
         teams = protocol.get("teams")
         if not isinstance(teams, dict) or set(teams) != set(tasks):
-            raise ValueError("TS5-VAR needs a mirror composition for every task")
-        for team in teams.values():
-            if (not isinstance(team, list) or len(team) != 3 or
-                    any(type(x) is not int or x < 0 for x in team) or not sum(team)):
-                raise ValueError("expected nonempty [Stalker, Zealot, Colossus] counts")
-        largest = max(map(sum, teams.values()))
-        sizes = dict(max_agents=largest, max_enemies=largest, n_actions=6+largest)
+            raise ValueError("expected one composition per stage")
+        counts = []
+        for task in tasks:
+            sides = roster(protocol, task)
+            if not isinstance(sides, dict) or set(sides) != {"ally", "enemy"}:
+                raise ValueError("expected ally and enemy compositions")
+            for team in sides.values():
+                if (not isinstance(team, list) or len(team) != 3 or
+                        any(type(x) is not int or x < 0 for x in team) or not sum(team)):
+                    raise ValueError("expected nonempty [Stalker, Zealot, Colossus] counts")
+            counts.append((sum(sides["ally"]), sum(sides["enemy"])))
+        agents, enemies = map(max, zip(*counts))
+        sizes = dict(max_agents=agents, max_enemies=enemies, n_actions=6+enemies)
     else:
         sizes = smac_sequence_maps.check_group(tasks)
 

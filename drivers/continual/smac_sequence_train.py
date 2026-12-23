@@ -23,7 +23,7 @@ from continual_methods import build as build_continual_method
 from continual_methods.base import scalar_diagnostics
 from smac_sequence_replay import SMACSequenceReplay
 from smac_sequence_metrics import retention_row
-from smac_sequence_protocol import IGAPR_METHOD, PREFERENCE_METHODS
+from smac_sequence_protocol import GENERATED, IGAPR_METHOD, PREFERENCE_METHODS, roster
 from common.pear import task_block
 from common.runtime import rng_state, restore_rng
 from common.checkpoints import restore_networks_and_optimizer, parameter_hash
@@ -45,7 +45,7 @@ from learners.ranking_preference import RankingPreference
 from learners.value_cloning import METHOD as VALUE_CLONING_METHOD, ValueCloningPreference
 
 # PySC2 rejects duplicate registrations when both map packages are imported.
-if base.PROTOCOL.get("group") == "ts5_var":
+if base.PROTOCOL.get("group") in GENERATED:
     from variable_protoss import VariableProtoss
     os.environ["SC2PATH"] = str(sc2_runtime.CONTINUAL_SC2PATH)
     base.environments["variable_protoss"] = VariableProtoss
@@ -73,7 +73,7 @@ def config(protocol, seed, out):
     if protocol["method"] in PREFERENCE_METHODS:
         cfg[protocol["method"]] = protocol[protocol["method"]]
     # Only generated SMACv2 teams use the Protoss preset.
-    if protocol["group"] == "ts5_var":
+    if protocol["group"] in GENERATED:
         cfg.update(env="variable_protoss", pia_own_width=11)
     else:
         cfg["env_args"] = {}
@@ -86,14 +86,13 @@ def config(protocol, seed, out):
 
 
 def task_env_args(args, protocol, task, seed):
-    if protocol["group"] == "ts5_var":
+    if protocol["group"] in GENERATED:
         env = copy.deepcopy(args.env_args)
-        team = protocol["teams"][task]
-        n = sum(team)
-        env["capability_config"].update(n_units=n, n_enemies=n)
+        sides = roster(protocol, task)
+        env["capability_config"].update(n_units=sum(sides["ally"]), n_enemies=sum(sides["enemy"]))
         env.update(seed=seed, game_version=protocol.get("sc2_game_version", "4.10"),
                    task=task, sizes=protocol["sizes"], architecture=args.architecture,
-                   rosters={task: dict(ally=team, enemy=team)})
+                   rosters={task: sides})
         return env
     info = smac_sequence_maps.map_info(task)
     sizes = protocol["sizes"]
@@ -121,12 +120,13 @@ def task_layout(info):
 
 def runtime_report(protocol):
     """Resolved SC2 runtime, map files and final parameter table for one run."""
-    if protocol["group"] == "ts5_var":
+    if protocol["group"] in GENERATED:
         from smacv2.env.starcraft2.maps.smac_maps import map_param_registry
         info = map_param_registry["10gen_protoss"]
         report = sc2_runtime.runtime_report([info["map_name"]], sc2_runtime.CONTINUAL_SC2PATH)
         report["parameters"] = [
-            dict(task=t, n_agents=sum(team), n_enemies=sum(team), team=team,
+            dict(task=t, n_agents=sum(roster(protocol, t)["ally"]),
+                 n_enemies=sum(roster(protocol, t)["enemy"]), team=team,
                  episode_limit=info["limit"], limit_source="smacv2_registry")
             for t, team in protocol["teams"].items()]
         return report

@@ -1,0 +1,25 @@
+{
+  "id": "ts4",
+  "group": "ts4",
+  "description": "SMACv2 TS4. Counts in Stalker, Zealot, Colossus order.",
+  "tasks": ["A", "B", "C", "D"],
+  "teams": {
+    "A": {"ally": [5, 0, 0], "enemy": [5, 0, 0]},
+    "B": {"ally": [0, 7, 0], "enemy": [0, 7, 0]},
+    "C": {"ally": [0, 0, 3], "enemy": [0, 0, 3]},
+    "D": {"ally": [0, 7, 0], "enemy": [1, 6, 0]}
+  },
+  "stages": [
+    {"task": "A", "steps": 500000},
+    {"task": "B", "steps": 500000},
+    {"task": "C", "steps": 500000},
+    {"task": "D", "steps": 500000}
+  ],
+  "phase_boundary": "cumulative",
+  "epsilon_on_switch": "per_task",
+  "replay_on_switch": "ft",
+  "sc2_game_version": "4.10",
+  "evaluation": {"seeds": [91001, 91002], "episodes_per_seed": 16, "interval": 25000, "task_seed_stride": 100},
+  "reference_validation": {"version": 2, "comparison": "ge", "seeds": [92001, 92002, 92003, 92004], "episodes_per_seed": 32, "task_seed_stride": 100},
+  "final_evaluation": {"seeds": [93001, 93002, 93003, 93004], "episodes_per_seed": 32, "task_seed_stride": 100}
+}
