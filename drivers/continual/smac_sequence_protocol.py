@@ -12,7 +12,7 @@ from common.value_cloning import (
     validate_settings as validate_value_cloning,
 )
 
-ALGORITHMS = ("qmix", "vdn", "vdn_1ff", "vdn_1ff_128")
+ALGORITHMS = ("qmix", "vdn", "vdn_1ff")
 
 PREFERENCE_METHODS = ("topk_preference", IGAPR_METHOD, VALUE_CLONING_METHOD)
 METHODS = ("baseline", *PREFERENCE_METHODS)

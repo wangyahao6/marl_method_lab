@@ -48,18 +48,10 @@ class TS3Protection:
         agent=self.learner.mac.agent; result={}
         if not self.layer:return result
         v=th.tensor(self.schedule.values(t_env)[self.layer],device=agent.net[0].weight.device)
-        if self.layer=='A':
-            result={'net.0.weight':v[:,None].expand_as(agent.net[0].weight),
-                    'net.0.bias':v,
-                    'rnn.weight_ih':v[None,:].expand_as(agent.rnn.weight_ih)}
-        elif self.layer=='A1':
-            result={'net.0.weight':v[:,None].expand_as(agent.net[0].weight),
-                    'net.0.bias':v,'net.3.weight':v[None,:].expand_as(agent.net[3].weight)}
-        else:
-            result={'net.3.weight':v[:,None].expand_as(agent.net[3].weight),
-                    'net.3.bias':v,'rnn.weight_ih':v[None,:].expand_as(agent.rnn.weight_ih)}
-        if not self.protect_output:
-            del result['net.3.weight' if self.layer == 'A1' else 'rnn.weight_ih']
+        result = {'net.0.weight': v[:, None].expand_as(agent.net[0].weight),
+                  'net.0.bias': v}
+        if self.protect_output:
+            result['rnn.weight_ih'] = v[None, :].expand_as(agent.rnn.weight_ih)
         return result
 
     @th.no_grad()

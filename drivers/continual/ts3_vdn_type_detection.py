@@ -1,4 +1,4 @@
-"""A2 type-conditioned score>3 union under exact VDN team sensitivity."""
+"""A type-conditioned score>3 union under exact VDN team sensitivity."""
 import copy
 import numpy as np
 import torch as th
@@ -17,7 +17,7 @@ def select(learner,args,fifo,out):
         History.save(out/'screen_input.th', dict(batch=cpu,args=vars(args),agent=cpu_snapshot(learner.mac.agent),types=types.tolist()))
         batch=copy.deepcopy(cpu);batch.to(args.device)
         mac=controllers[args.mac](batch.scheme,batch.groups,args);mac.agent.load_state_dict(learner.mac.agent.state_dict());mac.agent.to(args.device);mac.agent.eval()
-        captured=[];handle=mac.agent.net[4].register_forward_hook(lambda m,i,o:captured.append(o.detach().clone()))
+        captured=[];handle=mac.agent.net[2].register_forward_hook(lambda m,i,o:captured.append(o.detach().clone()))
         mac.init_hidden(batch.batch_size)
         try:q=th.stack([mac.forward(batch,t=t) for t in range(batch.max_seq_length)],1)[:,:-1]
         finally:handle.remove()
@@ -33,5 +33,5 @@ def select(learner,args,fifo,out):
             ids=np.flatnonzero(scores>3).tolist() if scores is not None else None
             sets[name]=ids;records[name]=dict(activity=None if activity is None else activity.tolist(),scores=None if scores is None else scores.tolist(),selected=ids,agent_state_pairs=int(mask.sum()))
         chosen=sorted(set(sets['stalker'])|set(sets['zealot'])) if all(sets[t] is not None for t in ['stalker','zealot']) else None
-        return {'A2':dict(sets=dict(overall=chosen,stalker=sets['stalker'],zealot=sets['zealot'],overall_threshold=sets['overall']),group_statistics=records,states=int(good.sum()),c_mean=cm,selection='type_threshold_union',threshold_beta=3,defined=chosen is not None)}
+        return {'A':dict(sets=dict(overall=chosen,stalker=sets['stalker'],zealot=sets['zealot'],overall_threshold=sets['overall']),group_statistics=records,states=int(good.sum()),c_mean=cm,selection='type_threshold_union',threshold_beta=3,defined=chosen is not None)}
     finally:restore_rng(saved)

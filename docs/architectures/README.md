@@ -2,11 +2,13 @@
 
 [architectures.json](architectures.json)登记共享循环 Agent 与 VDN Mixer 的骨架，复用现有 [Catalog](../results/catalog.json)、[运行索引](../results/run_index.csv)与[环境／任务索引](../environments/README.md)。`build`从运行记录自动更新运行数及种子，不手工维护第二份统计。
 
+当前训练只使用 `vdn_1ff_h64`。表中的其他骨架仅供历史索引核对，复现需切换至原提交。
+
 | architecture_id | Agent / 主干前向路径 | H | 配置入口 |
 | --- | --- | --- | --- |
-| `vdn_2ff_h64` | `rnn` / Linear → ReLU → ActivateLayer → Linear → ReLU → GRUCell → Q head | 64 | `src/config/algs/vdn.yaml`；宽度来自 `src/config/default.yaml` |
-| `vdn_1ff_h64` | `single_ff_rnn` / Linear → ReLU → ActivateLayer → GRUCell → Q head | 64 | `src/config/algs/vdn_1ff.yaml` |
-| `vdn_1ff_h128` | `single_ff_rnn` / Linear → ReLU → ActivateLayer → GRUCell → Q head | 128 | `src/config/algs/vdn_1ff_128.yaml` |
+| `vdn_2ff_h64` | `rnn` / Linear → ReLU → ActivateLayer → Linear → ReLU → GRUCell → Q head | 64 | 历史版本的 `vdn.yaml`，已停用 |
+| `vdn_1ff_h64` | `single_ff_rnn` / Linear → ReLU → ActivateLayer → GRUCell → Q head | 64 | `vdn.yaml`、`vdn_1ff.yaml` |
+| `vdn_1ff_h128` | `single_ff_rnn` / Linear → ReLU → ActivateLayer → GRUCell → Q head | 128 | 历史版本的 `vdn_1ff_128.yaml`，已停用 |
 
 三者的 H 同时是前馈层和 GRU 隐藏维度，Mixer 均为 `VDNMixer`，对 Agent Q 求和。输入维度和动作数由环境决定，不另造骨架 ID。`act_layer.py`及其中 `ActivateLayer` 类属于网络骨架组件：它每次前向执行乘法，默认门权重为单位值。方法对该门权重的选择和修改属于方法干预，不改变模块归属；可选 TRHR 及方法的门控／更新行为继续属于方法配置，不增加骨架类别。旧 `RNNAgent` 的未使用 `fc1` 不在实际前向路径上，不能被算成第三个前馈层。
 

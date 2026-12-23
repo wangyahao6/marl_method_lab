@@ -1,4 +1,4 @@
-"""Target-rate control for the A2 ReLU of the shared VDN agent."""
+"""Target-rate control for the hidden ReLU of the shared VDN agent."""
 from contextlib import contextmanager
 
 import torch as th

@@ -1,4 +1,4 @@
-"""Boolean-union actual RMSprop increments, A1/A2; frozen boundary screening."""
+"""Boolean-union actual RMSprop increments, A; frozen boundary screening."""
 import copy
 import numpy as np
 import torch as th
@@ -19,8 +19,8 @@ def select(learner,args,fifo,out):
         batch=copy.deepcopy(cpu);batch.to(args.device)
         mac=controllers[args.mac](batch.scheme,batch.groups,args);mix=QMixer(args)
         mac.agent.load_state_dict(learner.mac.agent.state_dict());mix.load_state_dict(learner.mixer.state_dict());mac.agent.to(args.device);mix.to(args.device)
-        captured={'A1':[],'A2':[]};handles=[]
-        for key,module in [('A1',mac.agent.net[2]),('A2',mac.agent.net[4])]:handles.append(module.register_forward_hook(lambda m,i,o,key=key:captured[key].append(o.detach().clone())))
+        captured={'A':[]};handles=[]
+        for key,module in [('A',mac.agent.net[2])]:handles.append(module.register_forward_hook(lambda m,i,o,key=key:captured[key].append(o.detach().clone())))
         mac.init_hidden(batch.batch_size)
         q=th.stack([mac.forward(batch,t=t) for t in range(batch.max_seq_length)],1)
         for h in handles:h.remove()
@@ -29,7 +29,7 @@ def select(learner,args,fifo,out):
         c,_=sensitivity(mix,q[:,:-1][good],batch['actions'][:,:-1].squeeze(-1)[good],batch['avail_actions'][:,:-1][good],batch['state'][:,:-1][good])
         types=np.array([x[1] for x in fifo]);flat=np.broadcast_to(types[:,None,:],(*good.shape,args.n_agents))[good.cpu().numpy()]
         result={}
-        for idx,key in enumerate(['A1','A2'],1):
+        for idx,key in enumerate(['A'],1):
             z=th.stack([v.reshape(batch.batch_size,args.n_agents,-1) for v in captured[key]],1)[:,:-1][good].abs().cpu().numpy().astype(float)
             scores={};sets={};undefined=float(c.mean())<=0
             for group,mask in [('overall',np.ones(z.shape[:2],bool)),('stalker',flat=='stalker'),('zealot',flat=='zealot')]:
@@ -50,14 +50,14 @@ def select(learner,args,fifo,out):
 class AgentProtection:
     def __init__(self,learner,selection,group,record):
         self.learner=learner;self.active=False;self.t_env=0;self.count=0;self.record=record;agent=learner.mac.agent
-        entries=[('net.0.weight',agent.net[0].weight),('net.0.bias',agent.net[0].bias),('net.3.weight',agent.net[3].weight),('net.3.bias',agent.net[3].bias),('rnn.weight_ih',agent.rnn.weight_ih)]
+        entries=[('net.0.weight',agent.net[0].weight),('net.0.bias',agent.net[0].bias),('rnn.weight_ih',agent.rnn.weight_ih)]
         masks={name:th.zeros_like(p,dtype=th.bool) for name,p in entries};self.ids={}
         if group!='N':
-            kind=group[0];which=group[1:]
-            for layer,n in [('A1','1'),('A2','2')]:
-                ids=selection[layer][kind] if n in which else [];self.ids[layer]=ids
-                if layer=='A1':masks['net.0.weight'][ids]=True;masks['net.0.bias'][ids]=True;masks['net.3.weight'][:,ids]=True
-                else:masks['net.3.weight'][ids,:]=True;masks['net.3.bias'][ids]=True;masks['rnn.weight_ih'][:,ids]=True
+            ids = selection['A'][group[0]]
+            self.ids['A'] = ids
+            masks['net.0.weight'][ids] = True
+            masks['net.0.bias'][ids] = True
+            masks['rnn.weight_ih'][:, ids] = True
         self.entries=[(name,p,masks[name]) for name,p in entries if masks[name].any()]
         self.unique_parameters=sum(int(mask.sum()) for _,p,mask in self.entries)
         self.original=learner.optimiser.step;learner.optimiser.step=self.step

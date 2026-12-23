@@ -51,7 +51,7 @@ def main():
                    help='SMAC: --map or --task. SMACv2: --protocol or --task ts5-var-0.5m. LBF: built-in or --protocol.')
     p.add_argument('--task', choices=('marines', 'sz', 'ts5-var-0.5m'), type=str.lower)
     p.add_argument('--architecture', choices=('padding','pia'), help='SMAC sequence agent (default: padding)')
-    p.add_argument('--algorithm',choices=['qmix','qmix_1ff','qmix_padded','qmix_attn','qplex','dmix','rmix','vdn','vdn_1ff','vdn_1ff_128'],
+    p.add_argument('--algorithm',choices=['qmix','qmix_1ff','qmix_padded','qmix_attn','qplex','dmix','rmix','vdn','vdn_1ff'],
                    help='SMAC sequences, SMACv2 preferences and LBF default to vdn_1ff')
     p.add_argument('--method',choices=['baseline','reborn','redo','reset','softprotect','trhr','softprotect_chi',*preference_methods],
                    help='SMAC sequences and SMACv2 preferences default to topk_preference')
@@ -88,7 +88,7 @@ def main():
         p.error('--algorithm and --method are required for this suite')
     if a.ts3_group is None:
         if a.method == 'softprotect_chi' and a.ts3_role in ('full', 'branch'):
-            a.ts3_group = 'A2_chi' if a.algorithm == 'vdn' else 'A_chi'
+            a.ts3_group = 'A_chi'
         else:
             a.ts3_group = 'N'
 

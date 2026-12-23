@@ -1,4 +1,6 @@
-# TRHR A2
+# TRHR A2（历史版本）
+
+当前静态 VDN 使用单前馈层，TRHR 的位置见[方法说明](METHODS.md#trhr)。
 
 目标激活率驱动的神经元稳态调节（Target-Rate Homeostatic Regulation）。首版是两层共享 RNN Agent 上的独立 VDN 干预，接入原版 SMAC 单任务。
 

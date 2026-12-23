@@ -84,7 +84,7 @@ def main():
             append(out/'transitions.jsonl',dict(phase=phase,task=task,actual_start=begin,nominal_end=end,active=protection.active,scale=.1 if protection.active else 1.,buffer_episodes=buffer.episodes_in_buffer,model_hash=base.parameter_hash(learner)))
             begin_environment_audit(runner, out, phase)
             for layer, ids in protection.ids.items():
-                width = mac.agent.net[0 if layer == 'A1' else 3].out_features
+                width = mac.agent.net[0].out_features
                 metrics.record('Mechanism', phase, task, begin,
                                {'protected_neuron_fraction': (len(ids) if protection.active else 0) / width},
                                event='phase_start', layer=layer)
@@ -117,7 +117,7 @@ def main():
             before_screen=digest([base.parameter_hash(learner),learner.optimiser.state_dict(),rng_state()])
             try:selection=select(learner,args,fifo,out);write(out/'selection.json',selection)
             except Exception:
-                write(out/'selection_error.json',dict(error=traceback.format_exc()));selection={k:dict(T=[],G=[],R=[],k=0,defined=False) for k in ['A1','A2']};write(out/'selection.json',selection)
+                write(out/'selection_error.json',dict(error=traceback.format_exc()));selection={k:dict(T=[],G=[],R=[],k=0,defined=False) for k in ['A']};write(out/'selection.json',selection)
             for layer, item in selection.items():
                 for group_name, scores in item.get('scores', {}).items():
                     metrics.neurons(phase, task, runner.t_env, layer,

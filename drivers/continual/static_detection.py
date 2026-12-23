@@ -60,8 +60,8 @@ class Detector:
         mac.agent.to(self.args.device);mix.to(self.args.device)
         for network in [mac.agent,mix]:
             for module in network.modules():module._forward_hooks.clear()
-        mac.agent.eval();mix.eval();capt={k:[] for k in ['A1','A2','H']};handles=[]
-        for k,m in [('A1',mac.agent.net[2]),('A2',mac.agent.net[4]),('H',mac.agent.rnn)]:
+        mac.agent.eval();mix.eval();capt={k:[] for k in ['A','H']};handles=[]
+        for k,m in [('A',mac.agent.net[2]),('H',mac.agent.rnn)]:
             handles.append(m.register_forward_hook(lambda m,i,o,k=k:capt[k].append(o.detach().clone())))
         mac.init_hidden(batch.batch_size)
         q=th.stack([mac.forward(batch,t=t) for t in range(batch.max_seq_length)],1)

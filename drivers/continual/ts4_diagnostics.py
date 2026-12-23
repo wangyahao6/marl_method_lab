@@ -21,8 +21,8 @@ def score(learner,args,cpu):
         batch=copy.deepcopy(cpu);batch.to(args.device)
         mac=controllers[args.mac](batch.scheme,batch.groups,args)
         mac.agent.load_state_dict(learner.mac.agent.state_dict());mac.agent.to(args.device);mac.agent.eval()
-        captured={'A1':[],'A2':[]}
-        handles=[module.register_forward_hook(lambda m,i,o,key=key:captured[key].append(o.detach())) for key,module in [('A1',mac.agent.net[2]),('A2',mac.agent.net[4])]]
+        captured={'A':[]}
+        handles=[module.register_forward_hook(lambda m,i,o,key=key:captured[key].append(o.detach())) for key,module in [('A',mac.agent.net[2])]]
         mac.init_hidden(batch.batch_size)
         q=th.stack([mac.forward(batch,t=t) for t in range(batch.max_seq_length)],1)[:,:-1]
         for h in handles:h.remove()
@@ -42,12 +42,11 @@ def score(learner,args,cpu):
 
 def vectors(agent):
     d={k:v.detach().cpu().numpy().copy() for k,v in agent.state_dict().items()}
-    return {'A1':np.concatenate([d['net.0.weight'],d['net.0.bias'][:,None],d['net.3.weight'].T],1),
-            'A2':np.concatenate([d['net.3.weight'],d['net.3.bias'][:,None],d['rnn.weight_ih'].T],1)}
+    return {'A':np.concatenate([d['net.0.weight'],d['net.0.bias'][:,None],d['rnn.weight_ih'].T],1)}
 
 def compare(old,new,old_vectors,new_vectors):
     result={}
-    for key in ['A1','A2']:
+    for key in ['A']:
         before=old[key];after=new[key];a=before['sets']['overall'];b=after['sets']['overall']
         delta=new_vectors[key]-old_vectors[key];absolute=np.sqrt((delta**2).mean(1));den=np.linalg.norm(old_vectors[key],axis=1);relative=np.linalg.norm(delta,axis=1)/np.maximum(den,1e-12)
         item=dict(parameter_rms_change=absolute.tolist(),parameter_relative_l2_change=relative.tolist())

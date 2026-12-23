@@ -1,5 +1,7 @@
 # MARL Method Lab
 
+VDN、QMIX 的[标准 Agent](docs/METHODS.md#标准-agent)统一为单前馈层 + GRU，宽度均为 64。
+
 [原版 SMAC Marines / SZ 变人数任务](docs/SMAC_SEQUENCES.md)
 
 MARL 方法研究代码库，基于 ReBorn 固定提交建立。开发主版本位于 `rl-navigation-ubuntu:/home/wyh/marl_method_lab`。方法代码完成验证和提交后，可按 AGENTS.md 同步至公开的 [GitHub 仓库](https://github.com/wangyahao6/marl_method_lab)。

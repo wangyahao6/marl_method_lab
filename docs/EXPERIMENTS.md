@@ -11,7 +11,9 @@
 新计划使用这三个环境名。旧命令保留兼容，启动记录中 request.family 是环境名，request.suite 是内部驱动。用 `--dry-run` 查看解析后的命令和配置。比较模型时同时记录 algorithm、architecture、agent 和 mixer，只在架构、输入语义和训练配置相容时共享初始模型与记忆。
 
 
-## 新实验默认设置（2026-11-29）
+## 新实验默认设置
+
+VDN 和 QMIX 统一使用[标准 Agent](METHODS.md#标准-agent) `single_ff_rnn`（64）。`_1ff` 后缀保留给既有协议。不同 QMIX 预设仍需核对 Mixer 宽度。历史双层、128 维实验使用原版本复现。
 
 2026-12-18 起，参考 Q 刷新和初始基准均采用每任务独立验证 128 局（4 个验证种子各 32 局）。验证种子与过程评测、阶段末报告及终评隔离。沿用所选方法的门控判据。历史运行按保存的协议解释。
 
@@ -191,7 +193,7 @@ Protocol: `configs/continual/neuron_protection/softprotect/aba_WV_A2_1M_3535_222
 
 Results/status: `results/aba_WV_A2_1M_seeds3535_2222_20261031/`. After training, independent final A evaluation (32 episodes/run) and per-seed curves/CSV/reports are generated under seed3535/ and seed2222/. The seed1111 2M schedule remains separate. Reusable run_aba.summarize now reads the seed and final phase budget from actual run config, rather than hardcoding the previous schedule. Direct checks: syntax and dry-run protocol; training/method code unchanged. No extra verification training or chat notification.
 
-## SZC 双层 VDN64 四方法重跑
+## SZC 双层 VDN64 四方法重跑（历史记录，仅适用于原提交）
 
 沿用任务历史实验的镜像 5v5 SZC 路径，累计阈值 2M、4M、6M 后结束当前完整回合。每种方法从头训练 seed 3535、2222。四组均采用逐任务 ε 与 FT 的 TD 回放；偏好方法的历史胜局数据仍供其约束使用。原 SZC 基线使用累计 ε 和跨阶段共享 TD 池，只作为不同协议的历史参照。
 

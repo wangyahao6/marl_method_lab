@@ -22,6 +22,13 @@ with patch.object(sys, 'path', [str(SCRIPT.parent), *sys.path]):
     SPEC.loader.exec_module(index)
 
 
+def historical_source(path):
+    # Resolve retired models only from a pinned, pre-migration Git tree.
+    return subprocess.check_output(
+        ['git', 'show', '237b53b3f5da81d32da66c3dfe0c1820b590a9d6:' + path],
+        cwd=SCRIPT.parents[1], text=True)
+
+
 class ExperimentIndexTest(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
@@ -50,7 +57,7 @@ class ExperimentIndexTest(unittest.TestCase):
                      'src/modules/agents/__init__.py', 'src/modules/mixers/vdn.py', 'src/modules/layers/act_layer.py'):
             target = self.root / path
             target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_text((SCRIPT.parents[1] / path).read_text())
+            target.write_text(historical_source(path))
         git('add', '.')
         git('-c', 'user.name=Index Test', '-c', 'user.email=index@example.invalid', 'commit', '-qm', 'architecture fixture')
         return git, git('rev-parse', 'HEAD')
@@ -153,7 +160,7 @@ class ExperimentIndexTest(unittest.TestCase):
         self.assertEqual(resolver.resolve(config, 'f' * 40, 'config')['architecture_source']['reason'], 'unavailable_code_version')
 
     def test_backbone_signature_ignores_format_and_empty_python_type_metadata(self):
-        text = (SCRIPT.parents[1] / 'src/modules/agents/rnn_agent.py').read_text()
+        text = historical_source('src/modules/agents/rnn_agent.py')
         expected = index.backbone_signature(text, 'RNNAgent', True)
         self.assertEqual(index.backbone_signature('# comment\n' + text, 'RNNAgent', True), expected)
         tree = ast.parse(text)

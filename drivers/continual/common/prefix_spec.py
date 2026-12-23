@@ -183,12 +183,11 @@ def first_stage(root, kind, protocol, seed, use_cuda, effective=None):
 
 def implementation(root, spec, sc2path):
     cfg = spec['training']
-    agent = {'rnn': 'rnn_agent', 'single_ff_rnn': 'single_ff_rnn_agent'}[cfg['agent']]
     mixer_file = "qmix" if cfg["mixer"] in ("qmix_padded", "qmix_attn") else cfg["mixer"]
-    paths = {*BASE_CODE, *MEMORY_CODE, f'src/modules/agents/{agent}.py',
+    paths = {*BASE_CODE, *MEMORY_CODE, 'src/modules/agents/single_ff_rnn_agent.py',
              f"src/modules/mixers/{mixer_file}.py",
              *(AP_CODE if spec['type'] == 'action-preference' else TS3_CODE)}
-    # TRHR is imported by both agents and the learner; A2Trace is also used by TS3 factorial.
+    # TRHR is imported by the shared agent and the learner; A2Trace is also used by TS3 factorial.
     paths.update(('src/modules/layers/trhr.py', 'src/utils/a2_trace.py'))
     vendor = root / 'vendor/smacv2/smacv2'
     paths.update(p.relative_to(root).as_posix() for p in (vendor / 'env/starcraft2').rglob('*.py'))

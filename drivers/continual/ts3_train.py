@@ -18,7 +18,6 @@ from hetero_protection import select as qmix_select
 from ts3_vdn_detection import select as vdn_select
 from ts3_vdn_type_detection import select as vdn_type_select
 from ts3_protection import TS3Protection
-from ts4_diagnostics import score as vdn_score_layers
 import vdn_chi
 from protection import rng_state,digest
 from memory import History
@@ -60,7 +59,7 @@ def select_scope(result):
         item['selection'] = 'overall_threshold_union'
         item['defined'] = scores is not None
     elif P.get('selection') == 'overall_threshold_union':
-        layer = result['A2']
+        layer = result['A']
         chosen = layer['sets']['overall_threshold']
         layer['sets']['overall'] = chosen
         layer['selection'] = 'overall_threshold_union'
@@ -202,7 +201,7 @@ def main():
         if TRACE:
             def record_trace(row):
                 trace_phase = row['phase']
-                trace_layer = 'A' if args.agent == 'single_ff_rnn' else 'A2'
+                trace_layer = 'A'
                 metrics.neurons(trace_phase, P['order'][trace_phase], row['t_env'], trace_layer,
                                 {'activation_rate': row['activation_rate']},
                                 event='activation_window', start_t_env=row['start_t_env'])
@@ -215,8 +214,6 @@ def main():
         initial_hashes = set()
         if gem_mode or (track_retention and o.role == 'resume'):
             initial_hashes.add(digest(initial_agent))
-            if hasattr(mac.agent, 'legacy_initial_state'):
-                initial_hashes.add(digest(mac.agent.legacy_initial_state(initial_agent)))
         if o.role=='branch':
             parent=Path(o.parent);state=th.load(parent/'prefix_state.th',map_location='cpu')
             restore_networks_and_optimizer(learner, state)
@@ -402,14 +399,14 @@ def main():
                 if FACTORIAL or CHI_COMPARISON:
                     result = vdn_select(learner, args, fifo, dest,
                                         state_weighted=getattr(args, 'state_weighted_screening', True))
-                elif algorithm == 'vdn':
+                elif algorithm in ('vdn', 'vdn_1ff'):
                     detector = vdn_type_select if P.get('selection') in ('type_threshold_union', 'overall_threshold_union') else vdn_select
                     result = detector(learner, args, fifo, dest)
                 else:
                     result = qmix_select(learner, args, fifo, dest)
                 result = select_scope(result)
             except Exception:
-                write(dest/'error.json',dict(error=traceback.format_exc()));result={key:dict(sets={'overall':None}) for key in ['A','A1','A2']}
+                write(dest/'error.json',dict(error=traceback.format_exc()));result={key:dict(sets={'overall':None}) for key in ['A']}
             write(dest/'result.json',result)
             for name, item in result.items():
                 scores = item.get('scores')
@@ -430,20 +427,13 @@ def main():
                           stage_end=boundary, episodes=len(fifo), width=args.rnn_hidden_dim,
                           threshold=detection['threshold'])
             try:
-                if args.agent == 'single_ff_rnn':
-                    layers = vdn_select(learner, args, fifo, save_input=False)
-                else:
-                    layers = vdn_score_layers(learner, args, combine([entry[0] for entry in fifo]))
+                layers = vdn_select(learner, args, fifo, save_input=False)
                 for name, layer in layers.items():
                     scores = layer['scores']
-                    if name != 'A':
-                        activity = layer['activity']
-                        layer['sets']['overall'] = (None if activity is None else sorted(
-                            sorted(range(len(activity)), key=lambda i: (-activity[i], i))[:args.top_k]))
                     layer['sets']['above_threshold'] = (
                         None if scores is None else [i for i, value in enumerate(scores)
                                                       if value > detection['threshold']])
-                    path = 'agent.net[4]' if name == 'A2' else 'agent.net[2]'
+                    path = 'agent.net[2]'
                     append(out/'neuron_detections.jsonl', dict(record, layer=name, layer_path=path, **layer))
                     metrics.neurons(phase, task, runner.t_env, name,
                                     {'weighted_activity': layer['activity'], 'normalized_score': scores},

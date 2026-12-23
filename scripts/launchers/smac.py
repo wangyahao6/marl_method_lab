@@ -23,22 +23,25 @@ def build(a, p, out, env, trhr, trhr_overrides):
         if '=' not in item:p.error('--set requires KEY=VALUE')
         key,value=item.split('=',1);d=cfg
         if key.split('.')[0] in ['name','seed','t_max','local_results_path','unique_token','evaluate','checkpoint_path']:p.error('use the dedicated training arguments; evaluation is a separate command')
+        if key in ('agent', 'rnn_hidden_dim') and a.algorithm.startswith(('vdn', 'qmix')):
+            if yaml.safe_load(value) != cfg[key]:
+                p.error('VDN and QMIX use single_ff_rnn with hidden width 64')
         if key in ['env_args.map_name','env_args.seed']:p.error('use --map / --seed')
         keys=key.split('.')
         for k in keys[:-1]: d=d.setdefault(k,{})
         d[keys[-1]]=yaml.safe_load(value)
     if trhr is not None:
         if (cfg['env'], cfg['mac'], cfg['agent'], cfg['learner'], cfg['mixer']) != (
-            'sc2', 'basic_mac', 'rnn', 'q_learner', 'vdn'
+            'sc2', 'basic_mac', 'single_ff_rnn', 'q_learner', 'vdn'
         ):
             p.error('TRHR requires the standard SMAC VDN controller, agent and learner')
         cfg['trhr'] = trhr
     if cfg.get('a2_trace') and (
         a.method not in ('baseline', 'trhr') or
         (cfg['env'], cfg['mac'], cfg['agent'], cfg['learner'], cfg['mixer'], cfg['runner'])
-        != ('sc2', 'basic_mac', 'rnn', 'q_learner', 'vdn', 'episode')
+        != ('sc2', 'basic_mac', 'single_ff_rnn', 'q_learner', 'vdn', 'episode')
     ):
-        p.error('a2_trace requires static SMAC two-layer VDN baseline or TRHR')
+        p.error('a2_trace requires static SMAC single-FF VDN baseline or TRHR')
     # Supply a fully merged config to Sacred through a simple dedicated entrypoint.
     command=[sys.executable,str(ROOT/'scripts/smac_entry.py'),str(out/'config.json')]
     details={'config':cfg,'preset':preset}

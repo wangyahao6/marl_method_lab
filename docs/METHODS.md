@@ -2,7 +2,18 @@
 
 [持续学习组合配置与参考更新规则](../configs/continual/components/README.md)
 
-QMIX 的预设分别选择 Agent 和 Mixer。qmix 使用双层 rnn 和 QMixer，qmix_1ff 使用 single_ff_rnn 和 QMixer，qmix_padded 与 qmix_attn 分别换用 PaddedQMixer 和 AttentionQMixer。原版 SMAC 中 PIA 负责智能体侧的实体编码，可搭配 VDN 求和或 PopulationQMixer。
+## 标准 Agent
+
+VDN 与 QMIX 共用 [SingleFFRNNAgent](../src/modules/agents/single_ff_rnn_agent.py)，注册键为 `single_ff_rnn`。输入依次经过 Linear(64)、ReLU、默认恒等的 ActivateLayer、GRUCell(64) 和动作 Q 输出层。单前馈层指 GRU 前只有一个 Linear。各实验独立训练权重。
+
+| 预设 | Mixer | Mixer 隐藏宽度 |
+| --- | --- | --- |
+| `vdn`、`vdn_1ff` | VDN 求和 | 无 |
+| `qmix` | QMixer | 64 |
+| `qmix_1ff` | QMixer | 32 |
+| `qmix_padded`、`qmix_attn` | PaddedQMixer、AttentionQMixer | 32 |
+
+表中为当前主线 YAML。原版 SMAC 序列的 `qmix` 由驱动解析为 PopulationQMixer。显式选择 PIA 时使用独立的实体编码 Agent。复现旧实验时以原提交和保存的配置为准，旧双前馈层和 128 维检查点不能直接加载到标准 Agent。
 
 算法与神经元干预是两个维度：例如QMIX是算法，ReBorn/ReDo是附加干预。以下为代码存在性与入口整理，不表示已逐项复现或验证论文效果。
 
@@ -21,19 +32,10 @@ QMIX 的预设分别选择 Agent 和 Mixer。qmix 使用双层 rnn 和 QMixer，
 - QMIX/VDN共用q_learner；QPLEX用dmaq_qatten_learner；DMIX用iqn_learner；RMIX用rmix_learner。
 - `reset`只按作者代码作周期重置称呼，不直接等同其他论文的Reset或Shrink-and-Perturb。
 - ReDo是ReBorn仓库自己的回收实现，不宣称与ReDo原作者代码逐项相同。KNIFE尚未实现。
-- Agent保留ReBorn两层ReLU MLP后接GRU，以及其ActivateLayer，不能默认等于其他PyMARL网络结构。
 
 ## 单层前馈 VDN
 
-| 原版 SMAC 静态任务 baseline 配置 | GRU 前的隐藏层 | 前馈与 GRU 宽度 |
-| --- | --- | --- |
-| `vdn` | ReBorn 的两层 Linear + ReLU | 64（默认） |
-| `vdn_1ff` | 单层 Linear + ReLU | 64 |
-| `vdn_1ff_128` | 单层 Linear + ReLU | 128 |
-
-单层配置的 Agent 路径为 Linear → ReLU → A 诊断门 → GRUCell → 线性 Q 输出头。A 门为原仓库的冻结全一门，用于采集活动值。两套配置沿用 VDN 的共享控制器、求和 Mixer、QLearner 与其他训练参数。宽度同时作用于前馈层和 GRU，因此 64 与 128 的对比涉及两处容量变化。每种结构使用各自的 checkpoint。
-
-通过 `scripts/run.py --suite smac --method baseline` 使用，`--algorithm` 指定 `vdn_1ff` 或 `vdn_1ff_128`，其余参数沿用同一入口的静态任务用法。TS5 单层基线使用 `--suite smacv2 --protocol configs/continual/task_transfer/ts5.json`，按 TS7 的 A–E 双边精确阵容从头训练，每阶段 2M，使用逐任务 ε 衰减。按每 100k 步和阶段末取当前任务最近 32 局，用当前模型复算唯一前馈层 A（`agent.net[2]`）的状态加权活动。记录全宽归一化分数、top-3 和严格 >3 名单，不改变训练。
+通过 `scripts/run.py --suite smac --method baseline` 使用，`--algorithm` 指定 `vdn_1ff` 或 `vdn`，其余参数沿用同一入口的静态任务用法。TS5 单层基线使用 `--suite smacv2 --protocol configs/continual/task_transfer/ts5.json`，按 TS7 的 A–E 双边精确阵容从头训练，每阶段 2M，使用逐任务 ε 衰减。按每 100k 步和阶段末取当前任务最近 32 局，用当前模型复算唯一前馈层 A（`agent.net[2]`）的状态加权活动。记录全宽归一化分数、top-3 和严格 >3 名单，不改变训练。
 
 ## 组间动作偏好回放（IGAPR）
 
@@ -90,19 +92,19 @@ For A, each state's activity is the mean absolute activation over agent historie
 
 Continual soft protection accepts zero-based `method.active_phases` and `method.detection_phases`. Outside active_phases, enter() clears both protected and recovering sets immediately (all increments scale 1), while retaining detection identities for provenance. detection_phases limits boundary screening. Omitting these keys preserves existing behavior. The ABA experiment explicitly selects W/V, screens phase 0 and protects phase 1 only; see docs/EXPERIMENTS.md.
 
-## TRHR A2
+## TRHR
 
-The standalone TRHR intervention uses the existing two-layer VDN Agent on static SMAC. It adds bounded per-unit bias compensation at the second ReLU based on sustained low activation in training replay. See [TRHR A2](TRHR.md) for the update rule, conditional screening, checkpoint behavior and launcher options.
+静态 SMAC 的 TRHR 作用于标准 Agent 唯一的隐藏 ReLU（`net[1]`）。[原版 TRHR A2](TRHR.md) 记录旧模型的实验设计。
 
 ## VDN 历史探测集重评估（CHI）
 
-项目默认采用原版 CHI。用当前网络重评估历史探测集，按层内归一化分数严格大于 3 选出本轮名单，再用它替换保护名单。后续实验以单层 VDN 为主，使用 `--algorithm vdn_1ff`（64 单元）或按实验指定宽度，保护唯一前馈层 A。两层 VDN 对应 A2。
+项目默认采用原版 CHI。用当前网络重评估历史探测集，按层内归一化分数严格大于 3 选出本轮名单，再用它替换保护名单。标准 VDN 保护唯一前馈层 A。
 
-通过 `scripts/run.py --method softprotect_chi` 启用。`--ts3-role full` 或 `branch` 省略分组时，单层 VDN 默认使用 `A_chi`，两层 VDN 使用 `A2_chi`。单层参考协议为 `configs/continual/neuron_protection/chi/ts5_vdn_1ff_chi.json`。使用 `--ts3-role prefix` 保存无保护 A 前缀和固定探测集，再以 `--ts3-role branch --parent <prefix目录>` 续训。
+通过 `scripts/run.py --method softprotect_chi` 启用。`--ts3-role full` 或 `branch` 省略分组时，VDN 默认使用 `A_chi`。单层参考协议为 `configs/continual/neuron_protection/chi/ts5_vdn_1ff_chi.json`。使用 `--ts3-role prefix` 保存无保护 A 前缀和固定探测集，再以 `--ts3-role branch --parent <prefix目录>` 续训。
 
 每个阶段保留最近至多 32 局完整训练轨迹。阶段末用在线 Agent 计算 VDN 单智能体替换动作的最大 Q 差，在有效存活智能体间取均值作为状态协作敏感度 `c`，再按该探测集的有效状态均值计算 `omega = c / mean(c)`。将轨迹及对齐的权重保存为 `chi_probes/phase*.th`，与训练 replay 分离。重评估时逐局从零隐状态开始，按时序重放观测、动作历史和 agent ID，复用固定权重。排除死亡智能体、无效动作、padding 和仅用于 bootstrap 的末状态。
 
-每个任务先计算 `mean_state(omega * mean_live_agent(abs(activation)))`，再除以本任务的层内均值。对本轮各任务的归一化分数逐神经元取最大值。选择沿用配置的全层 top-k 或严格阈值，分数并列时优先较小索引。本轮入选单元的输入权重行、偏置和 GRU 输入列的实际 RMSprop 增量系数为 0.1。退出名单的单元在 100000 环境步内线性恢复。本轮无有效分数时使用空名单。显式选择 `A_chi_union` 或 `A2_chi_union` 可运行保留历史入选名单的变体。探测或重评估异常另记 `chi_errors.jsonl`。每轮逐任务分数、最大值和名单写入 `chi_assessments.jsonl`。
+每个任务先计算 `mean_state(omega * mean_live_agent(abs(activation)))`，再除以本任务的层内均值。对本轮各任务的归一化分数逐神经元取最大值。选择沿用配置的全层 top-k 或严格阈值，分数并列时优先较小索引。本轮入选单元的输入权重行、偏置和 GRU 输入列的实际 RMSprop 增量系数为 0.1。退出名单的单元在 100000 环境步内线性恢复。本轮无有效分数时使用空名单。显式选择 `A_chi_union` 可运行保留历史入选名单的变体。探测或重评估异常另记 `chi_errors.jsonl`。每轮逐任务分数、最大值和名单写入 `chi_assessments.jsonl`。
 
 设计借鉴 SPG §3.2 中随网络变化重新评估历史任务重要性的思路。VDN 使用共享 Q 输出和各历史任务自己的固定探测集，以无梯度的响应统计评估。参见 [Parameter-Level Soft-Masking for Continual Learning](https://proceedings.mlr.press/v202/konishi23a.html)。
 

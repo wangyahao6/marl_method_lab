@@ -4,7 +4,7 @@ import time
 import numpy as np
 import torch as th
 
-LAYER_PATHS = dict(A='agent.net.2', A2='agent.net.4',
+LAYER_PATHS = dict(A='agent.net.2',
                    W='mixer.hyper_w_final.2', V='mixer.V.2')
 
 
@@ -32,7 +32,7 @@ class Capture:
     def __init__(self, mac, mixer):
         self.active = False
         self.handles = []
-        modules = dict(A=mac.agent.net[2], A2=mac.agent.net[4],
+        modules = dict(A=mac.agent.net[2],
                        W=mixer.hyper_w_final[2], V=mixer.V[2])
         for name, module in modules.items():
             def observe(module, inputs, output, name=name):
@@ -45,14 +45,14 @@ class Capture:
         self.handles.append(mac.agent.register_forward_hook(agent_output))
 
     def begin(self):
-        self.values = {key: [] for key in ['A', 'A2', 'W', 'V', 'q']}
+        self.values = {key: [] for key in ['A', 'W', 'V', 'q']}
         self.active = True
 
     def tensors(self, batch, n_agents):
         self.active = False
         b, t = batch.batch_size, batch.max_seq_length
         result = {}
-        for name in ['A', 'A2', 'q']:
+        for name in ['A', 'q']:
             result[name] = th.stack([x.reshape(b, n_agents, -1)
                                     for x in self.values[name]], dim=1)
         for name in ['W', 'V']:

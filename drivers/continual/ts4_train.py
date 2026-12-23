@@ -118,7 +118,7 @@ def main():
                 return result
             except Exception:
                 write(dest/'error.json',dict(error=traceback.format_exc()))
-                return {key:dict(sets={'overall':None}) for key in ['A1','A2']}
+                return {key:dict(sets={'overall':None}) for key in ['A']}
         phases=range(4)
         for phase in phases:
             end=P['thresholds'][phase];task=P['order'][phase];begin=runner.t_env;runner.env.set_task(task);fifo=deque(maxlen=P['screen_episodes'])

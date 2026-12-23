@@ -9,9 +9,9 @@ from modules.layers.trhr import valid_a2_rows
 
 
 class A2Trace:
-    def __init__(self, agent, controller, directory, window_updates, *, single_ff=False, stages=0):
+    def __init__(self, agent, controller, directory, window_updates, *, stages=0):
         self.controller = controller
-        self.path = Path(directory) / ("a_windows.jsonl" if single_ff else "a2_windows.jsonl")
+        self.path = Path(directory) / "a_windows.jsonl"
         self.stages = stages
         self.phase = 0
         self.record = None
@@ -20,8 +20,8 @@ class A2Trace:
         self.adjusted = set()
         self.recovered = set()
         self.window_updates = window_updates
-        self.layer = agent.net[2 if single_ff else 4]
-        self.linear = agent.net[0 if single_ff else 3]
+        self.layer = agent.net[2]
+        self.linear = agent.net[0]
         self.width = self.linear.out_features
         self.streak = th.zeros(self.width, dtype=th.long)
         self.previous_offset = th.zeros(self.width)

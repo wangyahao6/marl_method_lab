@@ -18,7 +18,7 @@ from test_action_set_preference import ROOT, driver, jsonlines
 class TS3DriverTest(unittest.TestCase):
     def test_prefix_restore_uses_child_rosters_and_preserves_distribution_rng(self):
         from hetero_environment import ExactProtoss, ExactTeams, TEAMS
-        protocol = json.loads((ROOT / 'configs/continual/neuron_protection/softprotect/ts3_agent_3535.json').read_text())
+        protocol = json.loads((ROOT / 'configs/continual/neuron_protection/chi/ts5_vdn_1ff_chi.json').read_text())
         with patch.object(driver.base, 'PROTOCOL', protocol), patch.dict(TEAMS):
             ts3 = importlib.import_module('ts3_train')
         self.addCleanup(sys.modules.pop, 'ts3_train', None)
@@ -39,7 +39,7 @@ class TS3DriverTest(unittest.TestCase):
         self.assertEqual(saved['team_gen'].rosters, parent_rosters)
 
     def test_prefix_evaluates_and_saves_with_original_layout(self):
-        protocol = json.loads((ROOT / 'configs/continual/neuron_protection/softprotect/ts3_agent_3535.json').read_text())
+        protocol = json.loads((ROOT / 'configs/continual/neuron_protection/chi/ts5_vdn_1ff_chi.json').read_text())
         # Zero budget exercises both boundary evaluations without collecting TD data.
         protocol['thresholds'] = [0] * len(protocol['order'])
         from hetero_environment import TEAMS
@@ -89,12 +89,14 @@ class TS3DriverTest(unittest.TestCase):
                 patch.object(ts3.base, 'EpisodeRunner', Runner), \
                 patch.dict(ts3.base.controllers, {'basic_mac': make_controller}), \
                 patch.dict(ts3.base.learners, {'q_learner': make_learner}), \
-                patch.object(ts3, 'qmix_select', return_value={}):
+                patch.object(ts3, 'vdn_select', return_value={}):
             ts3.main()
             out = Path(tmp)
             rows = jsonlines(out / 'evaluations.jsonl')
             self.assertEqual([(row['label'], row['episodes']) for row in rows],
-                             [('phase_start', 32), ('periodic_seen', 32), ('stage_end', 128)])
+                             [('initial_reference', 128)] * (len(protocol['order']) - 1) +
+                             [('phase_start', 32), ('periodic_seen', 32), ('stage_end', 128),
+                              ('next_unseen', 128)])
             normalized = jsonlines(out / 'experiment_metrics.jsonl')
             self.assertEqual([row['value'] for row in normalized], [row['win_rate'] for row in rows])
             self.assertTrue((out / 'models/phase0_A_0/targets.th').is_file())

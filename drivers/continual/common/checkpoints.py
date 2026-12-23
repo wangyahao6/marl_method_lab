@@ -3,8 +3,7 @@ import hashlib
 
 import torch as th
 
-from components.optimizer_checkpoint import load_optimizer_state
-from modules.agents.rnn_agent import LEGACY_FC1_KEYS
+from components.optimizer_checkpoint import LEGACY_FC1_KEYS, load_optimizer_state
 
 from .runtime import rng_state
 

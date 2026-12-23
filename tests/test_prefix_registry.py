@@ -60,7 +60,7 @@ def action_protocol(method='topk_preference'):
 
 
 def ts3_protocol():
-    path = ROOT / 'configs/continual/neuron_protection/softprotect/ts3_agent_3535.json'
+    path = ROOT / 'configs/continual/neuron_protection/chi/ts5_vdn_1ff_chi.json'
     return json.loads(path.read_text())
 
 
@@ -98,7 +98,7 @@ class PrefixIdentityTests(unittest.TestCase):
             ('steps', lambda p: p['stages'][0].update(steps=500)),
             ('state_format', lambda p: p.update(full_shared_prefix=True)),
             ('training', lambda p: p.update(optimizer='adam')),
-            ('training', lambda p: p.update(algorithm='vdn_1ff_128')),
+            ('training', lambda p: p.update(algorithm='qmix')),
             ('environment', lambda p: p.update(sc2_game_version='different')),
             ('roster', lambda p: p['tasks'][p['stages'][0]['task']].update(ally=[2, 1, 2])),
         ):
@@ -136,8 +136,7 @@ class PrefixIdentityTests(unittest.TestCase):
         from test_action_set_preference import driver
         from hetero_environment import TEAMS
 
-        path = ROOT / 'configs/continual/neuron_protection/trhr/ts3_vdn_1ff_128_trhr_factorial.json'
-        protocol = shared_prefix.producer_protocol('ts3', json.loads(path.read_text()))
+        protocol = shared_prefix.producer_protocol('ts3', dict(ts3_protocol(), intervention='single_ff_trhr_factorial'))
         with patch.object(driver.base, 'PROTOCOL', protocol), patch.dict(TEAMS):
             ts3 = importlib.import_module('ts3_train')
         self.addCleanup(sys.modules.pop, 'ts3_train', None)

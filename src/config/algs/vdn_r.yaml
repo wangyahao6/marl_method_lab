@@ -10,4 +10,4 @@ learner: q_learner
 double_q: true
 mixer: vdn
 name: vdn_r
-agent: rnn
+agent: single_ff_rnn

@@ -1,6 +1,10 @@
 """Load optimizer state from current or original single-group RNNAgent checkpoints."""
 
 
+# Historical archive hashes excluded the unused pre-migration input layer.
+LEGACY_FC1_KEYS = ('fc1.weight', 'fc1.bias')
+
+
 def load_optimizer_state(optimizer, state, agent):
     saved_groups = state['param_groups']
     current_groups = optimizer.param_groups

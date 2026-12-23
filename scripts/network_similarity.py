@@ -8,7 +8,7 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'src'))
 from controllers import REGISTRY
 
-from modules.agents.rnn_agent import LEGACY_FC1_KEYS
+from components.optimizer_checkpoint import LEGACY_FC1_KEYS
 
 def write(p,o):
     tmp=p.with_suffix('.tmp');tmp.write_text(json.dumps(o,indent=2,allow_nan=False));tmp.replace(p)
@@ -33,8 +33,8 @@ def pdistance(a,b):
 def forward(cfg,state,batch):
     args=SimpleNamespace(**dict(cfg,device='cpu',use_cuda=False))
     mac=REGISTRY[args.mac](batch.scheme,batch.groups,args);mac.agent.load_state_dict(state);mac.agent.eval();mac.init_hidden(batch.batch_size)
-    captured={'A1':[],'A2':[]}
-    handles=[module.register_forward_hook(lambda m,i,o,k=k:captured[k].append(o.detach().clone())) for k,module in [('A1',mac.agent.net[2]),('A2',mac.agent.net[4])]]
+    captured={'A':[]}
+    handles=[module.register_forward_hook(lambda m,i,o,k=k:captured[k].append(o.detach().clone())) for k,module in [('A',mac.agent.net[2])]]
     qs=th.stack([mac.forward(batch,t=t) for t in range(batch.max_seq_length-1)],1)
     for h in handles:h.remove()
     lengths=batch['filled'].squeeze(-1).sum(1)-1
@@ -71,7 +71,7 @@ def run(out,protocol):
             for p in paths:coverage.append(dict(seed=seed,target=target,path=p,available=p in available,role='target_scratch' if p==target else 'one_prior_then_target' if p.endswith(target) and len(p)==2 else 'two_priors_then_target' if p.endswith(target) else 'prior_only'))
             for a,b in itertools.combinations(sets[target],2):
                 sa=available[a][1];sb=available[b][1]
-                for group,prefix in [('A1_incoming','net.0.'),('A2_incoming','net.3.'),('GRU','rnn.'),('Q_head','fc2.'),('used_network',None)]:
+                for group,prefix in [('A_incoming','net.0.'),('GRU','rnn.'),('Q_head','fc2.'),('used_network',None)]:
                     keys=[k for k in sa if k.startswith(prefix)] if prefix else [k for k in sa if k not in LEGACY_FC1_KEYS]
                     parameter_rows.append(dict(seed=seed,target=target,path_a=a,path_b=b,group=group,**pdistance([sa[k].numpy() for k in keys],[sb[k].numpy() for k in keys])))
         for probe in 'SZC':
@@ -88,7 +88,7 @@ def run(out,protocol):
                 for a,b in itertools.combinations([p for p in paths if p in cache],2):
                     fa,qa,avail,counts=cache[a];fb,qb,_,_=cache[b]
                     common=dict(seed=seed,target=target,probe=probe,path_a=a,path_b=b,agent_states=counts['valid_agent_states'])
-                    for layer in ['A1','A2']:representation_rows.append(dict(**common,layer=layer,linear_cka=cka(fa[layer],fb[layer])))
+                    for layer in ['A']:representation_rows.append(dict(**common,layer=layer,linear_cka=cka(fa[layer],fb[layer])))
                     decisions=avail.sum(-1)>1
                     aa=np.argmax(np.where(avail,qa,-np.inf),axis=-1);ab=np.argmax(np.where(avail,qb,-np.inf),axis=-1)
                     ma=(qa*avail).sum(-1)/avail.sum(-1);mb=(qb*avail).sum(-1)/avail.sum(-1)

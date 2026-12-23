@@ -41,16 +41,16 @@ def method_options(a, p):
 
 def build(a, p, out, env):
     chi = a.method == 'softprotect_chi'
-    chi_control = a.algorithm == 'vdn_1ff' and a.method == 'softprotect' and a.ts3_group == 'A_union'
+    chi_control = a.algorithm in ('vdn', 'vdn_1ff') and a.method == 'softprotect' and a.ts3_group == 'A_union'
     # SZC CHI protocols use the historical ts4 environment registration.
     if a.suite == 'ts4' and not chi:
         p.error('TS4 retired. This suite is retained for SZC CHI only.')
     if chi or chi_control:
-        if a.algorithm not in ('vdn', 'vdn_1ff', 'vdn_1ff_128'):
+        if a.algorithm not in ('vdn', 'vdn_1ff'):
             p.error('CHI requires a VDN backbone')
         if a.set or a.steps is not None:
             p.error('CHI settings belong in the named protocol')
-        groups = ('A1_chi', 'A2_chi', 'A2_chi_union') if a.algorithm == 'vdn' else ('A_chi', 'A_chi_union', 'A_chi_input', 'A_chi_union_input')
+        groups = ('A_chi', 'A_chi_union', 'A_chi_input', 'A_chi_union_input')
         if a.ts3_role not in ('full', 'prefix', 'branch') or bool(a.parent) != (a.ts3_role == 'branch'):
             p.error('CHI requires full, prefix, or branch with --parent')
         if chi_control:
@@ -86,7 +86,7 @@ def build(a, p, out, env):
         protocol.update(algorithm=a.algorithm, groups=['N', *groups], intervention=intervention,
                         chi_comparison=matched, threshold_beta=threshold, screening=screening)
     else:
-        if (a.suite != 'ts5' or a.algorithm not in ('vdn_1ff','vdn_1ff_128')
+        if (a.suite != 'ts5' or a.algorithm not in ('vdn', 'vdn_1ff')
                 or a.method != 'baseline' or a.ts3_role != 'full' or a.ts3_group != 'N' or a.parent):
             p.error('TS5 transfer baseline requires single-feedforward VDN, full role and group N')
         protocol = load_protocol(a.protocol)

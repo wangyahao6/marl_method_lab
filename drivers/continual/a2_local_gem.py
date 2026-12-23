@@ -1,4 +1,4 @@
-"""Task-wise TD-loss GEM, projecting selected A2 parameter slices.
+"""Task-wise TD-loss GEM, projecting selected hidden-layer parameter slices.
 
 RL/RMSprop adaptation of Lopez-Paz & Ranzato (2017), eq.8. No upstream code
 copied. The unselected increment is unconstrained; this is LOCAL, not full GEM.
@@ -36,7 +36,7 @@ def indices_for(agent, ids):
     for name,p in agent.named_parameters():
         if not p.requires_grad:continue
         mask=th.zeros_like(p,dtype=th.bool)
-        if name in ('net.3.weight','net.3.bias'):mask[ids]=True
+        if name in ('net.0.weight','net.0.bias'):mask[ids]=True
         elif name=='rnn.weight_ih':mask[:,ids]=True
         result.append(mask.reshape(-1).nonzero().reshape(-1)+offset);offset+=p.numel()
     return th.cat(result),offset
@@ -121,7 +121,7 @@ class A2LocalGEM:
     def update(self,task,selection,cpu_batch,t_env):
         self.flush();self.memories[task]=copy.deepcopy(cpu_batch)
         self.device_memories[task] = batch_on_device(self.memories[task], self.learner.args.device)
-        item = selection.get('A2', {})
+        item = selection.get('A', {})
         if self.score_threshold is None:
             activity = item.get('activity')
             if activity is None:

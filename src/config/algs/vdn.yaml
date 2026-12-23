@@ -20,4 +20,5 @@ double_q: True
 mixer: "vdn"
 
 name: "vdn"
-agent: "rnn"
+agent: "single_ff_rnn"
+rnn_hidden_dim: 64
