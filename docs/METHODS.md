@@ -21,14 +21,13 @@ VDN 与 QMIX 共用 [SingleFFRNNAgent](../src/modules/agents/single_ff_rnn_agent
 | --- | --- | --- | --- | --- |
 | QMIX | qmix | qmix_b | qmix_r | qmix_s |
 | QPLEX | qplex | qplex_b | qplex_r | qplex_s |
-| RMIX | rmix | rmix_b | rmix_r | rmix_s |
 | VDN | vdn | 无上游配置 | vdn_r | vdn_s |
 
-现有 QMIX、QPLEX、RMIX 保留原作者的 baseline 与 `_b` 配置；IQN/DMIX 已从当前训练入口移除，旧来源记录仍保留。`_r`/`_s`配置由对应baseline仅改变name补齐；不擅自给VDN增加ReBorn配置。learner里有分支不等于每个组合都已实测可用。
+现有 QMIX、QPLEX 保留原作者的 baseline 与 `_b` 配置；IQN/DMIX、RMIX 及未使用的集中式 Agent/Controller 已从当前训练入口移除，旧来源记录仍保留。`_r`/`_s`配置由对应baseline仅改变name补齐；不擅自给VDN增加ReBorn配置。learner里有分支不等于每个组合都已实测可用。
 
 - 原训练循环`src/run.py`按name中的`_b`/`_r`/`_s`分别调用`reborn()`/`recycle()`/`reset()`。
 - 调用时机是测试间隔计数达到T，原缺省T=2；不能直接说每两次梯度更新干预。检测通常使用最新replay batch。
-- QMIX/VDN共用q_learner；QPLEX用dmaq_qatten_learner；RMIX用rmix_learner。
+- QMIX/VDN共用q_learner；QPLEX用dmaq_qatten_learner。
 - `reset`只按作者代码作周期重置称呼，不直接等同其他论文的Reset或Shrink-and-Perturb。
 - ReDo是ReBorn仓库自己的回收实现，不宣称与ReDo原作者代码逐项相同。KNIFE尚未实现。
 
