@@ -8,12 +8,13 @@ VDN 与 QMIX 共用 [SingleFFRNNAgent](../src/modules/agents/single_ff_rnn_agent
 
 | 预设 | Mixer | Mixer 隐藏宽度 |
 | --- | --- | --- |
-| `vdn`、`vdn_1ff` | VDN 求和 | 无 |
+| `vdn` | VDN 求和 | 无 |
 | `qmix` | QMixer | 64 |
-| `qmix_1ff` | QMixer | 32 |
+| `qmix_h32` | QMixer | 32 |
+| `qmix_population` | PopulationQMixer（变人数序列） | 64 |
 | `qmix_padded`、`qmix_attn` | PaddedQMixer、AttentionQMixer | 32 |
 
-表中为当前主线 YAML。原版 SMAC 序列的 `qmix` 由驱动解析为 PopulationQMixer。显式选择 PIA 时使用独立的实体编码 Agent。复现旧实验时以原提交和保存的配置为准，包含旧门控权重、双前馈层或 128 维的检查点不能直接加载到标准 Agent。
+表中为当前主线 YAML。新变人数序列显式使用 `qmix_population`；历史序列的 `qmix` 仍由驱动兼容为 PopulationQMixer。`vdn_1ff` 和 `qmix_1ff` 仅作为兼容选择器，分别解析为 `vdn` 与 `qmix_h32`，不再单独保留 YAML。显式选择 PIA 时使用独立的实体编码 Agent。复现旧实验时以原提交和保存的配置为准，包含旧门控权重、双前馈层或 128 维的检查点不能直接加载到标准 Agent。
 
 算法与神经元干预是两个维度：例如QMIX是算法，ReBorn/ReDo是附加干预。以下为代码存在性与入口整理，不表示已逐项复现或验证论文效果。
 
@@ -33,7 +34,7 @@ VDN 与 QMIX 共用 [SingleFFRNNAgent](../src/modules/agents/single_ff_rnn_agent
 
 ## 单层前馈 VDN
 
-通过 `scripts/run.py --suite smac --method baseline` 使用，`--algorithm` 指定 `vdn_1ff` 或 `vdn`，其余参数沿用同一入口的静态任务用法。TS5 单层基线使用 `--suite smacv2 --protocol configs/continual/task_transfer/ts5.json`，按 TS7 的 A–E 双边精确阵容从头训练，每阶段 2M，使用逐任务 ε 衰减。按每 100k 步和阶段末取当前任务最近 32 局，用当前模型复算唯一前馈层 A（`agent.net[1]`）的状态加权活动。记录全宽归一化分数、top-3 和严格 >3 名单，不改变训练。
+通过 `scripts/run.py --suite smac --method baseline` 使用，`--algorithm` 指定 `vdn`，其余参数沿用同一入口的静态任务用法。TS5 单层基线使用 `--suite smacv2 --protocol configs/continual/task_transfer/ts5.json`，按 TS7 的 A–E 双边精确阵容从头训练，每阶段 2M，使用逐任务 ε 衰减。按每 100k 步和阶段末取当前任务最近 32 局，用当前模型复算唯一前馈层 A（`agent.net[1]`）的状态加权活动。记录全宽归一化分数、top-3 和严格 >3 名单，不改变训练。
 
 ## 组间动作偏好回放（IGAPR）
 

@@ -9,6 +9,7 @@ from sacred.utils import apply_backspaces_and_linefeeds
 import sys
 import torch as th
 from utils.logging import get_logger
+from utils.algorithm_presets import load_algorithm_preset
 import yaml
 
 from run import run
@@ -43,6 +44,8 @@ def _get_config(params, arg_name, subfolder):
             break
 
     if config_name is not None:
+        if subfolder == "algs":
+            return load_algorithm_preset(dirname(dirname(abspath(__file__))), config_name)
         with open(os.path.join(os.path.dirname(__file__), "config", subfolder, "{}.yaml".format(config_name)), "r") as f:
             try:
                 config_dict = yaml.safe_load(f)

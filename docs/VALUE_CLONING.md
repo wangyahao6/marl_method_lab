@@ -42,7 +42,7 @@ python scripts/run.py --suite smac \
   --protocol configs/continual/components/marines_pia_value_cloning.json \
   --seed 2222 --run-id preview_marines_vc --dry-run
 
-python scripts/run.py --suite smac --task sz --architecture pia --algorithm qmix \
+python scripts/run.py --suite smac --task sz --architecture pia --algorithm qmix_population \
   --method value_cloning --seed 2222 --run-id preview_sz_vc --dry-run
 
 # 4) SMACv2 TS5-VAR-0.5M（变人数 PIA + QMIX）

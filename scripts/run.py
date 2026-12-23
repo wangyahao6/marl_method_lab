@@ -51,8 +51,8 @@ def main():
                    help='SMAC: --map or --task. SMACv2: --protocol or --task ts5-var-0.5m. LBF: built-in or --protocol.')
     p.add_argument('--task', choices=('marines', 'sz', 'ts5-var-0.5m'), type=str.lower)
     p.add_argument('--architecture', choices=('padding','pia'), help='SMAC sequence agent (default: padding)')
-    p.add_argument('--algorithm',choices=['qmix','qmix_1ff','qmix_padded','qmix_attn','qplex','vdn','vdn_1ff'],
-                   help='SMAC sequences, SMACv2 preferences and LBF default to vdn_1ff')
+    p.add_argument('--algorithm',choices=['qmix','qmix_h32','qmix_population','qmix_padded','qmix_attn','qplex','vdn','vdn_1ff','qmix_1ff'],
+                   help='Default continual backbone: vdn; qmix_population only for variable-roster sequences. vdn_1ff/qmix_1ff are legacy aliases')
     p.add_argument('--method',choices=['baseline','reborn','redo','reset','softprotect','trhr','softprotect_chi',*preference_methods],
                    help='SMAC sequences and SMACv2 preferences default to topk_preference')
     p.add_argument('--seed',required=True,type=int)
@@ -81,11 +81,13 @@ def main():
         except (ValueError, OSError) as exc:
             p.error(str(exc))
     elif a.suite == 'lbf':
-        a.algorithm = a.algorithm or 'vdn_1ff'
+        a.algorithm = a.algorithm or 'vdn'
         if a.method is None:
             p.error('--method is required for lbf')
     elif a.algorithm is None or a.method is None:
         p.error('--algorithm and --method are required for this suite')
+    if a.algorithm == 'qmix_population' and a.suite != 'smac_sequence':
+        p.error('qmix_population requires Marines, SZ or TS5-VAR')
     if a.ts3_group is None:
         if a.method == 'softprotect_chi' and a.ts3_role in ('full', 'branch'):
             a.ts3_group = 'A_chi'

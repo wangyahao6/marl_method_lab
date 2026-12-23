@@ -395,6 +395,18 @@
       "actual_run_count": 3
     },
     {
+      "id": "smacv2-sequence-ea6b6e602314705e",
+      "environment_id": "smacv2",
+      "task_ids": [
+        "smacv2-task-67b317024cd24e11",
+        "smacv2-task-5a472769b05ceed3",
+        "smacv2-task-d41994c4b003f489",
+        "smacv2-task-80cbf1fa7d0e38e7",
+        "smacv2-task-76b35c4e6822faa3"
+      ],
+      "actual_run_count": 0
+    },
+    {
       "id": "smacv2-sequence-ff8c83aff1b551d8",
       "environment_id": "smacv2",
       "task_ids": [
@@ -634,12 +646,15 @@
         "5m_vs_6m"
       ],
       "sources": [
+        "configs/continual/components/sequence/marines.json",
         "configs/continual/smac_sequence/marines.json",
         "configs/continual/smac_sequence/marines_agem.json",
         "configs/continual/smac_sequence/marines_er.json",
+        "configs/continual/smac_sequence/marines_er100.json",
         "configs/continual/smac_sequence/marines_ewc.json",
         "configs/continual/smac_sequence/marines_igapr.json",
-        "configs/continual/smac_sequence/marines_mas.json"
+        "configs/continual/smac_sequence/marines_mas.json",
+        "configs/continual/smac_sequence/marines_value_cloning.json"
       ],
       "associated_run_count": 0
     },
@@ -667,12 +682,15 @@
         "8m_vs_9m"
       ],
       "sources": [
+        "configs/continual/components/sequence/marines.json",
         "configs/continual/smac_sequence/marines.json",
         "configs/continual/smac_sequence/marines_agem.json",
         "configs/continual/smac_sequence/marines_er.json",
+        "configs/continual/smac_sequence/marines_er100.json",
         "configs/continual/smac_sequence/marines_ewc.json",
         "configs/continual/smac_sequence/marines_igapr.json",
-        "configs/continual/smac_sequence/marines_mas.json"
+        "configs/continual/smac_sequence/marines_mas.json",
+        "configs/continual/smac_sequence/marines_value_cloning.json"
       ],
       "associated_run_count": 0
     },
@@ -700,12 +718,15 @@
         "4m"
       ],
       "sources": [
+        "configs/continual/components/sequence/marines.json",
         "configs/continual/smac_sequence/marines.json",
         "configs/continual/smac_sequence/marines_agem.json",
         "configs/continual/smac_sequence/marines_er.json",
+        "configs/continual/smac_sequence/marines_er100.json",
         "configs/continual/smac_sequence/marines_ewc.json",
         "configs/continual/smac_sequence/marines_igapr.json",
-        "configs/continual/smac_sequence/marines_mas.json"
+        "configs/continual/smac_sequence/marines_mas.json",
+        "configs/continual/smac_sequence/marines_value_cloning.json"
       ],
       "associated_run_count": 0
     },
@@ -733,12 +754,15 @@
         "2s2z_vs_4s"
       ],
       "sources": [
+        "configs/continual/components/sequence/sz.json",
         "configs/continual/smac_sequence/sz.json",
         "configs/continual/smac_sequence/sz_agem.json",
         "configs/continual/smac_sequence/sz_er.json",
+        "configs/continual/smac_sequence/sz_er100.json",
         "configs/continual/smac_sequence/sz_ewc.json",
         "configs/continual/smac_sequence/sz_igapr.json",
-        "configs/continual/smac_sequence/sz_mas.json"
+        "configs/continual/smac_sequence/sz_mas.json",
+        "configs/continual/smac_sequence/sz_value_cloning.json"
       ],
       "associated_run_count": 0
     },
@@ -766,12 +790,15 @@
         "13m"
       ],
       "sources": [
+        "configs/continual/components/sequence/marines.json",
         "configs/continual/smac_sequence/marines.json",
         "configs/continual/smac_sequence/marines_agem.json",
         "configs/continual/smac_sequence/marines_er.json",
+        "configs/continual/smac_sequence/marines_er100.json",
         "configs/continual/smac_sequence/marines_ewc.json",
         "configs/continual/smac_sequence/marines_igapr.json",
-        "configs/continual/smac_sequence/marines_mas.json"
+        "configs/continual/smac_sequence/marines_mas.json",
+        "configs/continual/smac_sequence/marines_value_cloning.json"
       ],
       "associated_run_count": 0
     },
@@ -799,12 +826,15 @@
         "2s1z_vs_3z"
       ],
       "sources": [
+        "configs/continual/components/sequence/sz.json",
         "configs/continual/smac_sequence/sz.json",
         "configs/continual/smac_sequence/sz_agem.json",
         "configs/continual/smac_sequence/sz_er.json",
+        "configs/continual/smac_sequence/sz_er100.json",
         "configs/continual/smac_sequence/sz_ewc.json",
         "configs/continual/smac_sequence/sz_igapr.json",
-        "configs/continual/smac_sequence/sz_mas.json"
+        "configs/continual/smac_sequence/sz_mas.json",
+        "configs/continual/smac_sequence/sz_value_cloning.json"
       ],
       "associated_run_count": 0
     },
@@ -832,12 +862,15 @@
         "2s3z"
       ],
       "sources": [
+        "configs/continual/components/sequence/sz.json",
         "configs/continual/smac_sequence/sz.json",
         "configs/continual/smac_sequence/sz_agem.json",
         "configs/continual/smac_sequence/sz_er.json",
+        "configs/continual/smac_sequence/sz_er100.json",
         "configs/continual/smac_sequence/sz_ewc.json",
         "configs/continual/smac_sequence/sz_igapr.json",
-        "configs/continual/smac_sequence/sz_mas.json"
+        "configs/continual/smac_sequence/sz_mas.json",
+        "configs/continual/smac_sequence/sz_value_cloning.json"
       ],
       "associated_run_count": 0
     },
@@ -865,12 +898,15 @@
         "3s5z"
       ],
       "sources": [
+        "configs/continual/components/sequence/sz.json",
         "configs/continual/smac_sequence/sz.json",
         "configs/continual/smac_sequence/sz_agem.json",
         "configs/continual/smac_sequence/sz_er.json",
+        "configs/continual/smac_sequence/sz_er100.json",
         "configs/continual/smac_sequence/sz_ewc.json",
         "configs/continual/smac_sequence/sz_igapr.json",
-        "configs/continual/smac_sequence/sz_mas.json"
+        "configs/continual/smac_sequence/sz_mas.json",
+        "configs/continual/smac_sequence/sz_value_cloning.json"
       ],
       "associated_run_count": 0
     },
@@ -885,7 +921,8 @@
         "right"
       ],
       "sources": [
-        "configs/continual/action_preference/lbf/lbf_2m.json"
+        "configs/continual/action_preference/lbf/lbf_2m.json",
+        "configs/continual/action_preference/lbf/lbf_2m_value_cloning.json"
       ],
       "associated_run_count": 0
     },
@@ -918,7 +955,9 @@
         "configs/continual/action_preference/alternating/ts1_alt_0p5m_set_hyst_top2.json",
         "configs/continual/action_preference/alternating/ts1_alt_0p5m_set_top2.json",
         "configs/continual/action_preference/alternating/ts1_alt_0p5m_top1.json",
+        "configs/continual/action_preference/alternating/ts1_alt_0p5m_value_cloning.json",
         "configs/continual/action_preference/alternating/ts1_alt_0p5m_vdn_er.json",
+        "configs/continual/action_preference/alternating/ts1_alt_0p5m_vdn_er100.json",
         "configs/continual/action_preference/alternating/ts1_alt_0p5m_vdn_ft.json",
         "configs/continual/action_preference/alternating/ts1_alt_1m_igapr_pi.json",
         "configs/continual/action_preference/examples/vdn_action_set_example.json",
@@ -1016,6 +1055,7 @@
         "configs/continual/action_preference/ts5/vdn_agem_0p5m.json",
         "configs/continual/action_preference/ts5/vdn_agem_1m.json",
         "configs/continual/action_preference/ts5/vdn_er.json",
+        "configs/continual/action_preference/ts5/vdn_er100_0p5m.json",
         "configs/continual/action_preference/ts5/vdn_er_0p5m.json",
         "configs/continual/action_preference/ts5/vdn_er_1m.json",
         "configs/continual/action_preference/ts5/vdn_ewc_0p5m.json",
@@ -1025,6 +1065,9 @@
         "configs/continual/action_preference/ts5/vdn_ft_1m.json",
         "configs/continual/action_preference/ts5/vdn_mas_0p5m.json",
         "configs/continual/action_preference/ts5/vdn_mas_1m.json",
+        "configs/continual/action_preference/ts5/vdn_value_cloning_0p5m.json",
+        "configs/continual/action_preference/ts5/vdn_value_cloning_1m.json",
+        "configs/continual/components/sequence/ts5_0p5m.json",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:configs/continual/action_preference/examples/vdn_action_set_example.json",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:configs/continual/action_preference/historical/history_szc_aspr.json",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:configs/continual/action_preference/historical/szc_vdn64_t1pr.json",
@@ -1483,6 +1526,7 @@
         "configs/continual/action_preference/ts5/vdn_agem_0p5m.json",
         "configs/continual/action_preference/ts5/vdn_agem_1m.json",
         "configs/continual/action_preference/ts5/vdn_er.json",
+        "configs/continual/action_preference/ts5/vdn_er100_0p5m.json",
         "configs/continual/action_preference/ts5/vdn_er_0p5m.json",
         "configs/continual/action_preference/ts5/vdn_er_1m.json",
         "configs/continual/action_preference/ts5/vdn_ewc_0p5m.json",
@@ -1492,6 +1536,9 @@
         "configs/continual/action_preference/ts5/vdn_ft_1m.json",
         "configs/continual/action_preference/ts5/vdn_mas_0p5m.json",
         "configs/continual/action_preference/ts5/vdn_mas_1m.json",
+        "configs/continual/action_preference/ts5/vdn_value_cloning_0p5m.json",
+        "configs/continual/action_preference/ts5/vdn_value_cloning_1m.json",
+        "configs/continual/components/sequence/ts5_0p5m.json",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:configs/continual/action_preference/examples/vdn_action_set_example.json",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:configs/continual/action_preference/historical/history_szc_aspr.json",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:configs/continual/action_preference/historical/szc_vdn64_t1pr.json",
@@ -3604,6 +3651,7 @@
         "configs/continual/action_preference/ts5/vdn_agem_0p5m.json",
         "configs/continual/action_preference/ts5/vdn_agem_1m.json",
         "configs/continual/action_preference/ts5/vdn_er.json",
+        "configs/continual/action_preference/ts5/vdn_er100_0p5m.json",
         "configs/continual/action_preference/ts5/vdn_er_0p5m.json",
         "configs/continual/action_preference/ts5/vdn_er_1m.json",
         "configs/continual/action_preference/ts5/vdn_ewc_0p5m.json",
@@ -3613,6 +3661,9 @@
         "configs/continual/action_preference/ts5/vdn_ft_1m.json",
         "configs/continual/action_preference/ts5/vdn_mas_0p5m.json",
         "configs/continual/action_preference/ts5/vdn_mas_1m.json",
+        "configs/continual/action_preference/ts5/vdn_value_cloning_0p5m.json",
+        "configs/continual/action_preference/ts5/vdn_value_cloning_1m.json",
+        "configs/continual/components/sequence/ts5_0p5m.json",
         "git:3726b2264615fcdfb136ca37f9490d7bd6508438:configs/continual/action_preference/tc_coverage/ts5_vdn64_tc_1m.json",
         "git:3726b2264615fcdfb136ca37f9490d7bd6508438:configs/continual/action_preference/ts5/cpr_shared_1m/prefix.json",
         "git:3726b2264615fcdfb136ca37f9490d7bd6508438:configs/continual/action_preference/ts5/cpr_shared_1m/tkpr_cpr.json",
@@ -3820,7 +3871,8 @@
         "bottomleft"
       ],
       "sources": [
-        "configs/continual/action_preference/lbf/lbf_2m.json"
+        "configs/continual/action_preference/lbf/lbf_2m.json",
+        "configs/continual/action_preference/lbf/lbf_2m_value_cloning.json"
       ],
       "associated_run_count": 0
     },
@@ -4290,7 +4342,8 @@
         "bottomright"
       ],
       "sources": [
-        "configs/continual/action_preference/lbf/lbf_2m.json"
+        "configs/continual/action_preference/lbf/lbf_2m.json",
+        "configs/continual/action_preference/lbf/lbf_2m_value_cloning.json"
       ],
       "associated_run_count": 0
     },
@@ -4370,6 +4423,7 @@
         "configs/continual/action_preference/ts5/vdn_agem_0p5m.json",
         "configs/continual/action_preference/ts5/vdn_agem_1m.json",
         "configs/continual/action_preference/ts5/vdn_er.json",
+        "configs/continual/action_preference/ts5/vdn_er100_0p5m.json",
         "configs/continual/action_preference/ts5/vdn_er_0p5m.json",
         "configs/continual/action_preference/ts5/vdn_er_1m.json",
         "configs/continual/action_preference/ts5/vdn_ewc_0p5m.json",
@@ -4379,6 +4433,9 @@
         "configs/continual/action_preference/ts5/vdn_ft_1m.json",
         "configs/continual/action_preference/ts5/vdn_mas_0p5m.json",
         "configs/continual/action_preference/ts5/vdn_mas_1m.json",
+        "configs/continual/action_preference/ts5/vdn_value_cloning_0p5m.json",
+        "configs/continual/action_preference/ts5/vdn_value_cloning_1m.json",
+        "configs/continual/components/sequence/ts5_0p5m.json",
         "git:3726b2264615fcdfb136ca37f9490d7bd6508438:configs/continual/action_preference/tc_coverage/ts5_vdn64_tc_1m.json",
         "git:3726b2264615fcdfb136ca37f9490d7bd6508438:configs/continual/action_preference/ts5/cpr_shared_1m/prefix.json",
         "git:3726b2264615fcdfb136ca37f9490d7bd6508438:configs/continual/action_preference/ts5/cpr_shared_1m/tkpr_cpr.json",
@@ -4626,7 +4683,8 @@
         "topright"
       ],
       "sources": [
-        "configs/continual/action_preference/lbf/lbf_2m.json"
+        "configs/continual/action_preference/lbf/lbf_2m.json",
+        "configs/continual/action_preference/lbf/lbf_2m_value_cloning.json"
       ],
       "associated_run_count": 0
     },
@@ -4651,6 +4709,21 @@
         "git:3bb47ae8bcabc63746ddc8081f76c34a19087618:configs/continual/task_transfer/knife_fig6.json#scenario=task_drift",
         "git:d93b5e1d316d52a9342d6bf5a4daa58cb82b587a:configs/continual/task_transfer/knife_fig6.json#scenario=task_drift",
         "git:2f0dea0734cfab543cd10a30b3979db72cd7df30:configs/continual/task_transfer/knife_fig6.json#scenario=task_drift"
+      ],
+      "associated_run_count": 0
+    },
+    {
+      "id": "smacv2-task-5a472769b05ceed3",
+      "environment_id": "smacv2",
+      "map": "unknown",
+      "definition": "B",
+      "shape": {},
+      "environment_settings": {},
+      "labels": [
+        "B"
+      ],
+      "sources": [
+        "configs/continual/task_transfer/ts5_var_0p5m.json"
       ],
       "associated_run_count": 0
     },
@@ -4745,6 +4818,21 @@
         "git:3bb47ae8bcabc63746ddc8081f76c34a19087618:configs/continual/task_transfer/ts6.json",
         "git:d93b5e1d316d52a9342d6bf5a4daa58cb82b587a:configs/continual/task_transfer/ts6.json",
         "git:2f0dea0734cfab543cd10a30b3979db72cd7df30:configs/continual/task_transfer/ts6.json"
+      ],
+      "associated_run_count": 0
+    },
+    {
+      "id": "smacv2-task-67b317024cd24e11",
+      "environment_id": "smacv2",
+      "map": "unknown",
+      "definition": "A",
+      "shape": {},
+      "environment_settings": {},
+      "labels": [
+        "A"
+      ],
+      "sources": [
+        "configs/continual/task_transfer/ts5_var_0p5m.json"
       ],
       "associated_run_count": 0
     },
@@ -6148,6 +6236,21 @@
       "associated_run_count": 0
     },
     {
+      "id": "smacv2-task-76b35c4e6822faa3",
+      "environment_id": "smacv2",
+      "map": "unknown",
+      "definition": "E",
+      "shape": {},
+      "environment_settings": {},
+      "labels": [
+        "E"
+      ],
+      "sources": [
+        "configs/continual/task_transfer/ts5_var_0p5m.json"
+      ],
+      "associated_run_count": 0
+    },
+    {
       "id": "smacv2-task-7b2ca671a7bdcd4d",
       "environment_id": "smacv2",
       "map": "6h_vs_8z",
@@ -6220,6 +6323,21 @@
       "associated_run_count": 12
     },
     {
+      "id": "smacv2-task-80cbf1fa7d0e38e7",
+      "environment_id": "smacv2",
+      "map": "unknown",
+      "definition": "D",
+      "shape": {},
+      "environment_settings": {},
+      "labels": [
+        "D"
+      ],
+      "sources": [
+        "configs/continual/task_transfer/ts5_var_0p5m.json"
+      ],
+      "associated_run_count": 0
+    },
+    {
       "id": "smacv2-task-813b7e89edee4f2c",
       "environment_id": "smacv2",
       "map": "unknown",
@@ -6248,7 +6366,9 @@
         "configs/continual/action_preference/alternating/ts1_alt_0p5m_set_hyst_top2.json",
         "configs/continual/action_preference/alternating/ts1_alt_0p5m_set_top2.json",
         "configs/continual/action_preference/alternating/ts1_alt_0p5m_top1.json",
+        "configs/continual/action_preference/alternating/ts1_alt_0p5m_value_cloning.json",
         "configs/continual/action_preference/alternating/ts1_alt_0p5m_vdn_er.json",
+        "configs/continual/action_preference/alternating/ts1_alt_0p5m_vdn_er100.json",
         "configs/continual/action_preference/alternating/ts1_alt_0p5m_vdn_ft.json",
         "configs/continual/action_preference/alternating/ts1_alt_1m_igapr_pi.json",
         "configs/continual/action_preference/examples/vdn_action_set_example.json",
@@ -6345,6 +6465,7 @@
         "configs/continual/action_preference/ts5/vdn_agem_0p5m.json",
         "configs/continual/action_preference/ts5/vdn_agem_1m.json",
         "configs/continual/action_preference/ts5/vdn_er.json",
+        "configs/continual/action_preference/ts5/vdn_er100_0p5m.json",
         "configs/continual/action_preference/ts5/vdn_er_0p5m.json",
         "configs/continual/action_preference/ts5/vdn_er_1m.json",
         "configs/continual/action_preference/ts5/vdn_ewc_0p5m.json",
@@ -6354,6 +6475,9 @@
         "configs/continual/action_preference/ts5/vdn_ft_1m.json",
         "configs/continual/action_preference/ts5/vdn_mas_0p5m.json",
         "configs/continual/action_preference/ts5/vdn_mas_1m.json",
+        "configs/continual/action_preference/ts5/vdn_value_cloning_0p5m.json",
+        "configs/continual/action_preference/ts5/vdn_value_cloning_1m.json",
+        "configs/continual/components/sequence/ts5_0p5m.json",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:configs/continual/action_preference/examples/vdn_action_set_example.json",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:configs/continual/action_preference/historical/history_szc_aspr.json",
         "git:1e6212585d35124e2c488f81948fbe7dfbeac741:configs/continual/action_preference/historical/szc_vdn64_t1pr.json",
@@ -7412,7 +7536,8 @@
         "bottom"
       ],
       "sources": [
-        "configs/continual/action_preference/lbf/lbf_2m.json"
+        "configs/continual/action_preference/lbf/lbf_2m.json",
+        "configs/continual/action_preference/lbf/lbf_2m_value_cloning.json"
       ],
       "associated_run_count": 0
     },
@@ -7495,6 +7620,21 @@
         "git:2f0dea0734cfab543cd10a30b3979db72cd7df30:configs/continual/neuron_protection/softprotect/location_V_switch_1111.json#scenario=task_switch",
         "git:2f0dea0734cfab543cd10a30b3979db72cd7df30:configs/continual/neuron_protection/softprotect/location_W_switch_1111.json#scenario=task_switch",
         "git:2f0dea0734cfab543cd10a30b3979db72cd7df30:configs/continual/task_transfer/knife_fig6.json#scenario=task_switch"
+      ],
+      "associated_run_count": 0
+    },
+    {
+      "id": "smacv2-task-d41994c4b003f489",
+      "environment_id": "smacv2",
+      "map": "unknown",
+      "definition": "C",
+      "shape": {},
+      "environment_settings": {},
+      "labels": [
+        "C"
+      ],
+      "sources": [
+        "configs/continual/task_transfer/ts5_var_0p5m.json"
       ],
       "associated_run_count": 0
     },
@@ -8151,17 +8291,22 @@
         "smac_sequence_marines",
         "smac_sequence_marines_agem",
         "smac_sequence_marines_er",
+        "smac_sequence_marines_er100",
         "smac_sequence_marines_ewc",
         "smac_sequence_marines_igapr_top1_truncated_softplus",
-        "smac_sequence_marines_mas"
+        "smac_sequence_marines_mas",
+        "smac_sequence_marines_value_cloning"
       ],
       "sources": [
+        "configs/continual/components/sequence/marines.json",
         "configs/continual/smac_sequence/marines.json",
         "configs/continual/smac_sequence/marines_agem.json",
         "configs/continual/smac_sequence/marines_er.json",
+        "configs/continual/smac_sequence/marines_er100.json",
         "configs/continual/smac_sequence/marines_ewc.json",
         "configs/continual/smac_sequence/marines_igapr.json",
-        "configs/continual/smac_sequence/marines_mas.json"
+        "configs/continual/smac_sequence/marines_mas.json",
+        "configs/continual/smac_sequence/marines_value_cloning.json"
       ],
       "task_sequence_id": "smac_sequence-sequence-b1318446a76706ff",
       "actual_run_count": 0,
@@ -8183,17 +8328,22 @@
         "smac_sequence_sz",
         "smac_sequence_sz_agem",
         "smac_sequence_sz_er",
+        "smac_sequence_sz_er100",
         "smac_sequence_sz_ewc",
         "smac_sequence_sz_igapr_top1_truncated_softplus",
-        "smac_sequence_sz_mas"
+        "smac_sequence_sz_mas",
+        "smac_sequence_sz_value_cloning"
       ],
       "sources": [
+        "configs/continual/components/sequence/sz.json",
         "configs/continual/smac_sequence/sz.json",
         "configs/continual/smac_sequence/sz_agem.json",
         "configs/continual/smac_sequence/sz_er.json",
+        "configs/continual/smac_sequence/sz_er100.json",
         "configs/continual/smac_sequence/sz_ewc.json",
         "configs/continual/smac_sequence/sz_igapr.json",
-        "configs/continual/smac_sequence/sz_mas.json"
+        "configs/continual/smac_sequence/sz_mas.json",
+        "configs/continual/smac_sequence/sz_value_cloning.json"
       ],
       "task_sequence_id": "smac_sequence-sequence-e70e7df0926506b2",
       "actual_run_count": 0,
@@ -9071,6 +9221,7 @@
         "ts5_vdn_1ff_vdn_agem_0p5m",
         "ts5_vdn_1ff_vdn_agem_1m",
         "ts5_vdn_1ff_vdn_er_seed3535",
+        "ts5_vdn_1ff_vdn_er100_0p5m",
         "ts5_vdn_1ff_vdn_er_seed3535_0p5m",
         "ts5_vdn_1ff_vdn_er_seed3535_1m",
         "ts5_vdn_1ff_vdn_ewc_0p5m",
@@ -9080,6 +9231,8 @@
         "ts5_vdn_1ff_vdn_ft_seed3535_1m",
         "ts5_vdn_1ff_vdn_mas_0p5m",
         "ts5_vdn_1ff_vdn_mas_1m",
+        "ts5_vdn_1ff_value_cloning_0p5m",
+        "ts5_vdn_1ff_value_cloning_1m",
         "ts5_cpr_shared_1m_tkpr_cpr_anchor",
         "ts5_vdn_1ff_tkpr_cpr_anchor_seed3535",
         "ts5_vdn_1ff_tkpr_cpr_anchor_seed3535_1m"
@@ -9138,6 +9291,7 @@
         "configs/continual/action_preference/ts5/vdn_agem_0p5m.json",
         "configs/continual/action_preference/ts5/vdn_agem_1m.json",
         "configs/continual/action_preference/ts5/vdn_er.json",
+        "configs/continual/action_preference/ts5/vdn_er100_0p5m.json",
         "configs/continual/action_preference/ts5/vdn_er_0p5m.json",
         "configs/continual/action_preference/ts5/vdn_er_1m.json",
         "configs/continual/action_preference/ts5/vdn_ewc_0p5m.json",
@@ -9147,6 +9301,9 @@
         "configs/continual/action_preference/ts5/vdn_ft_1m.json",
         "configs/continual/action_preference/ts5/vdn_mas_0p5m.json",
         "configs/continual/action_preference/ts5/vdn_mas_1m.json",
+        "configs/continual/action_preference/ts5/vdn_value_cloning_0p5m.json",
+        "configs/continual/action_preference/ts5/vdn_value_cloning_1m.json",
+        "configs/continual/components/sequence/ts5_0p5m.json",
         "git:3726b2264615fcdfb136ca37f9490d7bd6508438:configs/continual/action_preference/tc_coverage/ts5_vdn64_tc_1m.json",
         "git:3726b2264615fcdfb136ca37f9490d7bd6508438:configs/continual/action_preference/ts5/cpr_shared_1m/prefix.json",
         "git:3726b2264615fcdfb136ca37f9490d7bd6508438:configs/continual/action_preference/ts5/cpr_shared_1m/tkpr_cpr.json",
@@ -9274,7 +9431,8 @@
       "name": "bottom → bottomleft → bottomright → right → topright",
       "protocol_ids": [],
       "sources": [
-        "configs/continual/action_preference/lbf/lbf_2m.json"
+        "configs/continual/action_preference/lbf/lbf_2m.json",
+        "configs/continual/action_preference/lbf/lbf_2m_value_cloning.json"
       ],
       "task_sequence_id": "smacv2-sequence-138a647991591734",
       "actual_run_count": 0,
@@ -9557,7 +9715,9 @@
         "ts1_alt_0p5m_igapr_set_hyst_top2",
         "ts1_alt_0p5m_igapr_set_top2",
         "ts1_alt_0p5m_igapr_top1",
+        "ts1_alt_0p5m_value_cloning",
         "ts1_alt_0p5m_vdn_er",
+        "ts1_alt_0p5m_vdn_er100",
         "ts1_alt_0p5m_vdn_ft"
       ],
       "sources": [
@@ -9566,7 +9726,9 @@
         "configs/continual/action_preference/alternating/ts1_alt_0p5m_set_hyst_top2.json",
         "configs/continual/action_preference/alternating/ts1_alt_0p5m_set_top2.json",
         "configs/continual/action_preference/alternating/ts1_alt_0p5m_top1.json",
+        "configs/continual/action_preference/alternating/ts1_alt_0p5m_value_cloning.json",
         "configs/continual/action_preference/alternating/ts1_alt_0p5m_vdn_er.json",
+        "configs/continual/action_preference/alternating/ts1_alt_0p5m_vdn_er100.json",
         "configs/continual/action_preference/alternating/ts1_alt_0p5m_vdn_ft.json"
       ],
       "task_sequence_id": "smacv2-sequence-7850050a106a6dc7",
@@ -11034,6 +11196,29 @@
       "evidence_level": "actual_runs"
     },
     {
+      "id": "smacv2-task_sequence-ea6b6e602314705e",
+      "environment_id": "smacv2",
+      "kind": "task_sequence",
+      "task_ids": [
+        "smacv2-task-67b317024cd24e11",
+        "smacv2-task-5a472769b05ceed3",
+        "smacv2-task-d41994c4b003f489",
+        "smacv2-task-80cbf1fa7d0e38e7",
+        "smacv2-task-76b35c4e6822faa3"
+      ],
+      "name": "A → B → C → D → E",
+      "protocol_ids": [
+        "ts5_var_0p5m"
+      ],
+      "sources": [
+        "configs/continual/task_transfer/ts5_var_0p5m.json"
+      ],
+      "task_sequence_id": "smacv2-sequence-ea6b6e602314705e",
+      "actual_run_count": 0,
+      "reported_complete_result_count": 0,
+      "evidence_level": "code_only"
+    },
+    {
       "id": "smacv2-task_sequence-ff8c83aff1b551d8",
       "environment_id": "smacv2",
       "kind": "task_sequence",
@@ -11111,8 +11296,20 @@
       "benchmark_id": "smacv2-task_sequence-7850050a106a6dc7"
     },
     {
+      "path": "configs/continual/action_preference/alternating/ts1_alt_0p5m_value_cloning.json",
+      "protocol_id": "ts1_alt_0p5m_value_cloning",
+      "environment_id": "smacv2",
+      "benchmark_id": "smacv2-task_sequence-7850050a106a6dc7"
+    },
+    {
       "path": "configs/continual/action_preference/alternating/ts1_alt_0p5m_vdn_er.json",
       "protocol_id": "ts1_alt_0p5m_vdn_er",
+      "environment_id": "smacv2",
+      "benchmark_id": "smacv2-task_sequence-7850050a106a6dc7"
+    },
+    {
+      "path": "configs/continual/action_preference/alternating/ts1_alt_0p5m_vdn_er100.json",
+      "protocol_id": "ts1_alt_0p5m_vdn_er100",
       "environment_id": "smacv2",
       "benchmark_id": "smacv2-task_sequence-7850050a106a6dc7"
     },
@@ -11166,6 +11363,12 @@
     },
     {
       "path": "configs/continual/action_preference/lbf/lbf_2m.json",
+      "protocol_id": "unknown",
+      "environment_id": "smacv2",
+      "benchmark_id": "smacv2-task_sequence-138a647991591734"
+    },
+    {
+      "path": "configs/continual/action_preference/lbf/lbf_2m_value_cloning.json",
       "protocol_id": "unknown",
       "environment_id": "smacv2",
       "benchmark_id": "smacv2-task_sequence-138a647991591734"
@@ -11723,6 +11926,12 @@
       "benchmark_id": "smacv2-task_sequence-0a75ceaa72fc5ec6"
     },
     {
+      "path": "configs/continual/action_preference/ts5/vdn_er100_0p5m.json",
+      "protocol_id": "ts5_vdn_1ff_vdn_er100_0p5m",
+      "environment_id": "smacv2",
+      "benchmark_id": "smacv2-task_sequence-0a75ceaa72fc5ec6"
+    },
+    {
       "path": "configs/continual/action_preference/ts5/vdn_er_0p5m.json",
       "protocol_id": "ts5_vdn_1ff_vdn_er_seed3535_0p5m",
       "environment_id": "smacv2",
@@ -11777,8 +11986,170 @@
       "benchmark_id": "smacv2-task_sequence-0a75ceaa72fc5ec6"
     },
     {
+      "path": "configs/continual/action_preference/ts5/vdn_value_cloning_0p5m.json",
+      "protocol_id": "ts5_vdn_1ff_value_cloning_0p5m",
+      "environment_id": "smacv2",
+      "benchmark_id": "smacv2-task_sequence-0a75ceaa72fc5ec6"
+    },
+    {
+      "path": "configs/continual/action_preference/ts5/vdn_value_cloning_1m.json",
+      "protocol_id": "ts5_vdn_1ff_value_cloning_1m",
+      "environment_id": "smacv2",
+      "benchmark_id": "smacv2-task_sequence-0a75ceaa72fc5ec6"
+    },
+    {
       "path": "configs/continual/analysis/network_similarity.json",
       "protocol_id": "vdn_network_similarity_20261104_attempt001",
+      "environment_id": "smacv2",
+      "benchmark_id": "unknown"
+    },
+    {
+      "path": "configs/continual/components/backbone/pia_qmix.json",
+      "protocol_id": "unknown",
+      "environment_id": "smacv2",
+      "benchmark_id": "unknown"
+    },
+    {
+      "path": "configs/continual/components/backbone/pia_vdn.json",
+      "protocol_id": "unknown",
+      "environment_id": "smacv2",
+      "benchmark_id": "unknown"
+    },
+    {
+      "path": "configs/continual/components/backbone/qmix_h32.json",
+      "protocol_id": "unknown",
+      "environment_id": "smacv2",
+      "benchmark_id": "unknown"
+    },
+    {
+      "path": "configs/continual/components/backbone/vdn.json",
+      "protocol_id": "unknown",
+      "environment_id": "smacv2",
+      "benchmark_id": "unknown"
+    },
+    {
+      "path": "configs/continual/components/evaluation/independent_ge.json",
+      "protocol_id": "unknown",
+      "environment_id": "smacv2",
+      "benchmark_id": "unknown"
+    },
+    {
+      "path": "configs/continual/components/evaluation/report_only.json",
+      "protocol_id": "unknown",
+      "environment_id": "smacv2",
+      "benchmark_id": "unknown"
+    },
+    {
+      "path": "configs/continual/components/evaluation/smac_ge.json",
+      "protocol_id": "unknown",
+      "environment_id": "smacv2",
+      "benchmark_id": "unknown"
+    },
+    {
+      "path": "configs/continual/components/marines_pia_top1.json",
+      "protocol_id": "marines_pia_top1",
+      "environment_id": "smacv2",
+      "benchmark_id": "unknown"
+    },
+    {
+      "path": "configs/continual/components/marines_pia_value_cloning.json",
+      "protocol_id": "marines_pia_value_cloning",
+      "environment_id": "smacv2",
+      "benchmark_id": "unknown"
+    },
+    {
+      "path": "configs/continual/components/method/er100.json",
+      "protocol_id": "unknown",
+      "environment_id": "smacv2",
+      "benchmark_id": "unknown"
+    },
+    {
+      "path": "configs/continual/components/method/good1.json",
+      "protocol_id": "unknown",
+      "environment_id": "smacv2",
+      "benchmark_id": "unknown"
+    },
+    {
+      "path": "configs/continual/components/method/pi.json",
+      "protocol_id": "unknown",
+      "environment_id": "smacv2",
+      "benchmark_id": "unknown"
+    },
+    {
+      "path": "configs/continual/components/method/set_top2.json",
+      "protocol_id": "unknown",
+      "environment_id": "smacv2",
+      "benchmark_id": "unknown"
+    },
+    {
+      "path": "configs/continual/components/method/top1.json",
+      "protocol_id": "unknown",
+      "environment_id": "smacv2",
+      "benchmark_id": "unknown"
+    },
+    {
+      "path": "configs/continual/components/method/value_cloning.json",
+      "protocol_id": "unknown",
+      "environment_id": "smacv2",
+      "benchmark_id": "unknown"
+    },
+    {
+      "path": "configs/continual/components/sequence/marines.json",
+      "protocol_id": "unknown",
+      "environment_id": "smac_sequence",
+      "benchmark_id": "smac_sequence-task_sequence-b1318446a76706ff"
+    },
+    {
+      "path": "configs/continual/components/sequence/sz.json",
+      "protocol_id": "unknown",
+      "environment_id": "smac_sequence",
+      "benchmark_id": "smac_sequence-task_sequence-e70e7df0926506b2"
+    },
+    {
+      "path": "configs/continual/components/sequence/ts5_0p5m.json",
+      "protocol_id": "unknown",
+      "environment_id": "smacv2",
+      "benchmark_id": "smacv2-task_sequence-0a75ceaa72fc5ec6"
+    },
+    {
+      "path": "configs/continual/components/sz_pia_top1.json",
+      "protocol_id": "sz_pia_top1",
+      "environment_id": "smacv2",
+      "benchmark_id": "unknown"
+    },
+    {
+      "path": "configs/continual/components/sz_pia_value_cloning.json",
+      "protocol_id": "sz_pia_value_cloning",
+      "environment_id": "smacv2",
+      "benchmark_id": "unknown"
+    },
+    {
+      "path": "configs/continual/components/ts5_good1.json",
+      "protocol_id": "ts5_0p5m_pear_good1",
+      "environment_id": "smacv2",
+      "benchmark_id": "unknown"
+    },
+    {
+      "path": "configs/continual/components/ts5_pi.json",
+      "protocol_id": "ts5_0p5m_pear_pi",
+      "environment_id": "smacv2",
+      "benchmark_id": "unknown"
+    },
+    {
+      "path": "configs/continual/components/ts5_set_top2.json",
+      "protocol_id": "ts5_0p5m_pear_set_top2",
+      "environment_id": "smacv2",
+      "benchmark_id": "unknown"
+    },
+    {
+      "path": "configs/continual/components/ts5_top1.json",
+      "protocol_id": "ts5_0p5m_pear_top1",
+      "environment_id": "smacv2",
+      "benchmark_id": "unknown"
+    },
+    {
+      "path": "configs/continual/components/ts5_value_cloning.json",
+      "protocol_id": "ts5_0p5m_value_cloning",
       "environment_id": "smacv2",
       "benchmark_id": "unknown"
     },
@@ -11855,6 +12226,12 @@
       "benchmark_id": "smac_sequence-task_sequence-b1318446a76706ff"
     },
     {
+      "path": "configs/continual/smac_sequence/marines_er100.json",
+      "protocol_id": "smac_sequence_marines_er100",
+      "environment_id": "smac_sequence",
+      "benchmark_id": "smac_sequence-task_sequence-b1318446a76706ff"
+    },
+    {
       "path": "configs/continual/smac_sequence/marines_ewc.json",
       "protocol_id": "smac_sequence_marines_ewc",
       "environment_id": "smac_sequence",
@@ -11869,6 +12246,12 @@
     {
       "path": "configs/continual/smac_sequence/marines_mas.json",
       "protocol_id": "smac_sequence_marines_mas",
+      "environment_id": "smac_sequence",
+      "benchmark_id": "smac_sequence-task_sequence-b1318446a76706ff"
+    },
+    {
+      "path": "configs/continual/smac_sequence/marines_value_cloning.json",
+      "protocol_id": "smac_sequence_marines_value_cloning",
       "environment_id": "smac_sequence",
       "benchmark_id": "smac_sequence-task_sequence-b1318446a76706ff"
     },
@@ -11891,6 +12274,12 @@
       "benchmark_id": "smac_sequence-task_sequence-e70e7df0926506b2"
     },
     {
+      "path": "configs/continual/smac_sequence/sz_er100.json",
+      "protocol_id": "smac_sequence_sz_er100",
+      "environment_id": "smac_sequence",
+      "benchmark_id": "smac_sequence-task_sequence-e70e7df0926506b2"
+    },
+    {
       "path": "configs/continual/smac_sequence/sz_ewc.json",
       "protocol_id": "smac_sequence_sz_ewc",
       "environment_id": "smac_sequence",
@@ -11905,6 +12294,12 @@
     {
       "path": "configs/continual/smac_sequence/sz_mas.json",
       "protocol_id": "smac_sequence_sz_mas",
+      "environment_id": "smac_sequence",
+      "benchmark_id": "smac_sequence-task_sequence-e70e7df0926506b2"
+    },
+    {
+      "path": "configs/continual/smac_sequence/sz_value_cloning.json",
+      "protocol_id": "smac_sequence_sz_value_cloning",
       "environment_id": "smac_sequence",
       "benchmark_id": "smac_sequence-task_sequence-e70e7df0926506b2"
     },
@@ -11937,6 +12332,12 @@
       "protocol_id": "ts5",
       "environment_id": "smacv2",
       "benchmark_id": "smacv2-task_sequence-26e758052b569cbf"
+    },
+    {
+      "path": "configs/continual/task_transfer/ts5_var_0p5m.json",
+      "protocol_id": "ts5_var_0p5m",
+      "environment_id": "smacv2",
+      "benchmark_id": "smacv2-task_sequence-ea6b6e602314705e"
     },
     {
       "path": "git:1e6212585d35124e2c488f81948fbe7dfbeac741:configs/continual/action_preference/examples/vdn_action_set_example.json",

@@ -37,11 +37,12 @@ from learners.ranking_preference import RankingPreference
 from learners.value_cloning import METHOD as VALUE_CLONING_METHOD, ValueCloningPreference
 from runners.episode_runner import EpisodeRunner
 from utils.logging import Logger
+from utils.algorithm_presets import load_algorithm_preset
 
 
 def config(protocol, seed, out):
     cfg = yaml.safe_load((ROOT / "src/config/default.yaml").read_text())
-    cfg.update(yaml.safe_load((ROOT / "src/config/algs/vdn_1ff.yaml").read_text()))
+    cfg.update(load_algorithm_preset(ROOT, protocol["algorithm"]))
     use_cuda = th.cuda.is_available()
     cfg.update(
         env="lbf", env_args=dict(seed=seed), seed=seed, use_cuda=use_cuda,

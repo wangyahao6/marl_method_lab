@@ -96,7 +96,7 @@ def episode_batch(scheme, groups, preprocess, *, batch_size, episode_limit, n_ag
 
 def training_args(n_actions, max_agents, seed=7):
     cfg = {}
-    for name in ("src/config/default.yaml", "src/config/algs/vdn_1ff.yaml"):
+    for name in ("src/config/default.yaml", "src/config/algs/vdn.yaml"):
         values = yaml.safe_load((ROOT / name).read_text())
         for key, value in values.items():
             if isinstance(value, dict):

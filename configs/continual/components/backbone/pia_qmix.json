@@ -1,4 +1,4 @@
 {
-  "algorithm": "qmix",
+  "algorithm": "qmix_population",
   "architecture": "pia"
 }

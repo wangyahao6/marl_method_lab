@@ -6,10 +6,16 @@ import os
 import platform
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
+import sys
 
 import yaml
 
 from .exploration import epsilon_on_switch
+
+_SRC = str(Path(__file__).resolve().parents[3] / "src")
+if _SRC not in sys.path:
+    sys.path.insert(0, _SRC)
+from utils.algorithm_presets import canonical_preset, load_algorithm_preset
 
 SPEC_VERSION = 1
 BASE_YAMLS = ('src/config/default.yaml',
@@ -29,7 +35,7 @@ BASE_CODE = (
     'src/components/action_selectors.py', 'src/components/epsilon_schedules.py',
     'src/components/episode_buffer.py', 'src/components/transforms.py',
     'src/components/optimizer_checkpoint.py', 'src/components/task_replay.py',
-    'src/learners/__init__.py', 'src/learners/q_learner.py',
+    'src/learners/__init__.py', 'src/learners/q_learner.py', 'src/utils/algorithm_presets.py',
 )
 TS3_CODE = (
     'drivers/continual/ts3_train.py', 'drivers/continual/hetero_train.py',
@@ -90,9 +96,9 @@ def merge(base, overrides):
 
 def baseline_config(root, algorithm):
     cfg = {}
-    for path in (*BASE_YAMLS, f'src/config/algs/{algorithm}.yaml'):
+    for path in BASE_YAMLS:
         merge(cfg, yaml.safe_load((root / path).read_text()))
-    return cfg
+    return merge(cfg, load_algorithm_preset(root, algorithm))
 
 
 def ts3_base_config(root, seed, out, protocol):
@@ -131,7 +137,7 @@ def first_stage(root, kind, protocol, seed, use_cuda, effective=None):
     else:
         cfg = ts3_base_config(root, seed, '.', protocol)
         if algorithm != 'qmix':
-            merge(cfg, yaml.safe_load((root / f'src/config/algs/{algorithm}.yaml').read_text()))
+            merge(cfg, load_algorithm_preset(root, algorithm))
         task, steps = protocol['order'][0], protocol['thresholds'][0]
         roster = {'ally': [2, 3], 'enemy': protocol['tasks'][task]}
         replay = protocol.get('replay_on_switch', 'retain')

@@ -69,7 +69,7 @@ TS5-1M CPR四组共同前缀协议见[执行与数据审计说明](../../docs/TS
 统一入口的配置预览如下。seed 是入口核对示例。
 
 ```sh
-.venv/bin/python scripts/run.py --suite smacv2 --algorithm vdn_1ff \
+.venv/bin/python scripts/run.py --suite smacv2 --algorithm vdn \
   --method topk_preference --seed 2222 --run-id preview_sz_alt_1m \
   --protocol configs/continual/action_preference/alternating/sz_alt_1m.json --dry-run
 ```
@@ -92,4 +92,4 @@ python3 scripts/make_alternating_protocol.py --tasks stalker colossus \
 
 2026-12-09 另新增三份持续学习基线 0.5M 配置，由 `vdn_ft_0p5m.json` 派生且仅 `id` 与 `continual_method` 不同：`vdn_ewc_0p5m.json`、`vdn_mas_0p5m.json`、`vdn_agem_0p5m.json`。它们沿用五阶段各 500k、共 2.5M 的 TS5-0.5M 预算和 FT 回放，说明见[持续学习基线](../../docs/CONTINUAL_BASELINES.md)。
 
-基础配置通过 `scripts/run.py --suite smacv2 --algorithm vdn_1ff --method baseline --transfer-role full --protocol configs/continual/task_transfer/ts5_0p5m.json` 使用。偏好及回放配置通过 `--suite smacv2` 选择相应方法。启动预览使用 `--seed`、唯一 `--run-id` 和 `--dry-run`，训练按明确运行指令提交。
+基础配置通过 `scripts/run.py --suite smacv2 --algorithm vdn --method baseline --transfer-role full --protocol configs/continual/task_transfer/ts5_0p5m.json` 使用。偏好及回放配置通过 `--suite smacv2` 选择相应方法。启动预览使用 `--seed`、唯一 `--run-id` 和 `--dry-run`，训练按明确运行指令提交。

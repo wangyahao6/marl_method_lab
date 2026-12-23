@@ -132,8 +132,7 @@
         "VDNMixer: sum(agent Q)"
       ],
       "config_paths": [
-        "src/config/algs/vdn.yaml",
-        "src/config/algs/vdn_1ff.yaml"
+        "src/config/algs/vdn.yaml"
       ],
       "implementation_paths": [
         "src/modules/agents/single_ff_rnn_agent.py",

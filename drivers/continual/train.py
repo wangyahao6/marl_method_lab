@@ -27,6 +27,7 @@ from common.runtime import rng_state, restore_rng
 from common.metrics import Metrics, record_evaluation
 from common.records import append, attach_legacy_metrics, write
 from common.exploration import epsilon_on_switch
+from utils.algorithm_presets import load_algorithm_preset
 from common.runtime import begin_environment_audit, episode_spec, log_task_epsilon, td_sample
 from protection import SoftProtection, NullProtection
 # Load the selected registry lazily. SMAC and SMACv2 share PySC2 map names.
@@ -71,11 +72,11 @@ def main():
         th.manual_seed(o.seed)
         th.cuda.manual_seed_all(o.seed)
         cfg = {}
-        for filename in ['default.yaml', f'algs/{o.algorithm}.yaml']:
-            merge(cfg, yaml.safe_load((ROOT / 'src/config' / filename).read_text()))
+        merge(cfg, yaml.safe_load((ROOT / 'src/config/default.yaml').read_text()))
+        merge(cfg, load_algorithm_preset(ROOT, o.algorithm))
         merge(cfg, yaml.safe_load((ROOT / 'vendor/smacv2/smacv2/examples/configs/sc2_gen_protoss.yaml').read_text()))
         # Algorithm YAML wins for algorithm-specific values, SMACv2 for env.
-        merge(cfg, yaml.safe_load((ROOT / 'src/config/algs' / f'{o.algorithm}.yaml').read_text()))
+        merge(cfg, load_algorithm_preset(ROOT, o.algorithm))
         cfg.update(seed=o.seed, device='cuda:0', env='sequential_protoss',
                    batch_size=32, buffer_size=5000, lr=.0005,
                    target_update_interval=200, hypernet_embed=64,

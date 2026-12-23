@@ -9,11 +9,15 @@ def build(a, p, out, env, trhr, trhr_overrides):
     if a.scenario or a.method in ('softprotect', 'softprotect_chi'): p.error('softprotect currently uses the continual driver')
     suffix={'baseline':'','reborn':'_b','redo':'_r','reset':'_s','trhr':''}[a.method]
     preset=a.algorithm+suffix
-    f=ROOT/'src/config/algs'/f'{preset}.yaml'
-    if not f.exists():p.error('No upstream preset for this combination; see docs/METHODS.md')
+    from common.prefix_spec import load_algorithm_preset
+    try:
+        alg_cfg = load_algorithm_preset(ROOT, preset)
+    except FileNotFoundError:
+        p.error('No upstream preset for this combination; see docs/METHODS.md')
     cfg={}
-    for path in ['src/config/default.yaml','src/config/envs/sc2.yaml',str(f.relative_to(ROOT))]:
+    for path in ['src/config/default.yaml','src/config/envs/sc2.yaml']:
         merge(cfg,yaml.safe_load((ROOT/path).read_text()))
+    merge(cfg, alg_cfg)
     # Immutable experiment identity is kept separate from upstream method dispatch name.
     cfg.update(seed=a.seed,t_max=a.steps,local_results_path=str(out),save_model=True)
     cfg['env_args'].update(map_name=a.map,seed=a.seed)

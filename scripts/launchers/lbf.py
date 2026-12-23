@@ -11,8 +11,8 @@ LBF_PROTOCOL = "configs/continual/action_preference/lbf/lbf_2m.json"
 def build(args, parser, out, env):
     from common.value_cloning import METHOD as VALUE_CLONING_METHOD, validate_settings as validate_value_cloning
 
-    if args.algorithm != "vdn_1ff" or args.method not in ("baseline", IGAPR, VALUE_CLONING_METHOD):
-        parser.error(f"lbf requires vdn_1ff and baseline, {IGAPR} or {VALUE_CLONING_METHOD}")
+    if args.algorithm not in ("vdn", "vdn_1ff") or args.method not in ("baseline", IGAPR, VALUE_CLONING_METHOD):
+        parser.error(f"lbf requires vdn and baseline, {IGAPR} or {VALUE_CLONING_METHOD}")
     if (args.map or args.steps is not None or args.set or args.parent or args.scenario
             or args.ts3_role or args.ts3_group != "N"):
         parser.error("lbf takes its sequence and settings from --protocol")

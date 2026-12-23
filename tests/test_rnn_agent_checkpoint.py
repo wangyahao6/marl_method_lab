@@ -8,6 +8,7 @@ import yaml
 from torch import nn
 
 from modules.agents import REGISTRY
+from utils.algorithm_presets import load_algorithm_preset
 from modules.agents.single_ff_rnn_agent import SingleFFRNNAgent
 
 CONFIG = Path(__file__).resolve().parents[1] / 'src/config'
@@ -26,6 +27,22 @@ class StandardAgentTest(unittest.TestCase):
                 self.assertEqual(cfg['agent'], 'single_ff_rnn')
                 self.assertIs(REGISTRY[cfg['agent']], SingleFFRNNAgent)
                 self.assertEqual(cfg['rnn_hidden_dim'], 64)
+
+    def test_canonical_presets_and_legacy_aliases(self):
+        root = CONFIG.parents[1]
+        for old, new in (("vdn_1ff", "vdn"), ("qmix_1ff", "qmix_h32")):
+            legacy = load_algorithm_preset(root, old)
+            current = load_algorithm_preset(root, new)
+            self.assertEqual(legacy.pop("name"), old)
+            self.assertEqual(current.pop("name"), new)
+            self.assertEqual(legacy, current)
+            self.assertFalse((CONFIG / "algs" / f"{old}.yaml").exists())
+        self.assertEqual(load_algorithm_preset(root, "qmix_h32")["mixing_embed_dim"], 32)
+        std = load_algorithm_preset(root, "qmix")
+        pop = load_algorithm_preset(root, "qmix_population")
+        self.assertEqual(pop["mixer"], "qmix_population")
+        self.assertEqual({k:v for k,v in std.items() if k not in ("mixer", "name")},
+                         {k:v for k,v in pop.items() if k not in ("mixer", "name")})
 
     def test_agent_forward_and_strict_checkpoint_round_trip(self):
         args = SimpleNamespace(rnn_hidden_dim=64, n_actions=7)

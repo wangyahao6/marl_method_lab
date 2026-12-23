@@ -139,6 +139,6 @@
     "min_gap": 0.5,
     "q_scale_floor": 0.1
   },
-  "algorithm": "vdn_1ff",
+  "algorithm": "vdn",
   "full_shared_prefix": true
 }

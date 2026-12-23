@@ -1,4 +1,4 @@
 {
-  "algorithm": "vdn_1ff",
+  "algorithm": "vdn",
   "optimizer": "rmsprop"
 }

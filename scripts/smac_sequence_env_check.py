@@ -152,7 +152,7 @@ def compare_group(protocol, report):
 def base_args(seed, protocol):
     import yaml
     values = {}
-    for name in ("src/config/default.yaml", "src/config/algs/vdn_1ff.yaml"):
+    for name in ("src/config/default.yaml", "src/config/algs/vdn.yaml"):
         values.update({key: value for key, value in yaml.safe_load((ROOT / name).read_text()).items()
                        if not isinstance(value, dict)})
     args = SimpleNamespace(**values)

@@ -93,7 +93,7 @@
     "regular_episodes": 32,
     "focus_episodes": 128
   },
-  "algorithm": "vdn_1ff",
+  "algorithm": "vdn",
   "top_k": 3,
   "selection": "top_k",
   "epsilon_on_switch": "per_task",

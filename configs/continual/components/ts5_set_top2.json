@@ -2,7 +2,7 @@
   "id": "ts5_0p5m_pear_set_top2",
   "components": {
     "sequence": "sequence/ts5_0p5m.json",
-    "backbone": "backbone/vdn_1ff.json",
+    "backbone": "backbone/vdn.json",
     "method": "method/set_top2.json",
     "evaluation": "evaluation/independent_ge.json"
   },

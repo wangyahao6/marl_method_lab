@@ -8,7 +8,7 @@
 | --- | --- | --- | --- |
 | `vdn_2ff_h64` | `rnn` / Linear → ReLU → ActivateLayer → Linear → ReLU → GRUCell → Q head | 64 | 历史版本的 `vdn.yaml`，已停用 |
 | `vdn_1ff_h64` | `single_ff_rnn` / Linear → ReLU → ActivateLayer → GRUCell → Q head | 64 | 历史版本，含激活门 |
-| `vdn_h64` | `single_ff_rnn` / Linear → ReLU → GRUCell → Q head | 64 | `vdn.yaml`、`vdn_1ff.yaml` |
+| `vdn_h64` | `single_ff_rnn` / Linear → ReLU → GRUCell → Q head | 64 | `vdn.yaml`（`vdn_1ff` 为兼容别名） |
 | `vdn_1ff_h128` | `single_ff_rnn` / Linear → ReLU → ActivateLayer → GRUCell → Q head | 128 | 历史版本的 `vdn_1ff_128.yaml`，已停用 |
 
 H 同时是前馈层和 GRU 的隐藏维度。当前标准 Agent 不包含激活门。历史运行按其源码归类，旧检查点不迁移。

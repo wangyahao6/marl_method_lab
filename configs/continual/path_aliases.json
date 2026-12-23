@@ -1,4 +1,6 @@
 {
+  "configs/continual/components/backbone/qmix_1ff.json": "configs/continual/components/backbone/qmix_h32.json",
+  "configs/continual/components/backbone/vdn_1ff.json": "configs/continual/components/backbone/vdn.json",
   "configs/continual/history.json": "configs/continual/task_transfer/history.json",
   "configs/continual/history_szc_aspr.json": "configs/continual/action_preference/historical/history_szc_aspr.json",
   "configs/continual/knife_fig6.json": "configs/continual/task_transfer/knife_fig6.json",

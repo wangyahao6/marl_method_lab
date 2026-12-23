@@ -2,7 +2,7 @@
   "id": "ts5_0p5m_pear_good1",
   "components": {
     "sequence": "sequence/ts5_0p5m.json",
-    "backbone": "backbone/vdn_1ff.json",
+    "backbone": "backbone/vdn.json",
     "method": "method/good1.json",
     "evaluation": "evaluation/independent_ge.json"
   },

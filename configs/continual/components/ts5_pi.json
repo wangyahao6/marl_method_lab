@@ -2,7 +2,7 @@
   "id": "ts5_0p5m_pear_pi",
   "components": {
     "sequence": "sequence/ts5_0p5m.json",
-    "backbone": "backbone/vdn_1ff.json",
+    "backbone": "backbone/vdn.json",
     "method": "method/pi.json",
     "evaluation": "evaluation/report_only.json"
   }

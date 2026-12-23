@@ -100,7 +100,7 @@ def task_env_args(args, protocol, task, seed):
     env_args = dict(smac_sequence_maps.SMAC_ENV_ARGS)
     env_args.update(map_name=task, seed=seed,
                     architecture=protocol.get("architecture", "padding"),
-                    entity_state=protocol.get("algorithm") == "qmix",
+                    entity_state=protocol.get("algorithm") in ("qmix", "qmix_population"),
                     max_agents=sizes["max_agents"], max_enemies=sizes["max_enemies"],
                     episode_limit=info["limit"],
                     game_version=protocol.get("sc2_game_version", "4.10"))

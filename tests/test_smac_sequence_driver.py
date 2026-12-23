@@ -181,7 +181,7 @@ class DriverSequenceTest(unittest.TestCase):
     def test_population_igapr(self):
         method = driver.IGAPR_METHOD
         settings = dict(protocol_steps()["topk_preference"], margin=0.5)
-        for algorithm in ("vdn_1ff", "qmix"):
+        for algorithm in ("vdn_1ff", "qmix", "qmix_population"):
             with self.subTest(algorithm=algorithm):
                 out, _ = self.run_driver(method, algorithm=algorithm, architecture="pia",
                                          action_set=dict(protocol_steps()["action_set"], batch_episodes_per_task=8),
@@ -194,7 +194,7 @@ class DriverSequenceTest(unittest.TestCase):
         method = driver.IGAPR_METHOD
         settings = dict(protocol_steps()["topk_preference"], margin=.5, positive_gap=.25, positive_top_k=2)
         validation = dict(version=2, seeds=[92101], episodes_per_seed=2, task_seed_stride=0, comparison="ge")
-        out, _ = self.run_driver(method, algorithm="qmix", architecture="pia",
+        out, _ = self.run_driver(method, algorithm="qmix_population", architecture="pia",
                                  action_set=dict(protocol_steps()["action_set"], batch_episodes_per_task=8),
                                  reference_validation=validation, **{method: settings})
         runtime = json.loads((out / "resolved_config.json").read_text())["runtime"]

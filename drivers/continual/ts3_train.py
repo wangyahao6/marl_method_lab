@@ -10,7 +10,7 @@ from common.checkpoints import (continuation_state, cpu_snapshot, parent_hash_fi
 from common.evaluation import evaluate_block, fixed_seed_plan
 from common.evaluation import record_seen_tasks
 from common.metrics import Metrics, method_for_group, record_evaluation
-from common.prefix_spec import ts3_state_weighted_screening
+from common.prefix_spec import ts3_state_weighted_screening, load_algorithm_preset
 from common.records import attach_legacy_metrics
 from common.runtime import begin_environment_audit, episode_spec, log_phase_end, restore_rng, td_sample, write_sequence_status
 from hetero_environment import TEAMS
@@ -148,7 +148,7 @@ def main():
         algorithm=P.get('algorithm','qmix')
         detection = P['single_ff_detection'] if o.role == 'full' and not CHI and not FACTORIAL else None
         if algorithm != 'qmix':
-            base.merge(cfg, yaml.safe_load((ROOT/'src/config/algs'/f'{algorithm}.yaml').read_text()))
+            base.merge(cfg, load_algorithm_preset(ROOT, algorithm))
         cfg['algorithm']=algorithm;cfg['top_k']=P.get('top_k')
         if FACTORIAL:
             cfg.update(a2_trace=True, trace_stages=len(P['order']),

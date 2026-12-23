@@ -159,7 +159,7 @@ class ValueCloningProtocolTest(unittest.TestCase):
             alg, method = raw.pop("algorithm"), raw.pop("method")
             resolved = smac_sequence_protocol.validate(raw, alg, method)
             self.assertEqual(resolved["method"], METHOD)
-            self.assertEqual(resolved["algorithm"], "qmix")
+            self.assertEqual(resolved["algorithm"], "qmix_population")
             self.assertEqual(resolved["architecture"], "pia")
             self.assertEqual(resolved["value_cloning"], {"weight": 1.0})
             self.assertNotIn("reference_validation", resolved)

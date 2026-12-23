@@ -48,7 +48,7 @@ def load_action_protocol(path):
     root = resolve_protocol(path).parent
     result = {k: v for k, v in spec.items() if k != "components"}
     for name in names:
-        fragment = json.loads((root / parts[name]).read_text())
+        fragment = json.loads(resolve_protocol(root / parts[name]).read_text())
         if not isinstance(fragment, dict) or result.keys() & fragment.keys():
             raise ValueError(f"invalid or overlapping {name} component")
         result.update(fragment)
@@ -63,11 +63,19 @@ def load_action_protocol(path):
 def resolve_selection(a):
     raw, parts = load_action_protocol(a.protocol)
     if parts:
+        from common.prefix_spec import canonical_preset
         for key in ("algorithm", "method"):
-            if getattr(a, key) not in (None, raw[key]):
+            requested, configured = getattr(a, key), raw[key]
+            if key == "algorithm":
+                requested, configured = canonical_preset(requested), canonical_preset(configured)
+                if raw.get("group") in ("marines", "sz", "ts5_var") and requested == "qmix":
+                    requested = "qmix_population"
+                if raw.get("group") in ("marines", "sz", "ts5_var") and configured == "qmix":
+                    configured = "qmix_population"
+            if requested not in (None, configured):
                 raise ValueError(f"--{key} conflicts with component selection")
             setattr(a, key, raw[key])
-    a.algorithm = a.algorithm or "vdn_1ff"
+    a.algorithm = a.algorithm or "vdn"
     a.method = a.method or "topk_preference"
     if parts:
         raw.pop("algorithm")

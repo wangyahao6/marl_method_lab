@@ -81,7 +81,8 @@ def _load_flat_yaml(path):
 def _make_args(algorithm="qmix_1ff", *, n_agents=4, n_actions=6, obs_shape=12,
                state_shape=20, max_agents=None, max_state_shape=None, **overrides):
     cfg = _load_flat_yaml(ROOT / "src/config/default.yaml")
-    cfg.update(_load_flat_yaml(ROOT / f"src/config/algs/{algorithm}.yaml"))
+    from utils.algorithm_presets import load_algorithm_preset
+    cfg.update(load_algorithm_preset(ROOT, algorithm))
     cfg.update(
         n_agents=n_agents,
         n_actions=n_actions,

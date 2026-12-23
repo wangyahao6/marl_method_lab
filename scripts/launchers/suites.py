@@ -57,7 +57,7 @@ def route(a, parser):
             a.method = a.method or "baseline"
         if a.suite in ("ts5", "ts4"):
             a.ts3_role = a.ts3_role or "full"
-            a.algorithm = a.algorithm or spec.get("algorithm", "vdn_1ff")
+            a.algorithm = a.algorithm or spec.get("algorithm", "vdn")
             chi = a.suite == "ts4" or spec.get("intervention") == "single_ff_chi_comparison"
             a.method = a.method or ("softprotect_chi" if chi else "baseline")
     if a.architecture and a.suite != "smac_sequence":
