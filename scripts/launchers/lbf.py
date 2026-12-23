@@ -9,11 +9,15 @@ LBF_PROTOCOL = "configs/continual/action_preference/lbf/lbf_2m.json"
 
 
 def build(args, parser, out, env):
-    from common.pear import validate_episode_selection
+    from common.pear import evaluation_policy, validate_episode_selection
     from common.value_cloning import METHOD as VALUE_CLONING_METHOD, validate_settings as validate_value_cloning
 
-    if args.algorithm not in ("vdn", "vdn_1ff") or args.method not in ("baseline", IGAPR, VALUE_CLONING_METHOD):
-        parser.error(f"lbf requires vdn and baseline, {IGAPR} or {VALUE_CLONING_METHOD}")
+    if args.algorithm not in ("vdn", "vdn_1ff", "qmix_attn") or args.method not in ("baseline", IGAPR, VALUE_CLONING_METHOD):
+        parser.error(f"lbf requires vdn or qmix_attn and baseline, {IGAPR} or {VALUE_CLONING_METHOD}")
+    if args.algorithm == "qmix_attn" and args.method == VALUE_CLONING_METHOD:
+        parser.error("LBF Value Cloning currently requires VDN")
+    if getattr(args, "architecture", None) not in (None, "padding"):
+        parser.error("LBF has fixed-width observations and supports the standard RNN (padding) only")
     if (args.map or args.steps is not None or args.set or args.parent or args.scenario):
         parser.error("lbf takes its sequence and settings from --protocol")
     path = LBF_PROTOCOL if args.protocol in (DEFAULT_PROTOCOL, LEGACY_DEFAULT_PROTOCOL) else args.protocol
@@ -38,11 +42,9 @@ def build(args, parser, out, env):
         protocol["er_history_episodes_per_task"] = er_cap
     protocol["replay_on_switch"] = replay
     if args.method == IGAPR:
-        from common.pear import evaluation_policy
         protocol.setdefault("reference_validation", dict(
             version=2, seeds=[97101, 97102, 97103, 97104], episodes_per_seed=32,
             task_seed_stride=100, comparison="gt"))
-        protocol.update(evaluation_policy(protocol, protocol["evaluation"], protocol["stages"]))
     elif args.method == VALUE_CLONING_METHOD:
         try:
             protocol["value_cloning"] = validate_value_cloning(protocol.get("value_cloning", {}))
@@ -56,7 +58,13 @@ def build(args, parser, out, env):
                 protocol["action_set"], default_selection=default_selection)
         except ValueError as exc:
             parser.error(str(exc))
-    protocol.update(algorithm=args.algorithm, method=args.method)
+    protocol.setdefault("final_evaluation", dict(seeds=[98101, 98102, 98103, 98104],
+                                                    episodes_per_seed=32, task_seed_stride=100))
+    try:
+        protocol.update(evaluation_policy(protocol, protocol["evaluation"], protocol["stages"]))
+    except (ValueError, KeyError, TypeError) as exc:
+        parser.error(f"invalid LBF evaluation: {exc}")
+    protocol.update(algorithm=args.algorithm, method=args.method, architecture="padding")
     env["MARL_PROTOCOL"] = str(out / "protocol.json")
     command = [sys.executable, str(ROOT / "drivers/continual/lbf_train.py"), "--seed", str(args.seed)]
     return LaunchSpec(command, env, dict(protocol=protocol, steps=sum(steps)))

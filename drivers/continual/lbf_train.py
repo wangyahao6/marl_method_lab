@@ -1,4 +1,4 @@
-"""Continual VDN training and success-rate evaluation for Level-Based Foraging."""
+"""Continual VDN and QMIX-Attn training and success-rate evaluation for Level-Based Foraging."""
 
 import argparse
 from contextlib import contextmanager
@@ -20,6 +20,7 @@ import torch as th
 import yaml
 
 from common.checkpoints import cpu_snapshot, save_models
+from common.evaluation import seed_blocks
 from common.metrics import Metrics
 from common.records import append, attach_legacy_metrics, write
 from common.runtime import (
@@ -28,7 +29,7 @@ from common.runtime import (
 from components.episode_buffer import ReplayBuffer
 from components.task_replay import log_first_replay_batch, make_replay_buffer, start_replay_task
 from controllers import REGISTRY as controllers
-from common.pear import METHOD as PEAR_METHOD, validate_episode_selection
+from common.pear import METHOD as PEAR_METHOD, evaluation_policy, task_block, validate_episode_selection
 from drivers.continual.memory import History, PreferenceHistory
 from drivers.continual.memory.collection import collect_from_buffer
 from drivers.continual.memory.cpr_simple import initialize_pool, update_pool
@@ -50,6 +51,7 @@ def config(protocol, seed, out):
         env="lbf", env_args=dict(seed=seed), seed=seed, use_cuda=use_cuda,
         device="cuda:0" if use_cuda else "cpu", local_results_path=str(out),
         algorithm=protocol["algorithm"], method=protocol["method"],
+        architecture=protocol.get("architecture", "padding"),
         replay_on_switch=protocol["replay_on_switch"],
         er_history_episodes_per_task=protocol.get("er_history_episodes_per_task"),
         epsilon_on_switch=protocol["epsilon_on_switch"],
@@ -64,7 +66,7 @@ def greedy_runner(args, spec, scheme, reference, task, seed, episodes):
     state = rng_state()
     try:
         rollout_args = SimpleNamespace(**vars(args))
-        rollout_args.device, rollout_args.use_cuda = "cpu", False
+        rollout_args.device, rollout_args.use_cuda, rollout_args.seed = "cpu", False, seed
         rollout_args.env_args = dict(task=task, seed=seed)
         rollout_args.test_nepisode = episodes
         mac = controllers[args.mac](scheme, spec[1], rollout_args)
@@ -79,6 +81,21 @@ def greedy_runner(args, spec, scheme, reference, task, seed, episodes):
             runner.close_env()
     finally:
         restore_rng(state)
+
+
+def evaluation_rows(args, spec, scheme, reference, protocol, task, settings, episodes=None):
+    """Independent greedy per-task rollout block; used by training and final evaluation."""
+    outcomes = []
+    block = task_block(protocol, task, settings)
+    for seed, count in seed_blocks(block, episodes):
+        with greedy_runner(args, spec, scheme, reference, task, seed, count) as evaluator:
+            for index in range(count):
+                evaluator.run(test_mode=True)
+                success = bool(evaluator.last_episode_info["success"])
+                outcomes.append(dict(seed=seed, index=index, length=evaluator.t, success=success))
+    successes = sum(ep["success"] for ep in outcomes)
+    return dict(task=task, successes=successes, episodes=len(outcomes),
+                success_rate=successes / len(outcomes), outcomes=outcomes)
 
 
 def collect_memory(args, spec, scheme, reference, task, phase, checkpoint, success_rate, settings, out,
@@ -155,6 +172,7 @@ def train(protocol, seed, out):
     try:
         info = runner.get_env_info()
         args.n_agents, args.n_actions, args.state_shape = info["n_agents"], info["n_actions"], info["state_shape"]
+        args.obs_shape = info["obs_shape"]
         write(out / "config.json", vars(args))
         write(out / "env_info.json", info)
         spec = episode_spec(info)
@@ -183,18 +201,8 @@ def train(protocol, seed, out):
                                                scheme, spec[1], record_preference)
 
         def evaluate(reference, name, label, block=evaluation):
-            outcomes = []
-            count = block["episodes_per_seed"]
-            stride = block["task_seed_stride"] * tasks.index(name)
-            for base_seed in block["seeds"]:
-                eval_seed = base_seed + stride
-                with greedy_runner(args, spec, scheme, reference, name, eval_seed, count) as evaluator:
-                    for index in range(count):
-                        evaluator.run(test_mode=True)
-                        outcomes.append(dict(seed=eval_seed, index=index, length=evaluator.t,
-                                             success=evaluator.last_episode_info["success"]))
-            successes = sum(ep["success"] for ep in outcomes)
-            rate = successes / len(outcomes)
+            row = evaluation_rows(args, spec, scheme, reference, protocol, name, block)
+            successes, outcomes, rate = row["successes"], row["outcomes"], row["success_rate"]
             if label == "reference_validation":
                 append(out / "reference_validation.jsonl", dict(
                     phase=phase, task=name, t_env=runner.t_env, checkpoint=checkpoint,
@@ -300,15 +308,60 @@ def train(protocol, seed, out):
         runner.close_env()
 
 
+def evaluate_final(run, protocol, out, episodes):
+    """Evaluate a completed LBF run on a held-out fixed seed block."""
+    run, out = Path(run), Path(out)
+    status = json.loads((run / "status.json").read_text())
+    retention = json.loads((run / "retention.json").read_text())["stages"]
+    stages = protocol["stages"]
+    if status.get("status") != "completed" or len(retention) != len(stages):
+        raise ValueError("LBF final evaluation requires a completed full sequence")
+    if [row["task"] for row in retention] != [stage["task"] for stage in stages]:
+        raise ValueError("LBF retention matrix differs from the resolved protocol")
+    protocol = dict(protocol)
+    protocol.setdefault("final_evaluation", dict(seeds=[98101, 98102, 98103, 98104],
+                                                  episodes_per_seed=32, task_seed_stride=100))
+    validated = evaluation_policy(protocol, protocol["evaluation"], stages)
+    settings = validated["final_evaluation"]
+    if episodes is None:
+        episodes = len(settings["seeds"]) * settings["episodes_per_seed"]
+    if episodes <= 0:
+        raise ValueError("LBF final evaluation needs a positive episode count")
+    saved = json.loads((run / "config.json").read_text())
+    info = json.loads((run / "env_info.json").read_text())
+    args = SimpleNamespace(**saved)
+    args.obs_shape = info["obs_shape"]
+    args.device, args.use_cuda = "cpu", False
+    spec = episode_spec(info)
+    scheme = ReplayBuffer(spec[0], spec[1], 1, 2, preprocess=spec[2]).scheme
+    checkpoint = run / retention[-1]["checkpoint"]
+    reference = th.load(checkpoint, map_location="cpu")
+    tasks = list(dict.fromkeys(stage["task"] for stage in stages))
+    rows = [evaluation_rows(args, spec, scheme, reference, protocol, task, settings, episodes)
+            for task in tasks]
+    write(out / "result.json", dict(checkpoint=str(checkpoint), metric="success_rate",
+                                   episodes_per_task=episodes, evaluation_settings=settings,
+                                   acc_percent=100 * mean(row["success_rate"] for row in rows),
+                                   tasks={row["task"]: row for row in rows}))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--seed", type=int, required=True)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--seed", type=int)
+    mode.add_argument("--evaluate-run", type=Path)
+    parser.add_argument("--episodes", type=int)
     args = parser.parse_args()
     out = Path(os.environ["MARL_RUN_DIR"])
     protocol = json.loads(Path(os.environ["MARL_PROTOCOL"]).read_text())
     th.set_num_threads(1)
     logging.basicConfig(level=logging.INFO)
-    train(protocol, args.seed, out)
+    if args.evaluate_run is not None:
+        evaluate_final(args.evaluate_run, protocol, out, args.episodes)
+    else:
+        if args.episodes is not None:
+            parser.error("--episodes is for independent evaluation only")
+        train(protocol, args.seed, out)
 
 
 if __name__ == "__main__":

@@ -34,7 +34,21 @@ python scripts/run.py --suite lbf --method baseline --seed 2222 --run-id lbf-ft-
 python scripts/run.py --suite lbf --method tkpr_cpr_simple_truncated_softplus --seed 2222 --run-id lbf-igapr-s2222
 ```
 
-两种方法使用单前馈层 VDN64、按任务重新退火的 ε 和 FT TD 经验池。切换时保留网络、目标网络和优化器，清空 TD 经验池。IGAPR 使用既有的 Top-1 跨组配对、min-gap 0.5、截断 Softplus（margin 0.5）和 CPR-Simple。阶段末用该阶段策略收集成功轨迹及参考 Q，各后续阶段按历史任务采样。阶段末旧任务成功率严格超过历史最佳时，CPR-Simple 才替换该任务固定轨迹上的参考 Q。若阶段末采集未获得成功轨迹，对应历史池为空，后续偏好采样跳过该池。
+支持 VDN64 和 QMIX-Attn（`qmix_attn`）。LBF 五个任务的智能体数量、观测及动作维度不变，因此 `--architecture padding` 代表标准固定宽度 RNN64，不额外补齐或屏蔽虚拟智能体；不支持 PIA。QMIX-Attn 复用共享 QLearner、注意力 Mixer（每智能体 9 维观测，4 头/64 维注意力，混合隐层 32）及在线/目标联合 Q 的 TD 更新。PEAR 与 ER 在同一骨架下可直接比较：
+
+```bash
+python scripts/run.py --suite lbf --architecture padding --algorithm qmix_attn --method tkpr_cpr_simple_truncated_softplus --seed 2222 --run-id lbf-attn-pear-s2222
+python scripts/run.py --suite lbf --architecture padding --algorithm qmix_attn --method baseline --replay-on-switch er --seed 2222 --run-id lbf-attn-er-s2222
+```
+
+两种方法均使用逐任务重新退火的 ε，切换时保留网络、目标网络和优化器；PEAR 使用 FT TD 经验池、Top-1 跨组配对、min-gap 0.5、截断 Softplus（margin 0.5）和 CPR-Simple，每个历史任务存 100 条、采样 8 条，默认从最近 1000 条训练轨迹按回报选取，不增加采集交互。旧任务成功率验证达到协议规定的比较条件时刷新固定历史轨迹上的参考 Q。ER 使用相同 QLearner 的 TD 损失和任务均衡回放，当前任务和历史任务各占训练批次一半；可显式设置 `--er-history-episodes-per-task 100` 控制历史记忆容量。不改变旧实验实际配置。
+
+独立终评使用未参与训练过程评估或参考更新的固定种子块（默认每任务 128 局，98101–98104，每任务偏移 100），对最终阶段保存的 Agent 贪心评估，不加载 Mixer 或优化器执行训练。结果写入原运行目录下新的 `evaluation/<timestamp>/result.json`，含逐任务成功率、逐局结果与 ACC：
+
+```bash
+python scripts/evaluate.py --run runs/lbf/lbf-attn-pear-s2222 --episodes 128
+python scripts/evaluate.py --run runs/lbf/lbf-attn-er-s2222 --episodes 128
+```
 
 每 25,000 个训练步以固定种子块贪心评价所有已见任务，每任务 32 局。阶段边界同样评价所有已见任务。ACC 为平均成功率（百分比），BWT 是旧任务相对各自训练结束时的平均变化（百分点），FWT 是新任务训练前相对初始未训练策略的平均变化（百分点）。初始模型和新任务首次训练前的附加评价用于 FWT。评价和记忆采集使用独立环境，计数仅包含训练环境步。
 

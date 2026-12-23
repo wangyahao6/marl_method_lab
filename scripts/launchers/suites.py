@@ -50,8 +50,8 @@ def route(a, parser):
         if a.suite == "network_similarity":
             a.algorithm = a.algorithm or "vdn"
             a.method = a.method or "baseline"
-    if a.architecture and a.suite != "smac_sequence":
-        parser.error("--architecture is for Marines, SZ, TS4 or TS5-VAR-0.5M")
+    if a.architecture and a.suite not in ("smac_sequence", "lbf"):
+        parser.error("--architecture is for SMAC sequences or LBF")
     # Only supported driver keys are accepted for new launches.
     for family, drivers in FAMILIES.items():
         if a.suite in drivers:

@@ -50,7 +50,7 @@ def main():
     p.add_argument('--suite', required=True, metavar='{smac,smacv2,lbf}',
                    help='SMAC: --map or --task. SMACv2: --protocol or --task ts4 / ts5-var-0.5m. LBF: built-in or --protocol.')
     p.add_argument('--task', choices=('marines', 'sz', 'ts4', 'ts5-var-0.5m'), type=str.lower)
-    p.add_argument('--architecture', choices=('padding','pia'), help='SMAC sequence agent (default: padding)')
+    p.add_argument('--architecture', choices=('padding','pia'), help='SMAC sequence or LBF agent (default: padding; LBF uses fixed-width RNN)')
     p.add_argument('--algorithm',choices=['qmix','qmix_h32','qmix_population','qmix_padded','qmix_attn','qplex','vdn','vdn_1ff','qmix_1ff'],
                    help='Default continual backbone: vdn; qmix_population only for variable-roster sequences. vdn_1ff/qmix_1ff are legacy aliases')
     p.add_argument('--method',choices=['baseline','reborn','redo','reset','softprotect','trhr',*preference_methods],
