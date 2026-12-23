@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "resolver_version": 3,
+  "resolver_version": 4,
   "architectures": [
     {
       "id": "vdn_2ff_h64",
@@ -115,6 +115,37 @@
       "seeds": [],
       "gate_signature": "6fa50583f028b9212607d92fc4fae17d3a0562b0f14ff49bcda052c56b76a301",
       "gate_ownership": "architecture_component; method interventions modify its gate state"
+    },
+    {
+      "id": "vdn_h64",
+      "algorithm": "vdn",
+      "agent_type": "single_ff_rnn",
+      "agent_class": "SingleFFRNNAgent",
+      "hidden_dim": 64,
+      "mixer_type": "vdn",
+      "feedforward_layers": 1,
+      "structure": [
+        "Linear(input, H)",
+        "ReLU",
+        "GRUCell(H, H)",
+        "Linear(H, n_actions)",
+        "VDNMixer: sum(agent Q)"
+      ],
+      "config_paths": [
+        "src/config/algs/vdn.yaml",
+        "src/config/algs/vdn_1ff.yaml"
+      ],
+      "implementation_paths": [
+        "src/modules/agents/single_ff_rnn_agent.py",
+        "src/modules/agents/__init__.py",
+        "src/modules/mixers/vdn.py"
+      ],
+      "reference_commit": "3ded33da47f29830529afc80c18f04986177a2f9",
+      "backbone_signature": "06ee21bedcf38981959195695f1c2de25dad13753beb4c094e3e1fe0f559d713",
+      "mixer_signature": "015067404c6873fc35aba607f0cbb12830102d9dcbf41c47242a7484423fd552",
+      "notes": "Standard 64-wide agent. The ReLU output goes directly into the GRU.",
+      "actual_run_count": 0,
+      "seeds": []
     }
   ]
 }

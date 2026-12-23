@@ -286,6 +286,20 @@ class ExperimentIndexTest(unittest.TestCase):
         self.assertEqual(r['architecture_id'], 'unknown')
         self.assertEqual(r['architecture_source']['reason'], 'unrecognized_backbone_implementation')
 
+    def test_current_agent_is_identified_without_a_gate_file(self):
+        git, old = self.architecture_code()
+        resolver = self.builder().architecture_resolver
+        config = dict(agent='single_ff_rnn', rnn_hidden_dim=64, mixer='vdn', mac='basic_mac')
+        self.assertEqual(resolver.resolve(config, old, 'config')['architecture_id'], 'vdn_1ff_h64')
+        for path in ('src/modules/agents/single_ff_rnn_agent.py', 'src/modules/agents/__init__.py'):
+            (self.root / path).write_text((SCRIPT.parents[1] / path).read_text())
+        git('rm', '-q', 'src/modules/layers/act_layer.py')
+        git('add', '.')
+        git('-c', 'user.name=Index Test', '-c', 'user.email=index@example.invalid', 'commit', '-qm', 'standard agent')
+        current = resolver.resolve(config, git('rev-parse', 'HEAD'), 'config')
+        self.assertEqual(current['architecture_id'], 'vdn_h64')
+        self.assertEqual(len(current['architecture_source']['implementations']), 3)
+
     def test_gate_is_required_for_both_hash_verification_and_backbone_matching(self):
         git, commit = self.architecture_code()
         resolver = self.builder().architecture_resolver
@@ -305,7 +319,7 @@ class ExperimentIndexTest(unittest.TestCase):
         self.assertEqual(r['architecture_id'], 'unknown')
         self.assertEqual(r['architecture_source']['reason'], 'unrecognized_backbone_implementation')
         old = json.loads((self.root / 'docs/architectures/architectures.json').read_text())
-        for version in (1, 2):
+        for version in (1, 2, 3):
             old['resolver_version'] = version
             with self.assertRaisesRegex(ValueError, 'Unsupported'):
                 index.ArchitectureResolver(self.root, old)

@@ -280,7 +280,7 @@ class ArchitectureResolver:
     def __init__(self, root, registry):
         self.root, self.registry = Path(root), registry
         self.cache = {}
-        if registry.get('schema_version') != 1 or registry.get('resolver_version') != 3:
+        if registry.get('schema_version') != 1 or registry.get('resolver_version') != 4:
             raise ValueError('Unsupported architecture registry/resolver version')
 
     def code(self, commit, path):
@@ -302,7 +302,7 @@ class ArchitectureResolver:
         source = result['architecture_source']
         matches = [a for a in self.registry['architectures']
                    if (agent, width, mixer) == (a['agent_type'], a['hidden_dim'], a['mixer_type'])]
-        if len(matches) != 1:
+        if not matches:
             source['reason'] = 'missing_or_unregistered_structure'
             return result
         if config.get('mac') != 'basic_mac':
@@ -311,7 +311,19 @@ class ArchitectureResolver:
         if not re.fullmatch(r'[0-9a-f]{40}|[0-9a-f]{64}', str(commit)):
             source['reason'] = 'missing_code_version'
             return result
-        architecture = matches[0]
+        # The two H64 revisions share a config key. Identify the actual source
+        # before deciding which files belong to the run's architecture.
+        if len(matches) > 1:
+            for candidate in matches:
+                code = self.code(commit, candidate['implementation_paths'][0])
+                if backbone_signature(code, candidate['agent_class'], True) == candidate['backbone_signature']:
+                    architecture = candidate
+                    break
+            else:
+                source['reason'] = 'unrecognized_backbone_implementation' if code else 'unavailable_code_version'
+                return result
+        else:
+            architecture = matches[0]
         path = architecture['implementation_paths'][0]
         registry_path = 'src/modules/agents/__init__.py'
         mixer_path = 'src/modules/mixers/vdn.py'
@@ -354,10 +366,11 @@ class ArchitectureResolver:
             registered = False
         if not registered:
             source['reason'] = 'agent_registry_mismatch'
-        elif (not gate_imported
+        elif (gate_imported != (gate_path in texts)
               or backbone_signature(texts[path], architecture['agent_class'], True) != architecture['backbone_signature']
               or backbone_signature(texts[mixer_path], 'VDNMixer') != architecture['mixer_signature']
-              or backbone_signature(texts[gate_path], 'ActivateLayer', full_class=True) != architecture['gate_signature']):
+              or (gate_imported and backbone_signature(texts[gate_path], 'ActivateLayer', full_class=True)
+                  != architecture['gate_signature'])):
             source['reason'] = 'unrecognized_backbone_implementation'
         else:
             result['architecture_id'] = architecture['id']
