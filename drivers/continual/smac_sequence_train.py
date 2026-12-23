@@ -290,6 +290,10 @@ def setup_training(args, protocol, logger):
     """One environment/runner/scheme per task, one shared Agent and learner."""
     units = build_units(args, protocol, logger)
     first = units[protocol["tasks"][0]]
+    args.max_agents = protocol["sizes"]["max_agents"]
+    args.max_state_shape = max(unit["info"]["state_shape"] for unit in units.values())
+    args.obs_shape = first["info"]["obs_shape"]
+    args.state_shape = args.max_state_shape
     mac = unit_mac(args, first)
     for unit in units.values():
         unit["runner"].setup(unit["scheme"], unit["groups"], unit["preprocess"], mac)
@@ -423,6 +427,8 @@ def train_sequence(protocol, seed, out):
             source = Path(parent)
             state = History.load(source / "fork.th")
             restore_networks_and_optimizer(learner, state)
+            if replay is not None:
+                replay.history = History.load(source / "prefix_replay.th")
             learner.last_target_update_episode = state["target_episode"]
             learner.log_stats_t = state["log_stats_t"]
             mac.action_selector.epsilon = state["epsilon"]
@@ -551,6 +557,11 @@ def train_sequence(protocol, seed, out):
                                                before_first_training=before))
             if replay is not None and phase + 1 < len(protocol["stages"]):
                 replay.finish(task, buffer)
+            if protocol.get("prefix_only") and protocol.get("save_prefix_replay"):
+                carry = SMACSequenceReplay(args.buffer_size)
+                carry.finish(task, buffer)
+                History.save(out / "prefix_replay.th", carry.history)
+                del carry
             stage_buffer = (
                 buffer
                 if preferences is not None

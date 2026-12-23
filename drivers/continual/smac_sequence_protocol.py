@@ -13,7 +13,8 @@ from common.value_cloning import (
     validate_settings as validate_value_cloning,
 )
 
-ALGORITHMS = ("qmix_population", "qmix", "vdn", "vdn_1ff")
+QMIX_ALGORITHMS = ("qmix_population", "qmix_padded", "qmix_attn", "qmix")
+ALGORITHMS = (*QMIX_ALGORITHMS, "vdn", "vdn_1ff")
 
 PREFERENCE_METHODS = ("topk_preference", IGAPR_METHOD, VALUE_CLONING_METHOD)
 METHODS = ("baseline", *PREFERENCE_METHODS)
@@ -31,7 +32,7 @@ PREFERENCE_DEFAULTS = {
     VALUE_CLONING_METHOD: VALUE_CLONING_DEFAULTS,
 }
 
-SUPPORTED_KEYS = {"prefix_only", "fork_from", "pear_validation", "final_seeds", "reference_validation", "final_evaluation", "architecture", "id", "group", "tasks", "stages", "epsilon_on_switch",
+SUPPORTED_KEYS = {"save_prefix_replay", "prefix_only", "fork_from", "pear_validation", "final_seeds", "reference_validation", "final_evaluation", "architecture", "id", "group", "tasks", "stages", "epsilon_on_switch",
                   "replay_on_switch", "er_history_episodes_per_task", "sc2_game_version", "evaluation", "action_set",
                   *PREFERENCE_METHODS, "continual_method", "buffer_size", "description"}
 
@@ -130,8 +131,8 @@ def validate(protocol, algorithm, method):
         continual = validate_continual_method(continual)
     if (continual or replay == "er") and method != "baseline":
         raise ValueError("SMACSequence continual baselines require --method baseline")
-    if algorithm in ("qmix", "qmix_population") and (continual or replay == "er"):
-        raise ValueError("The ER and continual regularizer helpers use VDN TD sums. Use QMIX FT or IGAPR.")
+    if algorithm in QMIX_ALGORITHMS and continual:
+        raise ValueError("Continual regularizer helpers require VDN.")
     if continual and replay != "ft":
         raise ValueError("EWC, MAS and A-GEM require FT replay")
     exploration = epsilon_on_switch(protocol)

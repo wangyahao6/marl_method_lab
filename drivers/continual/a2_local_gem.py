@@ -83,14 +83,19 @@ def td_loss(mac,target_mac,batch,args):
     return error_sum / count
 
 
-def td_loss_terms(mac, target_mac, batch, args):
-    """Return the squared VDN TD error sum and valid transition count."""
+def td_loss_terms(mac, target_mac, batch, args, *, mixers=None):
+    """Return the squared TD error sum using VDN sums or online/target QMIX mixers."""
     rewards=batch['reward'][:,:-1];actions=batch['actions'][:,:-1]
     terminated=batch['terminated'][:,:-1].float();mask=batch['filled'][:,:-1].float().clone()
     mask[:,1:]*=1-terminated[:,:-1];avail=batch['avail_actions']
     mac.init_hidden(batch.batch_size)
     q=th.stack([mac.forward(batch,t=t) for t in range(batch.max_seq_length)],1)
-    chosen=th.gather(q[:,:-1],3,actions).squeeze(3).sum(2,keepdim=True)
+    chosen=th.gather(q[:,:-1],3,actions).squeeze(3)
+    if mixers is None:
+        chosen=chosen.sum(2,keepdim=True)
+    else:
+        from modules.mixers.qmix import mix_q_values
+        chosen=mix_q_values(mixers[0], chosen, batch["state"][:, :-1], obs=batch["obs"][:, :-1])
     with th.no_grad():
         target_mac.init_hidden(batch.batch_size)
         tq=th.stack([target_mac.forward(batch,t=t) for t in range(batch.max_seq_length)],1)[:,1:]
@@ -100,7 +105,12 @@ def td_loss_terms(mac, target_mac, batch, args):
             aq=live[:,1:].max(3,keepdim=True)[1]
             nxt=th.gather(tq,3,aq).squeeze(3)
         else:nxt=tq.max(3)[0]
-        targets=rewards+args.gamma*(1-terminated)*nxt.sum(2,keepdim=True)
+        if mixers is None:
+            nxt=nxt.sum(2,keepdim=True)
+        else:
+            from modules.mixers.qmix import mix_q_values
+            nxt=mix_q_values(mixers[1], nxt, batch["state"][:, 1:], obs=batch["obs"][:, 1:])
+        targets=rewards+args.gamma*(1-terminated)*nxt
     return (((chosen-targets)*mask)**2).sum(), mask.sum()
 
 
