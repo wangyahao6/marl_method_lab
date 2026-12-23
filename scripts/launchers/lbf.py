@@ -12,10 +12,10 @@ def build(args, parser, out, env):
     from common.pear import evaluation_policy, validate_episode_selection
     from common.value_cloning import METHOD as VALUE_CLONING_METHOD, validate_settings as validate_value_cloning
 
-    if args.algorithm not in ("vdn", "vdn_1ff", "qmix_attn") or args.method not in ("baseline", IGAPR, VALUE_CLONING_METHOD):
-        parser.error(f"lbf requires vdn or qmix_attn and baseline, {IGAPR} or {VALUE_CLONING_METHOD}")
+    if args.algorithm not in ("vdn", "vdn_1ff", "qmix", "qmix_attn") or args.method not in ("baseline", IGAPR, VALUE_CLONING_METHOD):
+        parser.error(f"lbf requires vdn, qmix or qmix_attn and baseline, {IGAPR} or {VALUE_CLONING_METHOD}")
     if args.algorithm == "qmix_attn" and args.method == VALUE_CLONING_METHOD:
-        parser.error("LBF Value Cloning currently requires VDN")
+        parser.error("LBF Value Cloning currently supports standard VDN and standard QMIX")
     if getattr(args, "architecture", None) not in (None, "padding"):
         parser.error("LBF has fixed-width observations and supports the standard RNN (padding) only")
     if (args.map or args.steps is not None or args.set or args.parent or args.scenario):

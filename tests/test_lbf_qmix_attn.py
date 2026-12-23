@@ -1,4 +1,5 @@
-"""Real LBF CPU smoke tests for QMIX-Attn PEAR and ER, without formal training."""
+"""Real LBF CPU smoke tests for VDN, standard QMIX and QMIX-Attn."""
+import copy
 import json
 from pathlib import Path
 import subprocess
@@ -13,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "src"), str(ROOT / "drivers/continual")]
 import lbf_train
 from common.pear import METHOD as PEAR
+from common.value_cloning import METHOD as VC
 from runners import episode_runner
 from src.envs.lbf import LBF
 
@@ -129,6 +131,94 @@ class LBFQMIXAttnTest(unittest.TestCase):
                 self.assertEqual(a.keys(), b.keys())
                 self.assertTrue(all(th.equal(a[k], b[k]) for k in a),
                                 "same-seed A-stage PEAR/ER networks should match")
+
+
+    def test_standard_backbones_three_methods(self):
+        th.set_num_threads(1)
+        original = lbf_train.config
+
+        def small_config(protocol, seed, out):
+            cfg = original(protocol, seed, out)
+            cfg.update(use_cuda=False, device="cpu", batch_size=2, buffer_size=16,
+                       target_update_interval=2)
+            return cfg
+
+        with tempfile.TemporaryDirectory() as tmp:
+            for algorithm in ("vdn", "qmix"):
+                first = {}
+                memories = {}
+                for name, method, replay in (("pear", PEAR, "ft"), ("vc", VC, "ft"), ("er", "baseline", "er")):
+                    with self.subTest(algorithm=algorithm, method=name):
+                        filename = "lbf_2m_value_cloning.json" if method == VC else "lbf_2m.json"
+                        protocol = read_json(ROOT / "configs/continual/action_preference/lbf" / filename)
+                        protocol.update(algorithm=algorithm, architecture="padding", method=method,
+                                        replay_on_switch=replay)
+                        protocol["stages"] = [{"task": task, "steps": 150}
+                                              for task in ("bottom", "bottomleft", "bottomright")]
+                        protocol["evaluation"].update(interval=75, seeds=[91101], episodes_per_seed=1)
+                        protocol["action_set"].update(batch_episodes=2, batch_episodes_per_task=2,
+                                                      success_episodes=2, td_return_window=4)
+                        if method == PEAR:
+                            protocol["reference_validation"] = dict(version=2, comparison="ge",
+                                seeds=[97101], episodes_per_seed=1, task_seed_stride=100)
+                        if replay == "er":
+                            protocol["er_history_episodes_per_task"] = 2
+                        out = Path(tmp) / (algorithm + "_" + name)
+                        out.mkdir()
+                        (out / "protocol.json").write_text(json.dumps(protocol))
+                        (out / "launch.json").write_text(json.dumps({"request":{"suite":"lbf"}}))
+                        original_collect = lbf_train.collect_memory
+
+                        def capture_initial(*args, **kwargs):
+                            pool = original_collect(*args, **kwargs)
+                            if args[5] == 0:
+                                memories[name] = copy.deepcopy(pool["episodes"])
+                            return pool
+
+                        with patch.dict(episode_runner.env_REGISTRY, {"lbf": LBF}), \
+                             patch.object(lbf_train, "config", small_config), \
+                             patch.object(lbf_train, "collect_memory", capture_initial):
+                            lbf_train.train(protocol, 2222, out)
+                        status = read_json(out / "status.json")
+                        self.assertEqual((status["status"], status["t_env"]), ("completed", 450))
+                        self.assertGreater(status["updates"], 0)
+                        cfg = read_json(out / "config.json")
+                        self.assertEqual((cfg["agent"], cfg["mixer"], cfg["rnn_hidden_dim"]),
+                                         ("single_ff_rnn", algorithm, 64))
+                        stages = read_json(out / "retention.json")["stages"]
+                        a, c = [out / stages[i]["checkpoint"] for i in (0, 2)]
+                        first[name] = th.load(a, map_location="cpu")
+                        final = th.load(c, map_location="cpu")
+                        self.assertTrue(all(th.isfinite(v).all() for v in final.values()))
+                        self.assertTrue(any(not th.equal(first[name][k], final[k]) for k in final))
+                        if algorithm == "qmix":
+                            state = th.load(c.parent / "mixer.th", map_location="cpu")
+                            prior = th.load(a.parent / "mixer.th", map_location="cpu")
+                            self.assertTrue(all(th.isfinite(v).all() for v in state.values()))
+                            self.assertTrue(any(not th.equal(prior[k], state[k]) for k in state))
+                        if method != "baseline":
+                            summary = read_json(out / "action_set_memory/phase0000/summary.json")
+                            self.assertEqual((summary["stored_episodes"], summary["extra_rollout_episodes"]), (2, 0))
+                            rows = read_rows(out / f"{method}_updates.jsonl")
+                            if method == VC:
+                                self.assertTrue(any(r["preference_participated_update"] for r in rows))
+                                self.assertFalse((out / "reference_validation.jsonl").exists())
+                            else:
+                                self.assertTrue(any(r.get("valid_pairs", 0) or r.get("valid_states", 0) for r in rows))
+                                self.assertTrue((out / f"{PEAR}_q_updates.jsonl").is_file())
+                        else:
+                            rows = read_rows(out / "replay_samples.jsonl")
+                            self.assertTrue(any(r["phase"] == 1 and len(r["sampled_task_episodes"]) > 1 for r in rows))
+                        subprocess.run([sys.executable, "scripts/evaluate.py", "--run", str(out), "--episodes", "8"],
+                                       cwd=ROOT, capture_output=True, text=True, check=True)
+                        result = read_json(next(out.glob("evaluation/*/result.json")))
+                        self.assertEqual(result["episodes_per_task"], 8)
+                        self.assertTrue(all(row["episodes"] == 8 for row in result["tasks"].values()))
+                for method in ("vc", "er"):
+                    self.assertTrue(all(th.equal(first["pear"][k], first[method][k]) for k in first["pear"]))
+                for pear, vc in zip(memories["pear"], memories["vc"]):
+                    self.assertEqual(pear["buffer_slot"], vc["buffer_slot"])
+                    self.assertTrue(th.equal(pear["data"]["old_q_values"], vc["data"]["old_q_values"]))
 
 
 if __name__ == "__main__":

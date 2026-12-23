@@ -34,14 +34,16 @@ python scripts/run.py --suite lbf --method baseline --seed 2222 --run-id lbf-ft-
 python scripts/run.py --suite lbf --method tkpr_cpr_simple_truncated_softplus --seed 2222 --run-id lbf-igapr-s2222
 ```
 
-支持 VDN64 和 QMIX-Attn（`qmix_attn`）。LBF 五个任务的智能体数量、观测及动作维度不变，因此 `--architecture padding` 代表标准固定宽度 RNN64，不额外补齐或屏蔽虚拟智能体；不支持 PIA。QMIX-Attn 复用共享 QLearner、注意力 Mixer（每智能体 9 维观测，4 头/64 维注意力，混合隐层 32）及在线/目标联合 Q 的 TD 更新。PEAR 与 ER 在同一骨架下可直接比较：
+支持标准 VDN64、标准 QMIX（`qmix`，固定状态输入、混合层宽度 64）和 QMIX-Attn（`qmix_attn`）。固定人数 LBF 推荐标准 VDN / QMIX；标准两骨架支持 PEAR、Value Cloning 和 ER。LBF 五个任务的智能体数量、观测及动作维度不变，因此 `--architecture padding` 代表标准固定宽度 RNN64，不额外补齐或屏蔽虚拟智能体；不支持 PIA。QMIX-Attn 复用共享 QLearner、注意力 Mixer（每智能体 9 维观测，4 头/64 维注意力，混合隐层 32）及在线/目标联合 Q 的 TD 更新。PEAR 与 ER 在同一骨架下可直接比较：
 
 ```bash
 python scripts/run.py --suite lbf --architecture padding --algorithm qmix_attn --method tkpr_cpr_simple_truncated_softplus --seed 2222 --run-id lbf-attn-pear-s2222
 python scripts/run.py --suite lbf --architecture padding --algorithm qmix_attn --method baseline --replay-on-switch er --seed 2222 --run-id lbf-attn-er-s2222
 ```
 
-两种方法均使用逐任务重新退火的 ε，切换时保留网络、目标网络和优化器；PEAR 使用 FT TD 经验池、Top-1 跨组配对、min-gap 0.5、截断 Softplus（margin 0.5）和 CPR-Simple，每个历史任务存 100 条、采样 8 条，默认从最近 1000 条训练轨迹按回报选取，不增加采集交互。旧任务成功率验证达到协议规定的比较条件时刷新固定历史轨迹上的参考 Q。ER 使用相同 QLearner 的 TD 损失和任务均衡回放，当前任务和历史任务各占训练批次一半；可显式设置 `--er-history-episodes-per-task 100` 控制历史记忆容量。不改变旧实验实际配置。
+本次标准 VDN/QMIX 对照采用新版建库 PEAR、Value Cloning 和原有任务均衡 ER；PEAR 显式配置独立验证 `comparison=ge`（与 TS5 主实验一致），不修改其他旧协议的默认行为。两种偏好方法使用相同的高回报 TD 历史轨迹规则；Value Cloning 固定参考 Q、回归所有合法动作价值。
+
+上述方法均使用逐任务重新退火的 ε，切换时保留网络、目标网络和优化器；PEAR 使用 FT TD 经验池、Top-1 跨组配对、min-gap 0.5、截断 Softplus（margin 0.5）和 CPR-Simple，每个历史任务存 100 条、采样 8 条，默认从最近 1000 条训练轨迹按回报选取，不增加采集交互。旧任务成功率验证达到协议规定的比较条件时刷新固定历史轨迹上的参考 Q。ER 使用相同 QLearner 的 TD 损失和任务均衡回放，当前任务和历史任务各占训练批次一半；可显式设置 `--er-history-episodes-per-task 100` 控制历史记忆容量。不改变旧实验实际配置。
 
 独立终评使用未参与训练过程评估或参考更新的固定种子块（默认每任务 128 局，98101–98104，每任务偏移 100），对最终阶段保存的 Agent 贪心评估，不加载 Mixer 或优化器执行训练。结果写入原运行目录下新的 `evaluation/<timestamp>/result.json`，含逐任务成功率、逐局结果与 ACC：
 

@@ -1,4 +1,4 @@
-"""Continual VDN and QMIX-Attn training and success-rate evaluation for Level-Based Foraging."""
+"""Continual VDN, QMIX and QMIX-Attn training and success-rate evaluation for Level-Based Foraging."""
 
 import argparse
 from contextlib import contextmanager
