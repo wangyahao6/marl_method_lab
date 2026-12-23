@@ -25,13 +25,11 @@ class RiskMAC:
         # Only select actions for the selected batch elements in bs
         avail_actions = ep_batch["avail_actions"][:, t_ep]
         rnd01 = None
-        if self.args.agent in ["iqn_rnn", "risk_rnn", "risk_rnn_v2", "risk_rnn_v3", "risk_rnn_v4", "risk_rnn_v5",
+        if self.args.agent in ["risk_rnn", "risk_rnn_v2", "risk_rnn_v3", "risk_rnn_v4", "risk_rnn_v5",
                                "spl_rnn", "splv2_rnn", "ncqrdqn_rnn", "qrdqn_rnn"]:
             agent_outputs, rnd01 = self.forward(ep_batch, t_ep, forward_type="approx")
         else:
             agent_outputs = self.forward(ep_batch, t_ep, forward_type=test_mode)
-        if self.args.agent == "iqn_rnn":  
-            agent_outputs = agent_outputs.view(ep_batch.batch_size, self.n_agents, self.args.n_actions, -1).mean(dim=3)
         if self.args.agent in ["risk_rnn", "risk_rnn_v2", "risk_rnn_v3", "risk_rnn_v4", "risk_rnn_v5",
                                "spl_rnn", "splv2_rnn", "ncqrdqn_rnn", "qrdqn_rnn"]:
             risk_type = self.args.risk_type
@@ -90,7 +88,7 @@ class RiskMAC:
     def forward(self, ep_batch, t, forward_type=None, rnd_value01=None):
         agent_inputs = self._build_inputs(ep_batch, t)
         avail_actions = ep_batch["avail_actions"][:, t]
-        if self.args.agent in ["iqn_rnn", "risk_rnn", "risk_rnn_v2", "risk_rnn_v3", "risk_rnn_v5",
+        if self.args.agent in ["risk_rnn", "risk_rnn_v2", "risk_rnn_v3", "risk_rnn_v5",
                                "spl_rnn", "splv2_rnn", "ncqrdqn_rnn"]:
             agent_outs, self.hidden_states, rnd_quantiles = self.agent(agent_inputs, self.hidden_states, forward_type=forward_type, rnd_value01=rnd_value01)
         elif self.args.agent in ["risk_rnn_v4"]:
@@ -122,7 +120,7 @@ class RiskMAC:
                     agent_outs[reshaped_avail_actions == 0] = 0.0
 
         del agent_inputs
-        if self.args.agent in ["iqn_rnn", "risk_rnn", "risk_rnn_v2", "risk_rnn_v3", "risk_rnn_v4",
+        if self.args.agent in ["risk_rnn", "risk_rnn_v2", "risk_rnn_v3", "risk_rnn_v4",
                                "risk_rnn_v5", "spl_rnn", "splv2_rnn", "ncqrdqn_rnn"]:
             return agent_outs, rnd_quantiles
         elif self.args.agent == "qrdqn_rnn":
