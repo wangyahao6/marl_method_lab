@@ -1,4 +1,4 @@
-"""Task-balanced replay for VDN tasks with different episode layouts."""
+"""Task-balanced replay for VDN and QMIX tasks with different episode layouts."""
 
 from a2_local_gem import td_loss_terms
 from components.task_replay import balanced_sample_counts, sample_episode_indices
@@ -64,7 +64,11 @@ class SMACSequenceReplay:
             batch = episodes[indices]
             batch = batch[:, :int(batch.max_t_filled())]
             batch.to(learner.args.device)
-            error, transitions = td_loss_terms(learner.mac, learner.target_mac, batch, learner.args)
+            mixers = None
+            if getattr(learner.args, "mixer", None) in ("qmix_population", "qmix_padded", "qmix_attn"):
+                mixers = (learner.mixer, learner.target_mixer)
+            error, transitions = td_loss_terms(learner.mac, learner.target_mac, batch, learner.args,
+                                               mixers=mixers)
             error_sum = error_sum + error
             count = count + transitions
         return (error_sum, count), counts

@@ -25,7 +25,7 @@ sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "drivers/continual"))
 
 
-with patch.dict(os.environ, {"MARL_PROTOCOL": str(ROOT / "configs/continual/task_transfer/ts5_var_0p5m.json")}):
+with patch.dict(os.environ, {"MARL_PROTOCOL": str(ROOT / "configs/continual/smac_sequence/marines.json")}):
     import smac_sequence_train as driver  # noqa: E402
 
 from continual_methods import validate_continual_method  # noqa: E402
@@ -352,6 +352,27 @@ class DriverSequenceTest(unittest.TestCase):
         self.assertTrue(cross, "IGAPR never sampled the 5-agent history while training 13m")
         self.assertTrue(all(item["decision_states"] > 0
                             for row in cross for item in row["historical_tasks"]))
+
+    def test_qmix_mixers_er_and_pear_from_prefix(self):
+        method = driver.IGAPR_METHOD
+        validation = dict(version=2, seeds=[92101], episodes_per_seed=1, task_seed_stride=0, comparison="ge")
+        base_action_set = dict(protocol_steps()["action_set"], batch_episodes_per_task=8,
+                               episode_selection="td_top_return", td_return_window=100)
+        pear_cfg = dict(protocol_steps()["topk_preference"], margin=0.5)
+        for algorithm in ("qmix_padded", "qmix_attn", "qmix_population"):
+            with self.subTest(algorithm=algorithm):
+                opts = dict(algorithm=algorithm, architecture="padding", reference_validation=validation,
+                            action_set=base_action_set)
+                opts[method] = pear_cfg
+                parent, _ = self.run_driver(method, prefix_only=True, save_prefix_replay=True, **opts)
+                self.assertTrue((parent / "fork.th").is_file())
+                self.assertTrue((parent / "prefix_replay.th").is_file())
+                pear, _ = self.run_driver(method, fork_from=str(parent), **opts)
+                self.assertEqual(json.loads((pear / "status.json").read_text())["status"], "completed")
+                er, _ = self.run_driver("baseline", algorithm=algorithm, architecture="padding",
+                                        fork_from=str(parent), replay_on_switch="er")
+                self.assertEqual(json.loads((er / "status.json").read_text())["status"], "completed")
+                self.assertIn("5m_vs_6m", (er / "replay_samples.jsonl").read_text())
 
 
 if __name__ == "__main__":
