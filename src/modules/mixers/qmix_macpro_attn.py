@@ -11,7 +11,8 @@ class QMixerMACPro(nn.Module):
         super().__init__()
         self.ally_width = args.macpro_ally_width
         self.enemy_width = self.ally_width - 1
-        self.last_action = getattr(args, "env_args", {}).get("state_last_action", True)
+        self.lbf = getattr(args, "env", None) == "lbf_macpro"
+        self.last_action = not self.lbf and getattr(args, "env_args", {}).get("state_last_action", True)
         d, k, h = args.entity_embed_dim, args.attn_embed_dim, args.mixing_embed_dim
         self.ally_encoder = nn.Linear(self.ally_width + (7 if self.last_action else 0), d)
         self.enemy_encoder = nn.Linear(self.enemy_width, d)
@@ -23,6 +24,12 @@ class QMixerMACPro(nn.Module):
         self.V = nn.Sequential(nn.Linear(d, h), nn.ReLU(), nn.Linear(h, 1))
 
     def decompose_state(self, states, n):
+        if self.lbf:
+            # Share the team score across both player tokens; food is a separate token.
+            food, players, score = states.split([3, 3 * n, 1], dim=-1)
+            players = players.unflatten(-1, (n, 3))
+            allies = torch.cat((players, score.unsqueeze(-2).expand_as(players[..., :1])), -1)
+            return allies.movedim(2, 0).contiguous(), food.unsqueeze(0)
         # Native last actions have 6 + e columns even for a padded policy.
         fixed = n * (self.ally_width + (6 if self.last_action else 0))
         e = (states.size(-1) - fixed) // (self.enemy_width + (n if self.last_action else 0))

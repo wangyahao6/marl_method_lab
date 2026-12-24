@@ -3,7 +3,7 @@ import sys
 import os
 
 from .multiagentenv import MultiAgentEnv
-from .lbf import LBF
+from .lbf import LBF, MACProLBF
 try:
     from .particle import Particle
 except:
@@ -28,6 +28,7 @@ def stag_hunt_env(**kwargs):
 
 REGISTRY = {}
 REGISTRY["sc2"] = sc2_env
+REGISTRY["lbf_macpro"] = partial(env_fn, env=MACProLBF)
 REGISTRY["lbf"] = partial(env_fn, env=LBF)
 
 try:

@@ -55,10 +55,12 @@ class LBF(MultiAgentEnv):
     def seed(self, seed=None):
         self.rng = np.random.default_rng(seed)
 
+    level_stop = max_player_level + 1
+
     def reset(self):
         cells = self.rng.choice(len(SPAWN_CELLS), size=self.n_agents, replace=False)
         self.positions = [SPAWN_CELLS[cell] for cell in cells]
-        self.levels = self.rng.integers(1, self.max_player_level + 1, size=self.n_agents).tolist()
+        self.levels = self.rng.integers(1, self.level_stop, size=self.n_agents).tolist()
         self.food = self.food_position
         self.food_level = sum(self.levels)
         self.steps = 0
@@ -71,7 +73,7 @@ class LBF(MultiAgentEnv):
         row, col = position
         return abs(row - self.food[0]) + abs(col - self.food[1]) == 1
 
-    def get_avail_agent_actions(self, agent_id):
+    def _legal_actions(self, agent_id):
         row, col = self.positions[agent_id]
         avail = [1] * len(Action)
         for action, (dr, dc) in MOVE.items():
@@ -83,6 +85,9 @@ class LBF(MultiAgentEnv):
         avail[Action.LOAD] = int(self._adjacent_to_food((row, col)))
         return avail
 
+    def get_avail_agent_actions(self, agent_id):
+        return self._legal_actions(agent_id)
+
     def get_avail_actions(self):
         return [self.get_avail_agent_actions(agent_id) for agent_id in range(self.n_agents)]
 
@@ -92,7 +97,7 @@ class LBF(MultiAgentEnv):
         chosen = [Action(int(action)) for action in actions]
         chosen = [
             action if mask[action] else Action.NOOP
-            for action, mask in zip(chosen, self.get_avail_actions())
+            for action, mask in zip(chosen, map(self._legal_actions, range(self.n_agents)))
         ]
         destinations = []
         for (row, col), action in zip(self.positions, chosen):
@@ -105,7 +110,7 @@ class LBF(MultiAgentEnv):
             for origin, dest in zip(self.positions, destinations)
         ]
 
-        loaders = [i for i, action in enumerate(chosen) if action == Action.LOAD]
+        loaders = self._loaders(chosen)
         load_level = sum(self.levels[i] for i in loaders)
         success = self.food is not None and load_level >= self.food_level
         if success:
@@ -121,6 +126,9 @@ class LBF(MultiAgentEnv):
             "success": success,
             "episode_limit": timeout,
         }
+
+    def _loaders(self, chosen):
+        return [i for i, action in enumerate(chosen) if action == Action.LOAD]
 
     def _features(self, agent_order):
         food = (-1, -1, 0) if self.food is None else (*self.food, self.food_level)
@@ -147,3 +155,34 @@ class LBF(MultiAgentEnv):
 
     def close(self):
         pass
+
+
+class MACProLBF(LBF):
+    """MACPro 950b7a25 gymma LBF: invalid moves wait, adjacent agents load automatically."""
+
+    episode_limit = 25
+    level_stop = 3  # exclusive
+
+    def get_total_actions(self):
+        return 5
+
+    def get_avail_agent_actions(self, agent_id):
+        return [1] * self.get_total_actions()
+
+    def _legal_actions(self, agent_id):
+        return super()._legal_actions(agent_id)[:5]
+
+    def _loaders(self, chosen):
+        return [i for i, pos in enumerate(self.positions) if self._adjacent_to_food(pos)]
+
+    def get_obs_agent(self, agent_id):
+        return np.append(super().get_obs_agent(agent_id), np.float32(self.agent_rewards[agent_id]))
+
+    def get_state(self):
+        state = super().get_state()
+        if self.food is None:
+            state[:3] = 0
+        return np.append(state, np.float32(sum(self.agent_rewards)))
+
+    def get_obs_size(self):
+        return super().get_obs_size() + 1
