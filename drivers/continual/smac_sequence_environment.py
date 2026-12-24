@@ -40,7 +40,8 @@ class SequenceSMAC:
     """One SMAC map with real rosters and an optional fixed-width interface."""
 
     def __init__(self, **kwargs):
-        self.pia = kwargs.pop("architecture", "padding") == "pia"
+        self.architecture = kwargs.pop("architecture", "padding")
+        self.pia = self.architecture == "pia"
         self.entity_state = kwargs.pop("entity_state", False)
         unknown = set(kwargs) - set(smac_sequence_maps.SMAC_ENV_ARGS) - set(CONTROL_KEYS)
         if unknown:
@@ -79,6 +80,10 @@ class SequenceSMAC:
             self.obs_dim = 9 * (self.env.n_agents + self.env.n_enemies)
             self.max_actions = self.n_actions
 
+        if self.architecture == "pin":
+            self.obs_dim = self.env.get_obs_size()
+            self.max_actions = self.n_actions
+
     # -- construction checks ------------------------------------------------
     def _validate_roster(self, info):
         raw = self.env
@@ -115,6 +120,8 @@ class SequenceSMAC:
                                  ally_rows=self.ally_rows, map_name=self.map_name)
 
     def get_obs(self):
+        if self.architecture == "pin":
+            return self.env.get_obs()
         if self.pia:
             return smac_entities.observations(self.env.get_obs(), self.env.n_agents,
                                               self.env.n_enemies, self.env.unit_type_bits != 0)
@@ -122,7 +129,7 @@ class SequenceSMAC:
                 for agent_id, obs in enumerate(self.env.get_obs())]
 
     def get_avail_actions(self):
-        if self.pia:
+        if self.architecture in ("pia", "pin"):
             return self.env.get_avail_actions()
         return self.spec.pad_avail_actions(self.env.get_avail_actions(),
                                            n_agents=self.env.n_agents,
@@ -176,7 +183,9 @@ class SequenceSMAC:
     def layout(self):
         blocks = (dict(entity_width=9, order=["own", "allies", "enemies"])
                   if self.pia else self.spec.blocks())
-        return dict(map_name=self.map_name, architecture="pia" if self.pia else "padding",
+        if self.architecture == "pin":
+            blocks = dict(entity_width=self.nf_en, order=["move", "enemies", "allies", "own"])
+        return dict(map_name=self.map_name, architecture=self.architecture,
                     n_agents=self.env.n_agents, n_enemies=self.env.n_enemies,
                     max_agents=self.max_agents, max_enemies=self.max_enemies,
                     n_actions_task=self.n_actions, n_actions=self.max_actions,

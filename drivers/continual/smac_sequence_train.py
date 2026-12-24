@@ -78,8 +78,11 @@ def config(protocol, seed, out):
     else:
         cfg["env_args"] = {}
     cfg["architecture"] = protocol.get("architecture", "padding")
-    if cfg["architecture"] == "pia":
-        cfg.update(agent="pia", obs_agent_id=False, obs_last_action=True)
+    if cfg["architecture"] in ("pia", "pin"):
+        cfg.update(agent=cfg["architecture"], obs_agent_id=False, obs_last_action=True)
+    if cfg["architecture"] == "pin":
+        width = {"marines": 5, "sz": 8}.get(protocol["group"], 9)
+        cfg.update(pin_entity_width=width, pin_own_width=11 if protocol["group"] in GENERATED else width)
     if cfg["mixer"] == "qmix":
         cfg["mixer"] = "qmix_population"
     if cfg["mixer"] == "qmix_macpro_attn":
@@ -167,7 +170,7 @@ def build_units(args, protocol, logger):
         units[task] = dict(args=task_args, runner=runner, info=info, layout=layout, spec=spec,
                            scheme=scheme, groups=groups, preprocess=preprocess,
                            augmented=augmented_scheme(spec))
-    if getattr(args, "architecture", "padding") == "pia":
+    if getattr(args, "architecture", "padding") in ("pia", "pin"):
         return units
     # Only the padded widths must agree; roster rows and the global
     # state size stay per task.

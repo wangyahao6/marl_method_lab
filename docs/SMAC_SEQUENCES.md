@@ -63,3 +63,13 @@ python scripts/run.py --suite smac --task marines --architecture pia --algorithm
 ```
 
 依据 [MACPro 950b7a25](https://github.com/lilh76/MACPro/tree/950b7a259eb5fe171dcc8f3e24f5fd1448b92466/src) 的 qmix_attn.yaml、q_learner_macpro_attn、sc2_decomposer 和 qmix_macpro_attn 移植，许可见 [Apache 2.0](../src/modules/mixers/MACPro-LICENSE)。使用无时间步字段的原生 state，友敌宽度分别为 Marines 4/3、SZ 7/6、生成式 Protoss 8/7。按真实人数和 state 宽度还原敌人数，上一动作保留前六维并求和攻击列。实体线性编码 64 维，Q/K 为 8 维，未缩放点积沿 dim=1 归一化，原始实体嵌入加权后取均值。全局向量逐友军复制，混合层宽 32，W1 和 W2 取绝对值，b1、W2、V 沿友军维平均。沿用序列驱动的 QMIX 方法兼容范围。
+
+## MACPro PIN Agent
+
+`--architecture pin` 选择 [MACPro AttnAgent](https://github.com/lilh76/MACPro/blob/950b7a259eb5fe171dcc8f3e24f5fd1448b92466/src/modules/agents/attn_agent.py) 的共享特征层和单个动作头。保留项目的学习器、历史回放和方法选择，不引入 MACPro 的任务探测或多头选择。原有 `pia` 仍使用 PopulationAttention。
+
+PIN 直接读取移动、敌军、友军、自身顺序的原生观测。Marines、SZ、生成式 Protoss 的实体宽度分别为 5、8、9，自身含移动宽度为 5、8、11。按真实人数生成从 1 开始的四位二进制 ID，最多 15 人。敌军输入包含上一动作对应的攻击位。友敌分别做 8 维缩放点积注意力，保留零观测行，动作合法性由控制器处理。网络参数与 PIA 不兼容，应使用 PIN 自己的前缀。
+
+```sh
+python scripts/run.py --suite smacv2 --task TS4 --architecture pin --algorithm qmix_macpro_attn --method baseline --seed 2222 --run-id ts4_pin_preview --dry-run
+```

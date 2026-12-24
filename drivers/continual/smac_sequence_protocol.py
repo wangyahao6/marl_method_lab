@@ -71,8 +71,8 @@ def validate(protocol, algorithm, method):
     unknown = set(protocol) - allowed
     if unknown:
         raise ValueError(f"unknown SMACSequence protocol keys: {sorted(unknown)}")
-    if protocol.get("architecture", "padding") not in ("padding", "pia"):
-        raise ValueError("architecture must be padding or pia")
+    if protocol.get("architecture", "padding") not in ("padding", "pia", "pin"):
+        raise ValueError("architecture must be padding, pia or pin")
     group = protocol.get("group")
     variable = group in GENERATED
     if not variable and group not in smac_sequence_maps.SEQUENCES:

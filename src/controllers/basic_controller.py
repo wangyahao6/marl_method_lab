@@ -100,7 +100,7 @@ class BasicMAC:
         # Other MACs might want to e.g. delegate building inputs to each agent
         bs = batch.batch_size
         n_agents = self._agent_count(batch)
-        if self.args.agent == "pia":
+        if self.args.agent in ("pia", "pin"):
             obs = batch["obs"][:, t].flatten(0, 1)
             actions = batch["actions_onehot"]
             last = actions[:, t-1] if t else th.zeros_like(actions[:, 0])
