@@ -13,7 +13,7 @@ from common.value_cloning import (
     validate_settings as validate_value_cloning,
 )
 
-ALGORITHMS = ("qmix_population", "qmix", "vdn", "vdn_1ff")
+ALGORITHMS = ("qmix_population", "qmix_macpro_attn", "qmix", "vdn", "vdn_1ff")
 
 PREFERENCE_METHODS = ("topk_preference", IGAPR_METHOD, VALUE_CLONING_METHOD)
 METHODS = ("baseline", *PREFERENCE_METHODS)
@@ -130,7 +130,7 @@ def validate(protocol, algorithm, method):
         continual = validate_continual_method(continual)
     if (continual or replay == "er") and method != "baseline":
         raise ValueError("SMACSequence continual baselines require --method baseline")
-    if algorithm in ("qmix", "qmix_population") and (continual or replay == "er"):
+    if algorithm in ("qmix", "qmix_population", "qmix_macpro_attn") and (continual or replay == "er"):
         raise ValueError("The ER and continual regularizer helpers use VDN TD sums. Use QMIX FT or IGAPR.")
     if continual and replay != "ft":
         raise ValueError("EWC, MAS and A-GEM require FT replay")

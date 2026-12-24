@@ -82,6 +82,9 @@ def config(protocol, seed, out):
         cfg.update(agent="pia", obs_agent_id=False, obs_last_action=True)
     if cfg["mixer"] == "qmix":
         cfg["mixer"] = "qmix_population"
+    if cfg["mixer"] == "qmix_macpro_attn":
+        # Native ally features: four base fields plus shield and unit bits.
+        cfg["macpro_ally_width"] = {"marines": 4, "sz": 7}.get(protocol["group"], 8)
     return cfg
 
 

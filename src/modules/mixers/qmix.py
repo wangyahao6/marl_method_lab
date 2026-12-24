@@ -1,6 +1,6 @@
 """Unified, configurable QMIX mixing networks.
 
-Provides four monotonic mixing-network variants under a shared interface:
+Provides five monotonic mixing-network variants under a shared interface:
 
 1. ``QMixer`` (``mixer="qmix"``):
    Standard fixed-scale two-layer hypernetwork QMIX.
@@ -14,6 +14,7 @@ Provides four monotonic mixing-network variants under a shared interface:
    weights without any fixed maximum agent slot count.
 4. ``PopulationQMixer`` (``mixer="qmix_population"``):
    Shared entity encoders over the SMACSequence global state.
+5. QMixerMACPro uses native SMAC state attention (qmix_macpro_attn).
 """
 import numpy as np
 import torch as th
@@ -21,6 +22,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 from modules.layers.act_layer import ActivateLayer
+from .qmix_macpro_attn import QMixerMACPro
 from .population_qmix import PopulationQMixer
 
 
@@ -285,6 +287,7 @@ QMIX_MIXERS = {
     "qmix": QMixer,
     "qmix_padded": PaddedQMixer,
     "qmix_attn": AttentionQMixer,
+    "qmix_macpro_attn": QMixerMACPro,
     "qmix_population": PopulationQMixer,
 }
 

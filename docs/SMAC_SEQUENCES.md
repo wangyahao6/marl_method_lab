@@ -53,3 +53,13 @@ Set uses positive_gap 0.25 with positive_selector max or hysteresis, without a c
 ```
 
 默认 padding，最多 10 名队员、16 个动作槽位。PIA 按真实人数生成动作，保留自身位置和 S/Z/C 兵种位。两种架构均使用真实智能体行数。不要直接载入原 TS5 的固定宽度检查点。若比较人数变化的效果，对照组也应使用相同编码、网络和驱动。
+
+## MACPro 全局状态 Mixer
+
+可选 `--algorithm qmix_macpro_attn`。沿用当前 Agent 和训练驱动，仅替换 Mixer。原有 `qmix` 在此驱动仍解析为 `qmix_population`，局部观测多头注意力 `qmix_attn` 保持原义。
+
+```sh
+python scripts/run.py --suite smac --task marines --architecture pia --algorithm qmix_macpro_attn --method baseline --seed 2222 --run-id macpro_mixer_preview --dry-run
+```
+
+依据 [MACPro 950b7a25](https://github.com/lilh76/MACPro/tree/950b7a259eb5fe171dcc8f3e24f5fd1448b92466/src) 的 qmix_attn.yaml、q_learner_macpro_attn、sc2_decomposer 和 qmix_macpro_attn 移植，许可见 [Apache 2.0](../src/modules/mixers/MACPro-LICENSE)。使用无时间步字段的原生 state，友敌宽度分别为 Marines 4/3、SZ 7/6、生成式 Protoss 8/7。按真实人数和 state 宽度还原敌人数，上一动作保留前六维并求和攻击列。实体线性编码 64 维，Q/K 为 8 维，未缩放点积沿 dim=1 归一化，原始实体嵌入加权后取均值。全局向量逐友军复制，混合层宽 32，W1 和 W2 取绝对值，b1、W2、V 沿友军维平均。沿用序列驱动的 QMIX 方法兼容范围。
