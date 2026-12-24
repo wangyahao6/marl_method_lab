@@ -32,7 +32,7 @@ PREFERENCE_DEFAULTS = {
     VALUE_CLONING_METHOD: VALUE_CLONING_DEFAULTS,
 }
 
-SUPPORTED_KEYS = {"save_prefix_replay", "prefix_only", "fork_from", "pear_validation", "final_seeds", "reference_validation", "final_evaluation", "architecture", "id", "group", "tasks", "stages", "epsilon_on_switch",
+SUPPORTED_KEYS = {"save_prefix_replay", "prefix_only", "fork_from", "pear_validation", "final_seeds", "reference_validation", "final_evaluation", "architecture", "pin_pre_gru_layers", "id", "group", "tasks", "stages", "epsilon_on_switch",
                   "replay_on_switch", "er_history_episodes_per_task", "sc2_game_version", "evaluation", "action_set",
                   *PREFERENCE_METHODS, "continual_method", "buffer_size", "description"}
 
@@ -73,6 +73,10 @@ def validate(protocol, algorithm, method):
         raise ValueError(f"unknown SMACSequence protocol keys: {sorted(unknown)}")
     if protocol.get("architecture", "padding") not in ("padding", "pia", "pin"):
         raise ValueError("architecture must be padding, pia or pin")
+    if "pin_pre_gru_layers" in protocol:
+        depth = protocol["pin_pre_gru_layers"]
+        if protocol.get("architecture") != "pin" or type(depth) is not int or depth not in (1, 3):
+            raise ValueError("pin_pre_gru_layers requires architecture=pin and value 1 or 3")
     group = protocol.get("group")
     variable = group in GENERATED
     if not variable and group not in smac_sequence_maps.SEQUENCES:

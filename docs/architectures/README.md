@@ -59,3 +59,10 @@ python3 scripts/experiment_index.py matrix seed-coverage --architecture vdn_1ff_
 `architectures`包含定义、全部已记录种子及 run_id；`query --architecture`返回对应完整运行行，包含失败与前缀，可继续组合环境、Benchmark、方法、种子和实验筛选。`show RUN_ID`也显示架构字段和源码证据。
 
 架构矩阵包含登记骨架，即使某格没有运行；未登记的网络保留单独 `unknown`行，不挤入 VDN 骨架。默认排除共享前缀与 pair-reference，可用 `--include-prefix`查看。`reported_completed`计来源报告的完成运行，`complete_result`只计有完整公开端点的运行；每格另列 observed_runs、failed_runs 和完成运行 ID。0 表示索引没有相应记录，不是零性能，也不证明从未执行。
+
+## PIN 输入深度消融（SMAC 序列）
+
+原始 PIN 保持默认 `pin_pre_gru_layers=3`（192→384→384→192）；协议中显式指定
+`architecture: "pin"` 和 `pin_pre_gru_layers: 1` 时，只将 GRU 前块替换为 192→192 的线性层。
+实体注意力、GRU64、共享输出头及 Mixer 不变。该块参数从 295,872 减至 37,056（减少 258,816）。
+两种深度需各自从头训练共享首任务前缀；固定配置、源码提交和独立评估口径，不混用检查点。

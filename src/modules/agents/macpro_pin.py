@@ -30,7 +30,14 @@ class FeatureLayer(nn.Module):
         self.enemy_key = nn.Linear(self.width + 1, 8)
         self.enemy_value = nn.Linear(self.width + 1, 64)
         self.own_value = nn.Linear(own, 64)
-        self.fc = mlp(192, 384, 192)
+        # Opt-in depth ablation: preserve the feature width and all other PIN blocks.
+        depth = getattr(args, "pin_pre_gru_layers", 3)
+        if depth == 1:
+            self.fc = nn.Linear(192, 192)
+        elif depth == 3:
+            self.fc = mlp(192, 384, 192)
+        else:
+            raise ValueError("pin_pre_gru_layers must be 1 or 3")
         self.rnn = nn.GRUCell(192, h)
         self.enemy_embed = mlp(self.width + 1, h, h)
         # One-based, most significant bit first. Supported sequences have <=13 agents.
