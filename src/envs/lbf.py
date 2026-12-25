@@ -122,9 +122,11 @@ class LBF(MultiAgentEnv):
 
         self.steps += 1
         timeout = self.steps >= self.episode_limit and not success
+        # Match upstream MACPro/Gymma: timeouts terminate without bootstrapping
+        # so failed sparse-reward episodes anchor Q_tot to 0 instead of inverting reward.
         return sum(self.agent_rewards), success or timeout, {
             "success": success,
-            "episode_limit": timeout,
+            "timeout": timeout,
         }
 
     def _loaders(self, chosen):

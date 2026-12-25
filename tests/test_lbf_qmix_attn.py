@@ -16,7 +16,7 @@ import lbf_train
 from common.pear import METHOD as PEAR
 from common.value_cloning import METHOD as VC
 from runners import episode_runner
-from src.envs.lbf import LBF
+from src.envs.lbf import LBF, MACProLBF
 
 
 def read_json(path):
@@ -219,6 +219,54 @@ class LBFQMIXAttnTest(unittest.TestCase):
                 for pear, vc in zip(memories["pear"], memories["vc"]):
                     self.assertEqual(pear["buffer_slot"], vc["buffer_slot"])
                     self.assertTrue(th.equal(pear["data"]["old_q_values"], vc["data"]["old_q_values"]))
+
+
+    def test_lbf_timeout_terminates_without_bootstrap(self):
+        import logging
+        from types import SimpleNamespace
+        from common.runtime import episode_spec
+        from utils.logging import Logger
+
+        class NoopMAC:
+            def init_hidden(self, batch_size):
+                pass
+
+            def select_actions(self, ep_batch, t_ep, t_env, test_mode=False):
+                n_agents = ep_batch["obs"].shape[2]
+                return th.zeros((ep_batch.batch_size, n_agents), dtype=th.long)
+
+        for env_name, cls, task in (("lbf", LBF, "bottom"), ("lbf_macpro", MACProLBF, "topright")):
+            with self.subTest(env=env_name):
+                env = cls(task=task, seed=2222)
+                env.reset()
+                for step in range(env.episode_limit):
+                    reward, done, info = env.step([0, 0])
+                self.assertEqual(reward, 0.0)
+                self.assertTrue(done)
+                self.assertEqual(info, {"success": False, "timeout": True})
+                self.assertNotIn("episode_limit", info)
+
+                args = SimpleNamespace(
+                    env=env_name, env_args=dict(task=task, seed=2222),
+                    batch_size_run=1, device="cpu", test_nepisode=1,
+                    runner_log_interval=100000,
+                )
+                runner = episode_runner.EpisodeRunner(args, Logger(logging.getLogger("test_lbf_timeout")))
+                scheme, groups, preprocess = episode_spec(runner.get_env_info())
+                runner.setup(scheme, groups, preprocess, NoopMAC())
+                try:
+                    batch = runner.run(test_mode=True)
+                    limit = runner.episode_limit
+                    self.assertEqual(runner.t, limit)
+                    self.assertEqual(int(batch["filled"][0, limit - 1, 0].item()), 1)
+                    self.assertEqual(int(batch["terminated"][0, limit - 1, 0].item()), 1)
+                    self.assertEqual(int(batch["terminated"][0, :limit - 1, 0].sum().item()), 0)
+
+                    trunc = runner.run(test_mode=True, max_steps=3)
+                    self.assertEqual(runner.t, 3)
+                    self.assertEqual(int(trunc["terminated"][0, 2, 0].item()), 0)
+                finally:
+                    runner.close_env()
 
 
 if __name__ == "__main__":
