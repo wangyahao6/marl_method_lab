@@ -2,6 +2,7 @@
 
 from a2_local_gem import td_loss_terms
 from components.task_replay import balanced_sample_counts, sample_episode_indices
+from modules.mixers.qmix import is_qmix_mixer
 
 
 class SMACSequenceReplay:
@@ -65,7 +66,7 @@ class SMACSequenceReplay:
             batch = batch[:, :int(batch.max_t_filled())]
             batch.to(learner.args.device)
             mixers = None
-            if getattr(learner.args, "mixer", None) in ("qmix_population", "qmix_padded", "qmix_attn"):
+            if is_qmix_mixer(getattr(learner.args, "mixer", None)):
                 mixers = (learner.mixer, learner.target_mixer)
             error, transitions = td_loss_terms(learner.mac, learner.target_mac, batch, learner.args,
                                                mixers=mixers)

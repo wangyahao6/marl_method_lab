@@ -229,19 +229,21 @@ class AGEM(ContinualMethod):
         return dict(self.last_task_summary)
 
     def _sample(self):
-        """Sample an equal number of episodes from every non-empty memory task.
+        """Sample an equal number of episodes from every non-empty past task.
 
-        Returns ``(sampled_by_task, counts)`` where ``sampled_by_task`` maps
-        each task to its own list of complete episodes.  Keeping the task
-        grouping is required for task-level equal-weight gradient aggregation;
-        a flat list would lose which task each episode belongs to.  A task with
-        fewer stored episodes than ``sample_episodes_per_task`` is sampled with
+        The currently active task (``self.task``) is excluded so revisited task
+        stages do not project against their own stale memory.  Returns
+        ``(sampled_by_task, counts)`` where ``sampled_by_task`` maps each past
+        task to its own list of complete episodes.  Keeping the task grouping
+        is required for task-level equal-weight gradient aggregation; a flat
+        list would lose which task each episode belongs to.  A task with fewer
+        stored episodes than ``sample_episodes_per_task`` is sampled with
         replacement so a young task is not under-weighted relative to older
         tasks.
         """
         sampled_by_task, counts = {}, {}
         for task, episodes in self.memory.items():
-            if not episodes:
+            if task == self.task or not episodes:
                 continue
             replace = len(episodes) < self.sample_per_task
             indices = self.memory_rng.choice(len(episodes), size=self.sample_per_task,

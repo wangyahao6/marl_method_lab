@@ -374,6 +374,68 @@ class DriverSequenceTest(unittest.TestCase):
                 self.assertEqual(json.loads((er / "status.json").read_text())["status"], "completed")
                 self.assertIn("5m_vs_6m", (er / "replay_samples.jsonl").read_text())
 
+    def test_qmix_macpro_attn_er_uses_mixer_for_historical_replay(self):
+        class FakeNativeMarinesEnv(FakeSMACSequenceEnv):
+            def __init__(self, **kwargs):
+                super().__init__(**kwargs)
+                self.state_dim = (4 * self.n_agents + 3 * self.n_enemies
+                                  + self.n_agents * self.n_actions)
+
+        method = driver.IGAPR_METHOD
+        validation = dict(version=2, seeds=[92101], episodes_per_seed=1, task_seed_stride=0, comparison="ge")
+        base_action_set = dict(protocol_steps()["action_set"], batch_episodes_per_task=8,
+                               episode_selection="td_top_return", td_return_window=100)
+        pear_cfg = dict(protocol_steps()["topk_preference"], margin=0.5)
+        opts = dict(algorithm="qmix_macpro_attn", architecture="padding", reference_validation=validation,
+                    action_set=base_action_set)
+        opts[method] = pear_cfg
+
+        previous = driver.base.environments["smac_sequence"]
+        driver.base.environments["smac_sequence"] = FakeNativeMarinesEnv
+        try:
+            with patch.dict(os.environ, {"SC2PATH": str(ROOT / "runtime/StarCraftII")}):
+                tmp = Path(tempfile.mkdtemp())
+                self.addCleanup(shutil.rmtree, tmp, True)
+                parent = tmp / "prefix"
+                parent.mkdir()
+                driver.train_sequence(dict(protocol_steps(), method=method, prefix_only=True,
+                                           save_prefix_replay=True, **opts), 2222, parent)
+                self.assertTrue((parent / "fork.th").is_file())
+                self.assertTrue((parent / "prefix_replay.th").is_file())
+
+                # Spy on td_loss_terms to confirm QMixerMACPro is passed (not VDN sum)
+                # and receives non-zero historical replay gradients.
+                seen_mixers = []
+                mixer_grad_nonzero = []
+                import smac_sequence_replay as replay_mod
+                original_td_terms = replay_mod.td_loss_terms
+
+                def spy_td_loss_terms(mac, target_mac, batch, args, *, mixers=None):
+                    seen_mixers.append(mixers)
+                    error, transitions = original_td_terms(mac, target_mac, batch, args, mixers=mixers)
+                    if mixers is not None:
+                        grads = th.autograd.grad(error, list(mixers[0].parameters()),
+                                                 retain_graph=True, allow_unused=True)
+                        mixer_grad_nonzero.append(
+                            any(g is not None and float(g.abs().sum().item()) > 0.0 for g in grads)
+                        )
+                    return error, transitions
+
+                er = tmp / "er"
+                er.mkdir()
+                with patch.object(replay_mod, "td_loss_terms", side_effect=spy_td_loss_terms):
+                    driver.train_sequence(dict(protocol_steps(), method="baseline",
+                                               algorithm="qmix_macpro_attn", architecture="padding",
+                                               fork_from=str(parent), replay_on_switch="er"), 2222, er)
+                self.assertEqual(json.loads((er / "status.json").read_text())["status"], "completed")
+                self.assertTrue(seen_mixers, "ER never evaluated historical replay terms")
+                self.assertTrue(all(m is not None for m in seen_mixers),
+                                "qmix_macpro_attn ER fell back to VDN (mixers=None)")
+                self.assertTrue(any(mixer_grad_nonzero),
+                                "QMixerMACPro received zero gradients from historical ER replay")
+        finally:
+            driver.base.environments["smac_sequence"] = previous
+
 
 if __name__ == "__main__":
     unittest.main()

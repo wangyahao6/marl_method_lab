@@ -194,7 +194,8 @@ class ConfigValidationTest(unittest.TestCase):
     def test_defaults_and_unknown_keys(self):
         self.assertEqual(validate_continual_method({"name": "ewc"})["coef"], 10000.0)
         self.assertEqual(validate_continual_method({"name": "mas"})["normalize_task"], True)
-        self.assertEqual(validate_continual_method({"name": "agem"})["sample_episodes_per_task"], 2)
+        self.assertEqual(validate_continual_method({"name": "agem"})["memory_episodes_per_task"], 100)
+        self.assertEqual(validate_continual_method({"name": "agem"})["sample_episodes_per_task"], 8)
         with self.assertRaises(ValueError):
             validate_continual_method({"name": "ewc", "not_a_setting": 1})
         with self.assertRaises(ValueError):
@@ -1093,6 +1094,41 @@ class AGEMStatisticsTest(unittest.TestCase):
         stats = method.after_backward(learner)
         self.assertEqual(stats["agem_phase"], 1)
         self.assertEqual(stats["agem_task"], "B")
+
+    def test_revisited_task_excludes_current_task_from_reference_gradient(self):
+        th.manual_seed(17)
+        learner = ToyLearner()
+        method = build_method("agem", learner, memory_episodes_per_task=4,
+                              sample_episodes_per_task=2)
+        method.memory = {
+            "A": [packed_episode(2, seed=1), packed_episode(2, seed=2)],
+            "B": [packed_episode(2, seed=3), packed_episode(2, seed=4)],
+        }
+        method.on_task_start(learner, "A", 2)
+        sampled_by_task, counts = method._sample()
+        self.assertEqual(counts, {"B": 2})
+        self.assertNotIn("A", sampled_by_task)
+
+        reference, ref_counts, sampled = method.reference_gradient(learner)
+        self.assertIsNotNone(reference)
+        self.assertEqual(ref_counts, {"B": 2})
+        self.assertEqual(sampled, 2)
+
+        # If only the revisited current task exists in memory, no projection occurs.
+        solo = build_method("agem", learner, memory_episodes_per_task=4,
+                            sample_episodes_per_task=2)
+        solo.memory = {"A": [packed_episode(2, seed=1), packed_episode(2, seed=2)]}
+        solo.on_task_start(learner, "A", 1)
+        parameters = [parameter for _, parameter in solo.agent_parameters(learner)]
+        before = [th.full_like(parameter, 0.25) for parameter in parameters]
+        for parameter, gradient in zip(parameters, before):
+            parameter.grad = gradient.clone()
+        stats = solo.after_backward(learner)
+        self.assertEqual(stats["agem_memory_tasks"], 0)
+        self.assertEqual(stats["agem_sampled_episodes"], 0)
+        self.assertEqual(stats["agem_reference_updates"], 0)
+        for parameter, original in zip(parameters, before):
+            self.assertTrue(th.equal(parameter.grad, original))
 
 
 class RegularizedDiagnosticsTest(unittest.TestCase):

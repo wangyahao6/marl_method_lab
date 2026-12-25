@@ -87,8 +87,8 @@
 | EWC/MAS | `importance_stride` | `5` | 每隔多少步累加一次梯度平方 |
 | EWC/MAS | `normalize_importance` | `false` | 估计后是否按全参数均值绝对值归一化 |
 | MAS | `normalize_task` | `true` | 新任务重要性进入 EMA 前按本任务均值绝对值归一化 |
-| A-GEM | `memory_episodes_per_task` | `8` | 每个历史任务的完整 episode 容量 |
-| A-GEM | `sample_episodes_per_task` | `2` | 每次参考梯度从每个历史任务采样的 episode 数 |
+| A-GEM | `memory_episodes_per_task` | `100` | 每个历史任务的完整 episode 容量 |
+| A-GEM | `sample_episodes_per_task` | `8` | 每次参考梯度从每个历史任务采样的 episode 数（回访阶段自动排除当前训练任务） |
 
 ## 6. 配置文件与运行命令
 

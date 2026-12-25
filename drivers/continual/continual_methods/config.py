@@ -28,8 +28,8 @@ DEFAULTS = {
     "ewc": dict({"name": "ewc", "coef": 10000.0}, **IMPORTANCE_DEFAULTS),
     "mas": dict({"name": "mas", "coef": 10000.0, "normalize_task": True},
                 **IMPORTANCE_DEFAULTS),
-    "agem": dict({"name": "agem", "memory_episodes_per_task": 8,
-                  "sample_episodes_per_task": 2}),
+    "agem": dict({"name": "agem", "memory_episodes_per_task": 100,
+                  "sample_episodes_per_task": 8}),
 }
 
 
