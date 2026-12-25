@@ -1,15 +1,7 @@
 {
   "stages": [
     {
-      "task": "bottom",
-      "steps": 400000
-    },
-    {
-      "task": "bottomleft",
-      "steps": 400000
-    },
-    {
-      "task": "bottomright",
+      "task": "topright",
       "steps": 400000
     },
     {
@@ -17,7 +9,15 @@
       "steps": 400000
     },
     {
-      "task": "topright",
+      "task": "bottomright",
+      "steps": 400000
+    },
+    {
+      "task": "bottom",
+      "steps": 400000
+    },
+    {
+      "task": "bottomleft",
       "steps": 400000
     }
   ],

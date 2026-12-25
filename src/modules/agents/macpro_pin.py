@@ -22,9 +22,8 @@ class FeatureLayer(nn.Module):
         super().__init__()
         self.width = args.pin_entity_width
         self.own_width = args.pin_own_width
-        self.lbf = getattr(args, "env", None) == "lbf_macpro"
-        own = self.own_width + 4 + (args.n_actions if self.lbf else 7)
-        target_width = self.width if self.lbf else self.width + 1
+        own = self.own_width + 11
+        target_width = self.width + 1
         h = args.rnn_hidden_dim
         self.query = nn.Linear(own, 8)
         self.ally_key = nn.Linear(self.width, 8)
@@ -34,8 +33,7 @@ class FeatureLayer(nn.Module):
         self.own_value = nn.Linear(own, 64)
         self.fc = mlp(192, 384, 192)
         self.rnn = nn.GRUCell(192, h)
-        if not self.lbf:
-            self.enemy_embed = mlp(target_width, h, h)
+        self.enemy_embed = mlp(target_width, h, h)
         # One-based, most significant bit first. Supported sequences have <=13 agents.
         ids = (torch.arange(1, 16)[:, None] >> torch.arange(3, -1, -1)) & 1
         self.register_buffer("ids", ids.float(), persistent=False)
@@ -47,12 +45,6 @@ class FeatureLayer(nn.Module):
 
     def forward(self, inputs, hidden):
         obs, last = inputs
-        if self.lbf:
-            # Food, self, teammate, personal score. No targeted attack actions.
-            food, own, ally, score = obs.split([3, 3, 3, 1], dim=-1)
-            ids = self.ids[:2].repeat(len(obs) // 2, 1)
-            own = torch.cat((own, score, ids, last), -1)
-            return self.encode(own, ally.unsqueeze(0), food.unsqueeze(0), hidden)
         attacks = last[:, 6:]
         e = attacks.size(1)
         # Native layout is movement, enemies, allies, self.
@@ -72,7 +64,7 @@ class FeatureLayer(nn.Module):
         foes = self.attend(query, self.enemy_key(enemies), self.enemy_value(enemies))
         features = self.fc(torch.cat((self.own_value(own), team, foes), -1))
         h = self.rnn(features, hidden.reshape(-1, self.rnn.hidden_size))
-        return h, None if self.lbf else self.enemy_embed(enemies)
+        return h, self.enemy_embed(enemies)
 
 
 class Head(nn.Module):
@@ -92,11 +84,11 @@ class PINAgent(nn.Module):
         super().__init__()
         self.feature_layer = FeatureLayer(args)
         h = args.rnn_hidden_dim
-        self.head = mlp(h, h, args.n_actions, named=True) if self.feature_layer.lbf else Head(h)
+        self.head = Head(h)
 
     def init_hidden(self):
         return self.feature_layer.rnn.weight_ih.new_zeros(1, self.feature_layer.rnn.hidden_size)
 
     def forward(self, inputs, hidden_state):
         h, targets = self.feature_layer(inputs, hidden_state)
-        return (self.head(h) if self.feature_layer.lbf else self.head(h, targets)), h
+        return self.head(h, targets), h
