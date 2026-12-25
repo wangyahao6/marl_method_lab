@@ -34,7 +34,7 @@ def build(args, parser, out, env):
         parser.error(f"invalid LBF protocol: {exc}")
     if not steps or any(type(value) is not int or value <= 0 for value in steps):
         parser.error("LBF requires a nonempty sequence of positive stage budgets")
-    if pin != (protocol.get("environment") == "lbf_macpro"):
+    if pin and protocol.get("environment") != "lbf_macpro":
         parser.error("use the MACPro LBF protocol with PIN + qmix_macpro_attn")
     replay = args.replay_on_switch if args.replay_on_switch is not None else protocol.get("replay_on_switch", "ft")
     if replay != "ft" and (replay != "er" or args.method != "baseline"):

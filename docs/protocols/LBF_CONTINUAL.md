@@ -60,7 +60,7 @@ python scripts/evaluate.py --run runs/lbf/lbf-attn-er-s2222 --episodes 128
 
 依据 [MACPro 环境和包装](https://github.com/lilh76/MACPro/tree/950b7a259eb5fe171dcc8f3e24f5fd1448b92466/src/envs)及 [LBF 任务序列](https://github.com/lilh76/MACPro/blob/950b7a259eb5fe171dcc8f3e24f5fd1448b92466/src/config/tasks/lbf.yaml)，独立注册 lbf_macpro。5×5 全图，两人在左上 2×2 出生，等级 1 或 2，单个食物等级为二者之和。五动作始终开放，非法移动原地等待，移动后同时相邻自动采集。按 Gymma 配置限时 25 步。观测和状态各 10 维，末项分别是个人与团队得分。沿用项目 RNG 和持续学习评价；与上游 MACPro Gymma 包装一致，LBF 与 `lbf_macpro` 超时失败不返回 `episode_limit`（仅记录 `timeout`），按终态 `terminated=1` 截断自举，仅阶段预算 `max_steps` 截断保留 bootstrap。
 
-PIN 是本项目对 LBF 的适配。共享 GRU 前分别编码自身、队友和食物，保留上一步动作及二进制身份，使用共享五动作输出。队友与食物各只有一个，分组注意力权重恒为 1。QMIX-MACPro-Attn 在两个玩家和一个食物之间做状态注意力。方法沿用项目 PEAR 或 ER。
+通过 `--protocol configs/continual/action_preference/lbf/lbf_macpro_2m.json` 也可直接在 `lbf_macpro` 上使用标准 VDN / QMIX（`--architecture padding`，标准 `single_ff_rnn`）。PIN 是本项目对 LBF 的另一可选适配。共享 GRU 前分别编码自身、队友和食物，保留上一步动作及二进制身份，使用共享五动作输出。队友与食物各只有一个，分组注意力权重恒为 1。QMIX-MACPro-Attn 在两个玩家和一个食物之间做状态注意力。方法沿用项目 PEAR 或 ER。
 
 ```sh
 python scripts/run.py --suite lbf --algorithm qmix_macpro_attn --architecture pin --method tkpr_cpr_simple_truncated_softplus --seed 2222 --run-id lbf-pin-pear-2222

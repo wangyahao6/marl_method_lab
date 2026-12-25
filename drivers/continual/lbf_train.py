@@ -58,8 +58,10 @@ def config(protocol, seed, out):
         t_max=sum(stage["steps"] for stage in protocol["stages"]),
     )
     if protocol.get("environment") == "lbf_macpro":
-        cfg.update(env="lbf_macpro", agent="pin", pin_entity_width=3, pin_own_width=4,
-                   macpro_ally_width=4)
+        cfg.update(env="lbf_macpro")
+        if protocol.get("architecture") == "pin":
+            cfg.update(agent="pin", pin_entity_width=3, pin_own_width=4,
+                       macpro_ally_width=4)
     return cfg
 
 

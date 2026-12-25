@@ -269,5 +269,70 @@ class LBFQMIXAttnTest(unittest.TestCase):
                     runner.close_env()
 
 
+    def test_lbf_macpro_standard_qmix_dry_run_and_smoke(self):
+        th.set_num_threads(1)
+        proto_rel = "configs/continual/action_preference/lbf/lbf_macpro_2m.json"
+        for method, replay in ((PEAR, "ft"), ("baseline", "er"), ("baseline", "ft")):
+            cmd = [
+                sys.executable, "scripts/run.py", "--suite", "lbf",
+                "--architecture", "padding", "--algorithm", "qmix",
+                "--protocol", proto_rel, "--method", method,
+                "--replay-on-switch", replay, "--seed", "2222",
+                "--run-id", "preview_lbf_macpro_qmix", "--dry-run",
+            ]
+            res = subprocess.run(cmd, cwd=ROOT, text=True, capture_output=True, check=True)
+            proto = json.loads(res.stdout)["details"]["protocol"]
+            self.assertEqual(proto["environment"], "lbf_macpro")
+            self.assertEqual(proto["algorithm"], "qmix")
+            self.assertEqual(proto["architecture"], "padding")
+            self.assertEqual(proto["replay_on_switch"], replay)
+
+        # PIN still rejects the 6-action lbf_2m protocol.
+        bad = subprocess.run([
+            sys.executable, "scripts/run.py", "--suite", "lbf",
+            "--architecture", "pin", "--algorithm", "qmix_macpro_attn",
+            "--protocol", "configs/continual/action_preference/lbf/lbf_2m.json",
+            "--method", "baseline", "--seed", "2222", "--run-id", "bad_pin", "--dry-run",
+        ], cwd=ROOT, text=True, capture_output=True)
+        self.assertNotEqual(bad.returncode, 0)
+
+        original = lbf_train.config
+
+        def small_config(protocol, seed, out):
+            cfg = original(protocol, seed, out)
+            cfg.update(use_cuda=False, device="cpu", batch_size=2, buffer_size=16,
+                       target_update_interval=2)
+            return cfg
+
+        with tempfile.TemporaryDirectory() as tmp:
+            for name, method, replay in (("pear", PEAR, "ft"), ("er", "baseline", "er"), ("ft", "baseline", "ft")):
+                with self.subTest(method=name):
+                    protocol = read_json(ROOT / proto_rel)
+                    protocol.update(algorithm="qmix", architecture="padding", method=method,
+                                    replay_on_switch=replay)
+                    protocol["stages"] = [{"task": t, "steps": 75} for t in ("topright", "right")]
+                    protocol["evaluation"].update(interval=50, seeds=[91101], episodes_per_seed=1)
+                    protocol["action_set"].update(batch_episodes=2, batch_episodes_per_task=2,
+                                                  success_episodes=2, td_return_window=4)
+                    if method == PEAR:
+                        protocol["reference_validation"] = dict(
+                            version=2, comparison="gt", seeds=[97101], episodes_per_seed=1, task_seed_stride=100)
+                    if replay == "er":
+                        protocol["er_history_episodes_per_task"] = 2
+                    out = Path(tmp) / name
+                    out.mkdir()
+                    (out / "protocol.json").write_text(json.dumps(protocol))
+                    (out / "launch.json").write_text(json.dumps({"request": {"suite": "lbf"}}))
+                    with patch.object(lbf_train, "config", small_config):
+                        lbf_train.train(protocol, 2222, out)
+                    cfg = read_json(out / "config.json")
+                    self.assertEqual((cfg["env"], cfg["agent"], cfg["mixer"], cfg["obs_shape"], cfg["n_actions"]),
+                                     ("lbf_macpro", "single_ff_rnn", "qmix", 10, 5))
+                    subprocess.run([sys.executable, "scripts/evaluate.py", "--run", str(out), "--episodes", "4"],
+                                   cwd=ROOT, capture_output=True, text=True, check=True)
+                    result = read_json(next(out.glob("evaluation/*/result.json")))
+                    self.assertEqual(result["episodes_per_task"], 4)
+
+
 if __name__ == "__main__":
     unittest.main()
