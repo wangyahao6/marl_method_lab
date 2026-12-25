@@ -32,14 +32,19 @@ class FeatureLayer(nn.Module):
         self.own_value = nn.Linear(own, 64)
         # Opt-in depth ablation: preserve the feature width and all other PIN blocks.
         depth = getattr(args, "pin_pre_gru_layers", 3)
-        if depth == 1:
+        minimal = getattr(args, "pin_minimal", False)
+        if minimal:
+            # Preserve Single-FF -> GRU: fuse fixed-width entity summaries once.
+            self.fc = nn.Sequential(nn.Linear(192, h), nn.ReLU())
+        elif depth == 1:
             self.fc = nn.Linear(192, 192)
         elif depth == 3:
             self.fc = mlp(192, 384, 192)
         else:
             raise ValueError("pin_pre_gru_layers must be 1 or 3")
-        self.rnn = nn.GRUCell(192, h)
-        self.enemy_embed = mlp(self.width + 1, h, h)
+        self.rnn = nn.GRUCell(h if minimal else 192, h)
+        self.enemy_embed = (nn.Sequential(nn.Linear(self.width + 1, h), nn.ReLU())
+                            if minimal else mlp(self.width + 1, h, h))
         # One-based, most significant bit first. Supported sequences have <=13 agents.
         ids = (torch.arange(1, 16)[:, None] >> torch.arange(3, -1, -1)) & 1
         self.register_buffer("ids", ids.float(), persistent=False)
@@ -71,10 +76,17 @@ class FeatureLayer(nn.Module):
 
 
 class Head(nn.Module):
-    def __init__(self, h):
+    def __init__(self, h, minimal=False):
         super().__init__()
-        self.wo_action_layer = mlp(h, h, 6, named=True)
-        self.attack_action_layer = mlp(2 * h, h, 1, named=True)
+        if minimal:
+            self.wo_action_layer = nn.Linear(h, 6)
+            # Retain one nonlinear hidden layer: a shared affine scorer would
+            # cancel the history contribution when comparing entity scores.
+            self.attack_action_layer = nn.Sequential(
+                nn.Linear(2 * h, h), nn.ReLU(), nn.Linear(h, 1))
+        else:
+            self.wo_action_layer = mlp(h, h, 6, named=True)
+            self.attack_action_layer = mlp(2 * h, h, 1, named=True)
 
     def forward(self, h, targets):
         pairs = torch.cat((targets, h.unsqueeze(0).expand_as(targets)), -1)
@@ -86,10 +98,10 @@ class PINAgent(nn.Module):
     def __init__(self, input_shape, args):
         super().__init__()
         self.feature_layer = FeatureLayer(args)
-        self.head = Head(args.rnn_hidden_dim)
+        self.head = Head(args.rnn_hidden_dim, minimal=getattr(args, "pin_minimal", False))
 
     def init_hidden(self):
-        return self.head.wo_action_layer.fc1.weight.new_zeros(1, self.feature_layer.rnn.hidden_size)
+        return self.feature_layer.rnn.weight_ih.new_zeros(1, self.feature_layer.rnn.hidden_size)
 
     def forward(self, inputs, hidden_state):
         h, targets = self.feature_layer(inputs, hidden_state)

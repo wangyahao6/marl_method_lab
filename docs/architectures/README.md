@@ -66,3 +66,7 @@ python3 scripts/experiment_index.py matrix seed-coverage --architecture vdn_1ff_
 `architecture: "pin"` 和 `pin_pre_gru_layers: 1` 时，只将 GRU 前块替换为 192→192 的线性层。
 实体注意力、GRU64、共享输出头及 Mixer 不变。该块参数从 295,872 减至 37,056（减少 258,816）。
 两种深度需各自从头训练共享首任务前缀；固定配置、源码提交和独立评估口径，不混用检查点。
+
+### PIN-Min (opt-in SMAC sequence)
+
+Set `architecture: pin` and `pin_minimal: true` (omit `pin_pre_gru_layers`). The three entity summaries and attention are unchanged; the fusion is a single Linear(192,64)+ReLU into GRU64, the entity embedding is Linear(entity_width+1,64)+ReLU, fixed actions use Linear(64,6), and each entity action uses a shared Linear(128,64)+ReLU+Linear(64,1). The nonlinear entity scorer preserves history-conditioned relative scores. Default PIN and PIN-Slim retain their respective existing checkpoint formats; PIN-Min uses fresh prefixes.
