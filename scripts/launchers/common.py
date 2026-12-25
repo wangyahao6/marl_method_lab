@@ -76,7 +76,7 @@ def resolve_selection(a):
                 raise ValueError(f"--{key} conflicts with component selection")
             setattr(a, key, raw[key])
     a.algorithm = a.algorithm or "vdn"
-    a.method = a.method or "topk_preference"
+    a.method = a.method or "tkpr_cpr_simple_truncated_softplus"
     if parts:
         raw.pop("algorithm")
         raw.pop("method")

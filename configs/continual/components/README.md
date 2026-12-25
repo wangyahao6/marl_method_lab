@@ -30,7 +30,7 @@ TS5 共享分支需要已有前缀。原版 SMAC 支持 prefix_only 和 fork_fro
 
 ## 评估与历史复现
 
-- 新示例使用 reference_validation.version=2，gt 严格提升才刷新，ge 允许平局。验证写入 reference_validation.jsonl。
-- SMACv2 扁平 CPR 配置沿用 7228c43 的 v1 规则，缺省使用 97101 和 97102 各 32 局，严格提升才刷新。复现 a19ffcb 缺省按阶段末胜率判断的实验请使用原提交。
-- 原版 SMAC 的 pear_validation 按 v1 允许平局，无验证块时按阶段末胜率严格提升。保留原 final_seeds。
-- final_evaluation 指定独立终评种子和每种子局数。终评单独调用，显式 --episodes 覆盖每任务总局数。
+- 所有持续学习驱动（SMACv2 `action_set`、原版 SMAC / TS5-VAR / TS4 `smac_sequence`、LBF）现统一默认采用 `reference_validation.version=2`、每任务 128 局独立验证（4×32）与 `comparison="ge"`（达到或超过最佳即刷新）。验证写入 `reference_validation.jsonl`。
+- 复现历史严格大于（`gt`）验证门控时，在协议中显式设置 `"comparison": "gt"`；复现早期无独立验证块（`a19ffcb` 按阶段末胜率判断）的实验请使用原提交。
+- 原版 SMAC 的历史 `pear_validation` 自动迁移为 `version=1, comparison="ge"`，保留原 `final_seeds` 兼容。
+- `final_evaluation` 指定独立终评种子和每种子局数。终评单独调用，显式 `--episodes` 覆盖每任务总局数。

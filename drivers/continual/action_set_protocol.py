@@ -344,13 +344,13 @@ def validate(protocol, algorithm, method):
             raise ValueError("igapr_fixed_starts requires standalone Top-1 truncated Softplus and a positive count")
         settings.pop("success_episodes")  # No win quota or truncation in fixed-start memory.
     extra = {"continual_method": continual} if continual is not None else {}
-    # GitHub 7228c43 applied this independent, strict gate to flat CPR protocols.
-    # PI replaces winning episodes and never gates on a validation score.
+    # Default to 128-episode independent validation with tie-inclusive refresh (ge).
+    # Historical gt protocols pass comparison="gt" explicitly; PI never gates on validation scores.
     if method in CPR_SIMPLE_METHODS and not protocol.get("igapr_fixed_starts"):
         raw = protocol.get("reference_validation", {})
         if isinstance(raw, dict) and "version" not in raw:
-            legacy = dict(seeds=[97101, 97102, 97103, 97104], episodes_per_seed=32, comparison="gt", version=1)
-            protocol = dict(protocol, reference_validation={**legacy, **raw})
+            default_validation = dict(seeds=[97101, 97102, 97103, 97104], episodes_per_seed=32, comparison="ge", version=2)
+            protocol = dict(protocol, reference_validation={**default_validation, **raw})
     policy = protocol
     if method not in CPR_SIMPLE_METHODS or protocol.get("igapr_fixed_starts"):
         policy = {k: v for k, v in protocol.items() if k != "reference_validation"}

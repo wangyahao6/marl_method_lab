@@ -36,21 +36,24 @@ VDN 与 QMIX 共用 [SingleFFRNNAgent](../src/modules/agents/single_ff_rnn_agent
 
 通过 `scripts/run.py --suite smac --method baseline` 使用，`--algorithm` 指定 `vdn`。当前 TS5 单层 FT 基线使用 `--suite smacv2 --method baseline --protocol configs/continual/action_preference/ts5/vdn_ft.json`。旧任务迁移驱动的状态加权神经元记录属于历史实验，仅以当时源码快照复现。
 
-## 组间动作偏好回放（IGAPR）
+## 组间动作偏好回放（IGAPR）与论文方法 PEAR
 
-IGAPR（Inter-Group Action Preference Replay）在旧任务的成功轨迹上回放动作偏好，并与当前任务的 TD 损失联合训练。
+项目总研究方法为 **IGAPR（Inter-Group Action Preference Replay，组间动作偏好回放）**，最终方案未定；当前论文暂用方案与新实验默认主方法为 **PEAR（Preserving Preferences with Evolving Action References）**，采用 Top-1 锚点与动态参考 Q 更新，三套持续学习驱动共用 `drivers/continual/common/pear.py`、`src/learners/pear.py` 与 `drivers/continual/memory/cpr_simple.py`。
 
-1. **跨组动作对约束。** 在每个历史智能体决策上，按参考 Q 将合法动作分成有序组。候选动作对来自不同组，按参考 Q 确定偏好方向，并按归一化的参考 Q 差筛选。组内动作对不参与偏好损失，组内排序可以随当前任务训练改变。
-2. **胜率门控的参考 Q 更新。** 每个任务首次完成后，保存其成功轨迹和参考 Q。后续阶段结束时，如果当前策略在该旧任务上的胜率严格高于历史池记录的最佳胜率，就用当前在线网络重放原有轨迹，更新整池参考 Q 和最佳胜率。后续训练按新参考重建分组与动作对。
+1. **零额外交互记忆构建（`td_top_return`，2026-12-23 起默认）。** 阶段末清空 TD 池前，直接从当前阶段在线 TD 回放池尾部最近 `td_return_window=1000` 个完整回合中按 `(回合累计回报降序, 回合由新到旧)` 选至多 100 条完整轨迹（无论胜负），再由阶段末在线网络前向展开计算初始参考 Q。该机制天然统一二元胜负与标量回报环境，并避免 0 胜空池退化（复现历史纯胜局 rollout 可显式指定 `action_set.episode_selection="win_only"`）。
+2. **选择性动作偏好约束。** 在每个历史智能体决策上，PEAR 以参考 Q 最高的合法动作 $a^+$ 为锚点（IGAPR 泛化为有序分组间的跨组动作对），按参考 Q 总体标准差（下限 `q_scale_floor=0.1`）归一化参考差，仅筛选严格正差且满足 `min_gap`（默认 `0.5`）的动作对，施加平移截断 Softplus 损失（目标间隔 `margin=0.5`、温度 `1.0`、权重 `1.0`）。每次偏好更新从每个非空历史任务采样 8 条完整轨迹，任务内有效决策与任务间均等权。
+3. **独立验证门控的参考 Q 更新（128 局独立验证 + `ge`，2026-12-25 统一默认）。** 初始基准与每阶段末刷新判定均使用与过程评测、阶段末报告及终评隔离的 4 个验证种子（每种子 32 局，共 128 局）。当旧任务当前验证表现**达到或超过**历史最佳（$v_{j,k}\ge B_j$，`comparison="ge"`）时，用当前在线网络在原有轨迹上从初始隐状态展开重算并整池替换参考 Q，随后按新参考重选锚点与动作对（复现历史严格大于门控或阶段末门控时显式指定 `comparison="gt"` 或沿用原提交）。
 
-当前论文配置采用 **IGAPR（Top-1 两组）**，使用截断 Softplus，每次偏好更新从每个有数据的旧任务抽 8 条完整轨迹，任务内有效决策等权。截断点作用于当前 Q 间隔，`min_gap` 筛选参考 Q 间隔。后者的最终取值待定。已完成的 TS5-1M 代表配置与代码版本见[实现说明](VDN_ACTION_SET_PREFERENCE.md#igapr-的参考-q-更新与截断-softplus)。
+现役代码入口为 `--method tkpr_cpr_simple_truncated_softplus`（持续学习偏好入口省略 `--method` 时默认解析为此主方法）。组合配置（含 `Top-1`、`Set-Top2`、`Set-Hyst`、`good-1`、`PI` 与 `Value Cloning`）见[持续学习组合配置](../configs/continual/components/README.md)；历史 TS5-1M 截断 Softplus 实现与对照见[实现说明](VDN_ACTION_SET_PREFERENCE.md#igapr-的参考-q-更新与截断-softplus)。
 
-### 分组形式与历史名称
+### 现役变体、分组形式与历史名称
 
-| 论文用名 | 分组和动作对 | 历史名称与仓库标识 |
+| 名称 | 规则与定位 | 仓库标识与说明 |
 | --- | --- | --- |
-| **IGAPR（Top-1 两组）** | 参考 Q 最高的一个合法动作单独成组，其余合法动作进入另一组。 | 原生 TKPR-K1 使用 `topk_preference`、`k=1`、固定参考与普通 Softplus。动态参考变体按实际损失标注。 |
-| **IGAPR（Q 差阈值两组）** | 按动作与最优动作的参考 Q 差划分 Good／Bad，Good 可以含多个动作。 | ASPR、ASPR-2G、ASPR-Pairwise、ASPR-Pairwise-Gap 均使用 `aspr_preference`。旧实现用绝对 Q 差阈值，后两者用标准化 `good_gap`，`min_gap` 独立筛选跨组对。 |
+| **PEAR / IGAPR（Top-1 两组）** | 参考 Q 最高的一个合法动作单独为锚点，其余合法动作为备选；`td_top_return` + 截断 Softplus + 128 局独立验证 `ge` 刷新。 | 现役主方法与默认入口 `tkpr_cpr_simple_truncated_softplus`（`k=1, min_gap=0.5, margin=0.5`）。早期固定参考原生版为 `topk_preference`（`k=1`、普通 Softplus）。 |
+| **Set / Set-Top2 / Set-Hyst** | 从与历史最优归一化差距 `< positive_gap` 的近优动作中按当前 Q（或滞后选择器 `positive_selector=hysteresis`）动态选代表，保护其领先高代价负集。 | 通过 `tkpr_cpr_simple_truncated_softplus` 的可选参数 `positive_gap` / `positive_top_k` / `positive_selector` 启用，见 `configs/continual/components/method/set_top2.json`。 |
+| **Value Cloning（机制对照）** | 与 PEAR 共用同一 `td_top_return` 记忆构建与 8 条/任务采样，但对全部可行动作施加静态参考 Q-MSE 损失，不做验证刷新。 | `--method value_cloning`，详见 [VALUE_CLONING.md](VALUE_CLONING.md)。 |
+| **IGAPR（Q 差阈值两组）** | 按动作与最优动作的参考 Q 差划分 Good／Bad，Good 可以含多个动作。 | `good-1`（`good_gap=1.0`）及历史 ASPR / ASPR-2G / ASPR-Pairwise 系列（`aspr_preference`）。 |
 | **IGAPR-3G／IGAPR-4G** | 确定性一维 K-means 得到至多三组／四组，相同参考 Q 不拆组。使用通过筛选的跨组对。 | 历史 ASPR-3G／ASPR-4G 对应固定参考版本 `aspr_3g_preference`／`aspr_4g_preference`。 |
 | **IGAPR-3G-Adjacent** | 沿用三组划分，仅约束相邻组之间的入选动作对。 | 历史 ASPR-3G-Adjacent，`aspr_3g_adjacent_preference`。 |
 
@@ -58,7 +61,7 @@ IGAPR（Inter-Group Action Preference Replay）在旧任务的成功轨迹上回
 
 [TKPR-CPR](VDN_ACTION_SET_PREFERENCE.md#当前策略重评估偏好回放tkpr-cpr) 使用 `--method tkpr_cpr`，保持 K1 总8条历史采样，通过阶段末任务性能门控和状态置信度选择更新保存轨迹的参考 Q；保留原始 Q 与逐状态来源。
 
-[CPR-Simple 的普通 Softplus 与 Margin Hinge](protocols/TS5_CPR_SIMPLE_HINGE.md) 分别使用 `tkpr_cpr_simple` 和 `tkpr_cpr_simple_hinge`，沿用上述动态参考机制和逐旧任务采样，提供损失对照。通用运行默认值见[实验用法](EXPERIMENTS.md#新实验默认设置2026-11-29)。
+[CPR-Simple 的普通 Softplus 与 Margin Hinge](protocols/TS5_CPR_SIMPLE_HINGE.md) 分别使用 `tkpr_cpr_simple` 和 `tkpr_cpr_simple_hinge`，沿用上述动态参考机制和逐旧任务采样，提供损失对照。通用运行默认值见[实验用法](EXPERIMENTS.md#新实验默认设置)。
 
 ### Shapley 与随机筛选 FRPR
 

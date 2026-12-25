@@ -171,7 +171,7 @@ def validate(protocol, algorithm, method):
     if method == IGAPR_METHOD and "reference_validation" not in protocol:
         protocol = dict(protocol, reference_validation=dict(
             version=2, seeds=[92101, 92102, 92103, 92104], episodes_per_seed=32,
-            comparison="gt", task_seed_stride=evaluation["task_seed_stride"]))
+            comparison="ge", task_seed_stride=evaluation["task_seed_stride"]))
     policy = (protocol if method == IGAPR_METHOD
               else {k: v for k, v in protocol.items() if k != "reference_validation"})
     ranking = evaluation_policy(policy, evaluation, stages)

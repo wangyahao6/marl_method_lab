@@ -13,41 +13,37 @@
 
 ## 新实验默认设置
 
-VDN 和 QMIX 统一使用[标准 Agent](METHODS.md#标准-agent) `single_ff_rnn`（64）。`_1ff` 后缀保留给既有协议。不同 QMIX 预设仍需核对 Mixer 宽度。历史双层、128 维实验使用原版本复现。
+VDN 和 QMIX 统一使用[标准 Agent](METHODS.md#标准-agent) `single_ff_rnn`（64）。`_1ff` 后缀仅保留为兼容选择器。不同 QMIX 预设仍需核对 Mixer 宽度。历史双层、128 维实验使用原版本复现。
 
-2026-12-18 起，参考 Q 刷新和初始基准均采用每任务独立验证 128 局（4 个验证种子各 32 局）。验证种子与过程评测、阶段末报告及终评隔离。沿用所选方法的门控判据。历史运行按保存的协议解释。
-
-以下为用户确定的新持续学习偏好回放实验默认值。用户在本次实验中明确指定的设置优先，命名消融方案的明确差异按指定方案执行。任务序列、阶段预算和实验主机按所选任务版本及本次指令确定。原版 SMAC 变人数任务见 [Marines / SZ](SMAC_SEQUENCES.md)。
-
-[论文主方法 IGAPR](METHODS.md#组间动作偏好回放igapr)采用胜率门控的参考 Q 更新与跨组动作对约束。使用 [IGAPR 的 TS5-1M 协议](protocols/TS5_CPR_TRUNCATED_SOFTPLUS.md)显式选择截断 Softplus 代表配置。本节记录启动时省略选项所采用的原生 TKPR-K1 设置。
+**默认方法随主方法联动更新**（2026-12-25 明确）：新持续学习偏好回放实验未指定方法与参数时，统一对齐当前现役主方法 **[PEAR / IGAPR Top-1](METHODS.md#组间动作偏好回放igapr与论文方法-pear)**。用户在本次实验中明确指定的设置优先，命名消融方案的明确差异按指定方案执行。任务序列、阶段预算和实验主机按所选任务版本及本次指令确定。原版 SMAC 变人数任务见 [Marines / SZ](SMAC_SEQUENCES.md)。
 
 | 项目 | 未指定时采用 |
 | --- | --- |
-| 模型 | 单前馈层 VDN64，`--algorithm vdn`，前馈层与 GRU 宽度均为 64 |
-| 方法 | 原生 TKPR-K1，`--method topk_preference`，`k=1` |
-| TD 经验回放 | `replay_on_switch: ft`，进入新阶段清空 TD 池 |
-| 偏好筛选间隔 | `topk_preference.min_gap: 0.5`，沿用原实现的 Q 尺度归一化口径 |
+| 模型 | 单前馈层 VDN64，`--algorithm vdn`（`single_ff_rnn`，前馈层与 GRU 宽度均为 64） |
+| 方法 | 现役主方法 **PEAR**，`--method tkpr_cpr_simple_truncated_softplus`（`k=1`、`min_gap=0.5`、`margin=0.5`、`temperature=1.0`、`weight=1.0`、`q_scale_floor=0.1`，每次每非空旧任务采样 8 局） |
+| 记忆构建 | `action_set.episode_selection: td_top_return`（2026-12-23 起默认，与 `value_cloning` 共用）：从阶段末在线 TD 池尾部最近 `td_return_window=1000` 局按累计回报降序取前 100 条完整轨迹，零额外环境交互，再前向展开计算初始参考 Q |
+| 参考 Q 独立验证与刷新门控 | 每任务 **128 局独立验证**（4 个独立验证种子各 32 局，与过程评测、阶段末报告及终评隔离），默认门控判据统一为**大于等于（`comparison: ge`，$v_{j,k}\ge B_j$ 持平即刷新，2026-12-25 统一）** |
+| TD 经验回放 | `replay_on_switch: ft`，进入新阶段清空 TD 池；基线采用任务均衡回放时显式指定 `er` |
+| 探索调度 | `epsilon_on_switch: per_task`，每个任务从 `epsilon_start` 重新退火 |
 | 训练种子 | 实验批次默认 `[2222, 3535]`，各种子独立建立初始前缀 |
-| 后续任务的偏好历史 | 每个分支由自身该阶段结束时的策略生成历史胜局、冻结参考输出和动作偏好 |
-| 同种子比较起点 | 共享同一个初始任务完整训练状态及其一次采集的历史偏好记忆，再进入各自独立的后续任务分支 |
+| 后续任务的偏好历史 | 每个分支由自身该阶段结束时的策略及 TD 池构建该任务轨迹与初始参考 Q |
+| 同种子比较起点 | 共享同一个初始任务完整训练状态及其一次构建的历史偏好记忆，再进入各自独立的后续任务分支 |
 
-原生 TKPR-K1 的实现路径为 `RankingPreference('topk_preference', ...)`。参数 K 省略时取 1，显式 K 与 min-gap 按指定值。权重、温度和 Q 尺度下限沿用原生实现的默认设置。
+复现早期固定参考原生版（`--method topk_preference`）、纯胜局 rollout（`episode_selection: "win_only"`）或严格大于刷新门控（`comparison: "gt"`）时，在协议或命令行中显式指定，或沿用原提交。
 
 ### 计划与单次启动
 
 生成新实验完整计划时，未指定种子则为 2222 和 3535 分别生成一个共享初始前缀节点，后续各方法分支依赖其同种子的该节点。复用已有前缀前核对任务、阶段预算、模型结构、训练设置和记忆来源。
 
-使用已有 `--preference-role shared-prefix` 与 `shared-branch --parent <同种子前缀>`，新协议采用 `full_shared_prefix: true`。前缀在初始任务正常训练，并在结束后只采集一次该任务的偏好历史。分支继承在线/目标模型、优化器、计数器、可恢复随机状态及共享历史，FT 在进入下一任务时建立空 TD 池。共享记忆由每个分支持有独立副本。记录前缀路径、模型指纹与 `branch_restore.json` 的记忆输入指纹。
+使用已有 `--preference-role shared-prefix` 与 `shared-branch --parent <同种子前缀>`，新协议采用 `full_shared_prefix: true`。前缀在初始任务正常训练，并在结束后只构建一次该任务的偏好历史。分支继承在线/目标模型、优化器、计数器、可恢复随机状态及共享历史，FT 在进入下一任务时建立空 TD 池。共享记忆由每个分支持有独立副本。记录前缀路径、模型指纹与 `branch_restore.json` 的记忆输入指纹。
 
-初始任务之后，各分支使用自己的阶段末策略和轨迹采集该任务记忆。旧记忆按原生 TKPR 保留，不跨分支替换后续任务的轨迹或 old-Q。明确要求 Refresh、CPR 或固定参考历史的实验，在其专用协议中标明变化。
+初始任务之后，各分支使用自己的阶段末策略和轨迹构建该任务记忆，并按 `reference_validation`（默认 128 局 `ge`）刷新参考 Q。明确要求固定参考、Refresh、严格 `gt` 门控或外部参考历史的实验，在其专用协议中标明变化。
 
-`run.py` 是单次运行入口，`--seed` 显式选择计划中的一个种子。`vdn_action_set` 省略算法和方法时分别解析为 `vdn` 与 `topk_preference`。其他 suite 仍由各自入口指定支持的方法。原始协议显式写出的旧模型、K、min-gap 和回放值属于该协议的设置，派生新实验时应按本节与本次实验指令逐项核对。 从旧协议复制的参数不自动视为本次用户指定。仅选择任务及阶段预算时，模型、方法、种子和记忆来源仍按本节默认值填入新协议；只有明确选择对应方法或消融差异时才覆盖默认。
+`run.py` 是单次运行入口，`--seed` 显式选择计划中的一个种子。持续学习偏好入口（`smacv2` 偏好协议、`smac` 序列任务、`lbf`）省略 `--algorithm` 与 `--method` 时统一解析为 `vdn` 与 `tkpr_cpr_simple_truncated_softplus`（PEAR）；新实验优先使用 `configs/continual/components/` 组合协议。原始协议显式写出的旧模型、K、min-gap、episode_selection、comparison 和回放值仍按协议生效，派生新实验时应按本节与本次实验指令逐项核对。从旧协议复制的参数不自动视为本次用户指定。
 
-### 本次一致性核查
+### 一致性说明
 
-核查发现原生 TKPR 的省略 K 默认曾为 2，已修正为 1。此前算法和方法在单次入口均为必填，现为偏好回放入口增加上述省略值。此前训练种子、共享前缀和后续记忆来源分散在批次方案，本节集中规定新实验的执行规则。
-
-已有完整前缀实现支持共享初始模型与记忆的独立副本，原生偏好驱动在后续阶段调用本分支的 `agent_snapshot()` 与 `collect_memory()`。`fixed_reference_history`、`pair_ablation_experiment` 等专用消融路径使用固定外部参考，需要在比较说明中标明该记忆来源。旧的双层 VDN、不同 K、gap=0 和独立起训批次以各运行保存的实际协议解读。
+2026-12-25 起，代码单次入口的默认方法（`common.py`/`run.py`/`suites.py`）与三套持续学习驱动的缺省验证刷新门控（`action_set_protocol.py`、`smac_sequence_protocol.py`、`lbf.py`）已全部对齐至 PEAR 与 `comparison="ge"`。`fixed_reference_history`、`pair_ablation_experiment` 等专用消融路径及历史 `topk_preference` / `win_only` / `gt` 协议仍完整兼容，旧运行以保存的实际协议解读。
 
 ## 持续学习过程评估
 

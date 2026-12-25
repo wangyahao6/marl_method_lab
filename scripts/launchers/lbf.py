@@ -52,7 +52,7 @@ def build(args, parser, out, env):
     if args.method == IGAPR:
         protocol.setdefault("reference_validation", dict(
             version=2, seeds=[97101, 97102, 97103, 97104], episodes_per_seed=32,
-            task_seed_stride=100, comparison="gt"))
+            task_seed_stride=100, comparison="ge"))
     elif args.method == VALUE_CLONING_METHOD:
         try:
             protocol["value_cloning"] = validate_value_cloning(protocol.get("value_cloning", {}))

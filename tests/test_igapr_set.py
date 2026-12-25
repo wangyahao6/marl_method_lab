@@ -71,20 +71,41 @@ class SetPreferenceTests(unittest.TestCase):
         from launchers.common import load_action_protocol
         raw, _ = load_action_protocol("configs/continual/components/ts5_top1.json")
         raw.pop("reference_validation")
-        legacy = validate(raw, "vdn_1ff", METHOD)
-        self.assertEqual(legacy["reference_validation"]["comparison"], "gt")
-        self.assertEqual(legacy["reference_validation"]["seeds"], [97101, 97102, 97103, 97104])
-        self.assertEqual(legacy["reference_validation"]["version"], 1)
+        default_v2 = validate(raw, "vdn_1ff", METHOD)
+        self.assertEqual(default_v2["reference_validation"]["comparison"], "ge")
+        self.assertEqual(default_v2["reference_validation"]["seeds"], [97101, 97102, 97103, 97104])
+        self.assertEqual(default_v2["reference_validation"]["version"], 2)
+        raw_gt = dict(raw, reference_validation=dict(seeds=[97101, 97102, 97103, 97104], episodes_per_seed=32, comparison="gt", version=2))
+        self.assertEqual(validate(raw_gt, "vdn_1ff", METHOD)["reference_validation"]["comparison"], "gt")
         smac, _ = load_action_protocol("configs/continual/components/marines_pia_top1.json")
         smac.pop("method")
         smac.pop("algorithm")
         smac.pop("reference_validation")
         block = smac_validate(smac, "qmix", METHOD)["reference_validation"]
         self.assertEqual(len(block["seeds"]) * block["episodes_per_seed"], 128)
+        self.assertEqual(block["comparison"], "ge")
         smac["pear_validation"] = dict(seeds=[92101], episodes_per_seed=32, task_seed_stride=0)
         converted = smac_validate(smac, "qmix", METHOD)
         self.assertEqual(converted["reference_validation"]["comparison"], "ge")
         self.assertNotIn("pear_validation", converted)
+
+    def test_default_launcher_method_and_lbf_ge_gate(self):
+        import json, subprocess, sys
+        from common.pear import METHOD
+        cases = [
+            (["scripts/run.py", "--suite", "smacv2", "--protocol",
+              "configs/continual/action_preference/ts5/vdn_ft.json", "--seed", "2222",
+              "--run-id", "default_smacv2_check", "--dry-run"], "ge"),
+            (["scripts/run.py", "--suite", "smac", "--task", "marines", "--seed", "2222",
+              "--run-id", "default_smac_check", "--dry-run"], "ge"),
+            (["scripts/run.py", "--suite", "lbf", "--seed", "2222",
+              "--run-id", "default_lbf_check", "--dry-run"], "ge"),
+        ]
+        for cmd, expected_cmp in cases:
+            plan = json.loads(subprocess.check_output([sys.executable, *cmd], cwd=ROOT, text=True))
+            self.assertEqual(plan["request"]["method"], METHOD)
+            self.assertEqual(plan["details"]["protocol"]["reference_validation"]["comparison"], expected_cmp)
+            self.assertEqual(plan["details"]["protocol"]["action_set"]["episode_selection"], "td_top_return")
 
     def test_composed_protocols_match_across_drivers(self):
         from smac_sequence_protocol import validate as smac_validate

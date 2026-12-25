@@ -54,7 +54,7 @@ def main():
     p.add_argument('--algorithm',choices=['qmix','qmix_h32','qmix_population','qmix_macpro_attn','qmix_padded','qmix_attn','qplex','vdn','vdn_1ff','qmix_1ff'],
                    help='Default continual backbone: vdn; qmix_population only for variable-roster sequences. vdn_1ff/qmix_1ff are legacy aliases')
     p.add_argument('--method',choices=['baseline','reborn','redo','reset','softprotect','trhr',*preference_methods],
-                   help='SMAC sequences and SMACv2 preferences default to topk_preference')
+                   help='Continual preference suites default to PEAR (tkpr_cpr_simple_truncated_softplus)')
     p.add_argument('--seed',required=True,type=int)
     p.add_argument('--run-id',required=True)
     p.add_argument('--map')
@@ -80,8 +80,7 @@ def main():
             p.error(str(exc))
     elif a.suite == 'lbf':
         a.algorithm = a.algorithm or 'vdn'
-        if a.method is None:
-            p.error('--method is required for lbf')
+        a.method = a.method or 'tkpr_cpr_simple_truncated_softplus'
     elif a.algorithm is None or a.method is None:
         p.error('--algorithm and --method are required for this suite')
     if a.algorithm in ('qmix_population', 'qmix_macpro_attn') and a.suite != 'smac_sequence' and not (a.suite == 'lbf' and a.algorithm == 'qmix_macpro_attn'):
