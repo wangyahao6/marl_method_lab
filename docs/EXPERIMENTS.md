@@ -13,13 +13,26 @@
 
 ## 新实验默认设置
 
-VDN 和 QMIX 统一使用[标准 Agent](METHODS.md#标准-agent) `single_ff_rnn`（64）。`_1ff` 后缀仅保留为兼容选择器。不同 QMIX 预设仍需核对 Mixer 宽度。历史双层、128 维实验使用原版本复现。
+### 后续论文实验的默认骨干（2026-12-26 确定）
+
+| 任务类型 | Agent | Mixer 与启动设置 |
+| --- | --- | --- |
+| 固定规模，局部观测、动作和全局状态接口一致（如 TS5 5v5、固定规模 LBF） | 标准 `single_ff_rnn`，单前馈层 64、GRU64 | 标准 QMixer，显式指定 `--algorithm qmix`，支持架构选项的入口用 `padding` |
+| 变规模 SMAC / SMACv2（如 Marines、SZ、TS4、TS5-VAR） | 共享单头 PIN-Min，敌我注意力聚合后经 192→64 + ReLU、GRU64，逐目标共享攻击评分 | MACPro-Attn，显式指定 `--algorithm qmix_macpro_attn`，序列协议顶层写入 `"architecture": "pin", "pin_minimal": true`，省略 `pin_pre_gru_layers` |
+
+按整条任务序列选择。己方人数固定但敌人数变化导致接口改变时，也按变规模处理。每条序列内 PEAR 与各基线共用同一 Agent 和 Mixer，不扩展任务头。不同骨干不共享前缀或检查点。
+
+这是新论文实验的计划默认值，生成计划时显式写入，不依赖旧入口缺省值。仅指定 `pin` 会选标准 PIN，变人数序列驱动中的 `qmix` 会映射到 Population Mixer。标准 PIN、Slim 和 VDN 仅在论文实验明确指定对照或复现时使用。既有协议、在跑任务和历史结果沿用原配置。
+
+### 通用设置
+
+常规固定规模 VDN 和 QMIX 统一使用[标准 Agent](METHODS.md#标准-agent) `single_ff_rnn`（64）。`_1ff` 后缀仅保留为兼容选择器。不同 QMIX 预设仍需核对 Mixer 宽度。历史双层、128 维实验使用原版本复现。
 
 **默认方法随主方法联动更新**（2026-12-25 明确）：新持续学习偏好回放实验未指定方法与参数时，统一对齐当前现役主方法 **[PEAR / IGAPR Top-1](METHODS.md#组间动作偏好回放igapr与论文方法-pear)**。用户在本次实验中明确指定的设置优先，命名消融方案的明确差异按指定方案执行。任务序列、阶段预算和实验主机按所选任务版本及本次指令确定。原版 SMAC 变人数任务见 [Marines / SZ](SMAC_SEQUENCES.md)。
 
 | 项目 | 未指定时采用 |
 | --- | --- |
-| 模型 | 单前馈层 VDN64，`--algorithm vdn`（`single_ff_rnn`，前馈层与 GRU 宽度均为 64） |
+| 模型 | 论文实验按上表选取，其他实验默认单前馈层 VDN64，`--algorithm vdn`（`single_ff_rnn`，前馈层与 GRU 宽度均为 64） |
 | 方法 | 现役主方法 **PEAR**，`--method tkpr_cpr_simple_truncated_softplus`（`k=1`、`min_gap=0.5`、`margin=0.5`、`temperature=1.0`、`weight=1.0`、`q_scale_floor=0.1`，每次每非空旧任务采样 8 局） |
 | 记忆构建 | `action_set.episode_selection: td_top_return`（2026-12-23 起默认，与 `value_cloning` 共用）：从阶段末在线 TD 池尾部最近 `td_return_window=1000` 局按累计回报降序取前 100 条完整轨迹，零额外环境交互，再前向展开计算初始参考 Q |
 | 参考 Q 独立验证与刷新门控 | 每任务 **128 局独立验证**（4 个独立验证种子各 32 局，与过程评测、阶段末报告及终评隔离），默认门控判据统一为**大于等于（`comparison: ge`，$v_{j,k}\ge B_j$ 持平即刷新，2026-12-25 统一）** |

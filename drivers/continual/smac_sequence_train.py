@@ -83,6 +83,8 @@ def config(protocol, seed, out):
     if cfg["architecture"] == "pin":
         width = {"marines": 5, "sz": 8}.get(protocol["group"], 9)
         cfg.update(pin_entity_width=width, pin_own_width=11 if protocol["group"] in GENERATED else width)
+        cfg["pin_pre_gru_layers"] = protocol.get("pin_pre_gru_layers", 3)
+        cfg["pin_minimal"] = protocol.get("pin_minimal", False)
     if cfg["mixer"] == "qmix":
         cfg["mixer"] = "qmix_population"
     if cfg["mixer"] == "qmix_macpro_attn":

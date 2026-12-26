@@ -227,6 +227,16 @@ class ProtocolTest(unittest.TestCase):
         self.assertEqual((marines["sizes"]["max_agents"], marines["sizes"]["n_actions"]), (13, 19))
         self.assertEqual((sz["sizes"]["max_agents"], sz["sizes"]["n_actions"]), (8, 14))
 
+    def test_pin_minimal_protocol_is_explicit_and_exclusive(self):
+        base = json.loads((ROOT / "configs/continual/task_transfer/ts4.json").read_text())
+        base.update(architecture="pin", pin_minimal=True)
+        result = smac_sequence_protocol.validate(base, "qmix_macpro_attn", "baseline")
+        self.assertIs(result["pin_minimal"], True)
+        for change in ({"architecture": "padding"}, {"pin_minimal": "true"},
+                       {"pin_pre_gru_layers": 1}):
+            with self.assertRaises(ValueError):
+                smac_sequence_protocol.validate(dict(base, **change), "qmix_macpro_attn", "baseline")
+
     def test_task_order_is_the_official_one(self):
         protocol = self.load("sz.json")
         protocol["tasks"] = ["2s3z", "2s1z_vs_3z", "3s5z", "2s2z_vs_4s"]
