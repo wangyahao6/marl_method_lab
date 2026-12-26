@@ -146,7 +146,7 @@ def first_stage(root, kind, protocol, seed, use_cuda, effective=None):
 
 def implementation(root, spec, sc2path):
     cfg = spec['training']
-    mixer_file = "qmix" if cfg["mixer"] in ("qmix_padded", "qmix_attn") else cfg["mixer"]
+    mixer_file = "qmix" if cfg["mixer"] == "qmix_attn" else cfg["mixer"]
     paths = {*BASE_CODE, *MEMORY_CODE, 'src/modules/agents/single_ff_rnn_agent.py',
              f"src/modules/mixers/{mixer_file}.py",
              *AP_CODE}

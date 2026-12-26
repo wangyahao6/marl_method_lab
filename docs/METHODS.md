@@ -11,10 +11,10 @@ VDN 与 QMIX 共用 [SingleFFRNNAgent](../src/modules/agents/single_ff_rnn_agent
 | `vdn` | VDN 求和 | 无 |
 | `qmix` | QMixer | 64 |
 | `qmix_h32` | QMixer | 32 |
-| `qmix_population` | PopulationQMixer（变人数序列） | 64 |
-| `qmix_padded`、`qmix_attn` | PaddedQMixer、AttentionQMixer | 32 |
+| `qmix_macpro_attn` | QMixerMACPro | 32 |
+| `qmix_attn` | AttentionQMixer | 32 |
 
-表中为当前主线 YAML。新变人数序列显式使用 `qmix_population`；历史序列的 `qmix` 仍由驱动兼容为 PopulationQMixer。`vdn_1ff` 和 `qmix_1ff` 仅作为兼容选择器，分别解析为 `vdn` 与 `qmix_h32`，不再单独保留 YAML。显式选择 PIA 时使用独立的实体编码 Agent。复现旧实验时以原提交和保存的配置为准，包含旧门控权重、双前馈层或 128 维的检查点不能直接加载到标准 Agent。
+表中为当前主线 YAML。变人数论文实验显式使用 `qmix_macpro_attn` 和 PIN-Min。`vdn_1ff` 和 `qmix_1ff` 仅作为兼容选择器，分别解析为 `vdn` 与 `qmix_h32`，不再单独保留 YAML。复现旧实验时以原提交和保存的配置为准，包含旧门控权重、双前馈层或 128 维的检查点不能直接加载到标准 Agent。
 
 算法与神经元干预是两个维度：例如QMIX是算法，ReBorn/ReDo是附加干预。以下为代码存在性与入口整理，不表示已逐项复现或验证论文效果。
 
@@ -75,7 +75,7 @@ shapley_selected_frpr 和 random_selected_frpr 在原 FRPR 有效动作对上应
 
 ## 环境覆盖
 
-- `--suite smac` 支持静态地图与[原版 Marines / SZ 序列](SMAC_SEQUENCES.md)，序列支持 VDN、QMIX 及 Padding / PIA。
+- `--suite smac` 支持静态地图与[原版 Marines / SZ 序列](SMAC_SEQUENCES.md)，序列支持 VDN、QMIX 及 Padding / PIN。
 - `--suite smacv2` 按协议选择通用漂移与切换、TS5、偏好训练、历史训练及离线分析。
 - `--suite lbf` 支持五阶段协作采集序列。
 - ReBorn/ReDo/reset尚未接入连续任务驱动，未来做这些比较时必须补接阶段调度并说明口径，不能仅把静态地图入口的可用性当作连续任务支持。

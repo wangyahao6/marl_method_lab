@@ -49,7 +49,6 @@ class LBFStandardTest(unittest.TestCase):
                 self.assertEqual(protocol["action_set"]["episode_selection"],
                                  "td_top_return" if method == PEAR else "win_only")
         for bad_args in (
-            ["--architecture", "pia", "--algorithm", "qmix"],
             ["--architecture", "pin", "--algorithm", "qmix_macpro_attn"],
         ):
             bad = subprocess.run(

@@ -4,7 +4,7 @@
 
 | --suite | 任务选择 |
 | --- | --- |
-| smac | 静态用 `--map` 和 `--steps`。原版序列用 `--task marines` 或 `--task sz`，自定义配置用 `--protocol` 替代任务简称。见 [PIA 与 Padding](SMAC_SEQUENCES.md)。 |
+| smac | 静态用 `--map` 和 `--steps`。原版序列用 `--task marines` 或 `--task sz`，自定义配置用 `--protocol` 替代任务简称。见 [PIN 与 Padding](SMAC_SEQUENCES.md)。 |
 | smacv2 | `--task TS4` 选择[四阶段变人数序列](SMAC_SEQUENCES.md#ts4)。`--task ts5-var-0.5m` 选择[变人数 TS5](SMAC_SEQUENCES.md#ts5-var-05m)。`--protocol` 选择 TS5、偏好、历史训练或离线相似性分析等。通用漂移与切换协议另选 `--scenario`。 |
 | lbf | 默认五阶段序列，可指定 `--protocol`。 |
 
@@ -22,7 +22,7 @@
 
 按整条任务序列选择。己方人数固定但敌人数变化导致接口改变时，也按变规模处理。每条序列内 PEAR 与各基线共用同一 Agent 和 Mixer，不扩展任务头。不同骨干不共享前缀或检查点。
 
-这是新论文实验的计划默认值，生成计划时显式写入，不依赖旧入口缺省值。仅指定 `pin` 会选标准 PIN，变人数序列驱动中的 `qmix` 会映射到 Population Mixer。标准 PIN、Slim 和 VDN 仅在论文实验明确指定对照或复现时使用。既有协议、在跑任务和历史结果沿用原配置。
+这是新论文实验的计划默认值，生成计划时显式写入，不依赖旧入口缺省值。仅指定 `pin` 会选标准 PIN，变人数序列不接受固定规模的 `qmix`。标准 PIN、Slim 和 VDN 仅在论文实验明确指定对照或复现时使用。既有协议、在跑任务和历史结果沿用原配置。
 
 ### 通用设置
 

@@ -74,19 +74,17 @@ def config(protocol, seed, out):
         cfg[protocol["method"]] = protocol[protocol["method"]]
     # Only generated SMACv2 teams use the Protoss preset.
     if protocol["group"] in GENERATED:
-        cfg.update(env="variable_protoss", pia_own_width=11)
+        cfg.update(env="variable_protoss")
     else:
         cfg["env_args"] = {}
     cfg["architecture"] = protocol.get("architecture", "padding")
-    if cfg["architecture"] in ("pia", "pin"):
+    if cfg["architecture"] == "pin":
         cfg.update(agent=cfg["architecture"], obs_agent_id=False, obs_last_action=True)
     if cfg["architecture"] == "pin":
         width = {"marines": 5, "sz": 8}.get(protocol["group"], 9)
         cfg.update(pin_entity_width=width, pin_own_width=11 if protocol["group"] in GENERATED else width)
         cfg["pin_pre_gru_layers"] = protocol.get("pin_pre_gru_layers", 3)
         cfg["pin_minimal"] = protocol.get("pin_minimal", False)
-    if cfg["mixer"] == "qmix":
-        cfg["mixer"] = "qmix_population"
     if cfg["mixer"] == "qmix_macpro_attn":
         # Native ally features: four base fields plus shield and unit bits.
         cfg["macpro_ally_width"] = {"marines": 4, "sz": 7}.get(protocol["group"], 8)
@@ -107,7 +105,6 @@ def task_env_args(args, protocol, task, seed):
     env_args = dict(smac_sequence_maps.SMAC_ENV_ARGS)
     env_args.update(map_name=task, seed=seed,
                     architecture=protocol.get("architecture", "padding"),
-                    entity_state=protocol.get("algorithm") in ("qmix", "qmix_population"),
                     max_agents=sizes["max_agents"], max_enemies=sizes["max_enemies"],
                     episode_limit=info["limit"],
                     game_version=protocol.get("sc2_game_version", "4.10"))
@@ -172,7 +169,7 @@ def build_units(args, protocol, logger):
         units[task] = dict(args=task_args, runner=runner, info=info, layout=layout, spec=spec,
                            scheme=scheme, groups=groups, preprocess=preprocess,
                            augmented=augmented_scheme(spec))
-    if getattr(args, "architecture", "padding") in ("pia", "pin"):
+    if getattr(args, "architecture", "padding") == "pin":
         return units
     # Only the padded widths must agree; roster rows and the global
     # state size stay per task.
@@ -316,7 +313,7 @@ def setup_training(args, protocol, logger):
 
 
 def apply_protocol_args(args, protocol):
-    """Group maxima for the legacy interface. PIA reads the actual batch sizes."""
+    """Group maxima for the legacy interface. PIN reads the actual batch sizes."""
     args.n_agents = protocol["sizes"]["max_agents"]
     args.agent_id_dim = protocol["sizes"]["max_agents"]
     args.n_actions = protocol["sizes"]["n_actions"]

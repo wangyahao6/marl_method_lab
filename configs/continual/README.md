@@ -15,7 +15,7 @@
 | [action_preference/historical](action_preference/historical) | 历史首跑协议，包括累计 ε 的早期 SZC T1PR 与 ASPR-Max。 |
 | [neuron_protection/softprotect](neuron_protection/softprotect) | A/W/V 软保护位置对照。 |
 | [task_transfer](task_transfer) | 通用 continual 及 TS4、TS5-VAR 变人数协议。 |
-| [smac_sequence](smac_sequence) | 原版 SMAC Marines / SZ 序列（`marines.json`、`sz.json`），VDN / QMIX，见 [Padding 与 PIA](../../docs/SMAC_SEQUENCES.md)。 |
+| [smac_sequence](smac_sequence) | 原版 SMAC Marines / SZ 序列（`marines.json`、`sz.json`），VDN / QMIX，见 [Padding 与 PIN](../../docs/SMAC_SEQUENCES.md)。 |
 | [analysis](analysis) | 使用冻结检查点的网络相似性分析。 |
 
 新实验按研究方向选择协议，向 `scripts/run.py --protocol` 传入仓库相对的新路径。用 `--dry-run` 核对生效值与实际驱动。默认连续学习协议为 `task_transfer/knife_fig6.json`。项目标准探索调度为 `epsilon_on_switch: per_task`，历史协议可显式使用 `cumulative_no_restart`。共享前缀与分支使用同一协议版本。

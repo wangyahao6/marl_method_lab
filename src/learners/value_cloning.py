@@ -118,7 +118,7 @@ def value_cloning_statistics(summary):
 
 
 class ValueCloningPreference(ActionSetPreference):
-    """Episodic value-cloning regularizer compatible with VDN, QMIX and PIA."""
+    """Episodic value-cloning regularizer compatible with VDN and QMIX."""
 
     statistics = staticmethod(value_cloning_statistics)
 

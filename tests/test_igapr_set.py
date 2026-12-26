@@ -77,15 +77,15 @@ class SetPreferenceTests(unittest.TestCase):
         self.assertEqual(default_v2["reference_validation"]["version"], 2)
         raw_gt = dict(raw, reference_validation=dict(seeds=[97101, 97102, 97103, 97104], episodes_per_seed=32, comparison="gt", version=2))
         self.assertEqual(validate(raw_gt, "vdn_1ff", METHOD)["reference_validation"]["comparison"], "gt")
-        smac, _ = load_action_protocol("configs/continual/components/marines_pia_top1.json")
+        smac, _ = load_action_protocol("configs/continual/components/marines_pin_min_top1.json")
         smac.pop("method")
         smac.pop("algorithm")
         smac.pop("reference_validation")
-        block = smac_validate(smac, "qmix", METHOD)["reference_validation"]
+        block = smac_validate(smac, "qmix_macpro_attn", METHOD)["reference_validation"]
         self.assertEqual(len(block["seeds"]) * block["episodes_per_seed"], 128)
         self.assertEqual(block["comparison"], "ge")
         smac["pear_validation"] = dict(seeds=[92101], episodes_per_seed=32, task_seed_stride=0)
-        converted = smac_validate(smac, "qmix", METHOD)
+        converted = smac_validate(smac, "qmix_macpro_attn", METHOD)
         self.assertEqual(converted["reference_validation"]["comparison"], "ge")
         self.assertNotIn("pear_validation", converted)
 
@@ -113,7 +113,7 @@ class SetPreferenceTests(unittest.TestCase):
         from common.pear import METHOD
         for variant in ("top1", "set_top2", "good1"):
             raw, _ = load_action_protocol("configs/continual/components/ts5_" + variant + ".json")
-            sequence, _ = load_action_protocol("configs/continual/components/marines_pia_top1.json")
+            sequence, _ = load_action_protocol("configs/continual/components/marines_pin_min_top1.json")
             algorithm = sequence.pop("algorithm")
             sequence.pop("method")
             sequence[METHOD] = raw[METHOD]

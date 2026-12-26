@@ -13,7 +13,7 @@ from common.value_cloning import (
     validate_settings as validate_value_cloning,
 )
 
-QMIX_ALGORITHMS = ("qmix_macpro_attn", "qmix_population", "qmix_padded", "qmix_attn", "qmix")
+QMIX_ALGORITHMS = ("qmix_macpro_attn", "qmix_attn")
 ALGORITHMS = (*QMIX_ALGORITHMS, "vdn", "vdn_1ff")
 
 PREFERENCE_METHODS = ("topk_preference", IGAPR_METHOD, VALUE_CLONING_METHOD)
@@ -71,8 +71,8 @@ def validate(protocol, algorithm, method):
     unknown = set(protocol) - allowed
     if unknown:
         raise ValueError(f"unknown SMACSequence protocol keys: {sorted(unknown)}")
-    if protocol.get("architecture", "padding") not in ("padding", "pia", "pin"):
-        raise ValueError("architecture must be padding, pia or pin")
+    if protocol.get("architecture", "padding") not in ("padding", "pin"):
+        raise ValueError("architecture must be padding or pin")
     if "pin_pre_gru_layers" in protocol:
         depth = protocol["pin_pre_gru_layers"]
         if protocol.get("architecture") != "pin" or type(depth) is not int or depth not in (1, 3):

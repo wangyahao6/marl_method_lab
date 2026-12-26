@@ -49,12 +49,8 @@ class FakeSMACSequenceEnv:
         self.n_enemies = info["n_enemies"]
         self.n_actions = 6 + self.n_enemies
         self.max_actions = 6 + self.max_enemies
-        self.pia = kwargs.get("architecture") == "pia"
-        if self.pia:
-            self.max_actions = self.n_actions
-        self.obs_dim = 9 * (self.n_agents + self.n_enemies) if self.pia else OBS_DIM
-        self.state_dim = (8 * self.n_agents + 7 * self.n_enemies + self.n_agents * self.n_actions
-                          if kwargs.get("entity_state") else STATE_DIM + self.n_agents)
+        self.obs_dim = OBS_DIM
+        self.state_dim = STATE_DIM + self.n_agents
         self.episode_limit = FAKE_LIMIT
         self.seed = kwargs.get("seed", 0)
         self.rng = np.random.default_rng(self.seed)
@@ -63,7 +59,7 @@ class FakeSMACSequenceEnv:
         self.won = True
 
     def layout(self):
-        return dict(architecture="pia" if self.pia else "padding", map_name=self.map_name, n_agents=self.n_agents, n_enemies=self.n_enemies,
+        return dict(architecture="padding", map_name=self.map_name, n_agents=self.n_agents, n_enemies=self.n_enemies,
                     max_agents=self.max_agents, max_enemies=self.max_enemies,
                     n_actions_task=self.n_actions, n_actions=self.max_actions,
                     attack_offset=6, obs_shape=self.obs_dim, raw_obs_shape=self.obs_dim,
@@ -143,71 +139,36 @@ class DriverSequenceTest(unittest.TestCase):
             driver.base.environments["smac_sequence"] = previous
         return out, protocol
 
-    def test_entity_order_and_history_width(self):
-        from types import SimpleNamespace
-        from modules.agents.population_attention import PopulationAttention
-        from learners.action_set_preference import batch_episodes
-        from smac_entities import observations
-
-        # One ally and two enemies. The first enemy is a Zealot (raw bit 0).
-        raw = np.zeros((2, 32), dtype=np.float32)
-        raw[:, 8:12] = [1, 1, 1, 0]
-        raw[:, 16:20] = [1, 1, 0, 1]
-        obs = th.tensor(observations(raw, 2, 2, True))
-        self.assertEqual(obs[0, -3:].tolist(), [0, 1, 0])
-        self.assertEqual(obs[0, -12:-9].tolist(), [0, 0, 1])
-        agent = PopulationAttention(None, SimpleNamespace(rnn_hidden_dim=64))
-        h = agent.init_hidden().expand(2, -1)
-        last = th.zeros(2, 8)
-        last[:, 6] = 1
-        q, _ = agent((obs, last), h)
-        swapped = obs.view(2, 4, 9)[:, [0, 1, 3, 2]].reshape(2, -1)
-        order = [0, 1, 2, 3, 4, 5, 7, 6]
-        other, _ = agent((swapped, last[:, order]), h)
-        self.assertTrue(th.isfinite(q).all() and th.allclose(other, q[:, order]))
-
-        # Replay a non-initial task with different widths from the template.
-        scheme = driver.augmented_scheme(driver.episode_spec(
-            dict(n_agents=5, n_actions=12, obs_shape=99, state_shape=142)))
-        layout = dict(architecture="pia", n_agents=2, obs_shape=36, n_actions=8)
-        data = dict(obs=obs[None], actions_onehot=last[None], old_q_values=q[None],
-                    avail_actions=th.ones_like(q)[None], terminated=th.zeros(1, 1),
-                    filled=th.ones(1, 1))
-        batch, _ = batch_episodes([dict(data=data)], scheme, dict(agents=5), "cpu",
-                                  pool=dict(layout=layout), include_good=False, include_old_q=True)
-        self.assertTrue(th.equal(batch["old_q_values"][0, 0], q))
-        self.assertEqual(batch.groups["agents"], 2)
-
-    def test_population_igapr(self):
+    def test_attention_igapr(self):
         method = driver.IGAPR_METHOD
         settings = dict(protocol_steps()["topk_preference"], margin=0.5)
-        for algorithm in ("vdn_1ff", "qmix", "qmix_population"):
+        for algorithm in ("vdn_1ff", "qmix_attn"):
             with self.subTest(algorithm=algorithm):
-                out, _ = self.run_driver(method, algorithm=algorithm, architecture="pia",
+                out, _ = self.run_driver(method, algorithm=algorithm, architecture="padding",
                                          action_set=dict(protocol_steps()["action_set"], batch_episodes_per_task=8),
                                          **{method: settings})
                 rows = (out / (method + "_updates.jsonl")).read_text().splitlines()
                 self.assertTrue(any(row["task"] == "13m" and row["historical_tasks"]
                                     for row in map(json.loads, rows)))
 
-    def test_independent_validation_and_population_mixer(self):
+    def test_independent_validation_and_attention_mixer(self):
         method = driver.IGAPR_METHOD
         settings = dict(protocol_steps()["topk_preference"], margin=.5, positive_gap=.25, positive_top_k=2)
         validation = dict(version=2, seeds=[92101], episodes_per_seed=2, task_seed_stride=0, comparison="ge")
-        out, _ = self.run_driver(method, algorithm="qmix_population", architecture="pia",
+        out, _ = self.run_driver(method, algorithm="qmix_attn", architecture="padding",
                                  action_set=dict(protocol_steps()["action_set"], batch_episodes_per_task=8),
                                  reference_validation=validation, **{method: settings})
         runtime = json.loads((out / "resolved_config.json").read_text())["runtime"]
-        self.assertEqual(runtime["mixer"], "qmix_population")
+        self.assertEqual(runtime["mixer"], "qmix_attn")
         rows = list(map(json.loads, (out / "reference_validation.jsonl").read_text().splitlines()))
         self.assertEqual([r["purpose"] for r in rows], ["new_pool", "refresh", "new_pool"])
         self.assertEqual({ep["seed"] for r in rows for ep in r["outcomes"]}, {92101})
         update = json.loads((out / (method + "_q_updates.jsonl")).read_text())
         self.assertEqual(update["comparison"], "ge")
 
-    def test_population_prefix_restores_history_and_mixer(self):
+    def test_attention_prefix_restores_history_and_mixer(self):
         method = driver.IGAPR_METHOD
-        options = dict(algorithm="qmix", architecture="pia",
+        options = dict(algorithm="qmix_attn", architecture="padding",
                        reference_validation=dict(version=2, seeds=[92101], episodes_per_seed=1,
                                                  task_seed_stride=0, comparison="ge"),
                        action_set=dict(protocol_steps()["action_set"], batch_episodes_per_task=8))
@@ -359,7 +320,7 @@ class DriverSequenceTest(unittest.TestCase):
         base_action_set = dict(protocol_steps()["action_set"], batch_episodes_per_task=8,
                                episode_selection="td_top_return", td_return_window=100)
         pear_cfg = dict(protocol_steps()["topk_preference"], margin=0.5)
-        for algorithm in ("qmix_padded", "qmix_attn", "qmix_population"):
+        for algorithm in ("qmix_attn",):
             with self.subTest(algorithm=algorithm):
                 opts = dict(algorithm=algorithm, architecture="padding", reference_validation=validation,
                             action_set=base_action_set)

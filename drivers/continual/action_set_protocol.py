@@ -13,7 +13,7 @@ CPR_SIMPLE_METHODS = ("tkpr_cpr_simple", *CPR_MARGIN_METHODS)
 TOPK_VARIANTS = (*CPR_SIMPLE_METHODS, "topk_preference_weighted", "topk_preference_high_regret", "tkpr_refresh", "tkpr_k1_gap0", "tkpr_cpr")
 FORK_ROLES = ("prefix", "keep", "release", "shared-prefix", "shared-branch", "pair-reference")
 
-ALGORITHMS = ("vdn", "vdn_1ff", "qmix", "qmix_h32", "qmix_1ff", "qmix_padded", "qmix_attn")
+ALGORITHMS = ("vdn", "vdn_1ff", "qmix", "qmix_h32", "qmix_1ff", "qmix_attn")
 ASPR_MAX_METHODS = ("aspr_max_preference", "action_set_preference")
 SELECTED_METHODS = ("shapley_selected_frpr", "random_selected_frpr")
 RANK_METHODS = ("full_rank_preference", "full_rank_preference_relu", "full_rank_preference_unfiltered",

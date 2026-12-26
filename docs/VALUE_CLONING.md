@@ -1,6 +1,6 @@
 # Value Cloning（CLEAR 风格价值克隆基线）
 
-将 CLEAR（Rolnick et al., NeurIPS 2019）中的价值克隆惩罚（类比 Policy Distillation 中的 Q-MSE 蒸馏，Rusu et al., ICLR 2016）适配到值分解持续多智能体强化学习（VDN / QMIX，含固定阵容与变人数 PIA 架构），作为与 PEAR 严格控制变量的**“绝对 Q 值锚定 vs. 相对动作偏好保持”**对照基线。
+将 CLEAR（Rolnick et al., NeurIPS 2019）中的价值克隆惩罚（类比 Policy Distillation 中的 Q-MSE 蒸馏，Rusu et al., ICLR 2016）适配到值分解持续多智能体强化学习（VDN / QMIX，含固定阵容与变人数 PIN 架构），作为与 PEAR 严格控制变量的**“绝对 Q 值锚定 vs. 相对动作偏好保持”**对照基线。
 
 ## 1. 损失与机制
 
@@ -20,7 +20,7 @@
 | `drivers/continual/common/value_cloning.py` | 纯 Python 常量与协议参数校验（`METHOD = "value_cloning"`、`weight >= 0`） |
 | `src/learners/value_cloning.py` | `value_cloning_loss`、`value_cloning_statistics` 与 `ValueCloningPreference` |
 | `drivers/continual/action_set_protocol.py` / `action_set_train.py` | SMACv2 固定阵容（TS5 / TS1-ALT / SZC，支持 VDN/QMIX 与 `shared-branch` 复用 A 前缀） |
-| `drivers/continual/smac_sequence_protocol.py` / `smac_sequence_train.py` | 原版 SMAC（Marines / SZ）与 SMACv2 变人数（TS5-VAR-0.5M），支持 padding 与 PIA + QMIX / VDN 及 `fork_from` |
+| `drivers/continual/smac_sequence_protocol.py` / `smac_sequence_train.py` | 原版 SMAC（Marines / SZ）与 SMACv2 变人数（TS5-VAR-0.5M），支持 padding 与 PIN + MACPro-Attn / VDN 及 `fork_from` |
 | `drivers/continual/lbf_train.py` / `scripts/launchers/lbf.py` | LBF 五任务持续学习 |
 | `drivers/continual/common/metrics.py` | 记录 `preference_loss`、`q_mse`、`q_rmse`、`q_mae`、`q_mean_signed_shift`、`legal_actions`、`top1_flip_rate` |
 
@@ -37,17 +37,17 @@ python scripts/run.py --suite smacv2 --algorithm vdn_1ff --method value_cloning 
   --protocol configs/continual/action_preference/ts5/vdn_value_cloning_0p5m.json \
   --preference-role shared-branch --seed 2222 --run-id preview_ts5_vc_flat --dry-run
 
-# 3) 原版 SMAC Marines / SZ（PIA + QMIX 模块化配置或 --task 快捷入口）
+# 3) 原版 SMAC Marines / SZ（PIN + MACPro-Attn 模块化配置或 --task 快捷入口）
 python scripts/run.py --suite smac \
-  --protocol configs/continual/components/marines_pia_value_cloning.json \
+  --protocol configs/continual/components/marines_pin_min_value_cloning.json \
   --seed 2222 --run-id preview_marines_vc --dry-run
 
-python scripts/run.py --suite smac --task sz --architecture pia --algorithm qmix_population \
+python scripts/run.py --suite smac --task sz --architecture pin --algorithm qmix_macpro_attn \
   --method value_cloning --seed 2222 --run-id preview_sz_vc --dry-run
 
-# 4) SMACv2 TS5-VAR-0.5M（变人数 PIA + QMIX）
-python scripts/run.py --suite smacv2 --task ts5-var-0.5m --architecture pia \
-  --algorithm qmix --method value_cloning --seed 2222 --run-id preview_ts5_var_vc --dry-run
+# 4) SMACv2 TS5-VAR-0.5M（变人数 PIN + MACPro-Attn）
+python scripts/run.py --suite smacv2 --task ts5-var-0.5m --architecture pin \
+  --algorithm qmix_macpro_attn --method value_cloning --seed 2222 --run-id preview_ts5_var_vc --dry-run
 
 # 5) LBF 2M
 python scripts/run.py --suite lbf --method value_cloning \

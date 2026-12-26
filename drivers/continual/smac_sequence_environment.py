@@ -1,5 +1,4 @@
 """Original SMAC with padded or entity observations and legal action masks."""
-import smac_entities
 import smac_sequence_maps
 import sc2_runtime
 from smac_sequence_padding import PaddingSpec
@@ -41,8 +40,6 @@ class SequenceSMAC:
 
     def __init__(self, **kwargs):
         self.architecture = kwargs.pop("architecture", "padding")
-        self.pia = self.architecture == "pia"
-        self.entity_state = kwargs.pop("entity_state", False)
         unknown = set(kwargs) - set(smac_sequence_maps.SMAC_ENV_ARGS) - set(CONTROL_KEYS)
         if unknown:
             raise ValueError(f"unknown SMACSequence environment arguments: {sorted(unknown)}")
@@ -76,10 +73,6 @@ class SequenceSMAC:
         self.obs_dim = self.spec.obs_dim
         self.n_actions = smac_sequence_maps.N_ACTIONS_NO_ATTACK + self.env.n_enemies
         self.max_actions = self.spec.n_actions
-        if self.pia:
-            self.obs_dim = 9 * (self.env.n_agents + self.env.n_enemies)
-            self.max_actions = self.n_actions
-
         if self.architecture == "pin":
             self.obs_dim = self.env.get_obs_size()
             self.max_actions = self.n_actions
@@ -122,14 +115,11 @@ class SequenceSMAC:
     def get_obs(self):
         if self.architecture == "pin":
             return self.env.get_obs()
-        if self.pia:
-            return smac_entities.observations(self.env.get_obs(), self.env.n_agents,
-                                              self.env.n_enemies, self.env.unit_type_bits != 0)
         return [self._pad_obs(obs, agent_id)
                 for agent_id, obs in enumerate(self.env.get_obs())]
 
     def get_avail_actions(self):
-        if self.architecture in ("pia", "pin"):
+        if self.architecture == "pin":
             return self.env.get_avail_actions()
         return self.spec.pad_avail_actions(self.env.get_avail_actions(),
                                            n_agents=self.env.n_agents,
@@ -154,14 +144,9 @@ class SequenceSMAC:
         return reward, done, info
 
     def get_state(self):
-        if self.entity_state:
-            return smac_entities.global_state(self.env.get_state_dict())
         return self.env.get_state()
 
     def get_state_size(self):
-        if self.entity_state:
-            n, e = self.env.n_agents, self.env.n_enemies
-            return 8*n + 7*e + n*(6+e)
         return self.env.get_state_size()
 
     def get_obs_size(self):
@@ -181,8 +166,7 @@ class SequenceSMAC:
                     action_layout=self.layout())
 
     def layout(self):
-        blocks = (dict(entity_width=9, order=["own", "allies", "enemies"])
-                  if self.pia else self.spec.blocks())
+        blocks = self.spec.blocks()
         if self.architecture == "pin":
             blocks = dict(entity_width=self.nf_en, order=["move", "enemies", "allies", "own"])
         return dict(map_name=self.map_name, architecture=self.architecture,

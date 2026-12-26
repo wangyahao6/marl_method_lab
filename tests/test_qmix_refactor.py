@@ -2,8 +2,8 @@
 
 Covers:
 1. Forward/backward passes and exact monotonicity (dQ_tot / dQ_i >= 0) for
-   ``qmix``, ``qmix_padded`` and ``qmix_attn`` (including variable-scale inputs,
-   zero-padding, agent masking, permutation invariance, and 1/2 hypernet layers).
+   ``qmix``, and ``qmix_attn`` (including variable-scale inputs,
+   agent masking, permutation invariance, and 1/2 hypernet layers).
 2. Joint QMIX + IGAPR single-backward update (updating both agent and mixer).
 3. Checkpoint save/restore including ``mixer.th`` and ``target_mixer`` sync.
 4. TS5 action-preference protocol validation.
@@ -35,8 +35,6 @@ from learners.q_learner import QLearner
 from learners.ranking_preference import RankingPreference
 from modules.mixers.qmix import (
     AttentionQMixer,
-    PaddedQMixer,
-    PopulationQMixer,
     QMixer,
     build_qmix_mixer,
     mix_q_values,
@@ -164,28 +162,6 @@ def _make_learner(algorithm="qmix_1ff", *, n_agents=4, n_actions=6, obs_shape=12
 
 
 class TestQMIXVariants(unittest.TestCase):
-    def test_population_mixer_across_rosters(self):
-        args = SimpleNamespace(mixer="qmix_population", hypernet_embed=16, mixing_embed_dim=8)
-        mixer = build_qmix_mixer(args)
-        self.assertIsInstance(mixer, PopulationQMixer)
-        for n, e in ((3, 3), (5, 6)):
-            q = th.randn(2, 4, n, requires_grad=True)
-            allies = th.rand(2, 4, n, 8)
-            enemies = th.rand(2, 4, e, 7)
-            last = th.zeros(2, 4, n, 6 + e)
-            last[..., 6] = 1
-
-            def total(order):
-                state = th.cat((allies[:, :, order].flatten(2), enemies.flatten(2),
-                                last[:, :, order].flatten(2)), dim=-1)
-                return mix_q_values(mixer, q[:, :, order], state)
-
-            value = total(th.arange(n))
-            self.assertEqual(value.shape, (2, 4, 1))
-            th.testing.assert_close(value, total(th.arange(n).flip(0)))
-            value.sum().backward()
-            self.assertTrue((q.grad >= 0).all())
-
     def test_standard_qmix_forward_backward_monotonicity(self):
         th.manual_seed(0)
         for hypernet_layers in (1, 2):
@@ -202,29 +178,6 @@ class TestQMIXVariants(unittest.TestCase):
             self.assertTrue(bool((qs.grad >= -1e-7).all().item()))
             self.assertTrue(any(p.grad is not None and p.grad.abs().sum().item() > 0
                                 for p in mixer.parameters()))
-
-    def test_padded_qmix_variable_scale_slicing_and_mask(self):
-        th.manual_seed(1)
-        args = _make_args("qmix_padded", n_agents=3, state_shape=14,
-                          max_agents=8, max_state_shape=30, mixing_embed_dim=16)
-        mixer = build_qmix_mixer(args)
-        self.assertIsInstance(mixer, PaddedQMixer)
-        for n_cur, s_cur in ((3, 14), (5, 22), (8, 30)):
-            qs = th.randn(2, 4, n_cur, requires_grad=True)
-            states = th.randn(2, 4, s_cur)
-            q_tot = mix_q_values(mixer, qs, states)
-            self.assertEqual(tuple(q_tot.shape), (2, 4, 1))
-            q_tot.sum().backward()
-            self.assertTrue(bool((qs.grad >= -1e-7).all().item()))
-
-        # Masked agent must have zero gradient contribution.
-        qs = th.randn(2, 3, 5, requires_grad=True)
-        states = th.randn(2, 3, 20)
-        mask = th.tensor([[[1, 1, 1, 0, 0]] * 3] * 2, dtype=th.float32)
-        q_tot = mix_q_values(mixer, qs, states, agent_mask=mask)
-        q_tot.sum().backward()
-        self.assertEqual(float(qs.grad[:, :, 3:].abs().max().item()), 0.0)
-        self.assertTrue(bool((qs.grad[:, :, :3] >= -1e-7).all().item()))
 
     def test_attention_qmix_arbitrary_scale_permutation_and_monotonicity(self):
         th.manual_seed(2)
@@ -253,7 +206,7 @@ class TestQMIXVariants(unittest.TestCase):
 class TestQMIXIntegration(unittest.TestCase):
     def test_qmix_igapr_joint_backward_and_checkpoint_restore(self):
         th.manual_seed(3)
-        for alg in ("qmix", "qmix_1ff", "qmix_padded", "qmix_attn"):
+        for alg in ("qmix", "qmix_1ff", "qmix_attn"):
             learner, args, scheme, groups, _, buf = _make_learner(
                 alg, n_agents=4, n_actions=6, obs_shape=12, state_shape=20,
                 max_agents=6, max_state_shape=28,
@@ -317,7 +270,7 @@ class TestQMIXIntegration(unittest.TestCase):
         ts5_raw = json.loads(
             (ROOT / "configs/continual/action_preference/ts5/tkpr_cpr_1m.json").read_text()
         )
-        for alg in ("qmix", "qmix_1ff", "qmix_padded", "qmix_attn"):
+        for alg in ("qmix", "qmix_1ff", "qmix_attn"):
             validated = action_set_protocol.validate(
                 ts5_raw, alg, "tkpr_cpr_simple_truncated_softplus"
             )

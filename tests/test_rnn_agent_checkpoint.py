@@ -38,11 +38,6 @@ class StandardAgentTest(unittest.TestCase):
             self.assertEqual(legacy, current)
             self.assertFalse((CONFIG / "algs" / f"{old}.yaml").exists())
         self.assertEqual(load_algorithm_preset(root, "qmix_h32")["mixing_embed_dim"], 32)
-        std = load_algorithm_preset(root, "qmix")
-        pop = load_algorithm_preset(root, "qmix_population")
-        self.assertEqual(pop["mixer"], "qmix_population")
-        self.assertEqual({k:v for k,v in std.items() if k not in ("mixer", "name")},
-                         {k:v for k,v in pop.items() if k not in ("mixer", "name")})
 
     def test_agent_forward_and_strict_checkpoint_round_trip(self):
         args = SimpleNamespace(rnn_hidden_dim=64, n_actions=7)

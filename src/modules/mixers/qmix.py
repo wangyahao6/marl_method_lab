@@ -1,20 +1,14 @@
 """Unified, configurable QMIX mixing networks.
 
-Provides five monotonic mixing-network variants under a shared interface:
+Provides three monotonic mixing-network variants under a shared interface:
 
 1. ``QMixer`` (``mixer="qmix"``):
    Standard fixed-scale two-layer hypernetwork QMIX.
-2. ``PaddedQMixer`` (``mixer="qmix_padded"``):
-   Variable-scale QMIX that zero-pads global states to the group's maximum
-   state width and slices/masks the first-layer hypernetwork weights to the
-   current task's real agent count.
-3. ``AttentionQMixer`` (``mixer="qmix_attn"``):
+2. ``AttentionQMixer`` (``mixer="qmix_attn"``):
    Entity-attention variable-scale QMIX that encodes per-agent observations
    with multi-head self-attention and generates per-agent monotonic mixing
    weights without any fixed maximum agent slot count.
-4. ``PopulationQMixer`` (``mixer="qmix_population"``):
-   Shared entity encoders over the SMACSequence global state.
-5. QMixerMACPro uses native SMAC state attention (qmix_macpro_attn).
+3. QMixerMACPro uses native SMAC state attention (qmix_macpro_attn).
 """
 import numpy as np
 import torch as th
@@ -23,7 +17,6 @@ import torch.nn.functional as F
 
 from modules.layers.act_layer import ActivateLayer
 from .qmix_macpro_attn import QMixerMACPro
-from .population_qmix import PopulationQMixer
 
 
 def _hypernet(in_dim, out_dim, layers, embed_dim):
@@ -109,71 +102,6 @@ class QMixer(nn.Module):
         # Reshape and return
         q_tot = y.view(bs, -1, 1)
         return q_tot
-
-
-class PaddedQMixer(nn.Module):
-    """Variable-scale QMIX using state zero-padding and agent-slot weight slicing."""
-
-    def __init__(self, args):
-        super().__init__()
-        self.args = args
-        max_agents = getattr(args, "max_agents", None)
-        self.max_agents = int(max_agents if max_agents is not None else args.n_agents)
-        max_state_shape = getattr(args, "max_state_shape", None)
-        self.max_state_dim = int(
-            np.prod(max_state_shape if max_state_shape is not None else args.state_shape)
-        )
-        self.embed_dim = int(getattr(args, "mixing_embed_dim", 32))
-        self.hypernet_layers = int(getattr(args, "hypernet_layers", 2))
-        self.hypernet_embed = int(getattr(args, "hypernet_embed", 64))
-
-        self.hyper_w_1 = _hypernet(
-            self.max_state_dim, self.embed_dim * self.max_agents,
-            self.hypernet_layers, self.hypernet_embed,
-        )
-        self.hyper_w_final = _hypernet(
-            self.max_state_dim, self.embed_dim,
-            self.hypernet_layers, self.hypernet_embed,
-        )
-        self.hyper_b_1 = nn.Linear(self.max_state_dim, self.embed_dim)
-        self.V = _state_value_head(self.max_state_dim, self.embed_dim)
-
-    def _pad_states(self, states):
-        state_dim = states.shape[-1]
-        if state_dim > self.max_state_dim:
-            raise ValueError(
-                f"PaddedQMixer received state_dim={state_dim} > max_state_dim={self.max_state_dim}"
-            )
-        flat_states = states.reshape(-1, state_dim)
-        if state_dim < self.max_state_dim:
-            flat_states = F.pad(flat_states, (0, self.max_state_dim - state_dim))
-        return flat_states
-
-    def forward(self, agent_qs, states, *, agent_mask=None):
-        n_cur = agent_qs.shape[-1]
-        if n_cur > self.max_agents:
-            raise ValueError(
-                f"PaddedQMixer received n_agents={n_cur} > max_agents={self.max_agents}"
-            )
-        bs = agent_qs.size(0)
-        flat_states = self._pad_states(states)
-        flat_qs = agent_qs.reshape(-1, 1, n_cur)
-        bs_t = flat_qs.size(0)
-
-        w1_full = th.abs(self.hyper_w_1(flat_states)).view(bs_t, self.max_agents, self.embed_dim)
-        w1 = w1_full[:, :n_cur, :]
-        mask = _normalize_agent_mask(agent_mask, bs_t, n_cur, w1.device, w1.dtype)
-        if mask is not None:
-            w1 = w1 * mask.unsqueeze(-1)
-
-        b1 = self.hyper_b_1(flat_states).view(bs_t, 1, self.embed_dim)
-        hidden = F.elu(th.bmm(flat_qs, w1) + b1)
-
-        w_final = th.abs(self.hyper_w_final(flat_states)).view(bs_t, self.embed_dim, 1)
-        v = self.V(flat_states).view(bs_t, 1, 1)
-
-        y = th.bmm(hidden, w_final) + v
-        return y.view(bs, -1, 1)
 
 
 class AttentionQMixer(nn.Module):
@@ -285,10 +213,8 @@ class AttentionQMixer(nn.Module):
 
 QMIX_MIXERS = {
     "qmix": QMixer,
-    "qmix_padded": PaddedQMixer,
     "qmix_attn": AttentionQMixer,
     "qmix_macpro_attn": QMixerMACPro,
-    "qmix_population": PopulationQMixer,
 }
 
 
@@ -307,6 +233,4 @@ def mix_q_values(mixer, agent_qs, states, *, obs=None, agent_mask=None):
     """Dispatch Q-value mixing uniformly across VDN and all QMIX variants."""
     if isinstance(mixer, AttentionQMixer):
         return mixer(agent_qs, states, obs=obs, agent_mask=agent_mask)
-    if isinstance(mixer, PaddedQMixer):
-        return mixer(agent_qs, states, agent_mask=agent_mask)
     return mixer(agent_qs, states)

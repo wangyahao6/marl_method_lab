@@ -1,8 +1,8 @@
 {
-  "id": "sz_pia_top1",
+  "id": "sz_pin_min_top1",
   "components": {
     "sequence": "sequence/sz.json",
-    "backbone": "backbone/pia_qmix.json",
+    "backbone": "backbone/pin_min.json",
     "method": "method/top1.json",
     "evaluation": "evaluation/smac_ge.json"
   }

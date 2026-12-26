@@ -243,14 +243,14 @@ class ValueCloningProtocolTest(unittest.TestCase):
     def test_smac_sequence_protocols(self):
         from scripts.launchers.common import load_action_protocol
 
-        for rel in ("configs/continual/components/marines_pia_value_cloning.json",
-                    "configs/continual/components/sz_pia_value_cloning.json"):
+        for rel in ("configs/continual/components/marines_pin_min_value_cloning.json",
+                    "configs/continual/components/sz_pin_min_value_cloning.json"):
             raw, _ = load_action_protocol(rel)
             alg, method = raw.pop("algorithm"), raw.pop("method")
             resolved = smac_sequence_protocol.validate(raw, alg, method)
             self.assertEqual(resolved["method"], METHOD)
-            self.assertEqual(resolved["algorithm"], "qmix_population")
-            self.assertEqual(resolved["architecture"], "pia")
+            self.assertEqual(resolved["algorithm"], "qmix_macpro_attn")
+            self.assertEqual(resolved["architecture"], "pin")
             self.assertEqual(resolved["value_cloning"], {"weight": 1.0})
             self.assertEqual(resolved["action_set"]["episode_selection"], "td_top_return")
             self.assertEqual(resolved["action_set"]["td_return_window"], 1000)
@@ -258,16 +258,16 @@ class ValueCloningProtocolTest(unittest.TestCase):
             self.assertIn("final_evaluation", resolved)
 
         ts5_var = json.loads((ROOT / "configs/continual/task_transfer/ts5_var_0p5m.json").read_text())
-        resolved_var = smac_sequence_protocol.validate(dict(ts5_var, architecture="pia"), "qmix", METHOD)
+        resolved_var = smac_sequence_protocol.validate(dict(ts5_var, architecture="padding"), "qmix_attn", METHOD)
         self.assertEqual(resolved_var["value_cloning"], {"weight": 1.0})
         self.assertEqual(resolved_var["action_set"]["episode_selection"], "td_top_return")
         self.assertEqual(resolved_var["action_set"]["td_return_window"], 1000)
         resolved_pear = smac_sequence_protocol.validate(
-            dict(ts5_var, architecture="pia"), "qmix", "tkpr_cpr_simple_truncated_softplus")
+            dict(ts5_var, architecture="padding"), "qmix_attn", "tkpr_cpr_simple_truncated_softplus")
         self.assertEqual(resolved_pear["action_set"]["episode_selection"], "td_top_return")
         self.assertEqual(resolved_pear["action_set"]["td_return_window"], 1000)
         resolved_topk = smac_sequence_protocol.validate(
-            dict(ts5_var, architecture="pia"), "qmix", "topk_preference")
+            dict(ts5_var, architecture="padding"), "qmix_attn", "topk_preference")
         self.assertEqual(resolved_topk["action_set"]["episode_selection"], "win_only")
 
 
@@ -414,12 +414,12 @@ class ValueCloningEndToEndTest(unittest.TestCase):
             self.assertEqual(rebuilt_summary["memory_source"], "td_replay_buffer")
             self.assertEqual(rebuilt_summary["extra_rollout_episodes"], 0)
 
-    def test_smac_sequence_driver_pia_qmix_and_fork(self):
+    def test_smac_sequence_driver_padding_qmix_and_fork(self):
         import test_smac_sequence_driver as seq_test
 
         driver = seq_test.driver
         proto = dict(
-            id="smac_seq_vc_pia_qmix", group="marines", algorithm="qmix", architecture="pia",
+            id="smac_seq_vc_padding_qmix", group="marines", algorithm="qmix_attn", architecture="padding",
             method=METHOD, tasks=["5m_vs_6m", "13m"],
             stages=[dict(task="5m_vs_6m", steps=24), dict(task="13m", steps=24)],
             sizes=dict(max_agents=seq_test.MAX_AGENTS, max_enemies=seq_test.MAX_ENEMIES,
@@ -441,10 +441,10 @@ class ValueCloningEndToEndTest(unittest.TestCase):
             return cfg
 
         with tempfile.TemporaryDirectory() as tmp:
-            out = Path(tmp) / "run_pia_vc"
+            out = Path(tmp) / "run_padding_vc"
             out.mkdir()
-            prefix_dir = Path(tmp) / "prefix_pia"
-            fork_dir = Path(tmp) / "fork_pia_vc"
+            prefix_dir = Path(tmp) / "prefix_padding"
+            fork_dir = Path(tmp) / "fork_padding_vc"
             prefix_dir.mkdir()
             fork_dir.mkdir()
             prefix_proto = dict(proto, prefix_only=True,
@@ -560,13 +560,13 @@ class ValueCloningEndToEndTest(unittest.TestCase):
              "--protocol", "configs/continual/action_preference/alternating/ts1_alt_0p5m_value_cloning.json",
              "--preference-role", "shared-branch", "--seed", "2222", "--run-id", "dry_alt_vc", "--dry-run"],
             ["scripts/run.py", "--suite", "smac",
-             "--protocol", "configs/continual/components/marines_pia_value_cloning.json",
+             "--protocol", "configs/continual/components/marines_pin_min_value_cloning.json",
              "--seed", "2222", "--run-id", "dry_marines_vc", "--dry-run"],
-            ["scripts/run.py", "--suite", "smac", "--task", "sz", "--architecture", "pia",
-             "--algorithm", "qmix", "--method", METHOD,
+            ["scripts/run.py", "--suite", "smac", "--task", "sz", "--architecture", "padding",
+             "--algorithm", "qmix_attn", "--method", METHOD,
              "--seed", "2222", "--run-id", "dry_sz_vc", "--dry-run"],
-            ["scripts/run.py", "--suite", "smacv2", "--task", "ts5-var-0.5m", "--architecture", "pia",
-             "--algorithm", "qmix", "--method", METHOD,
+            ["scripts/run.py", "--suite", "smacv2", "--task", "ts5-var-0.5m", "--architecture", "padding",
+             "--algorithm", "qmix_attn", "--method", METHOD,
              "--seed", "2222", "--run-id", "dry_ts5_var_vc", "--dry-run"],
             ["scripts/run.py", "--suite", "lbf", "--method", METHOD,
              "--protocol", "configs/continual/action_preference/lbf/lbf_2m_value_cloning.json",
@@ -586,7 +586,7 @@ class ValueCloningEndToEndTest(unittest.TestCase):
              "--protocol", "configs/continual/components/ts5_top1.json",
              "--seed", "2222", "--run-id", "dry_ts5_pear", "--dry-run"],
             ["scripts/run.py", "--suite", "smac",
-             "--protocol", "configs/continual/components/marines_pia_top1.json",
+             "--protocol", "configs/continual/components/marines_pin_min_top1.json",
              "--seed", "2222", "--run-id", "dry_marines_pear", "--dry-run"],
             ["scripts/run.py", "--suite", "lbf", "--method", "tkpr_cpr_simple_truncated_softplus",
              "--protocol", "configs/continual/action_preference/lbf/lbf_2m.json",

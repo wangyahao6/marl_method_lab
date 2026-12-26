@@ -130,7 +130,7 @@ def historical_groups(scheme, groups, pool):
 
 def batch_episodes(episodes, scheme, groups, device, *, pool=None, include_good=True, include_old_q=False):
     layout = (pool or {}).get("layout") or {}
-    if layout.get("architecture") in ("pia", "pin"):
+    if layout.get("architecture") == "pin":
         # The first task's scheme is only a template. Never resize or reorder old Qs.
         scheme = dict(scheme)
         for field in ("obs", "actions_onehot", "avail_actions"):

@@ -1,0 +1,5 @@
+{
+  "algorithm": "qmix_macpro_attn",
+  "architecture": "pin",
+  "pin_minimal": true
+}

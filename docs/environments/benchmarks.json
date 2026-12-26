@@ -96,18 +96,6 @@
       "actual_run_count": 3
     },
     {
-      "id": "smacv2-sequence-138a647991591734",
-      "environment_id": "smacv2",
-      "task_ids": [
-        "smacv2-task-cccc5b330caa512c",
-        "smacv2-task-2feb61a0fb42cdf0",
-        "smacv2-task-4ebeae3333d0e7f0",
-        "smacv2-task-013639f4de5b23bc",
-        "smacv2-task-5892da716b812dd1"
-      ],
-      "actual_run_count": 0
-    },
-    {
       "id": "smacv2-sequence-15453ee17032230e",
       "environment_id": "smacv2",
       "task_ids": [
@@ -379,6 +367,18 @@
         "smacv2-task-0d5d3409f77500c7"
       ],
       "actual_run_count": 3
+    },
+    {
+      "id": "smacv2-sequence-e128cd69779b9df2",
+      "environment_id": "smacv2",
+      "task_ids": [
+        "smacv2-task-5892da716b812dd1",
+        "smacv2-task-013639f4de5b23bc",
+        "smacv2-task-4ebeae3333d0e7f0",
+        "smacv2-task-cccc5b330caa512c",
+        "smacv2-task-2feb61a0fb42cdf0"
+      ],
+      "actual_run_count": 0
     },
     {
       "id": "smacv2-sequence-e37777f96aaf3702",
@@ -9404,28 +9404,6 @@
       "evidence_level": "actual_runs"
     },
     {
-      "id": "smacv2-task_sequence-138a647991591734",
-      "environment_id": "smacv2",
-      "kind": "task_sequence",
-      "task_ids": [
-        "smacv2-task-cccc5b330caa512c",
-        "smacv2-task-2feb61a0fb42cdf0",
-        "smacv2-task-4ebeae3333d0e7f0",
-        "smacv2-task-013639f4de5b23bc",
-        "smacv2-task-5892da716b812dd1"
-      ],
-      "name": "bottom → bottomleft → bottomright → right → topright",
-      "protocol_ids": [],
-      "sources": [
-        "configs/continual/action_preference/lbf/lbf_2m.json",
-        "configs/continual/action_preference/lbf/lbf_2m_value_cloning.json"
-      ],
-      "task_sequence_id": "smacv2-sequence-138a647991591734",
-      "actual_run_count": 0,
-      "reported_complete_result_count": 0,
-      "evidence_level": "code_only"
-    },
-    {
       "id": "smacv2-task_sequence-15453ee17032230e",
       "environment_id": "smacv2",
       "kind": "task_sequence",
@@ -11095,6 +11073,28 @@
       "evidence_level": "actual_runs"
     },
     {
+      "id": "smacv2-task_sequence-e128cd69779b9df2",
+      "environment_id": "smacv2",
+      "kind": "task_sequence",
+      "task_ids": [
+        "smacv2-task-5892da716b812dd1",
+        "smacv2-task-013639f4de5b23bc",
+        "smacv2-task-4ebeae3333d0e7f0",
+        "smacv2-task-cccc5b330caa512c",
+        "smacv2-task-2feb61a0fb42cdf0"
+      ],
+      "name": "topright → right → bottomright → bottom → bottomleft",
+      "protocol_ids": [],
+      "sources": [
+        "configs/continual/action_preference/lbf/lbf_2m.json",
+        "configs/continual/action_preference/lbf/lbf_2m_value_cloning.json"
+      ],
+      "task_sequence_id": "smacv2-sequence-e128cd69779b9df2",
+      "actual_run_count": 0,
+      "reported_complete_result_count": 0,
+      "evidence_level": "code_only"
+    },
+    {
       "id": "smacv2-task_sequence-e37777f96aaf3702",
       "environment_id": "smacv2",
       "kind": "task_sequence",
@@ -11366,13 +11366,13 @@
       "path": "configs/continual/action_preference/lbf/lbf_2m.json",
       "protocol_id": "unknown",
       "environment_id": "smacv2",
-      "benchmark_id": "smacv2-task_sequence-138a647991591734"
+      "benchmark_id": "smacv2-task_sequence-e128cd69779b9df2"
     },
     {
       "path": "configs/continual/action_preference/lbf/lbf_2m_value_cloning.json",
       "protocol_id": "unknown",
       "environment_id": "smacv2",
-      "benchmark_id": "smacv2-task_sequence-138a647991591734"
+      "benchmark_id": "smacv2-task_sequence-e128cd69779b9df2"
     },
     {
       "path": "configs/continual/action_preference/pair_distance/szc_vdn64_pair_distance_1m.json",
@@ -12005,13 +12005,7 @@
       "benchmark_id": "unknown"
     },
     {
-      "path": "configs/continual/components/backbone/pia_qmix.json",
-      "protocol_id": "unknown",
-      "environment_id": "smacv2",
-      "benchmark_id": "unknown"
-    },
-    {
-      "path": "configs/continual/components/backbone/pia_vdn.json",
+      "path": "configs/continual/components/backbone/pin_min.json",
       "protocol_id": "unknown",
       "environment_id": "smacv2",
       "benchmark_id": "unknown"
@@ -12047,14 +12041,14 @@
       "benchmark_id": "unknown"
     },
     {
-      "path": "configs/continual/components/marines_pia_top1.json",
-      "protocol_id": "marines_pia_top1",
+      "path": "configs/continual/components/marines_pin_min_top1.json",
+      "protocol_id": "marines_pin_min_top1",
       "environment_id": "smacv2",
       "benchmark_id": "unknown"
     },
     {
-      "path": "configs/continual/components/marines_pia_value_cloning.json",
-      "protocol_id": "marines_pia_value_cloning",
+      "path": "configs/continual/components/marines_pin_min_value_cloning.json",
+      "protocol_id": "marines_pin_min_value_cloning",
       "environment_id": "smacv2",
       "benchmark_id": "unknown"
     },
@@ -12113,14 +12107,14 @@
       "benchmark_id": "smacv2-task_sequence-0a75ceaa72fc5ec6"
     },
     {
-      "path": "configs/continual/components/sz_pia_top1.json",
-      "protocol_id": "sz_pia_top1",
+      "path": "configs/continual/components/sz_pin_min_top1.json",
+      "protocol_id": "sz_pin_min_top1",
       "environment_id": "smacv2",
       "benchmark_id": "unknown"
     },
     {
-      "path": "configs/continual/components/sz_pia_value_cloning.json",
-      "protocol_id": "sz_pia_value_cloning",
+      "path": "configs/continual/components/sz_pin_min_value_cloning.json",
+      "protocol_id": "sz_pin_min_value_cloning",
       "environment_id": "smacv2",
       "benchmark_id": "unknown"
     },

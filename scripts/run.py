@@ -50,9 +50,9 @@ def main():
     p.add_argument('--suite', required=True, metavar='{smac,smacv2,lbf}',
                    help='SMAC: --map or --task. SMACv2: --protocol or --task ts4 / ts5-var-0.5m. LBF: built-in or --protocol.')
     p.add_argument('--task', choices=('marines', 'sz', 'ts4', 'ts5-var-0.5m'), type=str.lower)
-    p.add_argument('--architecture', choices=('padding','pia','pin'), help='SMAC sequence or LBF agent (default: padding; LBF uses padding only)')
-    p.add_argument('--algorithm',choices=['qmix','qmix_h32','qmix_population','qmix_macpro_attn','qmix_padded','qmix_attn','qplex','vdn','vdn_1ff','qmix_1ff'],
-                   help='Default continual backbone: vdn; qmix_population only for variable-roster sequences. vdn_1ff/qmix_1ff are legacy aliases')
+    p.add_argument('--architecture', choices=('padding','pin'), help='SMAC sequence or LBF agent (default: padding; LBF uses padding only)')
+    p.add_argument('--algorithm',choices=['qmix','qmix_h32','qmix_macpro_attn','qmix_attn','qplex','vdn','vdn_1ff','qmix_1ff'],
+                   help='Default continual backbone: vdn; vdn_1ff/qmix_1ff are legacy aliases')
     p.add_argument('--method',choices=['baseline','reborn','redo','reset','softprotect','trhr',*preference_methods],
                    help='Continual preference suites default to PEAR (tkpr_cpr_simple_truncated_softplus)')
     p.add_argument('--seed',required=True,type=int)
@@ -83,7 +83,7 @@ def main():
         a.method = a.method or 'tkpr_cpr_simple_truncated_softplus'
     elif a.algorithm is None or a.method is None:
         p.error('--algorithm and --method are required for this suite')
-    if a.algorithm in ('qmix_population', 'qmix_macpro_attn') and a.suite != 'smac_sequence':
+    if a.algorithm == 'qmix_macpro_attn' and a.suite != 'smac_sequence':
         p.error(f'{a.algorithm} requires smac_sequence')
     if a.architecture == 'pin' and a.suite != 'smac_sequence':
         p.error('pin requires smac_sequence')

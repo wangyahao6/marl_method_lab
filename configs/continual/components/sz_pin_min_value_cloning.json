@@ -1,8 +1,8 @@
 {
-  "id": "sz_pia_value_cloning",
+  "id": "sz_pin_min_value_cloning",
   "components": {
     "sequence": "sequence/sz.json",
-    "backbone": "backbone/pia_qmix.json",
+    "backbone": "backbone/pin_min.json",
     "method": "method/value_cloning.json",
     "evaluation": "evaluation/smac_ge.json"
   }
