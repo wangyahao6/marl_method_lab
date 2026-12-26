@@ -102,7 +102,7 @@ def validate(protocol, algorithm, method):
         continual = validate_continual_method(continual)
         if replay != "ft":
             raise ValueError("continual_method baselines require replay_on_switch=ft")
-        if algorithm.startswith("qmix"):
+        if algorithm.startswith("qmix") and continual["name"] not in ("macpro", "ewc", "agem", "gac"):
             raise ValueError("continual_method baselines require VDN TD sums")
         if method != "baseline" and not protocol.get("full_shared_prefix"):
             raise ValueError("continual_method is an independent baseline and requires "

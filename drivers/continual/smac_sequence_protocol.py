@@ -140,7 +140,7 @@ def validate(protocol, algorithm, method):
         continual = validate_continual_method(continual)
     if (continual or replay == "er") and method != "baseline":
         raise ValueError("SMACSequence continual baselines require --method baseline")
-    if algorithm in QMIX_ALGORITHMS and continual:
+    if algorithm in QMIX_ALGORITHMS and continual and continual["name"] not in ("macpro", "ewc", "agem", "gac"):
         raise ValueError("Continual regularizer helpers require VDN.")
     if continual and replay != "ft":
         raise ValueError("EWC, MAS and A-GEM require FT replay")

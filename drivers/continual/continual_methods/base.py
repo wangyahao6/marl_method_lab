@@ -30,7 +30,10 @@ class ContinualMethod:
         self.rng = np.random.default_rng((int(seed) + 700001) % (2 ** 32))
 
     # -- task boundary -----------------------------------------------------
-    def on_task_start(self, learner, task, phase):
+    def on_task_start(self, learner, task, phase, **kwargs):
+        return {}
+
+    def on_episode_end(self, learner, episode_batch, t_env, *, task=None, phase=None):
         return {}
 
     def on_task_end(self, learner, task, phase, buffer, *, rng=None):

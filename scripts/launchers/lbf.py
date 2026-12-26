@@ -43,6 +43,11 @@ def build(args, parser, out, env):
         if type(er_cap) is not int or er_cap <= 0:
             parser.error("er_history_episodes_per_task must be a positive integer")
         protocol["er_history_episodes_per_task"] = er_cap
+    if protocol.get("continual_method"):
+        from continual_methods import validate_continual_method
+        if args.method != "baseline" or replay != "ft":
+            parser.error("LBF continual methods require baseline with FT replay")
+        protocol["continual_method"] = validate_continual_method(protocol["continual_method"])
     protocol["replay_on_switch"] = replay
     if args.method == IGAPR:
         protocol.setdefault("reference_validation", dict(

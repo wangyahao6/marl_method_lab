@@ -63,6 +63,7 @@ from drivers.continual.memory.cpr_simple import (
 from drivers.continual.memory.cpr import update_pool as update_cpr_pool, restore_history as restore_cpr_history
 import numpy as np
 import torch as th
+from continual_methods import routing
 
 
 base.environments["action_set_protoss"] = ExactProtoss
@@ -271,7 +272,8 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
             row = evaluate_task(args, spec, expected_layout, reference, task,
                                 evaluation_settings(protocol, task, focus), probe_records=probe_records,
                                 probe_limit=settings["probe_episodes_per_seed"],
-                                log_probe_error=lambda error: probe_error(task, error))
+                                log_probe_error=lambda error: probe_error(task, error),
+                                continual=continual if label != "initial_reference" else None)
             record_evaluation(out, metrics, dict(phase=phase, label=label, t_env=runner.t_env,
                                                  **row, **curve_location))
             return row["win_rate"]
@@ -533,7 +535,11 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
             runner.env.set_task(task)
             base.log_task_epsilon(runner, out, phase, task, "start")
             if continual is not None:
-                start_row = continual.on_task_start(learner, task, phase)
+                def probe_runner(name, state, seed_offset):
+                    return greedy_runner(args, spec, expected_layout, state, name,
+                                         (seed + seed_offset + phase * 1009) % (2 ** 31))
+
+                start_row = routing.start(continual, learner, task, phase, probe_runner)
                 row = dict(start_row, phase=phase, task=task, t_env=runner.t_env,
                            event="task_start")
                 base.append(out / "continual_task_updates.jsonl", row)
@@ -573,6 +579,7 @@ def train_sequence(protocol, seed, out, role=None, parent=None, capture_timing=F
                     if replay_state:
                         log_first_replay_batch(buffer, base.append, out, phase, task, runner.t_env)
                         replay_state = {}
+                routing.observe(continual, learner, batch, runner.t_env, base.append, out)
                 episode += 1
                 if episode % 25 == 0:
                     status("running")

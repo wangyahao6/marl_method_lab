@@ -1,4 +1,4 @@
-"""Continual-learning baselines for the shared VDN recurrent agent.
+"""Continual-learning baselines for the shared VDN and QMIX recurrent agents.
 
 The public entry point is :func:`build`, which validates the independent
 ``continual_method`` protocol field and returns one method object (or ``None``
@@ -10,7 +10,7 @@ from .config import DEFAULTS, NAMES, validate_continual_method
 __all__ = ["DEFAULTS", "NAMES", "build", "validate_continual_method"]
 
 
-def build(config, args, *, scheme=None, groups=None, seed=0):
+def build(config, args, *, scheme=None, groups=None, seed=0, **extra):
     if config is None:
         return None
     effective = validate_continual_method(config)
@@ -24,4 +24,10 @@ def build(config, args, *, scheme=None, groups=None, seed=0):
     if name == "agem":
         from .agem import AGEM
         return AGEM(effective, args, scheme=scheme, groups=groups, seed=seed)
+    if name == "gac":
+        from .gac import GAC
+        return GAC(effective, args, scheme=scheme, groups=groups, seed=seed)
+    if name == "macpro":
+        from .macpro import MACProMethod
+        return MACProMethod(effective, args, scheme=scheme, groups=groups, seed=seed, **extra)
     raise ValueError(f"unknown continual method {name!r}")

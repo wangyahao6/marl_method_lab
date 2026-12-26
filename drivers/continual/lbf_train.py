@@ -17,6 +17,7 @@ sys.path[:0] = [str(ROOT), str(ROOT / "src")]
 
 import numpy as np
 import torch as th
+from continual_methods import routing
 import yaml
 
 from common.checkpoints import cpu_snapshot, save_models
@@ -57,6 +58,8 @@ def config(protocol, seed, out):
         epsilon_on_switch=protocol["epsilon_on_switch"],
         t_max=sum(stage["steps"] for stage in protocol["stages"]),
     )
+    if protocol.get("continual_method"):
+        cfg["continual_method"] = protocol["continual_method"]
     return cfg
 
 
@@ -83,19 +86,26 @@ def greedy_runner(args, spec, scheme, reference, task, seed, episodes):
         restore_rng(state)
 
 
-def evaluation_rows(args, spec, scheme, reference, protocol, task, settings, episodes=None):
+def evaluation_rows(args, spec, scheme, reference, protocol, task, settings, episodes=None, continual=None):
     """Independent greedy per-task rollout block; used by training and final evaluation."""
+    def probe(name, state, seed_offset):
+        return greedy_runner(args, spec, scheme, state, name, (args.seed + seed_offset) % (2 ** 31),
+                             continual.probe_nepisode)
+
+    heads, meta = routing.route(continual, reference, task, probe)
     outcomes = []
     block = task_block(protocol, task, settings)
     for seed, count in seed_blocks(block, episodes):
         with greedy_runner(args, spec, scheme, reference, task, seed, count) as evaluator:
+            if heads:
+                continual.wrap_eval_mac(evaluator.mac, heads)
             for index in range(count):
                 evaluator.run(test_mode=True)
                 success = bool(evaluator.last_episode_info["success"])
                 outcomes.append(dict(seed=seed, index=index, length=evaluator.t, success=success))
     successes = sum(ep["success"] for ep in outcomes)
     return dict(task=task, successes=successes, episodes=len(outcomes),
-                success_rate=successes / len(outcomes), outcomes=outcomes)
+                success_rate=successes / len(outcomes), outcomes=outcomes, **meta)
 
 
 def collect_memory(args, spec, scheme, reference, task, phase, checkpoint, success_rate, settings, out,
@@ -180,6 +190,8 @@ def train(protocol, seed, out):
         mac = controllers[args.mac](scheme, spec[1], args)
         runner.setup(*spec, mac)
         learner = learners[args.learner](mac, scheme, logger, args)
+        continual = routing.build(protocol.get("continual_method"), args, scheme=scheme, groups=spec[1], seed=seed)
+        learner.continual_method = continual
         if args.use_cuda:
             learner.cuda()
         buffer = make_replay_buffer(args, tasks, spec[0], spec[1], runner.episode_limit + 1, spec[2])
@@ -201,18 +213,20 @@ def train(protocol, seed, out):
                                                scheme, spec[1], record_preference)
 
         def evaluate(reference, name, label, block=evaluation):
-            row = evaluation_rows(args, spec, scheme, reference, protocol, name, block)
+            row = evaluation_rows(args, spec, scheme, reference, protocol, name, block, continual=continual)
             successes, outcomes, rate = row["successes"], row["outcomes"], row["success_rate"]
             if label == "reference_validation":
                 append(out / "reference_validation.jsonl", dict(
                     phase=phase, task=name, t_env=runner.t_env, checkpoint=checkpoint,
                     success_rate=rate, successes=successes, episodes=len(outcomes), outcomes=outcomes,
+                **{k: v for k, v in row.items() if k.startswith("macpro_")},
                     interaction_steps=sum(ep["length"] for ep in outcomes)))
                 return rate
             append(out / "evaluations.jsonl", dict(
                 phase=phase, task=name, trained_task=task, label=label, t_env=runner.t_env,
                 training_seed=seed, **({"nominal_step": runner.t_env} if label in ("periodic", "stage_end") else {}),
                 success_rate=rate, successes=successes, episodes=len(outcomes), outcomes=outcomes,
+                **{k: v for k, v in row.items() if k.startswith("macpro_")},
             ))
             metrics.record("Performance", phase, name, runner.t_env, {"success_rate": rate},
                            event=label, trained_task=task, episodes=len(outcomes))
@@ -240,6 +254,13 @@ def train(protocol, seed, out):
             end = begin + stage["steps"]
             replay_state = start_replay_task(buffer, task)
             runner.env.set_task(task)
+            if continual is not None:
+                def probe_runner(name, state, seed_offset):
+                    return greedy_runner(args, spec, scheme, state, name,
+                                         (seed + seed_offset + phase * 1009) % (2 ** 31), continual.identify_episodes)
+
+                details = routing.start(continual, learner, task, phase, probe_runner)
+                append(out / "continual_task_updates.jsonl", dict(event="start", **details))
             log_task_epsilon(runner, out, phase, task, "start")
             if preference is not None:
                 preference.phase, preference.task = phase, task
@@ -258,6 +279,7 @@ def train(protocol, seed, out):
                         if replay_state:
                             log_first_replay_batch(buffer, append, out, phase, task, runner.t_env)
                             replay_state = {}
+                    routing.observe(continual, learner, batch, runner.t_env, append, out)
                     episode += 1
                     if episode % 25 == 0:
                         status("running")
@@ -266,6 +288,9 @@ def train(protocol, seed, out):
 
             log_task_epsilon(runner, out, phase, task, "end")
             checkpoint_dir = out / "models" / f"phase{phase:04d}_{runner.t_env}"
+            if continual is not None:
+                details = continual.on_task_end(learner, task, phase, buffer)
+                append(out / "continual_task_updates.jsonl", dict(event="end", **details))
             save_models(learner, checkpoint_dir)
             checkpoint = str(checkpoint_dir.relative_to(out) / "agent.th")
             reference = cpu_snapshot(mac.agent)
@@ -337,7 +362,8 @@ def evaluate_final(run, protocol, out, episodes):
     checkpoint = run / retention[-1]["checkpoint"]
     reference = th.load(checkpoint, map_location="cpu")
     tasks = list(dict.fromkeys(stage["task"] for stage in stages))
-    rows = [evaluation_rows(args, spec, scheme, reference, protocol, task, settings, episodes)
+    continual = routing.restore(protocol, args, checkpoint.parent)
+    rows = [evaluation_rows(args, spec, scheme, reference, protocol, task, settings, episodes, continual)
             for task in tasks]
     write(out / "result.json", dict(checkpoint=str(checkpoint), metric="success_rate",
                                    episodes_per_task=episodes, evaluation_settings=settings,

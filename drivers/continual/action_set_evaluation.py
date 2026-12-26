@@ -4,6 +4,7 @@ import traceback
 from types import SimpleNamespace
 
 import torch as th
+from continual_methods import routing
 from action_set_rollouts import greedy_runner
 from common.evaluation import isolated_rollouts, rollout_summary, seed_blocks
 from common.metrics import Metrics
@@ -22,11 +23,17 @@ def evaluation_settings(protocol, task, focus):
 
 
 def evaluate_task(args, spec, expected_layout, reference, task, evaluation, episodes=None,
-                  probe_records=None, probe_limit=0, log_probe_error=None):
+                  probe_records=None, probe_limit=0, log_probe_error=None, continual=None):
+    def probe(name, state, seed_offset):
+        return greedy_runner(args, spec, expected_layout, state, name, (args.seed + seed_offset) % (2 ** 31))
+
+    heads, meta = routing.route(continual, reference, task, probe)
     results = []
     with isolated_rollouts():
         for seed, count in seed_blocks(evaluation, episodes):
             with greedy_runner(args, spec, expected_layout, reference, task, seed) as runner:
+                if heads:
+                    continual.wrap_eval_mac(runner.mac, heads)
                 for index in range(count):
                     batch = runner.run(test_mode=True)
                     won = bool(runner.last_episode_info.get("battle_won", False))
@@ -40,7 +47,7 @@ def evaluate_task(args, spec, expected_layout, reference, task, evaluation, epis
                                                                                               "aspr_4g_preference")))
                         except Exception:
                             log_probe_error(traceback.format_exc())
-    return rollout_summary(task, results)
+    return dict(rollout_summary(task, results), **meta)
 
 
 def evaluate_final(run, output, episodes, protocol):
@@ -58,8 +65,9 @@ def evaluate_final(run, output, episodes, protocol):
             return task_block(protocol, task, protocol["final_evaluation"])
         return evaluation_settings(protocol, task, focus=True)
 
+    continual = routing.restore(protocol, args, run / final["checkpoint"])
     rows = [evaluate_task(args, spec, info["action_layout"],
-                          reference, task, final_block(task), episodes)
+                          reference, task, final_block(task), episodes, continual=continual)
             for task in final["win_rates"]]
     write(output / "results.json", dict(checkpoint=final["checkpoint"], t_env=final["t_env"], tasks=rows))
     metrics = Metrics(output, protocol["algorithm"], protocol["method"], args.seed, run_id=run.name)

@@ -1,4 +1,4 @@
-"""Standard full-network A-GEM for the shared recurrent VDN agent.
+"""Full-network A-GEM for VDN and QMIX, including trainable mixer parameters.
 
 Reference: MEAL ``references/meal/upstream/experiments/continual/agem.py``
 (``agem_project``) and the VDN memory call site in
@@ -41,7 +41,7 @@ silently pretending the sampling sequence can be reproduced.
 import logging
 import torch as th
 
-from a2_local_gem import td_loss
+from a2_local_gem import td_loss_terms
 
 from .base import ContinualMethod
 from .episodes import batch_from_episodes, pack_buffer_episodes
@@ -241,7 +241,7 @@ class AGEM(ContinualMethod):
         """
         sampled_by_task, counts = {}, {}
         for task, episodes in self.memory.items():
-            if not episodes:
+            if task == self.task or not episodes:
                 continue
             replace = len(episodes) < self.sample_per_task
             indices = self.memory_rng.choice(len(episodes), size=self.sample_per_task,
@@ -249,6 +249,13 @@ class AGEM(ContinualMethod):
             sampled_by_task[task] = [episodes[int(index)] for index in indices]
             counts[task] = self.sample_per_task
         return sampled_by_task, counts
+
+    @staticmethod
+    def agent_parameters(learner):
+        params = ContinualMethod.agent_parameters(learner)
+        if getattr(learner, "mixer", None) is not None:
+            params.extend(("mixer." + k, p) for k, p in learner.mixer.named_parameters() if p.requires_grad)
+        return params
 
     def reference_gradient(self, learner):
         """Return the equal-weight sum of per-task historical TD gradients.
@@ -267,6 +274,8 @@ class AGEM(ContinualMethod):
         if not sampled:
             return None, counts, 0
         parameters = [parameter for _, parameter in self.agent_parameters(learner)]
+        rosters = [(mac, mac._hidden_agents) for mac in (learner.mac, learner.target_mac)
+                   if hasattr(mac, "_hidden_agents")]
         previous_online = learner.mac.hidden_states
         previous_target = learner.target_mac.hidden_states
         reference = None
@@ -274,7 +283,11 @@ class AGEM(ContinualMethod):
             for task, episodes in sampled_by_task.items():
                 scheme, groups = self.task_layouts.get(task, (self.scheme, self.groups))
                 batch = batch_from_episodes(episodes, scheme, groups, self.device)
-                loss = td_loss(learner.mac, learner.target_mac, batch, learner.args)
+                mixers = None
+                if getattr(learner.args, "mixer", None) in ("qmix", "qmix_attn", "qmix_macpro_attn"):
+                    mixers = learner.mixer, learner.target_mixer
+                error, count = td_loss_terms(learner.mac, learner.target_mac, batch, learner.args, mixers=mixers)
+                loss = error / count
                 gradients = th.autograd.grad(loss, parameters, allow_unused=True)
                 task_gradient = [gradient.detach() if gradient is not None
                                  else th.zeros_like(parameter)
@@ -285,6 +298,8 @@ class AGEM(ContinualMethod):
                     reference = [total + gradient
                                  for total, gradient in zip(reference, task_gradient)]
         finally:
+            for mac, n in rosters:
+                mac._hidden_agents = n
             learner.mac.hidden_states = previous_online
             learner.target_mac.hidden_states = previous_target
         return reference, counts, sampled

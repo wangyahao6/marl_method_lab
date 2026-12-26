@@ -2,13 +2,13 @@
 
 The field is deliberately separate from ``method`` (the action-preference
 families such as IGAPR/TKPR/CPR) so a continual-learning baseline and a
-preference method cannot be enabled in the same run by accident.  It only
-contains the settings needed by the three baselines added here.
+preference method cannot be enabled in the same run by accident.
 """
 from math import isfinite
 
-NAMES = ("ewc", "mas", "agem")
+NAMES = ("ewc", "mas", "agem", "macpro", "gac")
 IMPORTANCE_MODES = ("online", "last", "multi")
+MACPRO_EVAL_MODES = ("ctde", "oracle", "random_head")
 
 # MEAL VDN defaults that are transferable to this repository:
 # importance_mode=online, importance_decay=0.9, importance_episodes=5,
@@ -25,11 +25,34 @@ IMPORTANCE_DEFAULTS = dict(
 )
 
 DEFAULTS = {
+    "gac": dict(name="gac", capacity=10000, batch_size=64, rho=0.5, weight=1.0),
     "ewc": dict({"name": "ewc", "coef": 10000.0}, **IMPORTANCE_DEFAULTS),
     "mas": dict({"name": "mas", "coef": 10000.0, "normalize_task": True},
                 **IMPORTANCE_DEFAULTS),
     "agem": dict({"name": "agem", "memory_episodes_per_task": 8,
                   "sample_episodes_per_task": 2}),
+    "macpro": dict(
+        name="macpro",
+        reg=True,
+        reg_coef=500.0,
+        reset_head=False,
+        z_dim=32,
+        probe_nepisode=20,
+        probing_buffer_size=5000,
+        probing_batch_size=32,
+        enc_heads=3,
+        enc_depth=6,
+        rec_coef=1.0,
+        contrastive_coef_global=0.1,
+        contrastive_coef_individual=0.1,
+        approx_coef=1.0,
+        update_probing_interval=1000,
+        save_head_interval=10000,
+        identify_on_switch=True,
+        identify_episodes=32,
+        identify_radius_scale=1.5,
+        eval_mode="ctde",
+    ),
 }
 
 
@@ -66,12 +89,42 @@ def validate_continual_method(config):
     if unknown:
         raise ValueError(f"continual_method has unsupported keys for {name}: {sorted(unknown)}")
     effective = {**defaults, **config}
+    if name == "gac":
+        _integer(effective["capacity"], "capacity")
+        _integer(effective["batch_size"], "batch_size")
+        _number(effective["rho"], "rho")
+        _number(effective["weight"], "weight")
+        return effective
+
     if name == "agem":
         _integer(effective["memory_episodes_per_task"], "memory_episodes_per_task")
         _integer(effective["sample_episodes_per_task"], "sample_episodes_per_task")
         if effective["sample_episodes_per_task"] > effective["memory_episodes_per_task"]:
             raise ValueError("continual_method.sample_episodes_per_task cannot exceed "
                              "memory_episodes_per_task")
+        return effective
+
+    if name == "macpro":
+        _boolean(effective["reg"], "reg")
+        _number(effective["reg_coef"], "reg_coef")
+        _boolean(effective["reset_head"], "reset_head")
+        _integer(effective["z_dim"], "z_dim")
+        _integer(effective["probe_nepisode"], "probe_nepisode", minimum=0)
+        _integer(effective["probing_buffer_size"], "probing_buffer_size")
+        _integer(effective["probing_batch_size"], "probing_batch_size")
+        _integer(effective["enc_heads"], "enc_heads")
+        _integer(effective["enc_depth"], "enc_depth")
+        _number(effective["rec_coef"], "rec_coef")
+        _number(effective["contrastive_coef_global"], "contrastive_coef_global")
+        _number(effective["contrastive_coef_individual"], "contrastive_coef_individual")
+        _number(effective["approx_coef"], "approx_coef")
+        _integer(effective["update_probing_interval"], "update_probing_interval")
+        _integer(effective["save_head_interval"], "save_head_interval")
+        _boolean(effective["identify_on_switch"], "identify_on_switch")
+        _integer(effective["identify_episodes"], "identify_episodes")
+        _number(effective["identify_radius_scale"], "identify_radius_scale", positive=True)
+        if effective["eval_mode"] not in MACPRO_EVAL_MODES:
+            raise ValueError(f"continual_method.eval_mode must be one of {MACPRO_EVAL_MODES}")
         return effective
 
     _number(effective["coef"], "coef")

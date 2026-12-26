@@ -52,7 +52,11 @@ AP_CODE = ('drivers/continual/action_set_rollouts.py', 'drivers/continual/action
            'drivers/continual/continual_methods/reg_base.py',
            'drivers/continual/continual_methods/online_ewc.py',
            'drivers/continual/continual_methods/mas.py',
-           'drivers/continual/continual_methods/agem.py')
+           'drivers/continual/continual_methods/agem.py',
+           'drivers/continual/continual_methods/routing.py',
+           'drivers/continual/continual_methods/gac.py', 'src/learners/gac.py',
+           'drivers/continual/continual_methods/macpro_modules.py',
+           'drivers/continual/continual_methods/macpro.py')
 MEMORY_CODE = ('drivers/continual/memory/__init__.py', 'drivers/continual/memory/episodes.py')
 TRANSIENT = {'local_results_path', 'unique_token', 't_max', 'name', 'device', 'method',
              'algorithm', 'role', 'preference_role', 'parent', 'group', 'protocol_id',

@@ -14,6 +14,7 @@ from types import SimpleNamespace
 
 import numpy as np
 import torch as th
+from continual_methods import routing
 
 import train as base
 from drivers.continual.memory.collection import collect_from_buffer, collect_wins, store_reference_q
@@ -198,7 +199,7 @@ def unit_mac(args, unit, agent_state=None):
     return mac
 
 
-def evaluate_task(args, unit, agent_state, seed, episodes):
+def evaluate_task(args, unit, agent_state, seed, episodes, continual=None, heads=None):
     """Greedy evaluation of one historical task on its own map and action mask."""
     eval_args = copy.deepcopy(unit["args"])
     eval_args.device, eval_args.use_cuda, eval_args.seed = "cpu", False, seed
@@ -209,6 +210,8 @@ def evaluate_task(args, unit, agent_state, seed, episodes):
     runner = base.EpisodeRunner(eval_args, base.Logger(logging.getLogger("smac_sequence_eval")))
     mac = unit_mac(eval_args, unit, agent_state)
     runner.setup(unit["scheme"], unit["groups"], unit["preprocess"], mac)
+    if heads:
+        continual.wrap_eval_mac(mac, heads)
     rows = []
     try:
         with th.no_grad():
@@ -221,13 +224,17 @@ def evaluate_task(args, unit, agent_state, seed, episodes):
     return rows
 
 
-def evaluation_rows(args, protocol, unit, agent_state, task, episodes=None):
+def evaluation_rows(args, protocol, unit, agent_state, task, episodes=None, continual=None):
+    def probe(name, state, seed_offset):
+        return greedy_rollouts(args, unit, state, (args.seed + seed_offset) % (2 ** 31))
+
+    heads, meta = routing.route(continual, agent_state, task, probe)
     settings = task_block(protocol, task, protocol["evaluation"])
     rows = []
     with isolated_rollouts():
         for seed, count in seed_blocks(settings, episodes):
-            rows.extend(evaluate_task(args, unit, agent_state, seed, count))
-    return rollout_summary(task, rows)
+            rows.extend(evaluate_task(args, unit, agent_state, seed, count, continual, heads))
+    return dict(rollout_summary(task, rows), **meta)
 
 
 @contextmanager
@@ -373,7 +380,12 @@ def train_sequence(protocol, seed, out):
         write(out / "runtime.json", runtime)
         units, mac, learner = setup_training(args, protocol, logger)
         write(out / "resolved_config.json", dict(protocol=protocol, runtime=vars(args)))
-        continual = build_continual_method(protocol.get("continual_method"), args, seed=seed)
+        dims = {}
+        if (protocol.get("continual_method") or {}).get("name") == "macpro":
+            dims = {key: max(u["info"][field] for u in units.values())
+                    for key, field in [("state_dim", "state_shape"), ("obs_dim", "obs_shape"),
+                                       ("n_actions", "n_actions"), ("max_agents", "n_agents")]}
+        continual = build_continual_method(protocol.get("continual_method"), args, seed=seed, **dims)
         learner.continual_method = continual
         if continual is not None and continual.name == "agem":
             continual.task_layouts = {
@@ -418,7 +430,7 @@ def train_sequence(protocol, seed, out):
             return cpu_snapshot(mac.agent)
 
         def evaluate(reference_state, task, label, **location):
-            row = evaluation_rows(args, protocol, units[task], reference_state, task)
+            row = evaluation_rows(args, protocol, units[task], reference_state, task, continual=continual)
             record_evaluation(out, metrics, dict(phase=phase, label=label, t_env=t_env, **row, **location))
             append(out / "task_evaluations.jsonl",
                    dict(phase=phase, label=label, t_env=t_env, task=task, **location, wins=row["wins"],
@@ -477,7 +489,10 @@ def train_sequence(protocol, seed, out):
             buffer = make_task_buffer(unit, capacity)
             batch_size = args.batch_size if replay is None else replay.current_count(args.batch_size)
             if continual is not None:
-                details = continual.on_task_start(learner, task, phase)
+                def probe_runner(name, state, seed_offset):
+                    return greedy_rollouts(args, units[name], state, (seed + seed_offset + phase * 1009) % (2 ** 31))
+
+                details = routing.start(continual, learner, task, phase, probe_runner)
                 append(out / "continual_task_updates.jsonl", dict(event="start", **details))
             record_replay = replay is not None
             begin = t_env
@@ -520,6 +535,7 @@ def train_sequence(protocol, seed, out):
                         append(out / "continual_method_updates.jsonl", dict(
                             t_env=t_env, update=updates, **scalar_diagnostics(learner.continual_last_stats)))
                     del sample, replay_terms
+                routing.observe(continual, learner, batch, runner.t_env, append, out)
                 episode += 1
                 if episode % 25 == 0:
                     status("running")
@@ -639,7 +655,8 @@ def evaluate_final(run, protocol, out, episodes):
             protocol = dict(protocol, evaluation=dict(protocol["evaluation"], seeds=protocol["final_seeds"]))
         if "final_evaluation" in protocol:
             protocol = dict(protocol, evaluation=protocol["final_evaluation"])
-        rows = [evaluation_rows(args, protocol, units[task], state, task, episodes)
+        continual = routing.restore(protocol, args, checkpoint)
+        rows = [evaluation_rows(args, protocol, units[task], state, task, episodes, continual)
                 for task in protocol["tasks"]]
     finally:
         for unit in units.values():

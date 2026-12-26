@@ -65,7 +65,7 @@ class SMACSequenceReplay:
             batch = batch[:, :int(batch.max_t_filled())]
             batch.to(learner.args.device)
             mixers = None
-            if getattr(learner.args, "mixer", None) == "qmix_attn":
+            if getattr(learner.args, "mixer", None) in ("qmix_attn", "qmix_macpro_attn"):
                 mixers = (learner.mixer, learner.target_mixer)
             error, transitions = td_loss_terms(learner.mac, learner.target_mac, batch, learner.args,
                                                mixers=mixers)
